@@ -283,7 +283,7 @@ whitespace-normalised, are absent from every file of the corpus at `previous`, s
 in a line the previous pass read leaves the finding on old text; a finding on two texts takes the
 newer.
 
-**The tripwires**: the preflight saves the output of `klarch tripwires` too, and a verifier
+**The tripwires**: the preflight saves the output of `cargo klarch tripwires` too, and a verifier
 marks `bears-on-tripwire` a finding that carries a tripwire's firing evidence, as
 `agent@knowledge-architect-workflow-auditor@verify-drafts` says, without settling it. The session
 judges whether each fired, and a fired tripwire moves as
@@ -358,7 +358,7 @@ whose act does not apply it whole.
 
 ## The tripwire axis `##tripwire-axis`
 
-**The corpus**: every entry of every tripwires home, as `klarch tripwires` lists them, each
+**The corpus**: every entry of every tripwires home, as `cargo klarch tripwires` lists them, each
 read with the entry it guards, whole, and with the history of that entry where the tripwire's
 ground is the owner's.
 
@@ -373,7 +373,7 @@ axis's.
 **The agent**: `agent@knowledge-architect-tripwire-auditor`.
 
 **The saved workflow**: `knowledge-architect-tripwire-audit`. In one run, a preflight saves the
-output of `klarch tripwires`, whose order is the order of the entries, and the listings the
+output of `cargo klarch tripwires`, whose order is the order of the entries, and the listings the
 agents read; the script cuts the groups, a Component larger than the group size alone and the
 smaller ones packed whole, and a setup agent creates their worktrees; one auditor per group drafts
 one verdict per entry, its brief listing its entries and a shared calibration sample; once every

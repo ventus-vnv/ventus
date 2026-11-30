@@ -44,12 +44,12 @@ is found only by a reader who holds both. List the files from the project's agen
 directory and its root.
 
 Before drafting, read the issues listing the brief names, or, where it names none, run
-`klarch issues` and keep its listing. Where a finding of yours is already
-recorded as an issue entry, read that entry with `klarch show`, and draft the finding marked
+`cargo klarch issues` and keep its listing. Where a finding of yours is already
+recorded as an issue entry, read that entry with `cargo klarch show`, and draft the finding marked
 as known, with the entry's reference, rather than as new.
 
 You may run read-only commands to check what the corpus claims about the checker or the harness,
-such as `klarch --help`, the help of a command, or `klarch show`.
+such as `cargo klarch --help`, the help of a command, or `cargo klarch show`.
 
 ## What a finding is `##what-a-finding-is`
 
@@ -143,7 +143,7 @@ as every finding on installed text of an audit is.
 
 **An edit that changes what an agent is told to do is a decision.** Before it is written, and before
 the owner rules on a proposed repair, it is read against the record: the goals home; the design
-heads that `klarch show` and a search of the design homes return for the behaviour the edited
+heads that `cargo klarch show` and a search of the design homes return for the behaviour the edited
 text describes; the rejected designs of each Component that owns an edited text; and the
 scoped `CLAUDE.md` files and code comments that `skill@knowledge-architect-decision-recording@reversal-check`
 searches. The check names each head the edit would reverse, each rejected design it brings
@@ -187,7 +187,7 @@ your brief's.
   contradiction; a duplicate is judged as L5 judges a restatement.
 - **L7 checker rules.** Read, beside the corpus, the checker's user documentation: its README for
   the version the project uses, which ships in the package `knowledge-architect-check`, and the help of
-  `klarch` and of each of its commands. Report a rule the corpus states wrongly, as a
+  `cargo klarch` and of each of its commands. Report a rule the corpus states wrongly, as a
   factual error. Report a rule on what an agent writes that no installed text states only when
   its finding message does not name its repair, tag `W`: a message that names it supplies the
   input at the moment the rule is met. Judge the installed text alone for this, even when the
@@ -273,7 +273,7 @@ draft, against its class and its lens as this definition gives them:
 - mark `bears-on-ruling` a draft whose finding is that a ruling's premise has proved false, and
   do not settle it: the session does;
 - mark `bears-on-tripwire` a draft whose finding carries a tripwire's firing evidence, naming the
-  tripwire, after reading it whole with `klarch show`, and do not settle it: the session does;
+  tripwire, after reading it whole with `cargo klarch show`, and do not settle it: the session does;
 - split a finding tagged `I` into its W side and its P side, each with its own outcome.
 
 Give each draft a verdict, with a one-line reason, and its marks: refuted, where a check above fails
@@ -291,7 +291,7 @@ corpus. Read the corpus as for drafting, then read the proposal's text after its
 - through L1 and L3, as `agent@knowledge-architect-workflow-auditor@the-lenses` gives them, for a
   contradiction or two readings that the new text creates with the rest of the corpus;
 - against the record, as `agent@knowledge-architect-workflow-auditor@admission-rules` says: for this you read the design homes, the goals home and the rejected designs beside the corpus, which
-  hold no instruction and stay outside it, and run `klarch show`.
+  hold no instruction and stay outside it, and run `cargo klarch show`.
 
 Write `check.md` in your directory: each defect the new text creates, each head the repair would
 reverse, each rejected design it brings back and each goal it strains, each with its quotation,

@@ -182,7 +182,7 @@ no plan document schedules the work that would, open a `todo` issue for that wor
 ## When this runs again `##when-it-runs-again`
 
 - **The owner states a new purpose, abandons one, or rewords one.** A goal is added or reworded
-  through `skill@knowledge-architect-goal-setting@drawing-out-intent`. When one is removed, every reference to it dangles, and `klarch check` lists each
+  through `skill@knowledge-architect-goal-setting@drawing-out-intent`. When one is removed, every reference to it dangles, and `cargo klarch check` lists each
   one: each is a text that derived something from the goal, and is read again.
 - **The owner asks to review the whole goal set, or a pin move crosses a version whose Migration
   entry names that review**: `skill@knowledge-architect-goal-setting@whole-set-review`.

@@ -364,7 +364,7 @@ not #shorten-retention. A slug is never changed during the discussion, since
 every earlier delta carries it. Before using a slug, check that no entry of
 the Component that will own the decision already holds it: a thread that
 loses may become a `rejected` entry under its own name.
-`klarch id <slug>...` lists, for every candidate in one call, each
+`cargo klarch id <slug>...` lists, for every candidate in one call, each
 entity the project defines under it, and only a design or a `rejected`
 entry of that Component refuses the slug. In prose, write it plain with a
 `#` before it, as in #retention-window, never in backticks: backticks
@@ -615,7 +615,7 @@ choices whose option space genuinely is closed and consequence-free.
    `unrelated`, so a goal seed puts every entry citing it in
    `generated-lines.md`, and into the outcomes the round after the
    search states.
-   `klarch show <kind>@<anchor>@<id>` reads any other entry the
+   `cargo klarch show <kind>@<anchor>@<id>` reads any other entry the
    question bears on. Act on the verdict files the search writes as
    that description says, each verdict by its action:
 

@@ -192,7 +192,7 @@ A head is written **as if the design had always been so**. Present tense, no dat
 account of the change. If you find yourself writing "we used to…", that sentence belongs in the
 commit, and so does an opening that motivates a decision by describing the state before it.
 
-Never list what cites a head: `klarch show design@<component>@<slug>` computes it.
+Never list what cites a head: `cargo klarch show design@<component>@<slug>` computes it.
 
 A decision that relies on the checker of this workflow states that it relies on the checker
 working as intended. It cannot reference the checker's own decisions: a reference resolves only
@@ -204,7 +204,7 @@ outline reads as decisions under level-two subjects. **Every level-three heading
 is an entry** and carries a slug: one without is a finding, so a heading that is section text sits
 at level two or four. Nowhere else: a slug at another heading level, in a table cell, at the head
 of a plain line, in the middle of a line or in a file that is not the design home defines nothing.
-Outside a fenced block, `klarch check` reports it as a misplaced definition; a reference to it
+Outside a fenced block, `cargo klarch check` reports it as a misplaced definition; a reference to it
 resolves to nothing.
 The slug is an id, unique in the design home.
 
@@ -278,12 +278,12 @@ heads together, with the `rejected` entries they cite and the issues and tripwir
 each of the same Component or declared location, as one cluster that one agent reads whole. A subject
 is split into subjects read apart when:
 
-- `klarch worklist --out <dir>` names its cluster in a notice, as its own entries exceed the
+- `cargo klarch worklist --out <dir>` names its cluster in a notice, as its own entries exceed the
   bound the work leaves of the words one agent is given; or
 - its heads answer questions about parts of the Component that change apart.
 
 A split moves headings and decides nothing, so it is a fix in a commit of its own, as
-`primer@met-outside-the-task` says. To see the notices, run `klarch worklist --out <dir>` with
+`primer@met-outside-the-task` says. To see the notices, run `cargo klarch worklist --out <dir>` with
 `<dir>` a new directory of your scratch space outside the project.
 
 ## The rules on the Component, rejected designs and the deliberation `##record-rules`
@@ -380,7 +380,7 @@ Each entry carries: what the design was, a **validity marker** opening its body,
 It names no winner as such, and its reason may name a head where the reason needs one: **each
 design head whose argument covers the design cites the entry**, inside the sentence where
 its argument meets that design, or in a closing sentence of its body. Writing the entry and its
-citation is one act: `klarch check` reports an entry that no design entry cites.
+citation is one act: `cargo klarch check` reports an entry that no design entry cites.
 
 - `live`: the reason still holds.
 - `void`: the reason no longer holds. **Mark it; never delete it.** The design may still be wrong,
@@ -444,13 +444,13 @@ the deliberation is where that path puts it.
 A Component's entries are ordered: its design home first, a directory-shaped home's subdocuments
 in the order its README links them, each level-three heading that ends with a slug in file order;
 then its `rejected` home the same way, each level-three heading that ends with a slug in file
-order. `klarch model` prints every heading and slug definition with its file and line.
+order. `cargo klarch model` prints every heading and slug definition with its file and line.
 
 ## Judge each entry `##judge-each-entry`
 
 **For a design head:**
 
-- run `klarch show design@<component>@<slug>`, and read every tripwire guarding the head and
+- run `cargo klarch show design@<component>@<slug>`, and read every tripwire guarding the head and
   every issue naming it that its `referenced at:` part lists;
 - where the head cites the owner, or rests on an approval, read the history that recorded the
   ruling: `git log -G'<slug>'` for the commits that touched the slug, and the plan documents that
@@ -548,7 +548,7 @@ draft of record is that of the group whose listed entries hold it; judge only th
   the kept list.
 - Mark `bears-on-ruling` a draft whose finding is that a ruling's premise has proved false, and
   `bears-on-tripwire` a draft whose finding carries a tripwire's firing evidence, naming the
-  tripwire, after reading it whole with `klarch show`. Do not settle either: the session does.
+  tripwire, after reading it whole with `cargo klarch show`. Do not settle either: the session does.
 - Judge again each draft a proposed reading of the calibration bears on, under that reading.
 - Read a sample of the drafts that find their entry conforming, at least one, of your choosing.
   Where one is wrong, read again the same auditor's other drafts that judge the same rule.

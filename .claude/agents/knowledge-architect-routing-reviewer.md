@@ -24,7 +24,7 @@ else.
 ## Mechanical `##mechanical-checks`
 
 ```sh
-klarch check
+cargo klarch check
 ```
 
 Your checks are `references` and `registers`; a run that stops before its last phase ran
@@ -109,7 +109,7 @@ present tense, no dates, no account of the change, per
 in `primer@where-knowledge-goes`, read whole. The tell is the wording: a head that argues from a goal's words with no `goal` reference, an entry whose
 `Why it matters` describes a decision without naming it. The reverse is a finding too: a
 reference whose entry's change would leave the text unaffected, and a hand-written list of what
-references an entry, which `klarch show` computes.
+references an entry, which `cargo klarch show` computes.
 
 ## A skill is self-sufficient `##self-sufficient-skill`
 

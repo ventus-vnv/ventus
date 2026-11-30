@@ -97,7 +97,7 @@ text leaves that room on purpose, per `primer@room-to-judge`.
      its own in the analysis, as `skill@knowledge-architect-retrospective-intake@analysis-and-ruling`
      says, and an outcome that depends on an issue waits for its answer.
 
-   Read with `klarch show <ref>` every other entry a proposal rests on or would change. The search finds what a grep per finding
+   Read with `cargo klarch show <ref>` every other entry a proposal rests on or would change. The search finds what a grep per finding
    does not: a finding already recorded, a deferred issue whose trigger the file meets, a tripwire
    whose firing evidence the file carries, a design issue whose re-entry it meets, and a head or a
    goal a proposed fix would contradict or strain.
@@ -301,7 +301,7 @@ whose act does not apply it whole.
 
 **An edit that changes what an agent is told to do is a decision.** Before it is written, and before
 the owner rules on a proposed repair, it is read against the record: the goals home; the design
-heads that `klarch show` and a search of the design homes return for the behaviour the edited
+heads that `cargo klarch show` and a search of the design homes return for the behaviour the edited
 text describes; the rejected designs of each Component that owns an edited text; and the
 scoped `CLAUDE.md` files and code comments that `skill@knowledge-architect-decision-recording@reversal-check`
 searches. The check names each head the edit would reverse, each rejected design it brings

@@ -1,7 +1,8 @@
 [project]
 name = "ventus"
 checker-version = "0.10.0"
-components = []
+command = "cargo klarch"
+components = ["xtask"]
 
 [walk]
 skip-dirs = []

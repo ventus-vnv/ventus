@@ -6,7 +6,7 @@ description: MUST use when a project adopts the knowledge-architect workflow, af
 # Setting up
 
 Scope: making a project conformant to the workflow, from a manifest the first install accepted to
-a tree over which `klarch check` passes, with the owner's goals stated. And moving the pin of
+a tree over which `cargo klarch check` passes, with the owner's goals stated. And moving the pin of
 the checker to another version.
 
 Not covered here: **stating the goals**, `skill@knowledge-architect-goal-setting`; **moving the
@@ -36,7 +36,7 @@ skip-files = []
 exclude = []
 ```
 
-After the first install, `klarch check` lists what the project still owes, each with its
+After the first install, `cargo klarch check` lists what the project still owes, each with its
 repair. That list is this skill's work list. A run reports the first phase that finds anything and
 judges no later phase, so the check runs again after each repair until it passes.
 
@@ -111,7 +111,7 @@ name is the basename of that path, and the project's root is a Component named b
 `[project] name`. Propose the Components to the owner, mapping the project's existing crates to
 Components by `skill@knowledge-architect-component-creation`, which holds the criteria, the shapes
 and the naming.
-`klarch new-component <dir>` adds one: its line in `[project] components`, its documents and
+`cargo klarch new-component <dir>` adds one: its line in `[project] components`, its documents and
 its register homes.
 
 A **location** is a directory that carries only the registers it declares, for content that belongs
@@ -174,7 +174,7 @@ default, the `claude` harness.
 ## The documents each Component carries `##component-documents`
 
 Every Component carries the documents below, except the goals home, which the root alone carries.
-`klarch check` names each one missing:
+`cargo klarch check` names each one missing:
 
 | document | holds |
 | --- | --- |
@@ -184,7 +184,7 @@ Every Component carries the documents below, except the goals home, which the ro
 | `register@*@design`, one file, or a directory with a `README.md` | how it is built and why; it may hold no entry yet |
 | `register@*@rejected`, one file, or a directory with a `README.md` | the designs not kept, and why, each cited by a design head; it may hold no entry yet |
 | `register@*@tripwire`, one file, or a directory with a `README.md` | evidence that would flip a decision; it may hold no entry yet |
-| `register@*@issue` | one file per outstanding item, a hand-written `README.md` and an `index.md` that `klarch index` generates |
+| `register@*@issue` | one file per outstanding item, a hand-written `README.md` and an `index.md` that `cargo klarch index` generates |
 
 **The root Component also carries the plans directory**, docs/plans/, whose path the checker fixes:
 
@@ -194,7 +194,7 @@ Every Component carries the documents below, except the goals home, which the ro
 | `register@plans@spec`, with a `README.md` and an `index.md` | one file per spec; none until work is planned |
 | `register@plans@milestone`, with a `README.md` and an `index.md` | one directory per milestone; none until work is planned |
 
-`klarch index` writes each `index.md`. A roadmap, docs/roadmap.md at the root, is optional:
+`cargo klarch index` writes each `index.md`. A roadmap, docs/roadmap.md at the root, is optional:
 it is written when the owner wants known work ordered, under `skill@knowledge-architect-planning`.
 
 Each document opens with a short introduction saying what it holds and what it does not. An empty
@@ -270,7 +270,7 @@ head, argued like any decision, under `skill@knowledge-architect-decision-record
 
 ## Finish `##finish-setup`
 
-- `klarch check --fix` until it passes: it writes the installed files, then, once the first
+- `cargo klarch check --fix` until it passes: it writes the installed files, then, once the first
   three phases of the check find nothing, the generated `index.md` files the check would report,
   then runs every check.
 - Commit the manifest, the documents, the installed files, the root `CLAUDE.md` and, for the
@@ -331,10 +331,10 @@ To move to another version:
    that version. List each Migration entry that cites an axis's section of
    `skill@knowledge-architect-project-audit`, or the review of the whole goal set,
    `skill@knowledge-architect-goal-setting@whole-set-review`, for step 5.
-3. Run `klarch install-agent-skills`, then follow
+3. Run `cargo klarch install-agent-skills`, then follow
    `skill@knowledge-architect-agent-configuration` for what an upgrade owes the project's own
    configuration.
-4. Run the project's gates command of `skill@knowledge-architect-setup@setup-gates`, or, where it has none, `klarch check` and the
+4. Run the project's gates command of `skill@knowledge-architect-setup@setup-gates`, or, where it has none, `cargo klarch check` and the
    project's tests, and commit the pin, the installed files and the repairs together, ordered on
    the branch as `primer@branch-commits` says. A new version can change what a command prints,
    which only the tests see.
@@ -586,4 +586,4 @@ named by `readme = "CRATES-IO.md"` in its `Cargo.toml`; cargo packages that file
 `include` does not name it. Propose this to the owner. The page says what the crate is and how to
 install or use it, and links, as absolute URLs, to the README in the repository and to docs.rs. It
 restates no contract, so the two texts cannot drift, and it holds no backticked reference: a
-reference that resolves passes `klarch check`, and crates.io renders it as dead code.
+reference that resolves passes `cargo klarch check`, and crates.io renders it as dead code.

@@ -1,7 +1,7 @@
 # The knowledge-architect workflow
 
 This project keeps its design record with knowledge-architect. Its documents are checked by
-`klarch check`: every reference between records resolves, every record has the shape its
+`cargo klarch check`: every reference between records resolves, every record has the shape its
 register declares, and every generated listing is current. A register is one kind of record, such
 as the design decisions or the issues, and its home is the file or the directory that stores its
 entries; the two words stay apart because a rule can need both, as "a slug is defined in its
@@ -150,7 +150,7 @@ sentence is written:
 - a slug, a path, a section, a commit or a run identifier is resolved;
 - "this is fixed" and "that entry is closed" are diffed.
 
-**A commit message is a document for this purpose.** It is durable, and `klarch commits`
+**A commit message is a document for this purpose.** It is durable, and `cargo klarch commits`
 reads only its pointers, its references, its paths, its skill names and its SHAs: a measurement, a count or a claim about the tree in a message is checked by nobody but
 its writer. Before each commit, list every factual claim its message makes: a count, a search and
 its result, a section or line number, the name of a file, a slug or a commit, a quotation or an
@@ -165,8 +165,8 @@ work is where the false claims come from.
 ### Check whether it is already known
 
 Before diagnosing anything as a problem, or reporting one met while doing something else, find
-out whether it is already recorded: `klarch issues`, `klarch tripwires`, and
-`klarch show <kind>@<anchor>@<id>` for one entry and every reference to it. A recorded entry
+out whether it is already recorded: `cargo klarch issues`, `cargo klarch tripwires`, and
+`cargo klarch show <kind>@<anchor>@<id>` for one entry and every reference to it. A recorded entry
 usually says more than a fresh diagnosis: the measurement already taken, what was ruled out, and
 often why the work was left undone on purpose.
 
@@ -174,7 +174,7 @@ often why the work was left undone on purpose.
 
 **Before proposing a fix or any other change to code, read what the project decided about that
 code**: each entry its comments cite; every entry that cites its file, which
-`klarch show path@<anchor>@<file>` lists; and the heads on its subject in the design home of
+`cargo klarch show path@<anchor>@<file>` lists; and the heads on its subject in the design home of
 the Component that holds it, where each head's title states its decision, with the entries on it in
 that Component's `rejected` home. A fix written from the code alone can undo a decision whose reason
 the code does not show. A fix that would contradict a head, or bring back a design the `rejected`
@@ -310,7 +310,7 @@ a repairer's account of what it repaired and what it did not, are.
 ## The project's documents and how they are checked `##checker-model`
 
 **The manifest**, knowledge-architect.toml at the project's root, declares the Components, the
-locations, the registers, and what is exempt from the checks. `klarch anchors` lists what it
+locations, the registers, and what is exempt from the checks. `cargo klarch anchors` lists what it
 resolves to: every anchor with its kind and its path, and, under every anchor but a spec or a
 milestone, the home of each register it carries.
 
@@ -364,31 +364,31 @@ each with an optional section slug after a second `@`, `primer@<slug>`, and `ins
 for a section of the root `CLAUDE.md`. When a reference is written, and how a `path` reference is
 shaped, are in `primer@where-knowledge-goes`.
 
-**Reading**: `klarch show <reference>` prints the entry whole and every reference to it;
-`klarch issues` and `klarch tripwires` list the standing entries.
+**Reading**: `cargo klarch show <reference>` prints the entry whole and every reference to it;
+`cargo klarch issues` and `cargo klarch tripwires` list the standing entries.
 
 **Running the checker**:
 
-- `klarch check` reads every document in four phases (the manifest resolved, the tree read
+- `cargo klarch check` reads every document in four phases (the manifest resolved, the tree read
   against it, the entity table built, then every check) and stops at the first phase that finds
   anything, saying which phases it did not judge: a finding computed over an incomplete model is
   unreliable in both directions. Its exit code is the verdict: 0 for no finding, 1 for findings, 2 when it could not
   run. Its last line states it, `PASSED: no findings` or `FAILED: n findings above`; its summary
   block prints whether or not it found anything, so the middle of its output does not tell whether
   it passed. A finding names its repair.
-- `klarch check --staged` judges the tree a commit will record, HEAD's with the staged
+- `cargo klarch check --staged` judges the tree a commit will record, HEAD's with the staged
   changes. Run it after staging and before each commit, and repair a failing one before the
   commit: it catches a file left unstaged, or a change staged in part, before the commit exists,
   where the gates catch it only before the merge.
-- `klarch check --fix` writes the generated files, such as a register's index, then checks. It
+- `cargo klarch check --fix` writes the generated files, such as a register's index, then checks. It
   refuses while a file it would write differs between the staged tree and the working tree: an
   entry's deletion staged with `git rm`, beside an unstaged or untracked change to the same
-  register, is the common case. Take one of the two repairs it names: `klarch index --staged`
-  then `klarch check --staged`, to commit the staged part, or `klarch index`, to take the
+  register, is the common case. Take one of the two repairs it names: `cargo klarch index --staged`
+  then `cargo klarch check --staged`, to commit the staged part, or `cargo klarch index`, to take the
   working tree whole, staged after it.
-- `klarch commits <range>` judges each commit of a range, its message and its tree: a commit
+- `cargo klarch commits <range>` judges each commit of a range, its message and its tree: a commit
   message is a document, read long after it is written, and every reference in it must resolve,
-  against its own commit's tree or its first parent's. Run `klarch commits <main>..HEAD` after
+  against its own commit's tree or its first parent's. Run `cargo klarch commits <main>..HEAD` after
   each commit, where an amend still repairs a failing message.
 - Never chain a command on a verdict that went through a pipe: in `check | tail && git commit`, a
   shell without `pipefail` takes the exit status of `tail`, so the commit runs whatever the check
@@ -476,7 +476,7 @@ markdown reads as a heading in another shape, as a `---` right under a paragraph
 check. The checker reads Markdown, and in Rust source the comments and every string
 literal that a `let`, a `const` or a `static` does not bind to a name, a function call's argument
 being never bound and a macro's body bound like the rest of the value; it reads each commit's
-message and tree through `klarch commits`. A reference anywhere else is found by grep.
+message and tree through `cargo klarch commits`. A reference anywhere else is found by grep.
 
 **A finding is repaired in a form the checker judges, never by moving the pointer into plain
 text**: the right anchor, `path@elsewhere@<path>` for a path the tree does not hold, such as, in a
@@ -500,7 +500,7 @@ its subject, a commit of another project or a description in words, is outside t
 
 ## Every commit of a branch is judged by the checker at its tip `##branch-commits`
 
-Where the project's gates run `klarch commits` over a branch, as
+Where the project's gates run `cargo klarch commits` over a branch, as
 `skill@knowledge-architect-setup@setup-gates` recommends, that run is the **per-commit gate**: it
 judges every commit of the range, its message and its tree, with the checker the branch's tip
 runs, and a tree that holds no manifest or has a finding under that checker fails it. **A change
@@ -694,7 +694,7 @@ never takes their place.
 Each term below is one this primer uses; where another text holds a term whole, its pointer names
 that text.
 
-- **installed text**: every file `klarch install-agent-skills` writes, which a project never
+- **installed text**: every file `cargo klarch install-agent-skills` writes, which a project never
   edits by hand, per `skill@knowledge-architect-agent-configuration`.
 - **agent-facing text**: every text an agent reads as instructions, the installed text and the
   project's own `CLAUDE.md` files, skills, agents and saved workflows' prompts alike, all held to
@@ -702,7 +702,7 @@ that text.
 - **workflow**: the workflow is the method these texts describe, while a saved workflow is one
   script the harness runs, as `skill@knowledge-architect-project-audit` runs one per audit axis.
 - **kind**: a reference's kind is its first segment, per `primer@checker-model`; an anchor's kind,
-  which `klarch anchors` prints beside it, says what made it an anchor, such as a Component or a
+  which `cargo klarch anchors` prints beside it, says what made it an anchor, such as a Component or a
   location; an issue's kind is its `kind` field, per `skill@knowledge-architect-issue-tracking@issue-entry`.
 - **the owner**: the person whose word closes a fork, and every question `primer@question-authority`
   reserves to the owner, per `skill@knowledge-architect-planning@planning-terms`.

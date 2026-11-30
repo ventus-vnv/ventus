@@ -188,13 +188,13 @@ if (args.from === 'application') {
       ', an entry the application deleted included, marked removed true, with its file and line at ' +
       args.commit + ', and an entry whose only change is the target of a reference left out, its ' +
       'words unchanged; read git diff ' + args.commit + ' ' + args.applied + ' over every ' +
-      'tripwires home whole, the homes the checker command klarch anchors lists. Order them as ' +
+      'tripwires home whole, the homes the checker command cargo klarch anchors lists. Order them as ' +
       'the section take-your-group of the agent definition ' + AUDITOR + ' states, which you read ' +
       'whole, a deleted entry where the listing at ' + args.commit + ' placed it; group them by ' +
       'anchor, each as { ref, file, line, removed }, ref tripwire@<anchor>@<id>;',
     '- write that list, as JSON, to ' + at(dir, 'entries.json') + ', creating the directory;',
-    '- run klarch issues and save its output to ' + at(dir, 'issues.txt') + ', and ' +
-      'klarch tripwires to ' + at(dir, 'tripwires.txt') + '.',
+    '- run cargo klarch issues and save its output to ' + at(dir, 'issues.txt') + ', and ' +
+      'cargo klarch tripwires to ' + at(dir, 'tripwires.txt') + '.',
     'Edit nothing else. Return the anchors as components with their entries, the sample as an ' +
       'empty array, and listed as the count of entries you listed.',
   ]), { schema: ENTRIES, phase: 'preflight', label: 'preflight' })
@@ -290,17 +290,17 @@ if (!args.from) {
     'You set up one pass of the tripwire axis of a project audit. From the project root:',
     '- run git worktree add --detach ' + reading + ' ' + args.commit + ', and work in that worktree ' +
       'for every step below;',
-    '- run the checker command klarch tripwires and save its output to ' +
+    '- run the checker command cargo klarch tripwires and save its output to ' +
       at(preflightDir, 'tripwires.txt') + ', creating the directory;',
     '- list every entry of that output, in its order, which the section take-your-group of the ' +
       'agent definition ' + AUDITOR + ' states, which you read whole in the worktree: one entry per ' +
       'row, the header row excluded, a listing that prints only (no entry) giving none. Group them ' +
       'by anchor, the anchors in the order of their first row. Give each entry as { ref, file, ' +
-      'line }, ref tripwire@<anchor>@<id>, its file and line those klarch show prints;',
+      'line }, ref tripwire@<anchor>@<id>, its file and line those cargo klarch show prints;',
     '- write that list, as JSON, to ' + at(preflightDir, 'entries.json') + ';',
     args.sample ? '' : '- choose the calibration sample: about five entries, from different ' +
       'anchors where there are several, in the same shape;',
-    '- run klarch issues and save its output to ' + at(preflightDir, 'issues.txt') + ';',
+    '- run cargo klarch issues and save its output to ' + at(preflightDir, 'issues.txt') + ';',
     '- save the messages of the commits of the range ' + args.history + ', with git log ' +
       '--format="=== %h %s%n%n%b", to ' + at(preflightDir, 'history.txt') + ';',
     '- save the report file of every earlier pass of this axis, of any audit, found by its path, ' +
@@ -483,7 +483,7 @@ await agent(lines([
     'and every set of entries guarding one head, from the guarding column of the tripwires listing ' +
     at(preflightDir, 'tripwires.txt') + ', whose drafts judge the same premise differently;',
   '2. the stale texts: for each entry a verified finding deletes or rewords, every text that cites ' +
-    'it, from the referenced-at part of the checker command klarch show on it, and whether the ' +
+    'it, from the referenced-at part of the checker command cargo klarch show on it, and whether the ' +
     'edit leaves that text false or dangling; a rejected entry kept on a doubt and naming a deleted ' +
     'entry is named, since the lifecycle judges it again by the recording tests;',
   '3. for each verified or plausible finding, the outcome you propose under the outcome table, ' +

@@ -169,17 +169,17 @@ see anyway, by using the project or by carrying work with its agents, and how.
 
 ## Take your group `##take-your-group`
 
-The entries are ordered as `klarch tripwires` prints them, one row each, its first column
+The entries are ordered as `cargo klarch tripwires` prints them, one row each, its first column
 the anchor whose tripwires home holds the entry, its second the entry's id. An anchor's entries
 are consecutive in that listing.
 
 ## Judge each entry `##judge-each-entry`
 
-- Run `klarch show tripwire@<anchor>@<id>`, and read every entry that the `guarding` column of
-  its row in the `klarch tripwires` listing names,
-  whole, with `klarch show`: a design head with its whole body, since conditions 3 and 4 are
+- Run `cargo klarch show tripwire@<anchor>@<id>`, and read every entry that the `guarding` column of
+  its row in the `cargo klarch tripwires` listing names,
+  whole, with `cargo klarch show`: a design head with its whole body, since conditions 3 and 4 are
   judged against what the head says must not happen and the basis it carries.
-- Run `klarch tripwires --guarding <ref>` for each entry it guards, and read whole every other
+- Run `cargo klarch tripwires --guarding <ref>` for each entry it guards, and read whole every other
   tripwire it lists: an absorption is judged against the premise each watches.
 - Where the tripwire carries a `T<n>` label, cites the owner, or guards a head that cites the owner,
   read the history that recorded the ruling: `git log -G'<id>'` for the commits that touched the
@@ -235,7 +235,7 @@ One file per entry in your scratch directory, named as your brief says, holding:
   that entry's text after the fold; for converted, the check, what it computes, where it runs, and
   whether it is small enough to write in the branch; for fired, the issue's kind and title, or the
   decision reopened, as its response says; for a deletion, the texts that cite the entry, from the
-  `referenced at` part of `klarch show`, and a `rejected` entry among them kept on a doubt;
+  `referenced at` part of `cargo klarch show`, and a `rejected` entry among them kept on a doubt;
 - **the proposed outcome**: where it goes, one of those
   `agent@knowledge-architect-tripwire-auditor@outcome-table` and
   `skill@knowledge-architect-project-audit@tripwire-axis` give, with its reason.

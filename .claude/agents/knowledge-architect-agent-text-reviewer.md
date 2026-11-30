@@ -154,7 +154,7 @@ whose act does not apply it whole.
 
 **An edit that changes what an agent is told to do is a decision.** Before it is written, and before
 the owner rules on a proposed repair, it is read against the record: the goals home; the design
-heads that `klarch show` and a search of the design homes return for the behaviour the edited
+heads that `cargo klarch show` and a search of the design homes return for the behaviour the edited
 text describes; the rejected designs of each Component that owns an edited text; and the
 scoped `CLAUDE.md` files and code comments that `skill@knowledge-architect-decision-recording@reversal-check`
 searches. The check names each head the edit would reverse, each rejected design it brings

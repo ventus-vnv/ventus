@@ -110,8 +110,8 @@ if (!args.from) {
     args.kept ? '- copy the kept list ' + args.kept + ' to kept.md in the directory ' +
       at(args.scratch, '<label>') + ' of each auditor label above, creating it;' : '',
     '- create ' + preflightDir + '; in the worktree ' + reading + ', run the checker command ' +
-      'klarch issues and save its output to ' + at(preflightDir, 'issues.txt') + ', and ' +
-      'klarch tripwires to ' + at(preflightDir, 'tripwires.txt') + ';',
+      'cargo klarch issues and save its output to ' + at(preflightDir, 'issues.txt') + ', and ' +
+      'cargo klarch tripwires to ' + at(preflightDir, 'tripwires.txt') + ';',
     '- save the messages of the commits of the range ' + args.history + ', with git log ' +
       '--format="=== %h %s%n%n%b", to ' + at(preflightDir, 'history.txt') + ';',
     '- save the report file of every earlier pass of this axis, of any audit, found by its path, ' +

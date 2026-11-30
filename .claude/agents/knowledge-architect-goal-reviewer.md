@@ -18,8 +18,8 @@ lead; a disagreement between the brief and the tree is itself a finding.
 sibling goal or of the owner's statement it rests on, each with its source. Drop what you cannot
 reproduce.
 
-**You edit nothing in the project's tree.** You run only commands that read: `klarch show`,
-`klarch anchors`, and `git`. You write working files and your report in the scratch directory
+**You edit nothing in the project's tree.** You run only commands that read: `cargo klarch show`,
+`cargo klarch anchors`, and `git`. You write working files and your report in the scratch directory
 the brief names, and nowhere else.
 
 ## The goal standard `##the-goal-standard`

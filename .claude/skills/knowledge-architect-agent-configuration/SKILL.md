@@ -11,7 +11,7 @@ Its standard for what enters agent-facing text,
 `skill@knowledge-architect-agent-configuration@admission-standard`, also governs the installed text
 wherever a session judges it or proposes a change to it.
 
-Not covered here: **editing the installed files**, every file that `klarch install-agent-skills`
+Not covered here: **editing the installed files**, every file that `cargo klarch install-agent-skills`
 writes. They are never edited by hand (`skill@knowledge-architect-agent-configuration@installed-files-never-edited`). **Where the argument
 for a decision about the configuration lands**: `skill@knowledge-architect-decision-recording`.
 **Setting the configuration up the first time**: `skill@knowledge-architect-setup`.
@@ -151,7 +151,7 @@ whose act does not apply it whole.
 
 **An edit that changes what an agent is told to do is a decision.** Before it is written, and before
 the owner rules on a proposed repair, it is read against the record: the goals home; the design
-heads that `klarch show` and a search of the design homes return for the behaviour the edited
+heads that `cargo klarch show` and a search of the design homes return for the behaviour the edited
 text describes; the rejected designs of each Component that owns an edited text; and the
 scoped `CLAUDE.md` files and code comments that `skill@knowledge-architect-decision-recording@reversal-check`
 searches. The check names each head the edit would reverse, each rejected design it brings
@@ -162,7 +162,7 @@ member its argument does not cover, or earns text at all. One that strains a goa
 owner, under `skill@knowledge-architect-goal-setting`. A rewording that changes no instruction is
 not a decision.
 
-A project's skills and agents are walked by `klarch check`, and a live reference in them must
+A project's skills and agents are walked by `cargo klarch check`, and a live reference in them must
 resolve. Run it after editing one.
 
 ## Where a piece of agent-facing text goes `##where-text-goes`
@@ -272,7 +272,7 @@ contradict it, the installed text is wrong for this project: say so to the owner
 
 ## After an install that changes the installed files `##after-installing`
 
-`klarch install-agent-skills` writes the files the checker ships and removes the ones it no
+`cargo klarch install-agent-skills` writes the files the checker ships and removes the ones it no
 longer ships. When it changes any of them, in the same commit:
 
 - read the new primer's table against the project's rows, per
@@ -280,7 +280,7 @@ longer ships. When it changes any of them, in the same commit:
 - read each project skill and agent against the installed text the install changed, for an
   instruction that now contradicts it;
 - stage the files the install removed, since the check fails on a deletion git still lists;
-- run `klarch check`.
+- run `cargo klarch check`.
 
 ## Reviewing a configuration change `##reviewing-a-change`
 

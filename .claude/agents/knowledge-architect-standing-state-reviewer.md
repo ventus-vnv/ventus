@@ -33,9 +33,9 @@ for the dispatcher to make.
 ## Mechanical `##mechanical-checks`
 
 ```sh
-klarch check
-klarch issues
-klarch tripwires
+cargo klarch check
+cargo klarch issues
+cargo klarch tripwires
 ```
 
 **Run them in a worktree of your own, never in the live tree**, as the dispatcher's brief says, with
@@ -62,7 +62,7 @@ Grepping the one issue directory or tripwires home you happen to think of is not
 ## Re-read every tripwire and every deferred trigger `##reread-standing-entries`
 
 **Every Component carries a tripwires home, `register@*@tripwire`, one file or a directory.** A tripwire guards a recorded decision, and a decision lives in the Component it is
-about, so its tripwire does too. `klarch tripwires` lists every entry the tripwire homes
+about, so its tripwire does too. `cargo klarch tripwires` lists every entry the tripwire homes
 define; that listing is what tells you which exist, rather than a count written anywhere. It lists entries,
 not homes: open every tripwires home as well, since an empty one does not appear in it. The `guarding` column names every reference
 each entry carries to a decision, a goal or a declared register's entry.
@@ -118,7 +118,7 @@ to name the event, or a bound with its basis, as condition 4 of that standard sa
 
 **Read every deferred trigger too.** A `deferred` issue waits for an event, named in its
 `### Trigger` subsection, and a trigger answers the same question as a tripwire's firing clause:
-what will make someone do this. `klarch issues --kind deferred` lists every such entry. Read
+what will make someone do this. `cargo klarch issues --kind deferred` lists every such entry. Read
 the trigger of each against the change, all of them, for the reason given above for tripwires. A
 trigger the change meets is a finding: name the issue and what in the change meets the trigger. By
 `agent@knowledge-architect-standing-state-reviewer@trigger-test-rule`, the occasion a trigger names includes the

@@ -30,8 +30,8 @@ axes are reading. If a check seems to need an edit, say so as a finding rather t
 it. You write working files and your report in the scratch directory the brief names, and nowhere
 else.
 
-**You run only commands that read**: `klarch show`, `klarch issues`, `klarch
-tripwires`, and `git`. You do not run the test suite, a mutation, or `klarch check`.
+**You run only commands that read**: `cargo klarch show`, `cargo klarch issues`, `cargo klarch
+tripwires`, and `git`. You do not run the test suite, a mutation, or `cargo klarch check`.
 
 ## Find the record the document touches `##find-the-record`
 
@@ -46,12 +46,12 @@ it is a directory. For each Component on the list, read whole:
 - its design home, `register@*@design`, every subdocument included where it is a directory;
 - its `register@*@rejected`.
 
-Run `klarch show goal@<id>` on every goal and `klarch show <kind>@<anchor>@<id>` on
+Run `cargo klarch show goal@<id>` on every goal and `cargo klarch show <kind>@<anchor>@<id>` on
 every design entry the document cites, to read the entry and every text that references it.
 
 Then read the verdicts of the record search that grounded the document: the verdict files,
 `verdicts-<subject>.md`, in the directory the brief names, where it names one, each verdict with
-its entry's text; and, at the review before a merge, `klarch show` on each entry a generated
+its entry's text; and, at the review before a merge, `cargo klarch show` on each entry a generated
 line of the commit message gives a verdict other than `constrains` and `unrelated`, a line
 ``- `<reference>`: <verdict>, <action>.``.
 

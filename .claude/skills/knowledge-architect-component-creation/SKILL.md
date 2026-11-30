@@ -131,6 +131,6 @@ Name a Component before its directory is created:
 4. **For a split, move the record that is now the new Component's**: each design head, `rejected`
    entry, issue and tripwire whose subject it holds, the Component that owns each decided by
    `skill@knowledge-architect-decision-recording@owning-component`. A move adds and removes no
-   decision. `klarch check` then reports every reference into a moved entry or file that it
+   decision. `cargo klarch check` then reports every reference into a moved entry or file that it
    reads, since it names the old anchor, and each is re-pointed; a reference in a file the checker
    does not read is found by a search.

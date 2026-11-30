@@ -81,7 +81,7 @@ one spec per slice, by the rule of `skill@knowledge-architect-planning@spec-cont
 `deferred` one if an event gates it (the default kinds; a project that declares its own kinds uses
 the nearest), in the owning anchor's issue register, with its leads in the
 entry. The plan document that schedules it closes that issue in the commit that adds the plan
-document, so the work is listed in one place at a time. `klarch issues --kind todo` lists
+document, so the work is listed in one place at a time. `cargo klarch issues --kind todo` lists
 what is known and undesigned. There is no record of landed work: history lists what landed.
 
 **The roadmap orders known work, and holds nothing else.** docs/roadmap.md at the project's root
@@ -97,7 +97,7 @@ done:
 - the commit that closes an issue with no plan document scheduling it removes its row: the work is
   done.
 
-A row whose entry left without its edit above dangles, and `klarch check` reports it, so the order
+A row whose entry left without its edit above dangles, and `cargo klarch check` reports it, so the order
 cannot go stale unnoticed. An illustration of the shape:
 
 ```markdown
@@ -133,11 +133,11 @@ docs/plans/
 
 - The checker constructs the anchor `plans` at docs/plans/, one anchor per milestone directory and
   one per spec file. A file or a directory directly under docs/plans/ outside this layout is a
-  finding, and so is a directory under milestones/ with no `README.md`. `klarch index` writes
-  every `index.md`, and `klarch check --fix` writes them once the first three phases of the
+  finding, and so is a directory under milestones/ with no `README.md`. `cargo klarch index` writes
+  every `index.md`, and `cargo klarch check --fix` writes them once the first three phases of the
   check find nothing, then runs every check. For a commit of part of the working tree,
-  `klarch index --staged` writes them into git's index from what is staged, and
-  `klarch check --staged` checks what the commit will record.
+  `cargo klarch index --staged` writes them into git's index from what is staged, and
+  `cargo klarch check --staged` checks what the commit will record.
 - The milestone document links each slice's spec as a navigation row, `[<slice title>](<slice>.md)`.
   The checker resolves a relative link only in a `README.md` or an `index.md`.
 - **The plans directory holds plan documents and nothing else**, except its `README.md` files and
@@ -158,7 +158,7 @@ is held to, and the reviews of `skill@knowledge-architect-planning@plan-reviews`
 
 **The sections of a spec of specs/ and of a milestone document are fixed: level-two headings with
 these titles, in this order.** A slice's spec owes the five sections of its entry instead, and
-carries of the sections below only those its slice fills. `klarch check` reports a section a
+carries of the sections below only those its slice fills. `cargo klarch check` reports a section a
 document owes as missing or out of order. A section a document owes and has nothing to hold says
 so in one line rather than being omitted, so a reader can tell an empty section from a missing one.
 
@@ -168,7 +168,7 @@ so in one line rather than being omitted, so a reader can tell an empty section 
 | How the work is done | in a milestone document: a pointer to `skill@knowledge-architect-planning@working-a-slice`, with an instruction to read it whole before each slice, and any addition the milestone's work needs. In a spec: one line naming this skill |
 | Names | every project shorthand the document uses, expanded to the file, function or command it names |
 | What the work is | what exists today at each site the work touches; what is outside the work and why, each exclusion naming the work or the decision that owns it |
-| What is already decided | the recorded decisions the design rests on and does not argue again, as references; and each recorded decision the work reverses or rewrites, with every text that `klarch show` lists as referencing it (a tripwire, an issue, a restatement in a `CLAUDE.md` or a skill, a README, a comment), and the step, slice or harvest that judges or updates each; and each entry the discussion's search gave a verdict other than `unrelated`, with its verdict, its action and its outcome: the answer the discussion gave, that the decided design respects it, or that it stays open |
+| What is already decided | the recorded decisions the design rests on and does not argue again, as references; and each recorded decision the work reverses or rewrites, with every text that `cargo klarch show` lists as referencing it (a tripwire, an issue, a restatement in a `CLAUDE.md` or a skill, a README, a comment), and the step, slice or harvest that judges or updates each; and each entry the discussion's search gave a verdict other than `unrelated`, with its verdict, its action and its outcome: the answer the discussion gave, that the decided design respects it, or that it stays open |
 | Criteria | one item per criterion, ``### <criterion> `##<id>` ``: its kind, its source and its satisfaction |
 | Threads | one item per thread, ``### <resolution> `##<id>` ``: who proposed it and in which round, its final state, the arguments that moved it, the section that carries its shape, the durable home that will harvest it, and the owner's words that closed it, verbatim, with their round, or, for a thread closed `argued`, the argument that closed it |
 | Arguments | one item per argument of the discussion, ``### <argument> `##arg-<n>` ``: its round, who gave it, the threads it bears on, and its key words verbatim |
@@ -236,7 +236,7 @@ sections is an item, and a slug anywhere else in a plan document defines nothing
 
 **A path the plan document's work will create** is cited `planned@<anchor>@<path>`, under the rules of a
 `path` reference: the anchor that will hold it, a trailing `/` for a directory. The form is legal
-in the plans directory only. `klarch check` reports it once the target exists, and the commit
+in the plans directory only. `cargo klarch check` reports it once the target exists, and the commit
 that creates the file converts it to `path@<anchor>@<path>` in the same change.
 
 **Assembly from the transcript.** The plan documents of one discussion record the whole of it:
@@ -282,7 +282,7 @@ failure.** Every other test here serves that one.
   implementing session's to judge.
 
 A slice's entry is five level-two sections, with these titles, in this order, and
-`klarch check` reports one missing or out of order. Fixtures, where it applies, sits between
+`cargo klarch check` reports one missing or out of order. Fixtures, where it applies, sits between
 Claims and Audit subjects, and is not checked:
 
 - **Builds**: what the slice lands, by name.
@@ -669,7 +669,7 @@ document or its sibling specs, they re-point or remove the citation with no
 `question` issue, since the next slice's audit already reads the milestone against what landed.
 
 Any other citation of the leaving document, from an issue, a design head or a `CLAUDE.md`, dangles
-too, and `klarch check` reports it: the deleting commit repairs each, as
+too, and `cargo klarch check` reports it: the deleting commit repairs each, as
 `skill@knowledge-architect-issue-tracking` says of a sentence whose reference dangles, and an issue whose
 subject was the leaving document closes with it.
 

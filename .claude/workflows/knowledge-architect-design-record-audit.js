@@ -175,8 +175,8 @@ if (args.from === 'application') {
       'as { ref, file, line }, a head\'s ref design@<component>@<slug>, a rejected entry\'s ' +
       'rejected@<component>@<slug>;',
     '- write that list, as JSON, to ' + at(dir, 'entries.json') + ', creating the directory;',
-    '- run klarch issues and save its output to ' + at(dir, 'issues.txt') + ', and ' +
-      'klarch tripwires to ' + at(dir, 'tripwires.txt') + '.',
+    '- run cargo klarch issues and save its output to ' + at(dir, 'issues.txt') + ', and ' +
+      'cargo klarch tripwires to ' + at(dir, 'tripwires.txt') + '.',
     'Edit nothing else. Return the Components with their entries, and the sample as an empty array.',
   ]), { schema: ENTRIES, phase: 'preflight', label: 'preflight' })
   if (!pre) throw new Error('preflight returned nothing')
@@ -268,15 +268,15 @@ if (!args.from) {
     '- list the entries of every Component: the Components in the order of the manifest, ' +
       'knowledge-architect.toml, the root Component first, then its components list in order; each ' +
       'Component\'s entries in the order the section take-your-group of the agent definition ' +
-      AUDITOR + ' states, which you read whole in the worktree. Run the checker command klarch ' +
+      AUDITOR + ' states, which you read whole in the worktree. Run the checker command cargo klarch ' +
       'model for the level-three headings that end with a slug, in each Component\'s design home ' +
       'and rejected home. Give each as { ref, file, line }, a head\'s ref ' +
       'design@<component>@<slug>, a rejected entry\'s rejected@<component>@<slug>;',
     '- write that list, as JSON, to ' + at(preflightDir, 'entries.json') + ', creating the directory;',
     args.sample ? '' : '- choose the calibration sample: about five entries, from different ' +
       'Components where there are several, in the same shape;',
-    '- run klarch issues and save its output to ' + at(preflightDir, 'issues.txt') + ', and ' +
-      'klarch tripwires to ' + at(preflightDir, 'tripwires.txt') + ';',
+    '- run cargo klarch issues and save its output to ' + at(preflightDir, 'issues.txt') + ', and ' +
+      'cargo klarch tripwires to ' + at(preflightDir, 'tripwires.txt') + ';',
     '- save the messages of the commits of the range ' + args.history + ', with git log ' +
       '--format="=== %h %s%n%n%b", to ' + at(preflightDir, 'history.txt') + ';',
     '- save the report file of every earlier pass of this axis, of any audit, found by its path, ' +
@@ -477,7 +477,7 @@ await agent(lines([
     'rename whose citing sites another finding edits, and every split, merge or move whose ' +
     'rejected entry or citing head another group drafted;',
   '2. the stale entries: each tripwire and each issue that cites a head some verified finding ' +
-    'edits, read whole with the checker command klarch show, and whether the edit leaves it ' +
+    'edits, read whole with the checker command cargo klarch show, and whether the edit leaves it ' +
     'false;',
   '3. for each verified or plausible finding, the outcome you propose under the outcome table, ' +
     'with its reason, for the session to decide.',

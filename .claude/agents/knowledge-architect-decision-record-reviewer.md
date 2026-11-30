@@ -48,7 +48,7 @@ it is searched on a reversal, and it is never the decision's home.
 every factual sentence about the tree, under the last predicate; on a reversal, what was searched
 for the incumbent; the outcome the record gives each premortem cause the branch judges; and, when the range deletes a plan
 document, that the deleting commit cites it by its kind. None of the checks of
-`klarch check` will help with your task. Do not run it.
+`cargo klarch check` will help with your task. Do not run it.
 
 ## The rules on design heads `##design-head-rules`
 
@@ -187,7 +187,7 @@ A head is written **as if the design had always been so**. Present tense, no dat
 account of the change. If you find yourself writing "we used to…", that sentence belongs in the
 commit, and so does an opening that motivates a decision by describing the state before it.
 
-Never list what cites a head: `klarch show design@<component>@<slug>` computes it.
+Never list what cites a head: `cargo klarch show design@<component>@<slug>` computes it.
 
 A decision that relies on the checker of this workflow states that it relies on the checker
 working as intended. It cannot reference the checker's own decisions: a reference resolves only
@@ -199,7 +199,7 @@ outline reads as decisions under level-two subjects. **Every level-three heading
 is an entry** and carries a slug: one without is a finding, so a heading that is section text sits
 at level two or four. Nowhere else: a slug at another heading level, in a table cell, at the head
 of a plain line, in the middle of a line or in a file that is not the design home defines nothing.
-Outside a fenced block, `klarch check` reports it as a misplaced definition; a reference to it
+Outside a fenced block, `cargo klarch check` reports it as a misplaced definition; a reference to it
 resolves to nothing.
 The slug is an id, unique in the design home.
 
@@ -273,12 +273,12 @@ heads together, with the `rejected` entries they cite and the issues and tripwir
 each of the same Component or declared location, as one cluster that one agent reads whole. A subject
 is split into subjects read apart when:
 
-- `klarch worklist --out <dir>` names its cluster in a notice, as its own entries exceed the
+- `cargo klarch worklist --out <dir>` names its cluster in a notice, as its own entries exceed the
   bound the work leaves of the words one agent is given; or
 - its heads answer questions about parts of the Component that change apart.
 
 A split moves headings and decides nothing, so it is a fix in a commit of its own, as
-`primer@met-outside-the-task` says. To see the notices, run `klarch worklist --out <dir>` with
+`primer@met-outside-the-task` says. To see the notices, run `cargo klarch worklist --out <dir>` with
 `<dir>` a new directory of your scratch space outside the project.
 
 ## The rules on rejected designs, a reversal and the deliberation `##rejected-and-reversal-rules`
@@ -346,7 +346,7 @@ Each entry carries: what the design was, a **validity marker** opening its body,
 It names no winner as such, and its reason may name a head where the reason needs one: **each
 design head whose argument covers the design cites the entry**, inside the sentence where
 its argument meets that design, or in a closing sentence of its body. Writing the entry and its
-citation is one act: `klarch check` reports an entry that no design entry cites.
+citation is one act: `cargo klarch check` reports an entry that no design entry cites.
 
 - `live`: the reason still holds.
 - `void`: the reason no longer holds. **Mark it; never delete it.** The design may still be wrong,
