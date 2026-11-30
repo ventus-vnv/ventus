@@ -1,0 +1,9 @@
+[project]
+name = "ventus"
+checker-version = "0.10.0"
+components = []
+
+[walk]
+skip-dirs = []
+skip-files = []
+exclude = []
