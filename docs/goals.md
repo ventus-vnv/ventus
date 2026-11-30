@@ -11,13 +11,13 @@ judged by a criterion the project declares, such as an error bound. A study's **
 whether its results pass their checks. The **computing resources** of a campaign are the
 cores, memory and other resources it is given to run its tasks, on one host or on several.
 
-## Any project of executable programs whose validation is made of campaigns, studies and tasks can use ventus, which asks of it only what is easy to provide `##reuse-across-projects`
+## Any project whose validation runs executable programs and is made of campaigns, studies and tasks can use ventus, which asks of it only what is easy to provide `##reuse-across-projects`
 
-The project's programs run without a person interacting with them, and produce their outputs as
-they run. A project brings its studies, how to find, prepare and run them, and which results they produce.
-ventus assumes no language, build system, file layout, environment or vocabulary of the project.
-What ventus asks of a project is easy to provide: the project provides it by describing its studies
-or by writing an adaptation, without changing how its programs are written, built or run.
+The project's programs run without a person interacting with them, and produce their outputs by
+running. A project brings its studies, how to find, prepare and run them, and which results they
+produce. ventus assumes no language, build system, file layout, environment or vocabulary of the
+project. What ventus asks of a project is easy to provide: the project provides it by describing its
+studies or by writing an adaptation, without changing how its programs are written, built or run.
 
 ## Anyone can adapt ventus to their project, their computing resources and their results, in any language `##easy-adaptation`
 
@@ -35,8 +35,8 @@ An adaptation needs no change to ventus, and can be written in any programming l
 
 No check is looser than the project declared. A result agrees with its reference only when they are
 identical, unless the project declared a looser comparison for that result. A result missing on
-either side is shown, never passed over: one missing from the campaign fails the verdict, and one
-missing from the reference is shown as new.
+either side is shown, never passed over: one missing from the campaign fails the verdict, unless the
+project declared it optional, and one missing from the reference is shown as new.
 
 ## A verdict says how it was reached `##traceable-verdicts`
 
@@ -48,8 +48,8 @@ which options, named so that the check can be reproduced.
 
 The record of a campaign, its declared results, verdicts, logs and report, stays complete and
 readable when it is moved, copied or archived. Its report opens in a web browser, with no server
-running and without the project's environment. The record holds the logs ventus writes and those
-the project declares. Outputs and logs a project does not declare may stay outside the record.
+running and without the project's environment. The record holds ventus's own logs and those the
+project declares. Outputs and logs a project does not declare may stay outside the record.
 
 ## A long campaign runs to its end without the user's session `##unattended-campaigns`
 
@@ -64,8 +64,8 @@ a queue.
 
 Work interrupted, by a stop, a crash of ventus or a reboot of any host the campaign uses, can be
 resumed, and what had finished before the interruption is kept, not run again. A resume never
-mixes, without saying so, work done on two versions of the project: where the project changed, the
-work it touches runs again, or the resume is refused.
+mixes work done on two versions of the project: where the project changed, the work it touches
+runs again, or the resume is refused.
 
 ## A campaign ends as early as its computing resources allow `##campaign-ends-early`
 
