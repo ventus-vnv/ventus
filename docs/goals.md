@@ -1,3 +1,94 @@
 # Goals
 
-What ventus is for. No entry yet: the goals are stated with the owner.
+What ventus is for. ventus serves projects made of executable programs that take inputs and
+produce outputs: it helps validate those outputs, and keep track of how they change over time.
+
+The goals share these words. A **campaign** is one run of a selection of a project's studies. A
+**study** is a unit of validation work that the project defines, split into **tasks**, pieces of
+work of which some may need others to finish first. A study produces **results**. Each result is
+**checked**: compared with the matching result of a **reference**, such as an earlier campaign, or
+judged by a criterion the project declares, such as an error bound. A study's **verdict** says
+whether its results pass their checks. The **computing resources** of a campaign are the
+cores, memory and other resources it is given to run its tasks, on one host or on several.
+
+## Any project of executable programs whose validation is made of campaigns, studies and tasks can use ventus, which asks of it only what is easy to provide `##reuse-across-projects`
+
+The project's programs run without a person interacting with them, and produce their outputs as
+they run. A project brings its studies, how to find, prepare and run them, and which results they produce.
+ventus assumes no language, build system, file layout, environment or vocabulary of the project.
+What ventus asks of a project is easy to provide: the project provides it by describing its studies
+or by writing an adaptation, without changing how its programs are written, built or run.
+
+## Anyone can adapt ventus to their project, their computing resources and their results, in any language `##easy-adaptation`
+
+Three things are adapted:
+
+- a project: how its studies are found, prepared and run, and what they produce;
+- the computing resources that run the tasks, from one workstation to a cluster with a scheduler
+  of its own;
+- a kind of result: how it is compared with its reference and how it is shown, so that a project
+  can declare kinds of results, comparisons and displays of its own.
+
+An adaptation needs no change to ventus, and can be written in any programming language.
+
+## A verdict is never more lenient than the project declared `##strict-verdicts`
+
+No check is looser than the project declared. A result agrees with its reference only when they are
+identical, unless the project declared a looser comparison for that result. A result missing on
+either side is shown, never passed over: one missing from the campaign fails the verdict, and one
+missing from the reference is shown as new.
+
+## A verdict says how it was reached `##traceable-verdicts`
+
+Every verdict says how each result was checked: what was compared with what, the version of the
+project that produced each side, and the comparison or criterion used, at which version and with
+which options, named so that the check can be reproduced.
+
+## A campaign's record is self-contained and durable `##durable-record`
+
+The record of a campaign, its declared results, verdicts, logs and report, stays complete and
+readable when it is moved, copied or archived. Its report opens in a web browser, with no server
+running and without the project's environment. The record holds the logs ventus writes and those
+the project declares. Outputs and logs a project does not declare may stay outside the record.
+
+## A long campaign runs to its end without the user's session `##unattended-campaigns`
+
+A campaign that takes days runs to its end without the user's session staying open.
+
+## A campaign can be stopped at any time, all of its work stopping with it `##complete-stop`
+
+A stop reaches all of the campaign's work, wherever it runs, whether running or still waiting in
+a queue.
+
+## An interrupted campaign resumes without running again what had finished `##resumable-campaigns`
+
+Work interrupted, by a stop, a crash of ventus or a reboot of any host the campaign uses, can be
+resumed, and what had finished before the interruption is kept, not run again. A resume never
+mixes, without saying so, work done on two versions of the project: where the project changed, the
+work it touches runs again, or the resume is refused.
+
+## A campaign ends as early as its computing resources allow `##campaign-ends-early`
+
+The goal is the order and the placement of the work, not the speed of each step. Placement may be
+left to a scheduler the computing resources come with.
+
+## A user learns early in a campaign how much of it is failing, as far as that does not delay its end `##early-results`
+
+Where bringing results forward would make the campaign end later, the campaign's end comes first.
+
+## Trust in a verdict and a self-contained record come before the time a campaign takes and the order its results come out in `##trust-before-time`
+
+Where ending a campaign earlier, or bringing results out earlier, would make a verdict less
+trustworthy, or a campaign's record less complete or less self-contained, the verdict and the
+record come first, whatever the time saved.
+
+## ventus keeps the history of a project's campaigns `##campaign-history`
+
+Beyond one campaign, ventus keeps the results of the campaigns the people working on a project
+choose to keep, compares any two of them, and shows them the history of each study's results over
+time.
+
+## ventus collects people's approval of results, and keeps it over time `##human-approval`
+
+The people working on a project can approve a study's results, as a whole or one result at a time.
+The approval states of each study are kept and shown over time, apart from the campaigns' records.
