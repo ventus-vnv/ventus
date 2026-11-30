@@ -11,7 +11,7 @@ ventus has no core yet, so no project can use it; the work is a core that knows 
 
 ### What
 
-The goal asks that any project whose validation runs executable programs and is made of campaigns, studies and tasks can use ventus, by describing its studies or writing an adaptation, without changing its programs. No code of ventus exists yet. The earlier tool hard-codes one project in places: its open issue `backend-profiles` lists them. The TrioCFD repository holds the earlier Python tool, vnv-pipeline, under `path@elsewhere@tools/vnv-pipeline/`, and the spec of its split into a standalone project, `path@elsewhere@tools/vnv-pipeline/docs/specs/task-graph-core.md`, on the owner's branch `teo/vnv`; both are source material, not ventus's record.
+The goal asks that any project whose validation runs executable programs and is made of campaigns, studies and tasks can use ventus, by describing its studies or writing an adaptation, without changing its programs. No code of ventus exists yet. The earlier tool hard-codes one project in places: its open issue `backend-profiles` lists them. The earlier tool and its split spec are located in `issue@ventus@vnv-pipeline-inventory`.
 
 ### Why it matters
 

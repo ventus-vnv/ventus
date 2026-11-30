@@ -11,7 +11,7 @@ A stop must reach every task of the campaign, running or queued, wherever it run
 
 ### What
 
-The goal asks that a campaign can be stopped at any time, and that the stop reaches all of its work, running or still waiting in a queue, on every computing resource it uses. The split spec proposes that each adaptation of computing resources returns a durable handle per task (its thread `durable-handles`). The TrioCFD repository holds the earlier Python tool, vnv-pipeline, under `path@elsewhere@tools/vnv-pipeline/`, and the spec of its split into a standalone project, `path@elsewhere@tools/vnv-pipeline/docs/specs/task-graph-core.md`, on the owner's branch `teo/vnv`; both are source material, not ventus's record.
+The goal asks that a campaign can be stopped at any time, and that the stop reaches all of its work, running or still waiting in a queue, on every computing resource it uses. The split spec proposes that each adaptation of computing resources returns a durable handle per task (its thread `durable-handles`). The earlier tool and its split spec are located in `issue@ventus@vnv-pipeline-inventory`.
 
 ### Why it matters
 

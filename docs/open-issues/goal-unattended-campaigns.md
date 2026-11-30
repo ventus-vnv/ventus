@@ -11,7 +11,7 @@ A campaign of days must run to its end after the user logs out.
 
 ### What
 
-The goal asks that a campaign taking days runs to its end without the user's session staying open. The earlier tool detached its runner from the session; nothing of ventus exists yet. The TrioCFD repository holds the earlier Python tool, vnv-pipeline, under `path@elsewhere@tools/vnv-pipeline/`, and the spec of its split into a standalone project, `path@elsewhere@tools/vnv-pipeline/docs/specs/task-graph-core.md`, on the owner's branch `teo/vnv`; both are source material, not ventus's record.
+The goal asks that a campaign taking days runs to its end without the user's session staying open. The earlier tool detached its runner from the session; nothing of ventus exists yet. The earlier tool and its split spec are located in `issue@ventus@vnv-pipeline-inventory`.
 
 ### Why it matters
 

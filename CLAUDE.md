@@ -4,5 +4,5 @@
 
 ## The project's own files in the harness directories `##own-files`
 
-The project's own skills, agents and saved workflows under `.claude/` are named with the prefix
+The project's own skills, agents and saved workflows under `path@ventus@.claude/` are named with the prefix
 `ventus-`.

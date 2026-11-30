@@ -11,7 +11,7 @@ Checks of results are missing: exact comparison by default, looser ones only whe
 
 ### What
 
-The goal asks that no check is looser than declared, that a result missing from the campaign fails its verdict unless declared optional, and that one missing from the reference is shown as new. The owner described a kind of result holding pairs of a criterion and a boolean outcome, which passes when true and is still compared with earlier campaigns, so that a study can show a missing capability until it is fixed. The TrioCFD repository holds the earlier Python tool, vnv-pipeline, under `path@elsewhere@tools/vnv-pipeline/`, and the spec of its split into a standalone project, `path@elsewhere@tools/vnv-pipeline/docs/specs/task-graph-core.md`, on the owner's branch `teo/vnv`; both are source material, not ventus's record.
+The goal asks that no check is looser than declared, that a result missing from the campaign fails its verdict unless declared optional, and that one missing from the reference is shown as new. The owner described a kind of result holding pairs of a criterion and a boolean outcome, which passes when true and is still compared with earlier campaigns, since a study can exist, for instance, to show a missing or failing capability until it is fixed. The earlier tool and its split spec are located in `issue@ventus@vnv-pipeline-inventory`.
 
 ### Why it matters
 

@@ -11,7 +11,7 @@ A user must learn early how much of a campaign is failing, as far as that does n
 
 ### What
 
-The goal asks that a user learns early in a campaign how much of it is failing, the campaign's end coming first where the two compete. Bringing short studies forward is one means; nothing exists yet. The TrioCFD repository holds the earlier Python tool, vnv-pipeline, under `path@elsewhere@tools/vnv-pipeline/`, and the spec of its split into a standalone project, `path@elsewhere@tools/vnv-pipeline/docs/specs/task-graph-core.md`, on the owner's branch `teo/vnv`; both are source material, not ventus's record.
+The goal asks that a user learns early in a campaign how much of it is failing, the campaign's end coming first where the two compete. Bringing short studies forward is one means; nothing exists yet. The earlier tool and its split spec are located in `issue@ventus@vnv-pipeline-inventory`.
 
 ### Why it matters
 

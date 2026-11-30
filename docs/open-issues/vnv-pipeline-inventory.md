@@ -11,9 +11,9 @@ vnv-pipeline's design, binding criteria, open issues and split spec hold decisio
 
 ### What
 
-ventus starts from no code of the earlier Python tool, on the owner's word: its code is not copied. Its record is source material. The TrioCFD repository holds the earlier Python tool, vnv-pipeline, under `path@elsewhere@tools/vnv-pipeline/`, and the spec of its split into a standalone project, `path@elsewhere@tools/vnv-pipeline/docs/specs/task-graph-core.md`, on the owner's branch `teo/vnv`; both are source material, not ventus's record. The parts to sort, each with the destination the knowledge table of `primer@where-knowledge-goes` proposes:
+ventus carries over no code of the earlier Python tool (`design@ventus@no-code-from-vnv-pipeline`); its record is source material. The TrioCFD repository holds the earlier Python tool, vnv-pipeline, under `path@elsewhere@tools/vnv-pipeline/`, and the spec of its split into a standalone project, `path@elsewhere@tools/vnv-pipeline/docs/specs/task-graph-core.md`, on the owner's branch `teo/vnv`; both are source material, not ventus's record. The parts to sort, each with the destination the knowledge table of `primer@where-knowledge-goes` proposes:
 
-- the design document, `path@elsewhere@tools/vnv-pipeline/docs/design.md`, which names 73 distinct slugs of the form `#<slug>` (counted with grep over the whole file), its decisions among them: a design head where ventus keeps the decision and it is built, a rejected design where its argument rejected a rival on evidence, nothing where it is specific to TrioCFD or to the Python implementation;
+- the design document, `path@elsewhere@tools/vnv-pipeline/docs/design.md`, which names 71 distinct slugs of the form `#<slug>`, its decisions among them (counted with `grep -oE` over backticked `#` spans, leaving out two colour codes): a design head where ventus keeps the decision and it is built, a rejected design where its argument rejected a rival on evidence, nothing where it is specific to TrioCFD or to the Python implementation;
 - its binding criteria, section 12: most are now covered by the goals of ventus, or are design;
 - its conditions of use, section 13: a design head of absence each, where ventus keeps the condition;
 - its open issues, `path@elsewhere@tools/vnv-pipeline/open-issues/`: an issue of ventus where the gap survives the rewrite;
@@ -23,7 +23,7 @@ Which decisions still hold for a Rust core with separate adaptations is not esta
 
 ### Why it matters
 
-Decisions of vnv-pipeline that are not carried over are argued again from nothing, or lost; its evidence, such as the measurements behind its scheduling and its liveness checks, cost work to obtain.
+Decisions of vnv-pipeline that are not carried over are argued again from nothing, or lost, with the evidence some of them rest on, such as the check that a detached campaign survives a logout.
 
 ### What would close it
 
