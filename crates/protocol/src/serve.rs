@@ -130,9 +130,8 @@ struct Session {
 
 impl Session {
     /// Judges one line read, its ending included, and returns its answer, or `None` where the line
-    /// gets none. The rows of the first table of the section "Mapping tables" of
-    /// `milestone@plans@backend-protocol` are judged in order, the first that matches applying;
-    /// row 9, the refusal of an option, does not exist in this version of the protocol.
+    /// gets none. The rows of the table of `design@protocol@error-codes` are judged in order, the
+    /// first that matches applying.
     fn answer(&mut self, raw: &[u8], backend: &mut impl Backend) -> Option<Response> {
         let line = strip_ending(raw);
         // Row 1: an empty line is skipped.
@@ -164,7 +163,7 @@ impl Session {
         Some(Response { id, outcome })
     }
 
-    /// Rows 5 to 14: a request with an `id`.
+    /// Rows 5 to 13: a request with an `id`.
     fn dispatch(
         &mut self,
         method: &str,
@@ -185,7 +184,7 @@ impl Session {
             .map_err(HandlerError::into_error)
     }
 
-    /// Rows 7, 8 and 10: the params are decoded before the version is compared.
+    /// Rows 7, 8 and 9: the params are decoded before the version is compared.
     fn initialize(
         &mut self,
         params: Option<Value>,

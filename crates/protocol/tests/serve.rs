@@ -230,7 +230,8 @@ fn version_mismatch_is_refused_with_both_versions() {
     );
 }
 
-// Claim 6: each other row of the table has its answer, in the table's order. One stream per row.
+// Claim 6: each other row of the table of `design@protocol@error-codes` has its answer, in the
+// table's order.
 
 #[test]
 fn row_1_empty_line_gets_no_answer() {
@@ -497,7 +498,7 @@ fn row_7_initialize_whose_params_do_not_decode_is_invalid_params() {
 }
 
 #[test]
-fn row_11_unknown_method_is_method_not_found() {
+fn row_10_unknown_method_is_method_not_found() {
     let input = lines(&[INIT, r#"{"jsonrpc":"2.0","id":"a","method":"nowhere"}"#]);
     assert_eq!(
         answers(&input),
@@ -509,7 +510,7 @@ fn row_11_unknown_method_is_method_not_found() {
 }
 
 #[test]
-fn row_12_params_of_the_wrong_type_are_invalid_params_with_the_handler_string() {
+fn row_11_params_of_the_wrong_type_are_invalid_params_with_the_handler_string() {
     let input = lines(&[
         INIT,
         r#"{"jsonrpc":"2.0","id":1,"method":"typed","params":{"value":"three"}}"#,
@@ -529,7 +530,7 @@ fn row_12_params_of_the_wrong_type_are_invalid_params_with_the_handler_string() 
 }
 
 #[test]
-fn row_13_handler_failure_is_an_internal_error_with_the_handler_string() {
+fn row_12_handler_failure_is_an_internal_error_with_the_handler_string() {
     let input = lines(&[
         INIT,
         r#"{"jsonrpc":"2.0","id":1,"method":"typed","params":{"value":3,"fail":true}}"#,
@@ -549,7 +550,7 @@ fn row_13_handler_failure_is_an_internal_error_with_the_handler_string() {
 }
 
 #[test]
-fn row_14_handler_result_is_answered() {
+fn row_13_handler_result_is_answered() {
     let input = lines(&[
         INIT,
         r#"{"jsonrpc":"2.0","id":1,"method":"typed","params":{"value":3}}"#,
@@ -576,7 +577,7 @@ fn handler_receives_null_when_the_request_has_no_params() {
 }
 
 #[test]
-fn row_14_null_result_is_written_as_result_null() {
+fn row_13_null_result_is_written_as_result_null() {
     let input = lines(&[INIT, r#"{"jsonrpc":"2.0","id":1,"method":"null"}"#]);
     let (output, outcome) = serve_bytes(&input, &mut TestBackend::default());
     outcome.unwrap();
