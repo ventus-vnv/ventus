@@ -95,3 +95,59 @@ of tasks and backends that run as separate processes (`goal@easy-adaptation`: a 
 written in any language, with no change to ventus). The rival, starting from a copy of the earlier
 code, would carry a shape the planned core replaces. The earlier tool stays available in the TrioCFD
 repository. The session proposed this as its default, and the owner approved it.
+
+## Vocabulary
+
+### A program that ventus talks to over its protocol is called a backend `##backend-term`
+
+Every text of ventus, its design homes, its documents, its issue entries and its code, calls a
+program that ventus talks to over its protocol a **backend**. By the role it holds, it is a project
+backend, an executor backend or a comparator backend, and one program may hold several roles.
+"adapt" is used only as a verb, for the act: anyone adapts ventus to a project, to computing
+resources or to a kind of result by describing a project's studies or by writing a backend. The
+goals use the word too, in `goal@reuse-across-projects` and `goal@easy-adaptation`, in its general
+meaning: a program that serves another behind an interface, a meaning that holds without ventus.
+
+It derives from `goal@easy-adaptation`: anyone adapts ventus, so the name of what they write is one
+a developer reads at once. On the owner's argument, "backend" is such a word, and it is the word the
+earlier tool used for the same programs; the nearest rival, "adapter", which the session proposed,
+is no general term for them, on the owner's report of never meeting it in that sense
+(`rejected@ventus@adapter-term`). "adaptation", the session's word while the goals were drafted,
+lost with it (`rejected@ventus@adaptation-term`), and so did "plugin"
+(`rejected@ventus@plugin-term`). The goals keep the word on the owner's ruling that it is a generic
+term, so that it meets the goal standard's rule that a goal names no part whose existence comes from
+a design choice (`skill@knowledge-architect-goal-setting@goal-or-not`). Both premises are the
+owner's: if "backend" turned out not to be read at once, or not to be generic, the term would be
+argued again, in the goals through `skill@knowledge-architect-goal-setting`.
+
+### The backend that adapts kinds of artifacts is called a comparator backend, after the comparators it declares `##comparator-backend-term`
+
+Of the three roles, the one that adapts a kind of artifact, how it is compared and shown, is the
+comparator role, and a backend that holds it is a comparator backend.
+
+The name states what such a backend provides: comparators, each declared under a kind name, a kind
+existing as soon as one comparator names it, so that a kind with no comparator is never declared.
+That shape is the comparator role of `milestone@plans@backend-protocol` (#comparator-role), which the
+owner proposed; if a backend of this role came to provide anything beside comparators, the name
+would be argued again. Among the names the owner offered, the session chose "comparator backend"
+over "artifact backend", which reads as a program that produces artifacts
+(`rejected@ventus@artifact-backend-term`), and over "artifact provider", since in the Language
+Server Protocol a provider is a capability inside one server, and a second word for one concept
+would follow (`rejected@ventus@artifact-provider-term`); no goal ranks the three, and the owner
+approved the choice. "kind backend" reads poorly, on the owner's word
+(`rejected@ventus@kind-backend-term`).
+
+### A result that the project selects for checking is called an artifact in the design, and a checked result in the goals `##artifact-term`
+
+The design homes, the documents, the issue entries and the code of ventus call a checked result an
+**artifact**: an output of a study that its project declares for checking, with its kind and its
+comparator. An output the project does not declare for checking is no artifact. The goals keep the
+general words: a study produces results, its outputs, and the project names which of them are
+checked (`register@goal`, its head).
+
+It derives from `goal@strict-verdicts`, which binds only the checked results: the design names
+those apart from the other outputs a study produces. On the owner's argument, "result" is too wide
+for the design, since a project checks a selected set of its outputs, each of a given kind with a
+given comparator, not every output; and the goals keep a generic word, as the goal standard asks of
+a goal's words. The nearest rival, "result" in the design as in the goals, conflated the two
+(`rejected@ventus@result-term-in-design`).
