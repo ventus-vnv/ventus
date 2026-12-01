@@ -7,6 +7,12 @@
 The project's own skills, agents and saved workflows under `path@ventus@.claude/` are named with the prefix
 `ventus-`.
 
+## The project's rows of the knowledge table `##knowledge-rows`
+
+| the statement is about | home | it leaves when |
+| --- | --- | --- |
+| what another project does on a question ventus faces, as a prior-art survey established it | `path@ventus@docs/grounding/`, one file per project | a later survey of the same project updates that file in place |
+
 ## No compatibility before the first release `##no-compatibility`
 
 While no version of ventus is released, `design@ventus@no-compatibility-before-release` holds. A

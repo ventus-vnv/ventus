@@ -131,8 +131,9 @@ before each slice. Additions this milestone's work needs:
   `path@elsewhere@tools/vnv-pipeline/docs/specs/task-graph-core.md`, on the owner's branch `teo/vnv`
   of the TrioCFD repository.
 - **the survey**: the prior-art survey of `thread@backend-protocol@prior-art-survey`, run by one
-  agent in round 2. Its report was a scratch file, not kept; its findings are the arguments
-  `argument@backend-protocol@arg-33` to `argument@backend-protocol@arg-47`.
+  agent in round 2. Its findings are kept in `path@ventus@docs/grounding/`, one file per project
+  it read, and the arguments `argument@backend-protocol@arg-33` to
+  `argument@backend-protocol@arg-47` relay them, each naming its grounding files.
 - **the record search**: each of the three searches of the whole record the discussion ran against a
   draft of this design, under `skill@knowledge-architect-design@discussion-loop`: the first over the
   threads of rounds 1 to 3, the second over `thread@backend-protocol@project-manifest`, the third
@@ -1049,97 +1050,97 @@ Key words: "**#identity-in-core is not a kind:** it is the check that applies wh
 
 ### MCP stdio already runs JSON-RPC with newline framing `##arg-33`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@transport-framing`.
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@transport-framing`. Grounding: `path@ventus@docs/grounding/mcp.md`, `path@ventus@docs/grounding/json-rpc.md`.
 
 Key words: "**MCP stdio** uses JSON-RPC with newline framing: "Messages are delimited by newlines, and MUST NOT contain embedded newlines."" / "**Confirms** one JSON message per line".
 
 ### Anything printing to stdout corrupts the stream, so no task inherits the executor's stdio `##arg-34`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@transport-framing`.
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@transport-framing`. Grounding: `path@ventus@docs/grounding/mcp.md`, `path@ventus@docs/grounding/go-plugin.md`.
 
 Key words: "A library inside an adaptation that prints to stdout corrupts the stream. So does a task process that inherits the executor adaptation's stdout (inference). The executor adaptation must never let a task inherit its stdin or stdout."
 
 ### MCP removed JSON-RPC batching, so batches are banned `##arg-35`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@transport-framing`.
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@transport-framing`. Grounding: `path@ventus@docs/grounding/mcp.md`, `path@ventus@docs/grounding/json-rpc.md`.
 
 Key words: "MCP 2025-06-18 removed JSON-RPC batching" / "**Adds** a ban on JSON-RPC batches."
 
 ### Exact version refusal with supported and requested; nothing accepted before initialize `##arg-36`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@version-exchange`.
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@version-exchange`. Grounding: `path@ventus@docs/grounding/go-plugin.md`, `path@ventus@docs/grounding/ctest.md`, `path@ventus@docs/grounding/mcp.md`, `path@ventus@docs/grounding/lsp.md`, `path@ventus@docs/grounding/dap.md`.
 
 Key words: "go-plugin and CTest refuse any version they do not know. MCP's error shape (`supported`, `requested`) gives the user both versions" / "Requests sent before `initialize` get -32002." / "DAP and LSP chose flags over versions so that old clients keep working. ventus rejects that goal before its first release."
 
 ### A comparator backend must report its name and version, which the core records with each verdict `##arg-37`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@version-exchange`, `thread@backend-protocol@comparator-role`.
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@version-exchange`, `thread@backend-protocol@comparator-role`. Grounding: `path@ventus@docs/grounding/lsp.md`, `path@ventus@docs/grounding/bsp.md`, `path@ventus@docs/grounding/drmaa2.md`.
 
 Key words: "`goal@traceable-verdicts` requires the comparison to be named "at which version". So a kind adaptation must report its name and version at `initialize`, and the core records them with each verdict (inference)."
 
 ### Stop by closing stdin, then SIGTERM, then SIGKILL; a stateless backend needs no shutdown request `##arg-38`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@backend-lifecycle`.
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@backend-lifecycle`. Grounding: `path@ventus@docs/grounding/mcp.md`, `path@ventus@docs/grounding/go-plugin.md`, `path@ventus@docs/grounding/lsp.md`.
 
 Key words: "MCP's sequence is the simplest that works in any language: close stdin, wait, SIGTERM, wait, SIGKILL." / "That rule also covers the death of the core, which closes the pipe, so no `processId` watch is needed (inference)." / "An LSP-style `shutdown` request helps only if an adaptation has work to finish before it exits. A stateless adaptation has none (inference)."
 
 ### Prior art bounds start time and restarts `##arg-39`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@backend-lifecycle`.
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@backend-lifecycle`. Grounding: `path@ventus@docs/grounding/go-plugin.md`, `path@ventus@docs/grounding/lsp.md`.
 
 Key words: "Start times out after 1 minute by default (`StartTimeout`)." / "VS Code stops after 5 crashes in 180 seconds"
 
 ### The host owning the list of jobs is established practice; persisted sessions are a cost `##arg-40`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@stateless-backends`.
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@stateless-backends`. Grounding: `path@ventus@docs/grounding/snakemake-executor-plugins.md`, `path@ventus@docs/grounding/parsl.md`, `path@ventus@docs/grounding/psij.md`, `path@ventus@docs/grounding/drmaa2.md`.
 
 Key words: "Snakemake and Parsl already work this way: the host owns the list of jobs and passes it in at every status call." / "PSI/J needs an exit-code file to report a result after it reattaches, and DRMAA2 needs a persisted session."
 
 ### Cancellation requires reading stdin during a request, which a single-threaded loop cannot `##arg-41`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@one-request-at-a-time` (minted after this argument).
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@one-request-at-a-time` (minted after this argument). Grounding: `path@ventus@docs/grounding/lsp.md`, `path@ventus@docs/grounding/dap.md`.
 
 Key words: "cancellation and progress require the adaptation to read stdin while it works on a request. A single-threaded adaptation that reads one line, works, then answers cannot see a cancel." / "If it may, cancellation falls back to killing the adaptation process (inference)."
 
 ### Scheduler-facing tools poll and batch their status and cancel calls `##arg-42`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@executor-messages`.
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@executor-messages`. Grounding: `path@ventus@docs/grounding/psij.md`, `path@ventus@docs/grounding/parsl.md`, `path@ventus@docs/grounding/snakemake-executor-plugins.md`, `path@ventus@docs/grounding/nextflow.md`, `path@ventus@docs/grounding/drmaa2.md`.
 
 Key words: "Every scheduler-facing tool read here polls, and DRMAA2 lets notifications drop events. A notification can be at most a hint to poll early." / "PSI/J, Parsl, Snakemake and Nextflow all batch their status and cancel calls, to spare the scheduler."
 
 ### A handle that keeps only a PID loses the exit code after a reattach `##arg-43`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@executor-messages`.
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@executor-messages`. Grounding: `path@ventus@docs/grounding/psij.md`, `path@ventus@docs/grounding/nextflow.md`.
 
 Key words: "A local executor that keeps only a PID reproduces PSI/J's known defect, and that breaks `goal@resumable-campaigns`: a task must not be taken as passed when its exit code is lost."
 
 ### A kill is a request; a task may start twice; timed out is apart from failed `##arg-44`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@executor-messages`.
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@executor-messages`. Grounding: `path@ventus@docs/grounding/psij.md`, `path@ventus@docs/grounding/drmaa2.md`, `path@ventus@docs/grounding/parsl.md`.
 
 Key words: "a kill is a request, not a result (PSI/J)" / "DRMAA2 has REQUEUED, so a scheduler may start a task twice." / "timed out, kept apart from failed (Parsl)"
 
 ### The task description needs stdout and stderr files, a walltime, a filesystem rule and room for new fields `##arg-45`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@task-description`.
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@task-description`. Grounding: `path@ventus@docs/grounding/psij.md`, `path@ventus@docs/grounding/drmaa2.md`, `path@ventus@docs/grounding/flux-jobspec.md`, `path@ventus@docs/grounding/snakemake-executor-plugins.md`, `path@ventus@docs/grounding/nextflow.md`.
 
 Key words: stdout/stderr: "ventus needs them in the record (`goal@durable-record`)"; walltime: ""specifying a walltime is often necessary to prevent LRMs from prematurely terminating a job""; shared filesystem: "ventus must decide whether the run directory is visible from every host."; free keys: "PSI/J needed a new field later (`memory`, added in 2025)."
 
 ### A core count alone does not say threads or MPI ranks `##arg-46`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@parallel-launch` (minted after this argument).
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@parallel-launch` (minted after this argument). Grounding: `path@ventus@docs/grounding/psij.md`, `path@ventus@docs/grounding/flux-jobspec.md`.
 
 Key words: "A `cores` count alone does not say whether a task is one process with 8 threads or 8 MPI ranks, and a Slurm executor needs to know (inference)."
 
 ### What came late to other protocols changed interfaces others consume `##arg-47`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: all protocol threads.
+Round 2, the prior-art survey agent, relayed by the session. Threads: all protocol threads. Grounding: `path@ventus@docs/grounding/lsp.md`, `path@ventus@docs/grounding/jupyter-messaging.md`, `path@ventus@docs/grounding/mcp.md`, `path@ventus@docs/grounding/go-plugin.md`, `path@ventus@docs/grounding/psij.md`, `path@ventus@docs/grounding/snakemake-executor-plugins.md`.
 
 Key words: "The first version should carry items 1, 3, 5 and 6, at least as stated rules. Each changed an interface others consume when it came late."
 
 ### Measured: PSI/J reports exit code 0 after reattach; go-plugin refuses inexact versions `##arg-48`
 
-Round 2, the session, a measurement on the sources the survey downloaded. Threads: `thread@backend-protocol@executor-messages`, `thread@backend-protocol@version-exchange`.
+Round 2, the session, a measurement on the sources the survey downloaded. Threads: `thread@backend-protocol@executor-messages`, `thread@backend-protocol@version-exchange`. Grounding: `path@ventus@docs/grounding/psij.md`, `path@ventus@docs/grounding/go-plugin.md`.
 
 Key words: "**PSI/J:** after a reattach, its local executor reports exit code 0 for every job (`psij-local.py:212` and `:380`)." / "**go-plugin:** it refuses any plugin whose version is not an exact match (`goplugin-client.go:1051`)."
 
@@ -1176,7 +1177,7 @@ Key words: "The project's command launches its own ranks, as TrioCFD's `trust` l
 
 ### LSP framing has no advantage left once MCP confirms line framing `##arg-53`
 
-Round 2, the session. Threads: `thread@backend-protocol@transport-framing`.
+Round 2, the session. Threads: `thread@backend-protocol@transport-framing`. Grounding: `path@ventus@docs/grounding/mcp.md`, `path@ventus@docs/grounding/lsp.md`.
 
 Key words: delta note: "confirmed by MCP; LSP framing has no advantage left"
 
@@ -1716,7 +1717,8 @@ used. An executor backend never lets a task inherit its stdin or its stdout.
 - Argument: compact JSON holds no raw newline, since RFC 8259 section 7 requires control characters
   in strings to be escaped, so a line is a message. Python, Rust and C++ read a line with their
   standard library (`sys.stdin`, `BufRead::lines`, `std::getline`), which serves
-  `criterion@backend-protocol@no-sdk-needed`. MCP's stdio transport already uses this framing.
+  `criterion@backend-protocol@no-sdk-needed`. MCP's stdio transport already uses this framing
+  (`path@ventus@docs/grounding/mcp.md`).
   A library or a task printing to stdout would corrupt the stream, hence the stdio rules.
 - Nearest rival: LSP's `Content-Length` header framing. Defeated: every author writes a header
   parser, and the one advantage left, existing LSP libraries, brings LSP's own types, so all ventus
@@ -1743,7 +1745,8 @@ Until then, slices 1 and 2, which generate no schema, apply the rule by hand.
 - Argument: `instructions@no-compatibility` refuses a mismatch and forbids negotiation kept for an
   earlier shape; the refusal carrying both versions tells the user what to fix; the name and version
   of a comparator backend are the version of the comparison that `goal@traceable-verdicts` requires.
-- Nearest rival: flags over versions, as DAP and LSP chose so that old clients keep working.
+- Nearest rival: flags over versions, as DAP and LSP chose so that old clients keep working
+  (`path@ventus@docs/grounding/dap.md`, `path@ventus@docs/grounding/lsp.md`).
   Defeated: that goal is the one `design@ventus@no-compatibility-before-release` rejects before the
   first release.
 
@@ -1767,8 +1770,9 @@ it to terminate, wait, end it forcibly. A backend has one rule: it exits when it
 end of file, which also covers a ventus that dies. A crashed backend is restarted, up to a bound;
 its request in flight fails. The death of an executor backend leaves its tasks running.
 
-- Argument: the sequence is MCP's, the simplest that works in any language; closing stdin works the
-  same on Unix and on Windows, which is in scope (`issue@ventus@goal-reuse-across-projects`). The
+- Argument: the sequence is MCP's (`path@ventus@docs/grounding/mcp.md`), the simplest that works
+  in any language; closing stdin works the same on Unix and on Windows, which is in scope
+  (`issue@ventus@goal-reuse-across-projects`). The
   start timeout and the restart bound have prior art: a start timeout of 1 minute by default, and a
   stop after 5 crashes in 180 seconds (`argument@backend-protocol@arg-39`).
 - Nearest rival: an LSP-style `shutdown` request. Defeated: it helps only a backend with work to
@@ -1784,7 +1788,8 @@ at each call.
 
 - Argument: restart after a death, reattach of a restarted ventus, resume, cancellation by a kill and
   parallel instances all work with no new message. Snakemake and Parsl already pass the job list at
-  each status call.
+  each status call (`path@ventus@docs/grounding/snakemake-executor-plugins.md`,
+  `path@ventus@docs/grounding/parsl.md`).
 - Nearest rival: sessions with state, as LSP has with its open documents. Defeated: every restart of
   ventus or of a backend becomes a protocol problem.
 
@@ -1858,7 +1863,10 @@ Thread `thread@backend-protocol@executor-messages`.
   handle names, for example. What a handle holds stays with `durable-handles`.
 - An executor that is itself a scheduler accepts tasks beyond its capacity and reports them
   `queued`; whether ventus then holds tasks back is the cluster item's decision.
-- Argument: every scheduler-facing tool the survey read polls and batches its calls; PSI/J's local
+- Argument: every scheduler-facing tool the survey read polls and batches its calls
+  (`path@ventus@docs/grounding/psij.md`, `path@ventus@docs/grounding/parsl.md`,
+  `path@ventus@docs/grounding/snakemake-executor-plugins.md`,
+  `path@ventus@docs/grounding/nextflow.md`); PSI/J's local
   executor reports exit code 0 for every reattached job (`argument@backend-protocol@arg-48`),
   and ventus must not count a task as passed when its exit code is lost. `executor/wait` makes the
   delay each executor's own: ventus sends `start` and `kill` to another instance while one waits.
@@ -2115,8 +2123,9 @@ kind of result (`goal@easy-adaptation`) by writing a backend.
 
 Thread `thread@backend-protocol@prior-art-survey`. The survey read LSP, DAP, BSP, go-plugin,
 PSI/J, DRMAA2, the executor interfaces of Snakemake, Nextflow and Parsl, CTest's resource
-specification, and MCP, which it added as the closest prior art to the framing. Its findings are the
-arguments `argument@backend-protocol@arg-33` to `argument@backend-protocol@arg-47`. Its notes
+specification, and MCP, which it added as the closest prior art to the framing. Its findings are
+in `path@ventus@docs/grounding/`, one file per project, and the arguments
+`argument@backend-protocol@arg-33` to `argument@backend-protocol@arg-47` relay them. Its notes
 for later items: CTest fixtures as prior art for setup and cleanup tasks, for the graph-engine item;
 passing a task the ids of the instances it was given, such as GPUs, for the scheduling item;
 progress tied to the request that caused it, a capability for later, for the graph-engine item.
