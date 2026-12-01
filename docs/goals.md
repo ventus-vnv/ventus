@@ -6,19 +6,22 @@ time.
 
 The goals share these words. A **campaign** is one run of a selection of a project's studies. A
 **study** is a unit of validation work that the project defines, split into **tasks**, pieces of
-work of which some may need others to finish first. A study produces **results**. Each result is
-**checked**: compared with the matching result of a **reference**, such as an earlier campaign, or
-judged by a criterion the project declares, such as an error bound. A study's **verdict** says
-whether its results pass their checks. The **computing resources** of a campaign are the
-cores, memory and other resources it is given to run its tasks, on one host or on several.
+work of which some may need others to finish first. A study produces **results**, its outputs. The
+project names, for each study, the results it expects and which of them are **checked**: each
+checked result is compared with the matching result of a **reference**, such as an earlier
+campaign, or judged by a criterion the project declares, such as an error bound. A study's
+**verdict** says whether its checked results pass their checks. The **computing resources** of a
+campaign are the cores, memory and other resources it is given to run its tasks, on one host or on
+several.
 
 ## Any project whose validation runs executable programs and is made of campaigns, studies and tasks can use ventus, which asks of it only what is easy to provide `##reuse-across-projects`
 
 The project's programs run without a person interacting with them, and produce their outputs by
 running. A project brings its studies, how to find, prepare and run them, and which results they
-produce. ventus assumes no language, build system, file layout, environment or vocabulary of the
-project. What ventus asks of a project is easy to provide: the project provides it by describing its
-studies or by writing a backend, without changing how its programs are written, built or run.
+produce and which of them are checked. ventus assumes no language, build system, file layout,
+environment or vocabulary of the project. What ventus asks of a project is easy to provide: the
+project provides it by describing its studies or by writing a backend, without changing how its
+programs are written, built or run.
 
 ## Anyone can adapt ventus to their project, their computing resources and their results, in any language `##easy-adaptation`
 
@@ -34,16 +37,17 @@ A backend needs no change to ventus, and can be written in any programming langu
 
 ## A verdict is never more lenient than the project declared `##strict-verdicts`
 
-No check is looser than the project declared. A result agrees with its reference only when they are
-identical, unless the project declared a looser comparison for that result. A result missing on
-either side is shown, never passed over: one missing from the campaign fails the verdict, unless the
-project declared it optional, and one missing from the reference is shown as new.
+No check is looser than the project declared. A checked result agrees with its reference only when
+they are identical, unless the project declared a looser comparison for that result. A checked
+result missing on either side is shown, never passed over: one missing from the campaign fails the
+verdict, unless the project declared it optional, and one missing from the reference is shown as
+new.
 
 ## A verdict says how it was reached `##traceable-verdicts`
 
-Every verdict says how each result was checked: what was compared with what, the version of the
-project that produced each side, and the comparison or criterion used, at which version and with
-which options, named so that the check can be reproduced.
+Every verdict says how each checked result was judged: what was compared with what, the version of
+the project that produced each side, and the comparison or criterion used, at which version and
+with which options, named so that the check can be reproduced.
 
 ## A campaign's record is self-contained and durable `##durable-record`
 
@@ -85,13 +89,13 @@ record come first, whatever the time saved.
 
 ## ventus keeps the history of a project's campaigns `##campaign-history`
 
-Beyond one campaign, ventus keeps the results of the campaigns the people working on a project
+Beyond one campaign, ventus keeps the records of the campaigns the people working on a project
 choose to keep, compares any two of them, and shows them the history of each study's results over
 time.
 
 ## ventus collects people's approval of results, and keeps it over time `##human-approval`
 
-The people working on a project can approve a study's results, as a whole or one result at a time.
-The approval states of each study are kept and shown over time in the history, whose state is the
-one that holds; a campaign's record may carry a copy of them. An approval of a campaign's results is
-kept as long as that campaign is.
+The people working on a project can approve a study's results, as a whole or one checked result at
+a time. The approval states of each study are kept and shown over time in the history, whose state
+is the one that holds; a campaign's record may carry a copy of them. An approval of a campaign's
+results is kept as long as that campaign is.

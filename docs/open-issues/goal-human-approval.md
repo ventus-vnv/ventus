@@ -5,13 +5,13 @@ kind: todo
 
 ## Summary
 
-People must be able to approve a study's results, as a whole or one result at a time, and see approval states over time.
+People must be able to approve a study's results, as a whole or one checked result at a time, and see approval states over time.
 
 ## Details
 
 ### What
 
-The goal `goal@human-approval` states that the people working on a project can approve a study's results, as a whole or one result at a time, and the approval states are kept and shown over time in the history.
+The goal `goal@human-approval` states that the people working on a project can approve a study's results, as a whole or one checked result at a time, and the approval states are kept and shown over time in the history.
 
 The work that serves it:
 

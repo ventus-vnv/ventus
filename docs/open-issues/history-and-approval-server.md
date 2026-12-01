@@ -11,7 +11,7 @@ Design how a project keeps the campaigns it chooses, compares any two, shows eac
 
 ### What
 
-Beyond one campaign, the people of a project keep some campaigns, compare two of them, follow each study's results over time, and approve results, a study as a whole or one result at a time. This item designs and builds that. The owner sketched an architecture for it, a permanent server that campaigns report to, with prior art the owner named; the sketch and its hedges are in `issue@ventus@goal-campaign-history`, and are not decided design.
+Beyond one campaign, the people of a project keep some campaigns, compare two of them, follow each study's results over time, and approve results, a study as a whole or one checked result at a time. This item designs and builds that. The owner sketched an architecture for it, a permanent server that campaigns report to, with prior art the owner named; the sketch and its hedges are in `issue@ventus@goal-campaign-history`, and are not decided design.
 
 The main open questions are the ones the sketch leaves: whether a server is the shape, and which existing system it reuses; identity management; how a campaign reports to it while keeping its full record locally; where approval states live and how a campaign's record may carry a copy of them; how a campaign joins the timeline of a project's history or stays a side campaign; and the prior art that a survey of this project would read.
 

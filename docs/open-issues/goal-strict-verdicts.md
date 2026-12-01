@@ -5,13 +5,13 @@ kind: todo
 
 ## Summary
 
-Checks of results are missing: exact comparison by default, looser ones only when declared, missing results shown, optional ones declared.
+Checks of the checked results are missing: exact comparison by default, looser ones only when declared, missing checked results shown, optional ones declared.
 
 ## Details
 
 ### What
 
-The goal `goal@strict-verdicts` states that no check is looser than the project declared, that a result agrees with its reference only when identical unless a looser comparison is declared, and that a result missing on either side is shown, failing the verdict when it is missing from the campaign and not declared optional.
+The goal `goal@strict-verdicts` states that no check is looser than the project declared, that a checked result agrees with its reference only when identical unless a looser comparison is declared, and that a checked result missing on either side is shown, failing the verdict when it is missing from the campaign and not declared optional.
 
 The work that serves it:
 
@@ -24,7 +24,7 @@ The work that serves it:
 
 ### What would close it
 
-The goal is met once the work listed above has landed and this test holds: ventus checks results with comparisons that are exact unless the project declared otherwise, and a test shows each case the goal names: a declared tolerance, a missing result on each side, an optional result.
+The goal is met once the work listed above has landed and this test holds: ventus checks the checked results with comparisons that are exact unless the project declared otherwise, and a test shows each case the goal names: a declared tolerance, a missing checked result on each side, an optional result.
 
 ### The owner's kind of result with criteria
 

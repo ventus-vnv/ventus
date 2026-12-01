@@ -11,7 +11,7 @@ ventus must keep the campaigns a project chooses to keep, compare any two, and s
 
 ### What
 
-The goal `goal@campaign-history` states that ventus keeps the results of the campaigns the people working on a project choose to keep, compares any two of them, and shows them the history of each study's results over time.
+The goal `goal@campaign-history` states that ventus keeps the records of the campaigns the people working on a project choose to keep, compares any two of them, and shows them the history of each study's results over time.
 
 The work that serves it:
 
