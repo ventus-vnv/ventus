@@ -2965,6 +2965,10 @@ last landing, in the commit that deletes this document or before it:
     no default comparator is slice 3's harvest, since the declaration types carry none;
   - #artifacts-after-failure: ventus asks `project/artifacts` also after a study's task failed; the
     graph-engine item. The field "not produced" is slice 3's harvest;
+  - #version-exchange: a capability a campaign needs and a backend lacks is refused when the
+    campaign is created (`argument@backend-protocol@arg-7`); the graph-engine item, which creates
+    the first campaign. The capabilities' place in the reply is slice 1's harvest,
+    `design@protocol@version-exchange`;
   - the resume rules: a resume uses the recorded manifest, the recorded options and the recorded
     resolved list of studies, without resolving the selection again, and compares the provenance and
     the backends' names and versions that the backends report with the recorded ones

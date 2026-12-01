@@ -143,7 +143,8 @@ At this slice's landing, under `skill@knowledge-architect-decision-recording`:
 - **The design home of the Component `protocol`**: a head for
   `thread@backend-protocol@backend-lifecycle`, with the stop sequence per platform, the start
   timeout and the bounded restart; `thread@backend-protocol@stateless-backends`, as far as
-  the restart relies on it; and the part of `thread@backend-protocol@backend-environment` this
+  the restart relies on it, the head that `design@protocol@one-request-at-a-time` then cites for
+  the premise it states in words, that a kill loses only the request in flight; and the part of `thread@backend-protocol@backend-environment` this
   slice builds: the supervision spawns a backend with ventus's environment.
 - **The losing alternatives of these threads**, from the milestone document's "Losing
   alternatives", judged under `skill@knowledge-architect-decision-recording@losing-alternatives`
