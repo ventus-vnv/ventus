@@ -171,7 +171,7 @@ before each slice. Additions this milestone's work needs:
   slice 1 creates. **The Component `protocol`** is the Component of the same directory.
 - **the serving loop**: the function `serve` of the protocol crate's public API that a backend
   written in Rust calls to serve the protocol: it reads one request, answers it, then reads the next.
-  Its shape is in slice 1's spec, and its names under "New names, in one place".
+  Its shape is in `path@protocol@src/serve.rs`, and its names under "New names, in one place".
 - **the supervision**: the part of the protocol crate that the core uses to start a backend,
   exchange messages with it and stop it, built by slice 2.
 - **the schema** and **the reference document**: the JSON Schema and the document describing every
@@ -1980,7 +1980,7 @@ the Component and its crate
   test-backend                binary target of the package, slice 2's fixture,
                               `planned@protocol@src/bin/test-backend.rs`
 
-the public API of slice 1, an illustration of shape its audit may adjust (slice 1's spec)
+the public API of slice 1, as built in `path@ventus@crates/protocol/`
   PROTOCOL_VERSION            the protocol version, a string constant, "0.1" at slice 1,
                               `path@protocol@src/lib.rs`
   serve                       the serving loop: serve(reader, writer, backend),
@@ -2582,7 +2582,7 @@ where present, a string, a number or null; a value that misses any of these is n
 notification a Request object with no `id` member. Members beyond these are not judged, the
 session's choice, and neither are members of the params of `initialize` beyond those its type
 declares. The data of rows 12 and 13 is a string saying why, the text of the handler's
-`HandlerError` (slice 1's spec), so that ventus records why a backend refused or failed.
+`HandlerError` (`path@protocol@src/serve.rs`), so that ventus records why a backend refused or failed.
 
 Points the table decides beyond its rows, set at slice 1's design audit and its review. Two follow
 from the specification's words; the others are points the specifications leave open, each the
@@ -2869,12 +2869,13 @@ messages of the commits that land it.
 Four slices, each one branch and one merge, in this order. Each slice's spec holds its steps, its
 claims and its harvest row.
 
-1. [Framing and handshake](framing-and-handshake.md), `spec@backend-protocol@framing-and-handshake`:
-   the Component `protocol` and its crate; the line framing; the JSON-RPC envelope and the error
-   codes of the first mapping table; the types of the `initialize` exchange and the refusal of a
-   version; nothing accepted before `initialize`; the serving loop. No role message: the mechanism
-   lands empty, tested in-process over byte streams. Fails alone on: a message that does not survive
-   a write and a read as one line, or an error code other than the table's.
+1. Framing and handshake, landed: its design is in `register@protocol@design` and in the root's
+   design home, and its code in `path@ventus@crates/protocol/`. It built the Component `protocol`
+   and its crate; the line framing; the JSON-RPC envelope and the error codes of the first mapping
+   table; the types of the `initialize` exchange and the refusal of a version; nothing accepted
+   before `initialize`; the serving loop. No role message: the mechanism lands empty, tested
+   in-process over byte streams. Fails alone on: a message that does not survive a write and a read
+   as one line, or an error code other than the table's.
 2. [Supervision of a backend](backend-supervision.md),
    `spec@backend-protocol@backend-supervision`: the core's side: spawning from an argv in a
    working directory, the handshake under a start timeout, one request in flight, stderr into a log
