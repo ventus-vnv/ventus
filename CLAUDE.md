@@ -30,3 +30,18 @@ the work of ventus never includes writing or migrating one, and no issue or plan
 plans it. This is the owner's ruling on the scope of ventus's work. A project holding outputs of
 vnv-pipeline, the tool ventus comes from, brings them through its own backend: nothing ventus
 ships reads them (`design@ventus@no-reader-for-earlier-tool-records`).
+
+## The earlier tool, read before design work `##earlier-tool`
+
+Before any design work in ventus (a design discussion, the design audit of a slice or of a spec, a
+plan document), read what vnv-pipeline, the tool ventus comes from, does on the subject: its design
+document, its specs under `path@elsewhere@tools/vnv-pipeline/docs/specs/`, its open issues and its
+code on that subject. It lives in TrioCFD's repository
+(`git@gitlab.com:cea-trust-platform/triocfd/triocfd-code.git`), under
+`path@elsewhere@tools/vnv-pipeline/`, on the branch `next`, which always holds its current state.
+Read it from a fresh fetch of `next`, with `git show origin/next:<path>` or a worktree in your
+scratch directory, never by switching a checkout of TrioCFD. The leads that issue entries of ventus
+already record from it are a starting point, not a substitute. On the owner's report, a design that
+skipped this lost the earlier tool's settled vocabulary and concepts. This holds until TrioCFD drops
+vnv-pipeline and uses ventus: when `next` no longer holds that directory, tell the owner, who
+removes this section.
