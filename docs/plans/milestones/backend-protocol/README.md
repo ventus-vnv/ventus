@@ -6,12 +6,14 @@ This milestone document plans the first work on the protocol between ventus and 
 run in a process of its own, that adapt it: a project, the computing resources that run its tasks,
 and a kind of artifact. It also records the whole design of that protocol as the design discussion
 decided it, including the parts whose behaviour later items build. It is written for a session that
-did not witness that discussion.
+did not witness that discussion. Its Threads and its Arguments are in
+[deliberation](deliberation.md), beside it.
 
 - It leaves the repository, its directory whole, in a commit of its own, once its last slice has
   landed and its own harvest row is carried out, per
-  `skill@knowledge-architect-planning@plan-document-leaves`. The spec of each slice leaves when its
-  slice lands.
+  `skill@knowledge-architect-planning@plan-document-leaves`. The spec of each slice is harvested
+  when its slice lands: its directory moves under this milestone's harvested/ directory, frozen
+  there, and leaves with this document.
 - Where this document, or the spec of one of its slices, and a design home disagree on a point that
   "What is already decided" does not list as reversed or rewritten, the design home wins, and the
   disagreement is a defect of this document.
@@ -147,8 +149,8 @@ before each slice. Additions this milestone's work needs:
   loaded whole at the slice's start.
 - Every test this milestone adds runs in the gate `test` of `cargo x gates`, which runs
   `cargo test --workspace` (the function `rust_project` of the source file gates.rs of the package
-  `knowledge-architect-gates` 0.10.0, which `path@xtask@Cargo.toml` pins: the function at line 98,
-  the gate `test` at lines 173 to 179). The milestone adds no gate, per `design@xtask@one-gates-verdict`.
+  `knowledge-architect-gates` 0.11.0, which `path@xtask@Cargo.toml` pins: the function at line 111,
+  the gate `test` at lines 207 to 213). The milestone adds no gate, per `design@xtask@one-gates-verdict`.
 - The behaviour of most messages this design specifies is built by later items, not by this
   milestone (section "Mapping tables", the third table). A slice that finds it needs one of those
   behaviours to test its own claims raises it at its design audit as a change to the slices.
@@ -257,7 +259,7 @@ What exists today at each site the work touches:
   how a kind of artifact is adapted, and whether a project backend supplies a reference. It recorded
   that the owner expects a project's own kinds of artifacts and comparisons not to be very hard to
   support if they are planned for early on. The commit that adds this document closes it; the
-  designs it asked for are the threads below.
+  designs it asked for are the threads of [deliberation](deliberation.md).
 - **The earlier tool**, source material and never copied (`design@ventus@no-code-from-vnv-pipeline`):
   the method list of its `Backend` protocol in
   `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/base.py`, as the inventory of what a
@@ -427,10 +429,6 @@ A1", that is `acceptance@backend-protocol@a1-standard-library-only`.
 
 In round 6 the session stated, of every criterion: "The criteria of round 5 stand, all met, with no
 binding criterion unmet."
-
-## Deliberation
-
-The Threads and the Arguments of the discussion are in [deliberation](deliberation.md).
 
 ## New names, in one place
 

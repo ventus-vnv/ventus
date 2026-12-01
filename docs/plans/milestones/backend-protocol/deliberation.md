@@ -1,6 +1,7 @@
 # The deliberation of the backend protocol
 
-This file holds the Threads and the Arguments of the design discussion of the backend protocol, `milestone@plans@backend-protocol`, whose `README.md` holds every other section.
+This file holds the Threads and the Arguments of the design discussion of the backend protocol,
+`milestone@plans@backend-protocol`, whose `README.md` holds every other section.
 
 ## Threads
 

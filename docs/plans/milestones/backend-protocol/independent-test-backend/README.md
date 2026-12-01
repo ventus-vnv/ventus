@@ -3,7 +3,8 @@
 The spec of slice 4 of `milestone@plans@backend-protocol`. Read the milestone document whole
 before this spec, as `skill@knowledge-architect-planning@working-a-slice` says. The threads,
 arguments, decided design and acceptance criteria it cites are items and sections of the milestone
-document. This spec leaves when its slice lands.
+document. This spec is harvested when its slice lands: its directory moves under the
+milestone's harvested/ directory, frozen there, and leaves with the milestone.
 
 ## Builds
 
