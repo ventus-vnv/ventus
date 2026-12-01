@@ -5,7 +5,7 @@ use std::io::{self, Write};
 
 use serde::ser::SerializeMap;
 use serde::{Deserialize, Serialize, Serializer};
-use serde_json::{Map, Value};
+use serde_json::Value;
 
 /// The value of the member `jsonrpc` of every message.
 pub const JSONRPC_VERSION: &str = "2.0";
@@ -105,7 +105,7 @@ pub enum ErrorCode {
     InvalidParams,
     /// -32603: the backend failed while answering.
     InternalError,
-    /// -32002: a request other than `initialize` before a successful `initialize`.
+    /// -32002: a request with an `id`, other than `initialize`, before a successful `initialize`.
     NotInitialized,
     /// -32001: `initialize` with a protocol version other than the crate's.
     ProtocolVersionRefused,
@@ -153,16 +153,6 @@ impl ErrorCode {
             data,
         }
     }
-}
-
-/// The data of the refusal of a version, -32001: the version the backend supports and the one
-/// requested.
-#[must_use]
-pub fn version_refusal_data(supported: &str, requested: &str) -> Value {
-    let mut data = Map::new();
-    data.insert("supported".to_owned(), Value::String(supported.to_owned()));
-    data.insert("requested".to_owned(), Value::String(requested.to_owned()));
-    Value::Object(data)
 }
 
 /// Writes one message as one line of compact JSON ended by a newline, then flushes the writer.

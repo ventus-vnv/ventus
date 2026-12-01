@@ -28,7 +28,7 @@ impl Backend for TestBackend {
         InitializeResult {
             name: "test-backend".to_owned(),
             version: "1.2.3".to_owned(),
-            roles: vec![Role::Project, Role::Comparator],
+            roles: vec![Role::Project, Role::Executor, Role::Comparator],
             capabilities: Capabilities::default(),
         }
     }
@@ -67,7 +67,7 @@ fn init_reply(id: Value) -> Value {
         "result": {
             "name": "test-backend",
             "version": "1.2.3",
-            "roles": ["project", "comparator"],
+            "roles": ["project", "executor", "comparator"],
             "capabilities": {},
         },
     })
@@ -407,6 +407,28 @@ fn row_4_notification_gets_no_answer() {
 }
 
 #[test]
+fn request_envelope_with_an_extra_member_is_answered() {
+    let input = lines(&[
+        INIT,
+        r#"{"jsonrpc":"2.0","id":1,"method":"echo","params":{},"extra":true}"#,
+    ]);
+    assert_eq!(
+        answers(&input),
+        vec![
+            init_reply(json!(0)),
+            json!({"jsonrpc":"2.0","id":1,"result":{}})
+        ]
+    );
+}
+
+#[test]
+fn request_whose_id_is_a_number_with_a_fraction_is_answered_with_that_id() {
+    let input =
+        lines(&[r#"{"jsonrpc":"2.0","id":1.5,"method":"initialize","params":{"protocol":"0.1"}}"#]);
+    assert_eq!(answers(&input), vec![init_reply(json!(1.5))]);
+}
+
+#[test]
 fn request_whose_id_is_null_is_answered() {
     let input = lines(&[
         r#"{"jsonrpc":"2.0","id":null,"method":"initialize","params":{"protocol":"0.1"}}"#,
@@ -461,8 +483,16 @@ fn row_7_initialize_params_by_position_are_invalid_params() {
 }
 
 #[test]
+fn initialize_with_an_extra_member_in_its_params_succeeds() {
+    let input = lines(&[
+        r#"{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocol":"0.1","extra":1}}"#,
+    ]);
+    assert_eq!(answers(&input), vec![init_reply(json!(0))]);
+}
+
+#[test]
 fn row_8_version_must_equal_exactly() {
-    for other in ["", "0."] {
+    for other in ["", "0.", " 0.1", "0.1 "] {
         let line =
             json!({"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocol":other}})
                 .to_string();
@@ -577,6 +607,21 @@ fn handler_receives_null_when_the_request_has_no_params() {
 }
 
 #[test]
+fn handler_receives_params_by_position_as_the_array() {
+    let input = lines(&[
+        INIT,
+        r#"{"jsonrpc":"2.0","id":1,"method":"echo","params":[1,"a"]}"#,
+    ]);
+    assert_eq!(
+        answers(&input),
+        vec![
+            init_reply(json!(0)),
+            json!({"jsonrpc":"2.0","id":1,"result":[1,"a"]})
+        ]
+    );
+}
+
+#[test]
 fn row_13_null_result_is_written_as_result_null() {
     let input = lines(&[INIT, r#"{"jsonrpc":"2.0","id":1,"method":"null"}"#]);
     let (output, outcome) = serve_bytes(&input, &mut TestBackend::default());
@@ -589,6 +634,38 @@ fn row_13_null_result_is_written_as_result_null() {
 #[test]
 fn last_line_with_no_newline_is_answered() {
     assert_eq!(answers(INIT.as_bytes()), vec![init_reply(json!(0))]);
+}
+
+// The limit of `design@protocol@points-left-open`: a value nested 128 levels deep, the request
+// object counting as one, is a line that is not one JSON value, and 127 levels are answered.
+#[test]
+fn value_nested_128_levels_deep_is_a_parse_error_and_127_levels_are_answered() {
+    // The request object is one level, so params of n nested arrays make n + 1 levels.
+    let nested = |levels: usize| {
+        let params = format!("{}{}", "[".repeat(levels - 1), "]".repeat(levels - 1));
+        format!(r#"{{"jsonrpc":"2.0","id":1,"method":"echo","params":{params}}}"#)
+    };
+    let (deep_127, deep_128) = (nested(127), nested(128));
+    let answered: Value = serde_json::from_str(&deep_127).unwrap();
+    let input = lines(&[INIT, &deep_127, &deep_128]);
+    assert_eq!(
+        answers(&input),
+        vec![
+            init_reply(json!(0)),
+            json!({"jsonrpc":"2.0","id":1,"result":answered["params"]}),
+            error_with_data(Value::Null, -32700, "Parse error", json!(deep_128)),
+        ]
+    );
+}
+
+// The roles of `design@protocol@backend-roles`, each written as its lowercase name.
+#[test]
+fn each_role_is_written_as_its_lowercase_name() {
+    let answer = &answers(INIT.as_bytes())[0];
+    assert_eq!(
+        answer["result"]["roles"],
+        json!(["project", "executor", "comparator"])
+    );
 }
 
 /// The answers and flushes a writer received, shared with the reader of claim 7.

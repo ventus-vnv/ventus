@@ -2,7 +2,8 @@
 
 The crate `ventus-protocol`: the protocol between ventus and its backends, JSON-RPC 2.0 with one
 message per line over a backend's standard input and standard output. A backend written in Rust
-links it to serve the protocol; ventus's own backends do the same.
+links it to serve the protocol, and every backend ventus ships is written against it
+(`design@ventus@builtin-through-protocol`).
 
 A project that links the crate does so with no support before the first release of ventus, as the
 section "Support before the first release" of `path@ventus@README.md` states. The crate is not
@@ -60,12 +61,14 @@ fn main() {
 
 What `serve` does for the backend:
 
-- it refuses every request before `initialize`, and refuses `initialize` when its protocol version
-  differs from the crate's `PROTOCOL_VERSION`, before `Backend::initialize` is called;
+- it refuses every request with an `id` before `initialize`, ignores every notification, and
+  refuses `initialize` when its protocol version differs from the crate's `PROTOCOL_VERSION`,
+  before `Backend::initialize` is called;
 - it calls one method at a time and writes its answer before it reads the next line, so a backend
   needs no threads;
-- it answers the errors of JSON-RPC 2.0 itself: a line that is not JSON, a value that is no
-  request, a batch;
+- it answers itself, with the errors of JSON-RPC 2.0, a line that is not JSON and a value that is
+  no request, and refuses a batch with -32600, a departure of ventus from JSON-RPC 2.0, which
+  accepts one (`design@protocol@no-batches`);
 - it returns when standard input ends, which is how ventus stops a backend, and returns an error
   when an answer cannot be written.
 

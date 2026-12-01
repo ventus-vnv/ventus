@@ -3,12 +3,10 @@
 use std::fmt;
 use std::io::{self, BufRead, Write};
 
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use crate::initialize::{InitializeParams, InitializeResult};
-use crate::message::{
-    version_refusal_data, write_message, ErrorCode, ErrorObject, Request, Response,
-};
+use crate::message::{write_message, ErrorCode, ErrorObject, Request, Response};
 use crate::PROTOCOL_VERSION;
 
 /// What a backend implements to be served by [`serve`].
@@ -26,7 +24,9 @@ pub trait Backend {
     /// Answers every request other than `initialize`, after a successful `initialize`.
     ///
     /// `params` is the request's params, an object or an array, or `Value::Null` where the request
-    /// has none. The result is written as the member `result`, a null included.
+    /// has none. The result is written as the member `result`, a null included. It is written at
+    /// any depth of nesting, while serde_json reads back at most 127 levels, the response object
+    /// counting as one: a result nested deeper cannot be read by a reader with that limit.
     ///
     /// # Errors
     ///
@@ -64,7 +64,9 @@ impl HandlerError {
 pub enum ServeError {
     /// Reading a line failed.
     Read(io::Error),
-    /// Writing or flushing an answer failed, a broken pipe for instance; the answer is lost.
+    /// Writing or flushing an answer failed, a broken pipe for instance; the answer is lost. A
+    /// failure after part of the answer was written leaves that part, a line with no end, in the
+    /// output stream.
     Write(io::Error),
 }
 
@@ -89,11 +91,13 @@ impl std::error::Error for ServeError {
 ///
 /// It reads one line, writes its answer, if it has one, as one line and flushes it, then reads the
 /// next line: at most one request is in flight. Before a successful `initialize`, every other
-/// request is refused; `initialize` with another protocol version than [`PROTOCOL_VERSION`] is
-/// refused and leaves the loop uninitialised. A line is split on the byte 0x0A alone, and one
-/// carriage return right before that byte is removed; a last line that ends with no newline keeps
-/// every byte, a carriage return included. Nothing but answers is written to `writer`, so a backend
-/// writes its logs to its standard error.
+/// request with an `id` is refused, and a notification is ignored, as it is at any time;
+/// `initialize` with another protocol version than [`PROTOCOL_VERSION`] is refused and leaves the
+/// loop uninitialised. A line is split on the byte 0x0A alone, and one carriage return right before
+/// that byte is removed; a last line that ends with no newline keeps every byte, a carriage return
+/// included. A line has no bound on its length: the whole line is held in memory before it is
+/// judged. Nothing but answers is written to `writer`, so a backend writes its logs to its standard
+/// error.
 ///
 /// # Errors
 ///
@@ -199,7 +203,7 @@ impl Session {
             return Err(ErrorCode::InvalidParams.error(None));
         };
         if params.protocol != PROTOCOL_VERSION {
-            let data = version_refusal_data(PROTOCOL_VERSION, &params.protocol);
+            let data = json!({ "supported": PROTOCOL_VERSION, "requested": params.protocol });
             return Err(ErrorCode::ProtocolVersionRefused.error(Some(data)));
         }
         let result: InitializeResult = backend.initialize(params);

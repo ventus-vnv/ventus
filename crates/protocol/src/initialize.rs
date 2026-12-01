@@ -4,8 +4,10 @@ use serde::{Deserialize, Serialize};
 
 /// The params of the request `initialize`, given by name, as an object.
 ///
-/// The serving loop refuses params given by position, as an array. Members beyond those this type
-/// declares are not judged: they are ignored when it decodes.
+/// The serving loop refuses params given by position, as an array, before it decodes them. The
+/// type's own `Deserialize` accepts them: it decodes an array holding one element per field, in
+/// the order of the fields, so a caller that decodes it outside the loop checks the shape itself.
+/// Members beyond those this type declares are not judged: they are ignored when it decodes.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct InitializeParams {
     /// The protocol version ventus speaks. The serving loop refuses the request when it differs
@@ -16,9 +18,9 @@ pub struct InitializeParams {
 /// The result a backend returns to `initialize`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct InitializeResult {
-    /// The backend's own name, which the record keeps.
+    /// The backend's own name, which ventus can record.
     pub name: String,
-    /// The backend's own version, which the record keeps.
+    /// The backend's own version, which ventus can record.
     pub version: String,
     /// The roles the backend holds. One program may hold several.
     pub roles: Vec<Role>,
