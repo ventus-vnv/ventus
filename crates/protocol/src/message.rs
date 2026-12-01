@@ -175,3 +175,14 @@ pub fn write_message(writer: &mut impl Write, message: &impl Serialize) -> io::R
     writer.write_all(&line)?;
     writer.flush()
 }
+
+/// Removes a line's ending: its newline, then one carriage return before it, since a writer in
+/// text mode on Windows, Python's for instance, ends a line with CRLF
+/// (`design@protocol@transport-framing`). A last line with no newline keeps its bytes, a carriage
+/// return included.
+pub(crate) fn strip_ending(raw: &[u8]) -> &[u8] {
+    match raw.strip_suffix(b"\n") {
+        Some(line) => line.strip_suffix(b"\r").unwrap_or(line),
+        None => raw,
+    }
+}

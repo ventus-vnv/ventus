@@ -6,7 +6,7 @@ use std::io::{self, BufRead, Write};
 use serde_json::{json, Value};
 
 use crate::initialize::{InitializeParams, InitializeResult};
-use crate::message::{write_message, ErrorCode, ErrorObject, Request, Response};
+use crate::message::{strip_ending, write_message, ErrorCode, ErrorObject, Request, Response};
 use crate::PROTOCOL_VERSION;
 
 /// What a backend implements to be served by [`serve`].
@@ -215,16 +215,5 @@ impl Session {
         // The reply's types hold only strings, a list of unit variants and a struct with no field,
         // all of which serde_json writes without failing.
         Ok(serde_json::to_value(result).expect("an InitializeResult always serialises"))
-    }
-}
-
-/// Removes a line's ending: its newline, then one carriage return before it, since a writer in
-/// text mode on Windows, Python's for instance, ends a line with CRLF
-/// (`design@protocol@transport-framing`). A last line with no newline keeps its bytes, a carriage
-/// return included.
-fn strip_ending(raw: &[u8]) -> &[u8] {
-    match raw.strip_suffix(b"\n") {
-        Some(line) => line.strip_suffix(b"\r").unwrap_or(line),
-        None => raw,
     }
 }
