@@ -1,7 +1,8 @@
 # Goals
 
-What ventus is for. ventus serves projects made of executable programs that take inputs and
-produce outputs: it helps validate those outputs, and keep track of how they change over time.
+What ventus is for. ventus serves projects whose validation runs executable programs that take
+inputs and produce outputs: it helps validate those outputs, and keep track of how they change over
+time.
 
 The goals share these words. A **campaign** is one run of a selection of a project's studies. A
 **study** is a unit of validation work that the project defines, split into **tasks**, pieces of
@@ -91,4 +92,6 @@ time.
 ## ventus collects people's approval of results, and keeps it over time `##human-approval`
 
 The people working on a project can approve a study's results, as a whole or one result at a time.
-The approval states of each study are kept and shown over time, apart from the campaigns' records.
+The approval states of each study are kept and shown over time in the history, whose state is the
+one that holds; a campaign's record may carry a copy of them. An approval of a campaign's results is
+kept as long as that campaign is.

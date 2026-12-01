@@ -11,7 +11,7 @@ People must be able to approve a study's results, as a whole or one result at a 
 
 ### What
 
-The goal asks that the people working on a project can approve a study's results, as a whole or one result at a time, and that the approval states of each study are kept and shown over time, apart from the campaigns' records. The owner's server sketch, in `issue@ventus@goal-campaign-history`, includes approval by maintainers. The earlier tool and its split spec are located in `issue@ventus@vnv-pipeline-inventory`.
+The goal asks that the people working on a project can approve a study's results, as a whole or one result at a time, and that the approval states of each study are kept and shown over time in the history, a campaign's record carrying at most a copy of them. The owner's server sketch, in `issue@ventus@goal-campaign-history`, includes approval by maintainers. The earlier tool and its split spec are located in `issue@ventus@vnv-pipeline-inventory`.
 
 ### Why it matters
 
