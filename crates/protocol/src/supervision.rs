@@ -1,0 +1,681 @@
+//! The core's side of the protocol: the supervision of one backend process, from its spawn and its
+//! handshake to its stop and its bounded restart.
+//!
+//! This module is the one owner of a backend's process: nothing else in the crate spawns, signals or
+//! waits for one.
+
+use std::collections::VecDeque;
+use std::ffi::OsString;
+use std::fmt;
+use std::fs::{File, OpenOptions};
+use std::io::{self, BufRead, BufReader, Write};
+use std::path::PathBuf;
+use std::process::{Child, ChildStdin, Command, Stdio};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
+use std::thread::{self, JoinHandle};
+use std::time::{Duration, Instant};
+
+use serde_json::{Map, Value};
+
+use crate::initialize::{InitializeParams, InitializeResult};
+use crate::message::{strip_ending, write_message, ErrorCode, ErrorObject, Request, Response};
+use crate::PROTOCOL_VERSION;
+
+/// How to start a backend, and what to call it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BackendCommand {
+    /// The name every error of the supervision carries. It is the caller's, so that an error
+    /// before any reply, a start timeout for instance, still names the backend.
+    pub name: String,
+    /// The program, the first element of the argv.
+    pub program: OsString,
+    /// The arguments after the program.
+    pub args: Vec<OsString>,
+    /// The working directory the backend runs in.
+    pub working_dir: PathBuf,
+    /// The file the backend's standard error is appended to, created where it does not exist.
+    /// Every instance of the backend, its restarts included, appends to it, so its lines are kept in
+    /// the order they were written. The supervision parses no line of it.
+    pub log: PathBuf,
+}
+
+/// The durations and the bound of a supervision, which a caller may set, so that a test of the
+/// stop sequence or of the restart does not wait for the defaults.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SupervisionConfig {
+    /// How long the handshake may take, from the spawn to the reply to `initialize`.
+    pub start_timeout: Duration,
+    /// Step 2 of the stop sequence: how long the supervision waits for the backend to exit once its
+    /// standard input is closed.
+    pub end_of_input_wait: Duration,
+    /// Step 4 of the stop sequence, on Unix: how long the supervision waits for the backend to exit
+    /// after SIGTERM, before it ends it forcibly.
+    pub terminate_wait: Duration,
+    /// The failures past which the backend is reported failed and no other instance is started.
+    pub restart_bound: RestartBound,
+}
+
+/// The bound on restarts: the backend is failed once `failures` failures fall within `window`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RestartBound {
+    /// The number of failures within the window at which the backend is failed.
+    pub failures: usize,
+    /// The window of time over which failures are counted, ending at the latest failure.
+    pub window: Duration,
+}
+
+impl Default for SupervisionConfig {
+    fn default() -> Self {
+        SupervisionConfig {
+            // go-plugin's `StartTimeout` of 1 minute by default (`path@ventus@docs/grounding/go-plugin.md`;
+            // #arg-39 of `milestone@plans@backend-protocol`).
+            start_timeout: Duration::from_secs(60),
+            // No prior art was read for this wait. A stateless backend has no work to finish once
+            // its input ends, so it needs little time; 10 seconds is the wait before SIGKILL below,
+            // taken again for want of another basis.
+            end_of_input_wait: Duration::from_secs(10),
+            // The earlier tool waits 10 seconds between SIGTERM and SIGKILL: `TERMINATE_GRACE_S`
+            // in `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/base.py`, lines 55
+            // and 56, on TrioCFD's branch `next`.
+            terminate_wait: Duration::from_secs(10),
+            // VS Code stops restarting a language server after 5 crashes in 180 seconds
+            // (`path@ventus@docs/grounding/lsp.md`; #arg-39 of `milestone@plans@backend-protocol`).
+            restart_bound: RestartBound {
+                failures: 5,
+                window: Duration::from_secs(180),
+            },
+        }
+    }
+}
+
+/// The step of the stop sequence that ended a backend's process.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StopStep {
+    /// Steps 1 and 2: the process exited once its standard input was closed, or had exited before.
+    EndOfInput,
+    /// Steps 3 and 4, on Unix only: the process exited after SIGTERM.
+    Terminated,
+    /// Step 5: the process was ended forcibly, by SIGKILL on Unix and `TerminateProcess` on
+    /// Windows.
+    Killed,
+}
+
+/// An error of the supervision, which names the backend it concerns.
+#[derive(Debug)]
+pub struct SupervisionError {
+    /// The name the caller gave the backend in [`BackendCommand::name`].
+    pub backend: String,
+    /// What went wrong.
+    pub kind: SupervisionErrorKind,
+}
+
+/// What went wrong in a supervision.
+#[derive(Debug)]
+pub enum SupervisionErrorKind {
+    /// The log file could not be opened; no process was started.
+    Log(io::Error),
+    /// The process could not be spawned.
+    Spawn(io::Error),
+    /// No reply to `initialize` arrived within the start timeout. The process was stopped.
+    StartTimeout(Duration),
+    /// The backend refused the protocol version, -32001, with the version it supports and the one
+    /// requested. The process was stopped.
+    VersionRefused {
+        /// The version the backend supports.
+        supported: String,
+        /// The version the supervision sent, [`PROTOCOL_VERSION`].
+        requested: String,
+    },
+    /// The backend answered `initialize` with an error other than a refusal carrying both
+    /// versions. The process was stopped.
+    InitializeRefused(ErrorObject),
+    /// The backend's result for `initialize` is no reply of the protocol; the string says why. The
+    /// process was stopped.
+    InvalidReply(String),
+    /// The instance failed while a request was in flight, its standard output ending or its
+    /// standard input refusing a write; the string says which. The instance was stopped, and the
+    /// failure counts toward the restart bound.
+    Crashed(String),
+    /// The backend wrote on its standard output, while a request was in flight, a line that is not
+    /// the answer to it. The line is kept as the backend wrote it, without its ending; the reason
+    /// says why it is no answer. The instance was stopped, and the failure counts toward the
+    /// restart bound.
+    NotAnAnswer {
+        /// The line, its ending removed, byte for byte.
+        line: Vec<u8>,
+        /// Why the line is not the answer.
+        reason: String,
+    },
+    /// The backend answered the request with an error. The instance keeps running.
+    ErrorAnswer(ErrorObject),
+    /// The backend failed as often as the restart bound allows within its window: the supervision
+    /// starts no other instance.
+    Failed(RestartBound),
+}
+
+impl fmt::Display for SupervisionError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "backend `{}`: ", self.backend)?;
+        match &self.kind {
+            SupervisionErrorKind::Log(error) => write!(f, "opening its log failed: {error}"),
+            SupervisionErrorKind::Spawn(error) => write!(f, "starting it failed: {error}"),
+            SupervisionErrorKind::StartTimeout(timeout) => {
+                write!(f, "no reply to `initialize` within {timeout:?}")
+            }
+            SupervisionErrorKind::VersionRefused {
+                supported,
+                requested,
+            } => write!(
+                f,
+                "it refused protocol version {requested}; it supports {supported}"
+            ),
+            SupervisionErrorKind::InitializeRefused(error) => {
+                write!(f, "it refused `initialize`: ")?;
+                write_error_object(f, error)
+            }
+            SupervisionErrorKind::InvalidReply(why) => {
+                write!(f, "its reply to `initialize` is invalid: {why}")
+            }
+            SupervisionErrorKind::Crashed(why) => write!(f, "it crashed: {why}"),
+            SupervisionErrorKind::NotAnAnswer { line, reason } => write!(
+                f,
+                "its standard output carried a line that is not the answer ({reason}): {}",
+                String::from_utf8_lossy(line)
+            ),
+            SupervisionErrorKind::ErrorAnswer(error) => {
+                write!(f, "it answered with an error: ")?;
+                write_error_object(f, error)
+            }
+            SupervisionErrorKind::Failed(bound) => write!(
+                f,
+                "it failed {} times within {:?}; it is not started again",
+                bound.failures, bound.window
+            ),
+        }
+    }
+}
+
+fn write_error_object(f: &mut fmt::Formatter<'_>, error: &ErrorObject) -> fmt::Result {
+    write!(f, "{} {}", error.code, error.message)?;
+    if let Some(data) = &error.data {
+        write!(f, ": {data}")?;
+    }
+    Ok(())
+}
+
+impl std::error::Error for SupervisionError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match &self.kind {
+            SupervisionErrorKind::Log(error) | SupervisionErrorKind::Spawn(error) => Some(error),
+            _ => None,
+        }
+    }
+}
+
+/// The supervision of one backend: at most one running instance of it, started when a request
+/// needs it, and restarted after a failure up to the restart bound.
+///
+/// A request takes the supervision exclusively, `&mut self`, until its answer is read, so at most
+/// one request is in flight to the backend (`design@protocol@one-request-at-a-time`). No timeout
+/// bounds the answer to a request other than `initialize`. Dropping the supervision stops the
+/// running instance, which can take as long as both waits of the stop sequence.
+#[derive(Debug)]
+pub struct Supervisor {
+    command: BackendCommand,
+    config: SupervisionConfig,
+    running: Option<Running>,
+    failures: Failures,
+}
+
+/// The instance running, and its reply to `initialize`.
+#[derive(Debug)]
+struct Running {
+    instance: Instance,
+    reply: InitializeResult,
+}
+
+impl Supervisor {
+    /// A supervision of the backend `command` starts, with no instance running: the first request,
+    /// or [`Supervisor::start`], starts one.
+    #[must_use]
+    pub fn new(command: BackendCommand, config: SupervisionConfig) -> Self {
+        Supervisor {
+            command,
+            config,
+            running: None,
+            failures: Failures::default(),
+        }
+    }
+
+    /// Starts an instance where none is running, and returns the running instance's reply to
+    /// `initialize`.
+    ///
+    /// The backend is spawned with the environment of the calling process, its standard input
+    /// and output piped for the protocol and its standard error appended to the log. It is sent
+    /// `initialize` with [`PROTOCOL_VERSION`], and its reply must arrive within the start timeout.
+    ///
+    /// # Errors
+    ///
+    /// [`SupervisionErrorKind::Failed`] once the restart bound is reached, starting nothing; the
+    /// opening of the log or the spawn failing; and, after a spawn, a start timeout, a refusal, an
+    /// invalid reply, a crash or a line that is no answer, each of which leaves no process: the
+    /// instance is stopped by the stop sequence before the call returns. A crash and a line that is
+    /// no answer count toward the restart bound.
+    pub fn start(&mut self) -> Result<&InitializeResult, SupervisionError> {
+        if self.running.is_none() {
+            if self.failures.failed {
+                return Err(self.error(SupervisionErrorKind::Failed(self.config.restart_bound)));
+            }
+            self.running = Some(self.handshake()?);
+        }
+        Ok(&self
+            .running
+            .as_ref()
+            .expect("an instance runs: it was started above")
+            .reply)
+    }
+
+    /// The reply to `initialize` of the instance running now, or `None` where none runs.
+    #[must_use]
+    pub fn initialize_result(&self) -> Option<&InitializeResult> {
+        self.running.as_ref().map(|running| &running.reply)
+    }
+
+    /// Whether the restart bound was reached: no instance will be started again.
+    #[must_use]
+    pub fn is_failed(&self) -> bool {
+        self.failures.failed
+    }
+
+    /// Sends one request and returns its answer, starting an instance first where none runs, as
+    /// [`Supervisor::start`] does.
+    ///
+    /// `params` is an object or absent; `initialize` is sent by the supervision alone, and a
+    /// request of that method here is sent as any other. The request's `id` is an integer.
+    ///
+    /// # Errors
+    ///
+    /// Every error of [`Supervisor::start`]; [`SupervisionErrorKind::ErrorAnswer`] where the
+    /// backend answered with an error, the instance running on; and [`SupervisionErrorKind::Crashed`]
+    /// or [`SupervisionErrorKind::NotAnAnswer`] where the instance failed: the request is lost,
+    /// the instance is stopped, the failure counts toward the restart bound, and the next request
+    /// starts a new instance, unless the bound is reached.
+    pub fn request(
+        &mut self,
+        method: &str,
+        params: Option<Map<String, Value>>,
+    ) -> Result<Value, SupervisionError> {
+        self.start()?;
+        let running = self
+            .running
+            .as_mut()
+            .expect("an instance runs: it was started above");
+        match running
+            .instance
+            .exchange(method, params.map(Value::Object), None)
+        {
+            Ok(Ok(result)) => Ok(result),
+            Ok(Err(error)) => Err(self.error(SupervisionErrorKind::ErrorAnswer(error))),
+            Err(failure) => {
+                if let Some(mut running) = self.running.take() {
+                    running.instance.stop(&self.config);
+                }
+                Err(self.fail(failure))
+            }
+        }
+    }
+
+    /// Stops the running instance by the stop sequence, and returns the step that ended it, or
+    /// `None` where no instance runs. When it returns, the process has ended and every line it
+    /// wrote on its standard error is in the log. A stop is no failure: the next request starts a
+    /// new instance.
+    pub fn stop(&mut self) -> Option<StopStep> {
+        let mut running = self.running.take()?;
+        Some(running.instance.stop(&self.config))
+    }
+
+    /// Spawns an instance and runs the handshake; on any failure after the spawn, stops it.
+    fn handshake(&mut self) -> Result<Running, SupervisionError> {
+        let mut instance = Instance::spawn(&self.command).map_err(|kind| self.error(kind))?;
+        let params = serde_json::to_value(InitializeParams {
+            protocol: PROTOCOL_VERSION.to_owned(),
+        })
+        .expect("InitializeParams holds one string, which serde_json always writes");
+        let outcome =
+            instance.exchange("initialize", Some(params), Some(self.config.start_timeout));
+        let kind = match outcome {
+            Ok(Ok(result)) => match serde_json::from_value::<InitializeResult>(result) {
+                Ok(reply) => return Ok(Running { instance, reply }),
+                Err(error) => SupervisionErrorKind::InvalidReply(error.to_string()),
+            },
+            Ok(Err(error)) => refusal(error),
+            Err(failure) => {
+                instance.stop(&self.config);
+                return Err(self.fail(failure));
+            }
+        };
+        instance.stop(&self.config);
+        Err(self.error(kind))
+    }
+
+    /// Records a failure of an instance, already stopped, and returns its error.
+    fn fail(&mut self, failure: Failure) -> SupervisionError {
+        let kind = match failure {
+            Failure::Timeout => {
+                return self.error(SupervisionErrorKind::StartTimeout(
+                    self.config.start_timeout,
+                ))
+            }
+            Failure::Crashed(why) => SupervisionErrorKind::Crashed(why),
+            Failure::NotAnAnswer { line, reason } => {
+                SupervisionErrorKind::NotAnAnswer { line, reason }
+            }
+        };
+        self.failures
+            .record(Instant::now(), self.config.restart_bound);
+        self.error(kind)
+    }
+
+    fn error(&self, kind: SupervisionErrorKind) -> SupervisionError {
+        SupervisionError {
+            backend: self.command.name.clone(),
+            kind,
+        }
+    }
+}
+
+impl Drop for Supervisor {
+    fn drop(&mut self) {
+        self.stop();
+    }
+}
+
+/// Maps an error answered to `initialize` to the error the caller reads: -32001 with both versions
+/// as strings is the refusal of the version, row 8 of `design@protocol@error-codes`.
+fn refusal(error: ErrorObject) -> SupervisionErrorKind {
+    if error.code == ErrorCode::ProtocolVersionRefused.code() {
+        let version = |name: &str| {
+            error
+                .data
+                .as_ref()
+                .and_then(|data| data.get(name))
+                .and_then(Value::as_str)
+                .map(str::to_owned)
+        };
+        if let (Some(supported), Some(requested)) = (version("supported"), version("requested")) {
+            return SupervisionErrorKind::VersionRefused {
+                supported,
+                requested,
+            };
+        }
+    }
+    SupervisionErrorKind::InitializeRefused(error)
+}
+
+/// The failures of a backend's instances within the restart bound's window.
+#[derive(Debug, Default)]
+struct Failures {
+    times: VecDeque<Instant>,
+    failed: bool,
+}
+
+impl Failures {
+    /// Records a failure at `now`, and marks the backend failed when the failures within the
+    /// window, this one included, reach the bound.
+    fn record(&mut self, now: Instant, bound: RestartBound) {
+        self.times.push_back(now);
+        while self
+            .times
+            .front()
+            .is_some_and(|&first| now.duration_since(first) > bound.window)
+        {
+            self.times.pop_front();
+        }
+        if self.times.len() >= bound.failures {
+            self.failed = true;
+        }
+    }
+}
+
+/// Why an exchange got no answer: each ends the instance.
+enum Failure {
+    /// No answer within the timeout given.
+    Timeout,
+    /// The standard output ended, or the standard input refused the request.
+    Crashed(String),
+    /// A line that is not the answer.
+    NotAnAnswer { line: Vec<u8>, reason: String },
+}
+
+/// One running process of the backend.
+#[derive(Debug)]
+struct Instance {
+    child: Child,
+    /// `None` once step 1 of the stop sequence dropped it.
+    stdin: Option<ChildStdin>,
+    /// The lines of the backend's standard output, each with its ending, sent by a reader thread,
+    /// which ends, disconnecting the channel, when the output ends or a read fails.
+    lines: Receiver<Vec<u8>>,
+    /// The thread that appends the backend's standard error to the log, joined by the stop.
+    stderr: Option<JoinHandle<()>>,
+    next_id: u64,
+}
+
+impl Instance {
+    fn spawn(command: &BackendCommand) -> Result<Instance, SupervisionErrorKind> {
+        let log = OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&command.log)
+            .map_err(SupervisionErrorKind::Log)?;
+        // The environment is inherited: `Command` passes the calling process's own unless told
+        // otherwise (#backend-environment of `milestone@plans@backend-protocol`).
+        let mut child = Command::new(&command.program)
+            .args(&command.args)
+            .current_dir(&command.working_dir)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .map_err(SupervisionErrorKind::Spawn)?;
+        let stdin = child.stdin.take().expect("stdin was piped");
+        let stdout = child.stdout.take().expect("stdout was piped");
+        let stderr = child.stderr.take().expect("stderr was piped");
+        // Both output pipes are drained by threads of their own, so a backend that fills one while
+        // the supervision waits on the other never blocks. The reader of standard output is not
+        // joined: it ends when the output ends, or when its receiver is dropped.
+        let (sender, lines) = mpsc::channel();
+        thread::spawn(move || {
+            let mut reader = BufReader::new(stdout);
+            loop {
+                let mut line = Vec::new();
+                match reader.read_until(b'\n', &mut line) {
+                    Ok(0) | Err(_) => return,
+                    Ok(_) => {
+                        if sender.send(line).is_err() {
+                            return;
+                        }
+                    }
+                }
+            }
+        });
+        let stderr = thread::spawn(move || copy_lines(stderr, log));
+        Ok(Instance {
+            child,
+            stdin: Some(stdin),
+            lines,
+            stderr: Some(stderr),
+            next_id: 0,
+        })
+    }
+
+    /// Writes one request and reads lines until its answer, within `timeout` where one is given.
+    /// Returns the answer, a result or an error object, or the failure that ends the instance.
+    fn exchange(
+        &mut self,
+        method: &str,
+        params: Option<Value>,
+        timeout: Option<Duration>,
+    ) -> Result<Result<Value, ErrorObject>, Failure> {
+        let deadline = timeout.map(|timeout| Instant::now() + timeout);
+        let id = self.next_id;
+        self.next_id += 1;
+        let request = Request {
+            id: Some(Value::from(id)),
+            method: method.to_owned(),
+            params,
+        };
+        let stdin = self
+            .stdin
+            .as_mut()
+            .expect("stdin is dropped only by the stop, after which no request is sent");
+        write_message(stdin, &request)
+            .map_err(|error| Failure::Crashed(format!("writing the request failed: {error}")))?;
+        loop {
+            let raw = match deadline {
+                None => self.lines.recv().ok(),
+                Some(deadline) => {
+                    let remaining = deadline.saturating_duration_since(Instant::now());
+                    match self.lines.recv_timeout(remaining) {
+                        Ok(raw) => Some(raw),
+                        Err(RecvTimeoutError::Timeout) => return Err(Failure::Timeout),
+                        Err(RecvTimeoutError::Disconnected) => None,
+                    }
+                }
+            };
+            let Some(raw) = raw else {
+                return Err(Failure::Crashed(
+                    "its standard output ended before the answer".to_owned(),
+                ));
+            };
+            match judge_line(&raw, id) {
+                Line::Skip => {}
+                Line::Answer(outcome) => return Ok(outcome),
+                Line::NotAnAnswer(reason) => {
+                    return Err(Failure::NotAnAnswer {
+                        line: strip_ending(&raw).to_vec(),
+                        reason,
+                    })
+                }
+            }
+        }
+    }
+
+    /// Runs the stop sequence of the milestone's second mapping table, then waits for the
+    /// standard error's copy to end, so that the log is complete.
+    fn stop(&mut self, config: &SupervisionConfig) -> StopStep {
+        let step = self.end_process(config);
+        if let Some(stderr) = self.stderr.take() {
+            // The copy ends at the end of the standard error, which the process's end closes,
+            // unless a process the backend started holds it open; it panics on no input.
+            let _ = stderr.join();
+        }
+        step
+    }
+
+    fn end_process(&mut self, config: &SupervisionConfig) -> StopStep {
+        // Step 1: close the standard input; a backend exits at its end
+        // (`design@protocol@long-lived-backend`). Step 2: wait.
+        drop(self.stdin.take());
+        if wait_until(&mut self.child, config.end_of_input_wait) {
+            return StopStep::EndOfInput;
+        }
+        // Steps 3 and 4, on Unix only: SIGTERM to the backend's process alone, never to its
+        // process group, since tasks an executor backend started must outlive it; then wait.
+        // Windows has no request to terminate beyond closing the standard input.
+        #[cfg(unix)]
+        if let Ok(pid) = i32::try_from(self.child.id()) {
+            use nix::sys::signal::{kill, Signal};
+            use nix::unistd::Pid;
+            // An error means the process is gone already, which the wait below sees.
+            let _ = kill(Pid::from_raw(pid), Signal::SIGTERM);
+            if wait_until(&mut self.child, config.terminate_wait) {
+                return StopStep::Terminated;
+            }
+        }
+        // Step 5: SIGKILL on Unix, `TerminateProcess` on Windows. An error of `kill` means the
+        // process already exited, which `wait` then reaps.
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+        StopStep::Killed
+    }
+}
+
+/// Waits up to `wait` for the process to exit, reaping it, and returns whether it did. The
+/// standard library offers no wait with a timeout, so the process is polled.
+fn wait_until(child: &mut Child, wait: Duration) -> bool {
+    const POLL: Duration = Duration::from_millis(10);
+    let deadline = Instant::now() + wait;
+    loop {
+        // A failure to query the process is read as a process still running: the next steps end
+        // it, and step 5's `wait` reaps it.
+        if let Ok(Some(_)) = child.try_wait() {
+            return true;
+        }
+        let now = Instant::now();
+        if now >= deadline {
+            return false;
+        }
+        thread::sleep(POLL.min(deadline - now));
+    }
+}
+
+/// Appends each line of `stderr` to `log` as it was read, its ending included, until the stream
+/// ends. A write that fails drops that line and the copy goes on, so the backend never blocks on a
+/// full pipe.
+fn copy_lines(stderr: impl io::Read, mut log: File) {
+    let mut reader = BufReader::new(stderr);
+    let mut line = Vec::new();
+    loop {
+        line.clear();
+        match reader.read_until(b'\n', &mut line) {
+            Ok(0) | Err(_) => return,
+            Ok(_) => {
+                let _ = log.write_all(&line);
+            }
+        }
+    }
+}
+
+/// What a line of the backend's standard output is, while the request `id` is in flight.
+#[derive(Debug, PartialEq)]
+enum Line {
+    /// An empty line, skipped as the serving loop skips one (`design@protocol@empty-line-skipped`).
+    Skip,
+    /// The answer to the request: its result or its error object.
+    Answer(Result<Value, ErrorObject>),
+    /// Any other line, with why it is no answer: the stream can no longer be trusted
+    /// (`design@protocol@stdout-protocol-only`).
+    NotAnAnswer(String),
+}
+
+fn judge_line(raw: &[u8], id: u64) -> Line {
+    let line = strip_ending(raw);
+    if line.is_empty() {
+        return Line::Skip;
+    }
+    let Ok(text) = std::str::from_utf8(line) else {
+        return Line::NotAnAnswer("it is not valid UTF-8".to_owned());
+    };
+    // The library's message names a limit it refused the line at, such as the depth of nesting
+    // (`design@protocol@points-left-open`).
+    let value = match serde_json::from_str::<Value>(text) {
+        Ok(value) => value,
+        Err(error) => return Line::NotAnAnswer(format!("it is not one JSON value: {error}")),
+    };
+    if Request::from_value(value.clone()).is_some() {
+        return Line::NotAnAnswer(
+            "it is a request or a notification, which a backend never sends".to_owned(),
+        );
+    }
+    let Some(response) = Response::from_value(value) else {
+        return Line::NotAnAnswer("it is no JSON-RPC 2.0 response".to_owned());
+    };
+    if response.id != id {
+        return Line::NotAnAnswer(format!(
+            "it answers the id {}, while the request in flight has the id {id}",
+            response.id
+        ));
+    }
+    Line::Answer(response.outcome)
+}

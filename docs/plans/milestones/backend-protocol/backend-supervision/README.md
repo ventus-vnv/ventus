@@ -77,7 +77,7 @@ The core's side of the protocol, in the protocol crate
 
 The code is a module of its own in the protocol crate, `supervision`, the one owner of the backend
 process, an external effect; its tests are a test file of their own,
-`planned@protocol@tests/supervision.rs`, since the module doc of `path@protocol@tests/serve.rs`
+`path@protocol@tests/supervision.rs`, since the module doc of `path@protocol@tests/serve.rs`
 limits that file to the serving loop. The rule by which a line's ending is removed, private to the
 serving loop in `path@protocol@src/serve.rs` (the function `strip_ending`), is read by the
 supervision too: it moves into `path@protocol@src/message.rs`, beside `write_message`, the writing
@@ -135,7 +135,7 @@ and the Windows code is reviewed against the second mapping table.
 ## Fixtures
 
 The test backend, a binary target of the protocol crate, `test-backend`, in
-`planned@protocol@src/bin/test-backend.rs`. In every mode but the checking mode of claim 4,
+`path@protocol@src/bin/test-backend.rs`. In every mode but the checking mode of claim 4,
 it serves the protocol through slice 1's serving loop; the checking mode reads stdin on a thread of
 its own and answers each line itself, since the serving loop reads the next line only after it has
 answered the last. It serves no message of a role, though its reply to `initialize` declares

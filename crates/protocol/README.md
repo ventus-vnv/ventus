@@ -3,7 +3,8 @@
 The crate `ventus-protocol`: the protocol between ventus and its backends, JSON-RPC 2.0 with one
 message per line over a backend's standard input and standard output. A backend written in Rust
 links it to serve the protocol, and every backend ventus ships is to be written against its
-public API alone (`design@ventus@builtin-through-protocol`).
+public API alone (`design@ventus@builtin-through-protocol`). ventus's core uses it to supervise
+each backend it runs.
 
 A project that links the crate does so with no support before the first release of ventus, as the
 section "Support before the first release" of `path@ventus@README.md` states. The crate is not
@@ -79,3 +80,56 @@ the error's data, so that ventus records why.
 
 Standard output carries the protocol's messages only. A backend writes its logs to standard error,
 and never lets a library or a process it starts write to standard output.
+
+## Supervising a backend: the core's side
+
+ventus runs each backend process under a `Supervisor`, built from a `BackendCommand` (the
+backend's name, its argv as a program and its arguments, its working directory and its log file)
+and a `SupervisionConfig`:
+
+```rust
+use std::time::Duration;
+
+use ventus_protocol::{BackendCommand, SupervisionConfig, Supervisor};
+
+fn ask(command: BackendCommand) -> Result<(), ventus_protocol::SupervisionError> {
+    let mut supervisor = Supervisor::new(
+        command,
+        SupervisionConfig {
+            start_timeout: Duration::from_secs(5),
+            ..SupervisionConfig::default()
+        },
+    );
+    let reply = supervisor.start()?;
+    println!("{} {}", reply.name, reply.version);
+    let answer = supervisor.request("some/method", None)?;
+    println!("{answer}");
+    supervisor.stop();
+    Ok(())
+}
+```
+
+What the supervision does:
+
+- it spawns the backend with the environment of the calling process, its standard input and
+  output piped for the protocol, and appends each line of its standard error to the log file, for
+  every instance of the backend in turn; it parses no line of the log;
+- `start` sends `initialize` with `PROTOCOL_VERSION`, and returns the reply of the instance
+  running, which must arrive within the start timeout; a refusal of the version is the error
+  `SupervisionErrorKind::VersionRefused`, with the versions supported and requested;
+- `request` starts an instance where none runs, sends one request, its params an object or absent,
+  and returns its result; it takes the supervisor exclusively, so one request at most is in
+  flight, and no timeout bounds its answer. An error the backend answers is
+  `SupervisionErrorKind::ErrorAnswer`, with the error object;
+- a line on the backend's standard output that is not the answer, `SupervisionErrorKind::NotAnAnswer`
+  with the line, and the end of its output or a refused write while a request is in flight,
+  `SupervisionErrorKind::Crashed`, fail the request and stop the instance; each counts as a
+  failure, and the next request starts a new instance, until the failures within the window of the
+  restart bound reach the bound: the backend is then failed, and no instance is started again;
+- `stop`, and dropping the supervisor, end the instance by the stop sequence: close its standard
+  input and wait; on Unix, send SIGTERM to its process alone and wait; then kill it. `stop` returns
+  the step that ended it, as a `StopStep`, once the log holds every line the instance wrote.
+
+Every error is a `SupervisionError`, which carries the backend's name. The defaults of
+`SupervisionConfig` are a start timeout of 60 seconds, 10 seconds for each wait of the stop
+sequence, and a restart bound of 5 failures within 180 seconds.

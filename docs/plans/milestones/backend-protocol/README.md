@@ -450,7 +450,7 @@ the Component and its crate
                               `register@protocol@tripwire`,
                               `path@protocol@docs/open-issues/README.md`
   test-backend                binary target of the package, slice 2's fixture,
-                              `planned@protocol@src/bin/test-backend.rs`
+                              `path@protocol@src/bin/test-backend.rs`
 
 the public API of slice 1, as built in `path@ventus@crates/protocol/`
   PROTOCOL_VERSION            the protocol version, a string constant, "0.1" at slice 1,

@@ -1,5 +1,5 @@
-//! The JSON-RPC 2.0 envelope: requests, responses and the error object, and how a message is
-//! written as one line.
+//! The JSON-RPC 2.0 envelope: requests, responses and the error object, how each is read from a
+//! JSON value and written, and how a message is framed as one line.
 
 use std::io::{self, Write};
 
@@ -57,6 +57,24 @@ impl Request {
     }
 }
 
+impl Serialize for Request {
+    /// Writes `jsonrpc`, then `id` where the request has one, `method`, then `params` where the
+    /// request has them. A notification is written with no member `id`, and absent params with no
+    /// member `params`, never as null (`design@protocol@request-envelope`).
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry("jsonrpc", JSONRPC_VERSION)?;
+        if let Some(id) = &self.id {
+            map.serialize_entry("id", id)?;
+        }
+        map.serialize_entry("method", &self.method)?;
+        if let Some(params) = &self.params {
+            map.serialize_entry("params", params)?;
+        }
+        map.end()
+    }
+}
+
 /// A response: the `id` of the request it answers, and its result or its error.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Response {
@@ -64,6 +82,35 @@ pub struct Response {
     pub id: Value,
     /// The member `result` on success, the member `error` on failure.
     pub outcome: Result<Value, ErrorObject>,
+}
+
+impl Response {
+    /// Reads a response out of a JSON value, or returns `None` when the value is none.
+    ///
+    /// A response is an object whose `jsonrpc` is exactly "2.0", whose `id` is present and a
+    /// string, a number or null, and which holds exactly one of `result` and `error`, the `error`
+    /// an object with an integer `code`, a string `message` and, optionally, `data`, as JSON-RPC
+    /// 2.0, section 5, describes a Response object. Members beyond these, in the response and in
+    /// its error object, are not judged (`design@protocol@unknown-members-not-judged`).
+    #[must_use]
+    pub fn from_value(value: Value) -> Option<Response> {
+        let Value::Object(mut object) = value else {
+            return None;
+        };
+        if object.get("jsonrpc") != Some(&Value::String(JSONRPC_VERSION.to_owned())) {
+            return None;
+        }
+        let id = match object.remove("id") {
+            Some(id @ (Value::String(_) | Value::Number(_) | Value::Null)) => id,
+            _ => return None,
+        };
+        let outcome = match (object.remove("result"), object.remove("error")) {
+            (Some(result), None) => Ok(result),
+            (None, Some(error)) => Err(serde_json::from_value::<ErrorObject>(error).ok()?),
+            _ => return None,
+        };
+        Some(Response { id, outcome })
+    }
 }
 
 impl Serialize for Response {
