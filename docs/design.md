@@ -24,33 +24,45 @@ installed with `cargo install --root` into a directory of the project's own, is 
 workflow gives a project with no Rust; it would make ventus build and pin the checker apart from
 the workspace its core will live in.
 
-### A crate the project publishes lives under `crates/`, and a crate it never publishes does not `##crates-directory`
+### A crate the project publishes or means to publish lives under `crates/`, and no other crate does `##crates-directory`
 
-A crate that ventus publishes, or builds for other projects to link, lives in a directory of its own
-under `crates/`, named by what it does: its Component is named by that basename, and its package
-takes the prefix `ventus-`. The first is the protocol crate, `path@ventus@crates/protocol/`, the
-Component `protocol`, built for other projects' Rust backends to link
-(`design@ventus@protocol-crate`); its publication to a registry waits for the owner's word. A crate the project
-never publishes, such as the maintenance crate `xtask` (`design@ventus@maintenance-crate`) or a
-package that serves only the project's tests, lives outside `crates/`.
+A crate that ventus publishes or means to publish lives in a directory of its own under `crates/`,
+named by what it does, and its Component is named by that basename. The first is the protocol
+crate, `path@ventus@crates/protocol/`, the Component `protocol`: it is built for other projects'
+Rust backends to link (`design@ventus@protocol-crate`), so the project means to publish it, and its
+publication to a registry waits for the owner's word. A crate the project never means to publish,
+such as the maintenance crate `xtask` (`design@ventus@maintenance-crate`) or a package that serves
+only the project's tests, lives outside `crates/`. How a package under `crates/` is named is
+`design@ventus@package-prefix`.
 
 The argument is the owner's: the later items plan several crates beside the protocol crate, and with
 one directory per crate at the root, the root would list each of them beside the project's own
 files. Which crates go under `crates/` is the owner's choice: the owner chose the crates the project
-publishes over every crate but `xtask`, which no goal ranks, as the owner's usual practice. An
-argument or a fact that ranks the two reopens the choice. The rival that keeps every crate at the
-root loses to the argument above.
+publishes or means to publish over every crate but `xtask`, which no goal ranks, as the owner's
+usual practice. An argument or a fact that ranks the two reopens the choice. The rival that keeps
+every crate at the root loses to the argument above.
+
+### A package under `crates/` is named `ventus-` followed by its directory's name `##package-prefix`
+
+The package of a crate under `crates/` (`design@ventus@crates-directory`) takes the name `ventus-`
+followed by the basename of its directory, as `ventus-protocol` for `path@ventus@crates/protocol/`.
+
+A package's name is what a consumer writes in its `Cargo.toml` and, with its hyphen read as an
+underscore, in each `use` of its code. Such a crate is published or meant to be, and a name
+published to a registry names one package there for every project, so it must be unique in the
+registry. The nearest rival, the bare name of the directory, such as `protocol`, is a common word
+that names nothing of ventus: a consumer that reads it does not learn which project the package
+comes from, and any other project that publishes to the registry may take that word first.
 
 ### The protocol between ventus and its backends is a library crate of its own, which other projects' Rust backends link `##protocol-crate`
 
 The Component `protocol`, the crate `ventus-protocol`, is the one home of the protocol between
 ventus and its backends. It holds the protocol's messages, their framing, the `initialize`
-handshake and the serving loop a Rust backend runs. The backends ventus ships are written against it
-(`design@ventus@builtin-through-protocol`), and a Rust backend of another project links it, with no
-support before the first release (`design@ventus@no-compatibility-before-release`, which the
-crate's README states to its users). How the crate is built is its own design home,
-`register@protocol@design`; where it lives and how its package is named is
-`design@ventus@crates-directory`.
+handshake and the serving loop a Rust backend runs. The backends ventus ships are to be written
+against it (`design@ventus@builtin-through-protocol`), and a Rust backend of another project links
+it, on the terms of `design@ventus@no-compatibility-before-release`. How the crate is built is its
+own design home, `register@protocol@design`; where it lives is `design@ventus@crates-directory`, and
+how its package is named is `design@ventus@package-prefix`.
 
 It rests on the owner's report that the owner plans to use ventus in other Rust projects, whose
 backends, written in Rust, could link the crates of ventus that ship the protocol's types and their
@@ -61,12 +73,14 @@ drift from what ventus itself uses. A crate that other projects link is an inter
 and a change to it follows `design@ventus@no-compatibility-before-release` like any other interface
 of ventus. No rival was proposed against one crate.
 
-### ventus's own backends are written against the protocol crate's public backend API alone, as another project's Rust backend is `##builtin-through-protocol`
+### A backend that ventus ships may use only the protocol crate's public backend API, as another project's Rust backend does `##builtin-through-protocol`
 
 A backend that ventus ships, such as its local executor, a built-in comparator or its generic study
-backend, speaks the protocol as an external backend does: it implements the public backend API of
-`design@ventus@protocol-crate`, the trait `Backend` that the function `serve` runs, and uses neither
-the internals of ventus's core nor any item of the crate that an external backend cannot use.
+backend, is to speak the protocol as an external backend does: it implements the public backend API
+of `design@ventus@protocol-crate`, the trait `Backend` that the function `serve` runs, and uses
+neither the internals of ventus's core nor any item of the crate that an external backend cannot
+use. The rule binds the crate too: it offers a backend of ventus nothing it does not offer an
+external one.
 
 It derives from `goal@easy-adaptation`, which asks that a backend needs no change to ventus: a
 protocol feature built for a backend ventus ships is then one that every backend can use. On the
@@ -167,7 +181,8 @@ It derives from `goal@easy-adaptation`: anyone adapts ventus, so the name of wha
 a developer reads at once. On the owner's argument, "backend" is such a word, and it is the word the
 earlier tool used for the same programs. The nearest rival, "adapter", is no general term for these
 programs, on the owner's report of never meeting it in that sense (`rejected@ventus@adapter-term`).
-"adaptation" names the act of adapting ventus rather than the program that does it
+"adaptation", the session's earlier word, lost with "adapter" when the owner chose "backend" for
+every text, and it names the act of adapting ventus rather than the program that does it
 (`rejected@ventus@adaptation-term`). "plugin" suggests code loaded inside ventus's process, which
 the design rejects: a backend is a separate program that ventus talks to over its protocol
 (`rejected@ventus@plugin-term`). The premise that a developer reads "backend" at once is the owner's: if it turned out

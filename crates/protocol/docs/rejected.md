@@ -16,10 +16,14 @@ of every message.
 
 ### One backend process per call `##process-per-call`
 
-`live`. Only a process's parent receives its exit status (POSIX `waitpid`), so an executor backend
-started for one call could not learn that a task it started had ended: it would need a wrapper
-around every task writing the status to a file, and every end of a task would become a poll. It
-would change how ventus starts and talks to a backend.
+`live`. POSIX gives a process's exit status to its parent, through `waitpid`, and to no other
+process. An executor backend started for one call ends before the tasks it started, so it could not
+learn that one had ended with its exit status: it would need a wrapper around every task writing the status to
+a file, and every end of a task would become a poll. The Linux mechanisms that let another process
+learn of an exit, a subreaper set with `PR_SET_CHILD_SUBREAPER` and a descriptor from
+`pidfd_open`, are not portable, and Windows is in scope (`issue@ventus@goal-reuse-across-projects`);
+a `pidfd_open` descriptor also gives no exit status to a process that is not the parent. It would
+change how ventus starts and talks to a backend.
 
 ### JSON-RPC 2.0 batches, answered by an array of responses `##jsonrpc-batches`
 
@@ -45,3 +49,27 @@ its project backend. It would change the roles a reply to `initialize` declares.
 requires a backend to read its input while it works on a request
 (`path@ventus@docs/grounding/lsp.md`, `path@ventus@docs/grounding/dap.md`). It would add messages
 to the protocol and change when a backend reads its input.
+
+### -32600 for a second `initialize` `##second-initialize-invalid-request`
+
+`live`. JSON-RPC 2.0, section 5.1, defines -32600 as "The JSON sent is not a valid Request object.",
+and a second `initialize` is a valid Request object, so the code would answer it in a meaning the
+specification does not give. It would change the code a backend answers.
+
+### Params of `initialize` given by position `##initialize-params-by-position`
+
+`live`. The meaning of an array would change with every field a later version of the protocol adds
+to `initialize`, where a name keeps each field's meaning. It would change the params of the
+`initialize` request.
+
+### A null `params` read as an absent one `##null-params-as-absent`
+
+`live`. JSON-RPC 2.0, section 4.2, asks a structured value, an object or an array, where `params`
+is present, and null is none, so a Request object with a null `params` is no valid Request object.
+It would change which lines a backend answers -32600.
+
+### Objects of JSON-RPC 1.0 accepted as requests `##jsonrpc-1-objects`
+
+`live`. JSON-RPC 2.0, section 3, only suggests that a server consider handling an object of
+JSON-RPC 1.0, which has no member `jsonrpc`, and ventus sends none, so accepting one would serve no
+message ventus sends. It would change which lines a backend answers -32600.
