@@ -38,4 +38,4 @@ Without it, each later item writes its own fixtures, mocks and runner logic, and
 
 ### What would close it
 
-A milestone document that records the whole testing design, its slices landing along with the items whose work they test. Adding that document closes this entry, per `skill@knowledge-architect-planning@spec-or-milestone`. The entries of the other items name only the testing work they need, never its design.
+On the owner's word, this item is discussed here and implemented as part of the milestones that follow it, each reopening the shapes it meets when it is designed. So this entry closes when a plan document records the design session's outcome and schedules the first part of the testing work, and each other part is written into the entry of the later item that builds it, as a lead its own design session takes up again, not as a decided design. Adding that plan document closes this entry, per `skill@knowledge-architect-planning@spec-or-milestone`.

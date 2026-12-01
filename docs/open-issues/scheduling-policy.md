@@ -19,7 +19,7 @@ The main open questions are the split spec's threads `bottom-level-priority` (th
 
 The owner's argument that the goal concerns the order and placement of work rather than the speed of each step is in `issue@ventus@goal-campaign-ends-early`. The policy chosen is a first one; a later measurement may replace it (`instructions@no-compatibility`).
 
-Inputs from the earlier tool, located by `issue@ventus@vnv-pipeline-inventory`: `#study-queue`, `#sserver-ownership`, `#duration-ordering` and its module `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/runner/ordering.py`; the measurements of section 1 of the split spec; and the timings of that first full campaign, which the earlier tool recorded. What ventus ships reads nothing the earlier tool wrote (`instructions@no-compatibility`), but a measurement kept apart from it may: a replay of that first campaign's timings, read from the earlier tool's records, is one way to choose the policy.
+Inputs from the earlier tool, located by `issue@ventus@vnv-pipeline-inventory`: `#study-queue`, `#sserver-ownership`, `#duration-ordering` and its module `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/runner/ordering.py`; the measurements of section 1 of the split spec; and the timings of that first full campaign, which the earlier tool recorded. What ventus ships reads nothing the earlier tool wrote (`design@ventus@no-reader-for-earlier-tool-records`), but a measurement kept apart from it may: a replay of that first campaign's timings, read from the earlier tool's records, is one way to choose the policy.
 
 It depends on `issue@ventus@graph-engine-and-local-executor` and on the timings and resources that `issue@ventus@run-record-and-provenance` records per task.
 

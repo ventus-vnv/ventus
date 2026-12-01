@@ -60,7 +60,7 @@ keeps; it does not ask that a later state of ventus can use that record.
 
 ## Origin of the project
 
-### What ventus ships reads nothing the earlier Python tool wrote `##no-reader-for-earlier-tool-records`
+### Until the first release, what ventus ships reads nothing the earlier Python tool wrote `##no-reader-for-earlier-tool-records`
 
 No part of what ventus ships reads, imports or converts the records, references or outputs that
 vnv-pipeline, the tool ventus comes from, wrote. A project that holds such outputs brings them as a
@@ -76,7 +76,9 @@ premise not yet built: that a project's adaptation can supply a reference, which
 route exists, this decision is argued again. In the session's reading, the rival, a reader of that
 tool's formats inside ventus, would also tie what ventus ships to one project's history, which
 `goal@reuse-across-projects` argues against by asking that ventus assumes no project's vocabulary.
-Unlike `design@ventus@no-compatibility-before-release`, this does not end at the first release.
+It holds, like `design@ventus@no-compatibility-before-release`, until the first release
+(`issue@ventus@first-release-ends-no-compatibility`): the owner stated it as part of what is done
+while no version is released.
 
 ### ventus carries over no code of the earlier Python tool `##no-code-from-vnv-pipeline`
 
