@@ -19,6 +19,11 @@ Each result a study declares has a kind. Its check compares it with the matching
 - the kind of result with criteria that the owner described in `issue@ventus@goal-strict-verdicts`;
 - what a reference is, how its results are matched to the campaign's, and how it is copied into the run so that the record stays self-contained: a first version takes an earlier campaign of ventus, and the question also covers a reference that a project's own adaptation supplies, such as its old outputs, those of the earlier tool included (`design@ventus@no-reader-for-earlier-tool-records`).
 
+Two readings of `goal@strict-verdicts` that the verdict rule needs are put to the owner, and await the owner's word. They were raised by the review of `milestone@plans@adaptation-protocol`, whose protocol has the same shape under either reading:
+
+- Q1: may a project adaptation derive a result's declared comparison from a campaign option set with `-o`? The default: yes, since the project adaptation speaks for the project and its declaration per result is a declaration, with both the option's value and the declared comparison recorded. The rival: a campaign option never changes a declared comparison.
+- Q2: does a study that the project adaptation skips count as part of the campaign, so that its declared results are missing and fail the verdict unless declared optional? The default: yes, by the goal's words that a result missing from the campaign "fails the verdict, unless the project declared it optional". The rival: a skipped study is outside the campaign, and is shown with its reason.
+
 The split spec has no thread on comparison. The main open questions are the ones above, and which kinds and comparisons ventus ships first.
 
 The owner stated that ventus is aimed mainly at numerical simulation without being limited to it, and that this can drive which kinds of results and comparisons ventus itself adds over time, such as ones for standard simulation formats like CGNS or MED, used around TrioCFD. This is a statement of direction, not a plan.

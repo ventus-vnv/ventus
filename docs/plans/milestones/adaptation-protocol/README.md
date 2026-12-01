@@ -37,8 +37,9 @@ and the session's replies to it.
 | 6 | "agreed those four threads." | an unlabelled reply; "round 9" |
 | 7 | "agreed on this table" | no reply in the discussion |
 
-The session labelled its own replies "round 1" to "round 9", since it counted its reply to the
-report of the prior-art survey as a round of its own. A quotation of the session in this document
+The session labelled its own replies "round 1", "round 2", "the survey's round", then "round 4" to
+"round 9": it counted its reply to the report of the prior-art survey as a round of its own, the
+third, which it labelled "the survey's round" rather than "round 3". A quotation of the session in this document
 that names a round, such as "the criteria of round 5", uses the session's label; every other
 mention of a round uses the numbering of the first column.
 
@@ -47,16 +48,23 @@ mention of a round uses the numbering of the first column.
 Each slice is worked as `skill@knowledge-architect-planning@working-a-slice` says: read it whole
 before each slice. Additions this milestone's work needs:
 
-- Each slice is one branch, one pull request and one merge, in the order of "Implementation
-  sequence", each merged before the next slice begins.
+- This milestone document merges to the main branch on its own, before slice 1 starts. Each slice
+  is then one branch from the main branch, one pull request and one merge, in the order of
+  "Implementation sequence", each merged before the next slice begins.
+- At slice 1, the Component `protocol` does not exist yet, so the grounding reads the homes of the
+  root and of `xtask`: their `CLAUDE.md`, their design homes and their `rejected` homes.
+- Each slice that adds a dependency commits the matching change of `path@ventus@Cargo.lock` in the
+  same change: the continuous integration runs `cargo --locked x gates --locked`
+  (`path@ventus@.github/workflows/ci.yml`), which refuses a lock file that does not match.
 - Slice 1 creates the Component `protocol`. Before it writes the Component's files, read whole
   `skill@knowledge-architect-component-creation@creation-procedure` and
   `skill@knowledge-architect-setup@components-and-locations`.
 - Every slice changes Rust code, so each is worked under `skill@knowledge-architect-development`,
   loaded whole at the slice's start.
 - Every test this milestone adds runs in the gate `test` of `cargo x gates`, which runs
-  `cargo test --workspace` (the source file gates.rs of the package `knowledge-architect-gates`
-  0.10.0, which `path@xtask@Cargo.toml` pins). The milestone adds no gate, per `design@xtask@one-gates-verdict`.
+  `cargo test --workspace` (the function `rust_project` of the source file gates.rs of the package
+  `knowledge-architect-gates` 0.10.0, which `path@xtask@Cargo.toml` pins: the function at line 98,
+  the gate `test` at lines 173 to 179). The milestone adds no gate, per `design@xtask@one-gates-verdict`.
 - The behaviour of most messages this design specifies is built by later items, not by this
   milestone (section "Mapping tables", the third table). A slice that finds it needs one of those
   behaviours to test its own claims raises it at its design audit as a change to the slices.
@@ -74,8 +82,9 @@ before each slice. Additions this milestone's work needs:
   `goal@easy-adaptation` lists.
 - **the protocol crate**: the Rust package `ventus-protocol`, at `planned@ventus@protocol/`, which
   slice 1 creates. **The Component `protocol`** is the Component of the same directory.
-- **the serving loop**: the function of the protocol crate's public API that an adaptation written in
-  Rust calls to serve the protocol: it reads one request, answers it, then reads the next.
+- **the serving loop**: the function `serve` of the protocol crate's public API that an adaptation
+  written in Rust calls to serve the protocol: it reads one request, answers it, then reads the next.
+  Its shape is in slice 1's spec, and its names under "New names, in one place".
 - **the supervision**: the part of the protocol crate that the core uses to start an adaptation,
   exchange messages with it and stop it, built by slice 2.
 - **the schema** and **the reference document**: the JSON Schema and the document describing every
@@ -166,7 +175,8 @@ Outside the work, each with the work or the decision that owns it:
   in the checks item, the generic study adaptation in the generic-study item
   (`thread@adaptation-protocol@builtin-through-protocol`).
 - **The shared mock adaptation, the integrated test suite and fuzzing**: the testing item. On the
-  owner's word recorded there, fuzzing waits until a protocol has converged. The test adaptation and
+  owner's word recorded there, fuzzing should probably wait until a protocol has converged somewhat,
+  so as not to fuzz an unfinished state. The test adaptation and
   the Python test adaptation are fixtures of the protocol crate's own tests, which the testing item
   may move.
 - **The adaptation-testing tool**: the testing tool item.
@@ -196,9 +206,9 @@ lists as referencing the head, at that commit, and what judged or updated each:
 
 | text | what judged or updated it |
 | --- | --- |
-| `path@ventus@CLAUDE.md`, the section `instructions@no-compatibility` | judged unchanged by that commit's reversal check: it states what a change owes and names no consumer |
+| `path@ventus@CLAUDE.md`, the section `instructions@no-compatibility` | judged unchanged by that commit's reversal check: it states what a change owes and names no consumer outside the tree |
 | `register@ventus@design`, the head `design@ventus@no-reader-for-earlier-tool-records` | unaffected: it cites the head to set its own lifetime, which does not end at the first release, against the head's, which does; the rewrite changed neither |
-| `issue@ventus@first-release-ends-no-compatibility`, its summary and its trigger | updated by that commit: its trigger now also replaces the README section at the release |
+| `issue@ventus@first-release-ends-no-compatibility`, its summary, its "What" and its trigger | its trigger updated by that commit, to also replace the README section at the release; its summary and its "What" updated by the commit that repaired the review of this document, to name the README section as the third text that states the condition |
 | `issue@ventus@run-record-and-provenance`, its "Why it matters" | unaffected: it says the record keeps no compatibility with earlier shapes, which the rule still says; this document's commit rewrites another part of that entry |
 | the issue entry this document closes, its "Why it matters" | removed with the entry by this document's commit |
 
@@ -208,11 +218,11 @@ search did not grade it), and its outcome.
 
 | entry | verdicts and actions | outcome |
 | --- | --- | --- |
-| `design@ventus@maintenance-crate` | constrains, none; constrains, none; - | respected: the protocol crate joins the workspace beside `xtask`, which the head alone concerns |
+| `design@ventus@maintenance-crate` | constrains, none; constrains, none; - | respected: the protocol crate joins the workspace beside `xtask`, and `xtask` gains no dependency on it; slice 3 adds the command `cargo x protocol-reference`, which runs the generator through cargo, and its harvest adds that command to the head's list of commands |
 | `design@ventus@mechanical-tasks-as-commands` | constrains, respect; -; - | respected: regenerating the schema and the reference document is a command of xtask (slice 3) |
 | `design@ventus@no-compatibility-before-release` | conflicts, check-reversal; constrains, respect; constrains, respect | rewritten, as above; `thread@adaptation-protocol@version-exchange` refuses a mismatch, and the manifest has no version field |
 | `design@ventus@no-reader-for-earlier-tool-records` | constrains, respect; constrains, none; constrains, none | respected: `thread@adaptation-protocol@reference-supply` builds the route its premise needs, and nothing this milestone writes reads the earlier tool's formats; this document's commit re-points its citation of the closed issue to this document |
-| `design@ventus@no-code-from-vnv-pipeline` | constrains, respect; constrains, respect; constrains, respect | respected: built-ins stay separate processes, and the test adaptations are written from no code of the earlier tool |
+| `design@ventus@no-code-from-vnv-pipeline` | constrains, respect; constrains, respect; constrains, respect | respected: adaptations run as separate processes, built-ins too, each self-spawned from the `ventus` binary in an adaptation mode rather than installed as a program of its own; the test adaptations are written from no code of the earlier tool |
 | `design@xtask@one-gates-verdict` | constrains, respect; -; - | respected: the check that the generated files are current is a test of the protocol crate, inside the gate `test` (slice 3) |
 | the issue entry this document closes | closes, close-with-the-work; touches, respect; closes, close-with-the-work | closed by the commit that adds this document |
 | `issue@ventus@first-release-ends-no-compatibility` | touches, respect; constrains, none; constrains, none | respected: the README announces only that a level of support will be stated at the first release (`argument@adaptation-protocol@arg-70`) |
@@ -230,7 +240,7 @@ search did not grade it), and its outcome.
 | `issue@ventus@goal-complete-stop` | touches, respect; -; - | respected: `executor/kill` takes lists of handles and reaches queued tasks |
 | `issue@ventus@goal-durable-record` | touches, respect; touches, none; - | respected: displays are static files in the record, and a reference is copied into the run |
 | `issue@ventus@goal-easy-adaptation` | touches, respect; touches, respect; touches, none | respected: it stays open, since no campaign runs at the end of this milestone; this document's commit re-points its citations of the closed issue |
-| `issue@ventus@goal-resumable-campaigns` | touches, none; touches, respect; touches, none | respected: a resume uses the recorded manifest and options and compares the reported provenance |
+| `issue@ventus@goal-resumable-campaigns` | touches, none; touches, respect; touches, none | respected: a resume uses the recorded manifest, the recorded options and the recorded resolved list of studies, and compares the reported provenance |
 | `issue@ventus@goal-reuse-across-projects` | touches, respect; touches, respect; touches, none | the stop sequence is restated for Windows (`argument@adaptation-protocol@arg-73`); the manifest's search and argv must work there; this document's commit re-points its citation of the closed issue |
 | `issue@ventus@goal-strict-verdicts` | touches, respect; -; - | respected: `thread@adaptation-protocol@identity-in-core` |
 | `issue@ventus@goal-traceable-verdicts` | touches, respect; touches, none; touches, none | respected: names and versions of adaptations and comparisons, and `ventus/bytes`, are recorded |
@@ -238,12 +248,12 @@ search did not grade it), and its outcome.
 | `issue@ventus@testing-architecture` | touches, respect; touches, respect; - | respected: the test adaptations are fixtures of the protocol crate's tests, which it may move; tests isolate themselves from a stray manifest with `--manifest` once the reader exists |
 | `goal@reuse-across-projects` | constrains, respect; constrains, respect; constrains, respect | met, section "Criteria" |
 | `goal@easy-adaptation` | constrains, respect; constrains, respect; constrains, respect | met, section "Criteria" |
-| `goal@strict-verdicts` | constrains, respect; -; conflicts, goal-setting | the conflict, a kind adaptation's campaign option loosening a comparison, is removed by a change of shape, `thread@adaptation-protocol@kind-campaign-options`; no goal changes and no reading was put to the owner |
-| `goal@traceable-verdicts` | constrains, respect; constrains, respect; constrains, respect | met; the gap on the reference side's project version is repaired (`argument@adaptation-protocol@arg-59`) |
+| `goal@strict-verdicts` | constrains, respect; -; conflicts, goal-setting | the conflict, a kind adaptation's campaign option loosening a comparison, is removed by a change of shape, `thread@adaptation-protocol@kind-campaign-options`; no goal changes. Two readings that the protocol's shape does not depend on were put to the owner after this document's review, and are recorded for the checks item: whether a project adaptation may derive a declared comparison from a campaign option, and whether a skipped study's declared results are missing from the campaign ("Later consequences") |
+| `goal@traceable-verdicts` | constrains, respect; constrains, respect; constrains, respect | met; the gap on the reference side's project version is repaired (`argument@adaptation-protocol@arg-59`); what a kind adaptation reads that can change a comparison, beyond the comparator, its version and its options, is reported in the comparison's result file (section "Messages of the kind role") |
 | `goal@durable-record` | constrains, respect; constrains, respect; constrains, respect | met, section "Criteria" |
 | `goal@unattended-campaigns` | constrains, respect; -; - | met, section "Criteria" |
 | `goal@complete-stop` | constrains, respect; -; - | met, section "Criteria" |
-| `goal@resumable-campaigns` | constrains, respect; constrains, respect; constrains, respect | met; also through the recorded manifest, the recorded options and the comparison of provenance |
+| `goal@resumable-campaigns` | constrains, respect; constrains, respect; constrains, respect | met; also through the recorded manifest, the recorded options, the recorded resolved list of studies, which a resume runs without resolving the selection again, and the comparison of provenance |
 | `goal@campaign-ends-early` | constrains, respect; -; - | met through `executor/wait`; the reading that the polling delay is outside the goal is not taken |
 | `goal@early-results` | constrains, respect; -; - | respected: a study's checks can run as soon as its results exist (`argument@adaptation-protocol@arg-63`) |
 | `goal@trust-before-time` | constrains, respect; -; - | respected: no shape trades a verdict's trust or the record for time |
@@ -486,8 +496,11 @@ its arguments from section "Arguments".
   `argument@adaptation-protocol@arg-27`, `argument@adaptation-protocol@arg-37`,
   `argument@adaptation-protocol@arg-74`, `argument@adaptation-protocol@arg-114`.
 - Shape: "Decided design", "Messages of the kind role".
-- Harvest: the design home of the Component `protocol`, at slice 3's harvest. The rest of a kind's
-  contract stays with the checks item.
+- Harvest: the design home of the Component `protocol`, at slice 3's harvest, with, as a premise
+  attributed to the owner, the owner's expectation that a project's own kinds of results and
+  comparisons are not very hard to support if they are planned for early on (section "What the work
+  is"), and the rule on what a comparison depends on (section "Messages of the kind role"). The
+  rest of a kind's contract stays with the checks item.
 - The owner's words, round 2: "For kinds: the plan is more that a specific project can ship its own
   ways to compare artifacts that have very specific constraints or formats." and "Our own kinds and
   adapters should probably make use of the same protocol as externally provided ones, if possible
@@ -595,9 +608,9 @@ its arguments from section "Arguments".
   `argument@adaptation-protocol@arg-94`.
 - Shape: "Decided design", "Built-ins through the protocol".
 - Harvest: at slice 1's harvest, the part that the crate's public adaptation API is what built-ins
-  use, in the root design home or in the Component `protocol`'s, as
-  `skill@knowledge-architect-decision-recording@owning-component` decides; at the milestone's end,
-  the shipping in the binary and the self-spawn into the graph-engine item's issue entry.
+  use, in the root design home, since it is a rule on how other Components depend on `protocol`;
+  at the milestone's end, the shipping in the binary and the self-spawn into the graph-engine item's
+  issue entry.
 - The owner's words, round 3: "The main idea behind this is that upstreaming a kind or comparator
   stays as simple as possible. A project might choose to add such comparators and kind for generic
   objects that are not yet built-in. If built-ins speak the same protocol,two advantages:" / "any
@@ -676,7 +689,9 @@ its arguments from section "Arguments".
   `goal@strict-verdicts` `conflicts` against it; the session removed the conflict in round 6 by
   restricting options to the project and executor roles
   (`thread@adaptation-protocol@kind-campaign-options`). The owner was not asked the reading the
-  search raised.
+  search raised during the discussion; after this document's review, it was put to the owner for the
+  checks item, whether a project adaptation may derive a declared comparison from a campaign option
+  ("Later consequences").
 - Arguments: `argument@adaptation-protocol@arg-98` to `argument@adaptation-protocol@arg-104`,
   `argument@adaptation-protocol@arg-108`, `argument@adaptation-protocol@arg-110`,
   `argument@adaptation-protocol@arg-112`, `argument@adaptation-protocol@arg-114`,
@@ -1062,6 +1077,13 @@ Round 2, the session, a measurement on the sources the survey downloaded. Thread
 
 Key words: "**PSI/J:** after a reattach, its local executor reports exit code 0 for every job (`psij-local.py:212` and `:380`)." / "**go-plugin:** it refuses any plugin whose version is not an exact match (`goplugin-client.go:1051`)."
 
+The corpus: `psij-local.py` is `path@elsewhere@src/psij/executors/local.py` of https://github.com/ExaWorks/psij-python, and `goplugin-client.go` is `client.go` of https://github.com/hashicorp/go-plugin, both read on 2026-12-01, on their main branch: the survey's report names that branch for go-plugin, and for PSI/J it is an assumption. In that copy, `local.py` states at line 212 that, in Linux, attached jobs "always appear to complete with a zero exit code", and at lines 380 to 381 that "a zero exit code will always be returned for jobs attached"; `client.go` skips, at line 1045, every version that differs from the plugin's, and returns the error "incompatible API version with plugin" at line 1051. Commands that show each again, whose line numbers follow the main branch as it is when they run:
+
+```sh
+curl -s https://raw.githubusercontent.com/ExaWorks/psij-python/main/src/psij/executors/local.py | grep -n 'zero exit code'
+curl -s https://raw.githubusercontent.com/hashicorp/go-plugin/main/client.go | grep -n 'serverVersion != version\|incompatible API version'
+```
+
 ### One request at a time makes an adaptation a read-work-write loop with no concurrency `##arg-49`
 
 Round 2, the session. Threads: `thread@adaptation-protocol@one-request-at-a-time`.
@@ -1348,7 +1370,7 @@ Key words: ""later options such as the scheduling policy" means options in the m
 
 Round 4, the session. Threads: none: met outside the task.
 
-Key words: "That is false: the tree is at `~/dev/tcfd/code/tools/triocfd-code/tools/vnv-pipeline/`" / "the earlier tool chose its executable with `--exec` and had no configuration file."
+Key words: "That is false: the tree is at `path@elsewhere@tools/vnv-pipeline/` in the TrioCFD repository" / "the earlier tool chose its executable with `--exec` and had no configuration file."
 
 ### A stray manifest is a visible failure, so it is no tripwire `##arg-97`
 
@@ -1458,6 +1480,8 @@ Round 6, the session. Threads: `thread@adaptation-protocol@adaptation-options`, 
 
 Key words: "A change of shape removes the need for either: **the kind role declares no campaign options.**" Cost: "a kind adaptation cannot take a global setting through options. It takes it from the environment instead". Rival: "It would need you to rule on a reading of the goal, and it would let one `-o` loosen every check of a kind at once."
 
+The cost as the decided design bounds it: a setting a kind adaptation reads from the environment, or from anywhere else, that can change a comparison is reported in the comparison's result file and recorded with the check (section "Messages of the kind role"); the environment is no route to change a comparison unrecorded.
+
 ### No reading of the goal on strict verdicts is taken on skipped studies, since the protocol is the same either way `##arg-115`
 
 Round 6, the session. Threads: `thread@adaptation-protocol@study-selection`, `thread@adaptation-protocol@adaptation-diagnostics`.
@@ -1501,6 +1525,23 @@ the Component and its crate
   test-adaptation             binary target of the package, slice 2's fixture,
                               `planned@ventus@protocol/src/bin/test-adaptation.rs`
 
+the public API of slice 1, an illustration of shape its audit may adjust (slice 1's spec)
+  PROTOCOL_VERSION            the protocol version, a string constant, "0.1" at slice 1,
+                              `planned@ventus@protocol/src/lib.rs`
+  serve                       the serving loop: serve(reader, writer, handler),
+                              `planned@ventus@protocol/src/serve.rs`
+  Adaptation                  the trait an adaptation implements: initialize, handle,
+                              `planned@ventus@protocol/src/serve.rs`
+  HandlerError                what handle returns on failure: MethodNotFound,
+                              InvalidParams, Internal, `planned@ventus@protocol/src/serve.rs`
+  ServeError                  what serve returns when a write or a read fails,
+                              `planned@ventus@protocol/src/serve.rs`
+  InitializeParams, InitializeResult, Capabilities
+                              the types of the initialize exchange,
+                              `planned@ventus@protocol/src/initialize.rs`
+  the envelope and the error object
+                              `planned@ventus@protocol/src/message.rs`
+
 methods, in the types of `planned@ventus@protocol/src/`
   initialize
   project/studies  project/prepare  project/tasks  project/results  project/provenance
@@ -1510,10 +1551,15 @@ methods, in the types of `planned@ventus@protocol/src/`
 
 fields and values fixed by the discussion
   protocol                    the protocol version, in the request of initialize
-  name, version, roles, capabilities, options
-                              in the reply of initialize
+  name, version, roles, capabilities
+                              in the reply of initialize, slice 1; capabilities is an
+                              object of named flags, a flag absent meaning unsupported,
+                              empty at slice 1
+  options                     the declarations of options in the reply of initialize,
+                              keyed by role, and their values in its request, slice 3
   project, executor, kind     the three roles
-  supported, requested        the data of the refusal of a version
+  supported, requested        the data of the refusal of a version, -32001
+  option, reason              the data of the refusal of an option, -32003, slice 3
   cores, processes            resources of a task; cores is required
   oversubscribable            the flag of a declared capacity
   queued, running, ended, timed-out, undetermined
@@ -1522,13 +1568,14 @@ fields and values fixed by the discussion
   builtin:<name>              a built-in, in the manifest
 
 error codes (first table of "Mapping tables")
-  -32700 -32600 -32601 -32602 -32603 -32002 -32001
+  -32700 -32600 -32601 -32602 -32603 -32002 -32001, slice 1; -32003, slice 3
 
 generated files, slice 3
   `planned@ventus@protocol/reference/protocol.schema.json`   the schema
   `planned@ventus@protocol/reference/protocol.md`            the reference document
   cargo x protocol-reference  the xtask command that regenerates both,
-                              a subcommand in `path@xtask@src/main.rs`
+                              a subcommand in `path@xtask@src/main.rs`, running the
+                              generator through cargo
 
 the Python test adaptation, slice 4
   `planned@ventus@protocol/tests/python/test_adaptation.py`
@@ -1542,8 +1589,13 @@ decided here, built by later items
 
 ## Decided design
 
-One subsection per thread closed `approved`. Each gives the shape, its argument, the nearest rival
-and the fact that defeated it. Section "Losing alternatives" lists every rival.
+One subsection per thread closed `approved`, except that three subsections cover two threads each,
+whose shapes are one: "Messages of the project role", "The description of a task" and "Messages of
+the kind role". Each gives the shape, its argument, the nearest rival and the fact that defeated it,
+except the last three subsections, which hold no shape of their own: "Prior art" lists the survey's
+sources and its notes for later items, and "Scope of the milestone" and "Support before the first
+release" point to the sections that hold their threads' shapes. Section "Losing alternatives" lists
+every rival.
 
 ### Transport and framing
 
@@ -1568,8 +1620,16 @@ request `initialize`. The adaptation accepts it, or refuses with an error whose 
 version it supports and the one requested. Nothing is accepted before `initialize`. The reply carries
 the adaptation's name and version, its roles, its capabilities and its declared options; the record
 keeps the name and version. Capabilities exist only for features an adaptation may lack by its
-nature, such as supplying references; never to accept an earlier version. A capability a campaign
-needs and an adaptation lacks is refused when the campaign is created.
+nature, such as supplying references; never to accept an earlier version. They are an object of
+named flags, a flag absent meaning that the feature is unsupported. A capability a campaign needs
+and an adaptation lacks is refused when the campaign is created.
+
+The protocol version is one string constant of the protocol crate, "0.1" at slice 1. Every change
+to the shape of a message moves the constant in the same change, so that an adaptation built
+against the earlier shape is refused at `initialize`, as `instructions@no-compatibility` asks of an
+exchanged version. Slice 3 adds the guard: the committed reference holds the version beside a hash
+of the generated schema, and a test fails when the schema's hash changed and the version did not.
+Until then, slices 1 and 2, which generate no schema, apply the rule by hand.
 
 - Argument: `instructions@no-compatibility` refuses a mismatch and forbids negotiation kept for an
   earlier shape; the refusal carrying both versions tells the user what to fix; the name and version
@@ -1730,7 +1790,10 @@ as the third role. In `initialize`, a kind adaptation declares its kinds and, fo
 comparators: name, version, options and their types. A kind declares no default comparator. The
 kind role declares no campaign options. `kind/compare(paths, output directory)` takes two paths and
 an output directory, not a run, and returns the description of a task that compares the two and
-writes a result file: a verdict, a summary and a display.
+writes a result file: a verdict, a summary and a display. A comparison depends only on the
+comparator, its version and the options declared for the result. Anything else a kind adaptation
+reads that can change a comparison, an external tool's version for instance, is reported in the
+comparison's result file, and recorded with the check.
 
 - Argument: ventus's own kinds have no project to belong to, and they use the same protocol as
   external ones (`thread@adaptation-protocol@builtin-through-protocol`); a project ships its own
@@ -1738,7 +1801,13 @@ writes a result file: a verdict, a summary and a display.
   task. Taking paths, not a run, lets a comparison run between two kept campaigns
   (`goal@campaign-history`). This milestone fixes these only as protocol messages, a first shape:
   the verdict rule, the roles of results and the rest of a kind's contract stay with the checks
-  item, which may change the messages (`argument@adaptation-protocol@arg-76`).
+  item, which may change the messages (`argument@adaptation-protocol@arg-76`). What a comparison
+  reads beyond its declaration is reported, since `goal@traceable-verdicts` asks that the check name
+  the comparison, its version and its options so that it can be reproduced, and the kind role has no
+  `project/provenance` to report it.
+- Cost: a kind adaptation takes no campaign option, so a global setting it needs comes from the
+  environment or from its own files, and is reported in the result file when it can change a
+  comparison.
 - Nearest rival: WebAssembly plug-ins run inside ventus. Defeated: "any language" would then mean
   only languages that compile to WebAssembly, which fails `goal@easy-adaptation` for Python. A
   comparison inside the kind adaptation's process is defeated by the scheduler and the stop.
@@ -1777,12 +1846,15 @@ kind adaptation's comparators are used only when the project's declaration names
 Thread `thread@adaptation-protocol@protocol-source`. The Rust types of the protocol crate are the
 source of the protocol. A JSON Schema and a reference document are generated from them and
 committed. Authors in other languages read those; a C++ author can generate types from the schema.
-A command of xtask regenerates both (`design@ventus@mechanical-tasks-as-commands`), and a test of
+A command of xtask regenerates both (`design@ventus@mechanical-tasks-as-commands`); it runs the
+generator through cargo, so that `xtask` does not depend on the protocol crate. A test of
 the protocol crate fails when the committed files differ from what the types generate, so the check
 runs in the gate `test` (`design@xtask@one-gates-verdict`). The reference document states each
 message's meaning as decided, including the rules no type can carry: statelessness, stable study
-identities, a handle readable by any instance, no task inheriting the executor's stdio, and a resume
-comparing provenance.
+identities, a handle readable by any instance, no task inheriting the executor's stdio, a resume
+comparing provenance, and a comparison depending only on its comparator, its version and the
+options declared for the result, anything else it reads that can change it being reported in its
+result file.
 
 - Argument: the session proposed the shape in round 1 with no argument beyond it; the record search
   added that generating and checking the files are commands of xtask within the gates
@@ -1874,7 +1946,8 @@ Thread `thread@adaptation-protocol@adaptation-environment`. An adaptation inheri
 environment. The environment is not recorded, since it may hold secrets. The adaptation reports what
 it used through `project/provenance`, and a resume compares the provenance the adaptation reports,
 including a resolved binary's path and sha256, with the recorded one. What follows a difference, a
-rerun or a refusal, stays with the resume item.
+rerun or a refusal, stays with the resume item. A kind adaptation reports what it read that can
+change a comparison in the comparison's result file instead (section "Messages of the kind role").
 
 - Argument: TrioCFD's adaptation needs the variables TRUST sets, and a secret travels this way.
   ventus cannot force a project adaptation to use a binary it resolved earlier, but it can refuse to
@@ -1888,10 +1961,12 @@ Thread `thread@adaptation-protocol@study-selection`. `project/studies` returns e
 identity, its labels and, for a skipped study, its reason. An identity names the same study from one
 campaign to the next, and the reference document says so to authors. ventus filters the studies by
 the user's patterns on identities and labels. The record states both the selection as given and the
-resolved list.
+resolved list. A resume runs the recorded resolved list, and never resolves the selection again.
 
 - Argument: the selection then works the same way in every project; the history of a study and its
-  approvals are keyed by its identity (`goal@campaign-history`, `goal@human-approval`).
+  approvals are keyed by its identity (`goal@campaign-history`, `goal@human-approval`). A selection
+  resolved again at resume could pick other studies from a changed project, and
+  `goal@resumable-campaigns` asks that a resume never mixes work done on two versions of the project.
 - Nearest rival: the adaptation interprets the selection itself. Defeated: each project would invent
   its own syntax.
 
@@ -1901,7 +1976,10 @@ Thread `thread@adaptation-protocol@adaptation-diagnostics`. What an adaptation t
 not a failure travels in its answers: a skipped study's reason in `project/studies`, a `warnings`
 list beside a result. stderr stays the log, kept in the record. A skipped study is shown in the
 record and the report with its reason; whether "skipped" is a verdict of its own or a failure is the
-checks item's verdict rule, which must respect "shown, never passed over".
+checks item's verdict rule, which must respect the whole clause of `goal@strict-verdicts`: a result
+missing on either side is "shown, never passed over: one missing from the campaign fails the
+verdict, unless the project declared it optional". Whether a skipped study's declared results count
+as missing from the campaign is put to the owner for that item ("Later consequences").
 
 - Argument: without this, a warning that matters is lost among the debug lines.
 - Nearest rival: diagnostics on stderr only, which the argument defeats.
@@ -1914,7 +1992,7 @@ specification, and MCP, which it added as the closest prior art to the framing. 
 arguments `argument@adaptation-protocol@arg-33` to `argument@adaptation-protocol@arg-47`. Its notes
 for later items: CTest fixtures as prior art for setup and cleanup tasks, for the graph-engine item;
 passing a task the ids of the instances it was given, such as GPUs, for the scheduling item;
-progress tied to the request that caused it, a capability for later.
+progress tied to the request that caused it, a capability for later, for the graph-engine item.
 
 ### Scope of the milestone
 
@@ -1927,21 +2005,36 @@ already decided".
 
 ## Mapping tables
 
-**JSON-RPC error codes.** Every error an adaptation answers, over every situation slice 1 handles.
-Codes -32700 to -32603 are the ones JSON-RPC 2.0 reserves. -32002 is LSP's ServerNotInitialized, as
-the survey reported (`argument@adaptation-protocol@arg-36`). -32001 is the session's choice at
-assembly, within the range -32000 to -32099 that JSON-RPC 2.0 leaves to implementation-defined
-server errors; the discussion fixed only its data.
+**What the serving loop does with each line it reads.** A total function over every line an
+adaptation can receive, judged in the order of the rows: the first row that matches applies. Before
+the rows, the line's ending is removed: its newline, then one carriage return before it, since
+Windows is in scope and Python's text mode there writes CRLF. Codes -32700 to -32603 are the ones
+JSON-RPC 2.0 reserves, with the `message` that its specification names. -32002 is LSP's
+ServerNotInitialized, as the survey reported (`argument@adaptation-protocol@arg-36`). -32001 is the
+session's choice at assembly, and -32003 the session's choice at the repair of this document's
+review, both within the range -32000 to -32099 that JSON-RPC 2.0 leaves to implementation-defined
+server errors; the discussion fixed only the data of -32001. Each `message` is the fixed phrase of
+the table. An error answers with the request's `id`, or with a null `id` where the line yields none.
 
-| situation | code | name | data |
-| --- | --- | --- | --- |
-| a line that is not one JSON value | -32700 | parse error | the line, quoted |
-| a batch, a JSON array; or an envelope that is no valid request | -32600 | invalid request | none |
-| a method the adaptation does not serve | -32601 | method not found | none |
-| params that do not match the method's type | -32602 | invalid params | none |
-| the adaptation failed while answering | -32603 | internal error | none |
-| any request before `initialize` succeeded | -32002 | not initialized | none |
-| `initialize` with a protocol version other than the adaptation's | -32001 | protocol version refused | `supported`, `requested` |
+| order | the line | answer | code | `message` | data |
+| --- | --- | --- | --- | --- | --- |
+| 1 | empty | none: the line is skipped | - | - | - |
+| 2 | not valid UTF-8, or not one JSON value | error, null `id` | -32700 | `Parse error` | the line without its ending, as a string, decoded with U+FFFD replacing each invalid sequence |
+| 3 | a JSON array, a batch; or a value that is no request envelope, a response object included | error, null `id` | -32600 | `Invalid Request` | none |
+| 4 | a notification, a request with no `id` | none: ignored, since ventus never sends one | - | - | - |
+| 5 | before a successful `initialize`, any method but `initialize`, an unknown one included | error | -32002 | `Not initialized` | none |
+| 6 | `initialize` after a successful one | error | -32600 | `Invalid Request` | none |
+| 7 | `initialize` whose params do not decode, judged before any comparison of versions | error | -32602 | `Invalid params` | none |
+| 8 | `initialize` with a protocol version other than the crate's | error, and the loop stays uninitialised | -32001 | `Protocol version refused` | `supported`, `requested` |
+| 9 | `initialize` with an option value the adaptation refuses (slice 3) | error, and the loop stays uninitialised | -32003 | `Option refused` | `option`, `reason` |
+| 10 | `initialize` otherwise | the adaptation's reply | - | - | - |
+| 11 | any other method, which the loop passes to the adaptation's handler: a method it does not serve | error | -32601 | `Method not found` | none |
+| 12 | the same: params that do not match the method's type | error | -32602 | `Invalid params` | none |
+| 13 | the same: the handler failed while answering | error | -32603 | `Internal error` | none |
+| 14 | the same: the handler answered | the result | - | - | - |
+
+A write that fails, a broken pipe for instance, ends the loop, which returns an error; nothing is
+answered.
 
 **The stop sequence, per platform.** The waits are durations slice 2 chooses and states.
 
@@ -1954,12 +2047,14 @@ server errors; the discussion fixed only its data.
 | 5 | end forcibly: SIGKILL | end forcibly: TerminateProcess |
 
 **Each message, and the later item that builds its behaviour.** This milestone builds the types of
-every message and the behaviour of `initialize`; the rest is built where this table says.
+every message, and of `initialize` the behaviour of the version, the roles, the capabilities, the
+name and the version; the rest is built where this table says.
 
 | message or declaration | the item that builds its behaviour |
 | --- | --- |
 | `initialize`: version, roles, capabilities, name and version | this milestone, slices 1 and 2 |
-| `initialize`: options checked, `-o`, `ventus options` | graph-engine item |
+| `initialize`: the option declarations and values, as types, and an adaptation's refusal of a value, -32003 | this milestone, slice 3 |
+| `initialize`: options checked by ventus, `-o`, `ventus options` | graph-engine item |
 | `project/studies`, the filtering by patterns | graph-engine item |
 | `project/studies`, stable identities | history item |
 | `project/studies`, skip reasons: the verdict of a skipped study | checks item; its display, report item |
@@ -1988,7 +2083,8 @@ every message and the behaviour of `initialize`; the rest is built where this ta
 | its survey thread, of the same name as this document's | ran: `thread@adaptation-protocol@prior-art-survey` |
 | `process-backends` | carried: adaptations are separate programs (`thread@adaptation-protocol@adaptation-lifecycle`), built-ins included (`thread@adaptation-protocol@builtin-through-protocol`) |
 | `durable-handles` | its requirement settled by `thread@adaptation-protocol@executor-messages`: any instance reads a task's state, exit status included, from its handle; what a handle holds stays with the graph-engine and resume items |
-| `unschedulable-modes`, its two unruled details | the oversubscribable flag travels in the declared capacities; an unknown resource name is reported at creation; the use of both stays with the scheduling item |
+| `unschedulable-modes`, its two unruled details | the first, oversubscription per resource declared by the executor: the protocol carries only the oversubscribable flag in the declared capacities, and its use stays with the scheduling item; the second, an oversized task runs alone on that resource, is untouched and stays with the scheduling item |
+| the split spec's premortem item 5, its remainder | a resource name the executor does not declare is reported at creation, under the outcome the scheduling item decides |
 | `policy-placement` | stays open with the cluster item: `thread@adaptation-protocol@executor-messages` lets an executor that schedules report tasks `queued` and decides nothing more |
 
 ## Losing alternatives
@@ -2050,7 +2146,8 @@ codes -32700, -32600, -32601, -32602 and -32603, with -32000 to -32099 left to i
 server errors. Its departure from that specification: no batch is accepted, and an adaptation sends
 no notification and no request (`thread@adaptation-protocol@one-request-at-a-time`,
 `thread@adaptation-protocol@transport-framing`). The discussion did not decide whether ventus sends
-notifications; no message of this design is one.
+notifications; no message of this design is one, and the serving loop ignores one it receives (the
+first table of "Mapping tables", row 4).
 
 RFC 8259, section 7: the control characters U+0000 to U+001F inside a string must be escaped, so
 compact JSON holds no raw newline. The line framing rests on this reading.
@@ -2128,9 +2225,10 @@ messages of the commits that land it.
 - Guards: `thread@adaptation-protocol@protocol-source`.
 - Judged by: slice 4.
 - Fires when: the Python test adaptation cannot be written from the generated reference document
-  alone, without reading the Rust source: its writer, an agent given the reference document and no
-  access to the Rust source, reports a fact it needed that the document does not state, such as the
-  JSON shape of an enum, or the adaptation fails a test for a reason the document does not state.
+  alone, without reading the Rust source: its writer, an agent given only a copy of the generated
+  reference files in a directory outside the repository, with no access to the repository, reports a
+  fact it needed that the document does not state, such as the JSON shape of an enum, or the
+  adaptation fails a test for a reason the document does not state.
 
 ## Implementation sequence
 
@@ -2174,7 +2272,11 @@ claims and its harvest row.
 
 ## Defaults awaiting the owner
 
-None. The owner's hedge of round 6, on the four round-5 threads: "They might not be in scope of what
+None. Two questions on readings of `goal@strict-verdicts` were put to the owner after this
+document's review; no work of this milestone rests on them, so they are recorded for the checks
+item that needs them ("Later consequences").
+
+The owner's hedge of round 6, on the four round-5 threads: "They might not be in scope of what
 is needed in the current milestone yet, I mostly wanted to make sure they were considered." This
 milestone holds to it: slice 3 specifies those threads in the reference document as types only, and
 their behaviour is built by the items the third mapping table names.
@@ -2185,18 +2287,23 @@ Each slice's row is in its spec. The row of this document itself, carried out at
 end, in the commit that deletes this document or before it:
 
 - **The decisions whose behaviour no slice builds** go into the issue entries of the items that build
-  them, as decided constraints, each naming this document whole, `milestone@plans@adaptation-protocol`,
-  with the thread as #<id> beside it:
+  them, as decided constraints, each stated with its argument in at most two sentences, so that the
+  entry needs no plan document to be read, and each naming this document whole,
+  `milestone@plans@adaptation-protocol`, with the thread as #<id> beside it:
   - `issue@ventus@graph-engine-and-local-executor`: #project-manifest, and the manifest's format as
     an interface that earns a design head when its reader is built; #builtin-through-protocol's
     shipping inside the binary and self-spawn; #adaptation-environment; the filtering of
     #study-selection; the validation of #adaptation-options, `-o` and `ventus options`; premortem
     causes 2, 6 and 7 as causes; causes 3 and 8 as claims of the steps that build the first built-in
-    and the reader; the survey's notes on CTest fixtures and on a scheduler starting a task twice;
-    how the local executor kills a task's process tree on Windows.
+    and the reader; the survey's notes on CTest fixtures and on progress tied to the request that
+    caused it, and its finding that a scheduler may start a task twice
+    (`argument@adaptation-protocol@arg-44`); how the local executor kills a task's process tree on
+    Windows.
   - `issue@ventus@checks-and-references`: #identity-in-core; #display-at-check; the verdict of a
-    skipped study (#adaptation-diagnostics); the rest of a kind's contract, which may change the kind
-    messages; premortem cause 1, judged first as a tripwire, per
+    skipped study (#adaptation-diagnostics), under the whole clause of `goal@strict-verdicts` on a
+    missing result; the result file's report of what a comparison read beyond its declaration
+    (#kind-adaptation); the rest of a kind's contract, which may change the kind messages; premortem
+    cause 1, judged first as a tripwire, per
     `skill@knowledge-architect-decision-recording@ruled-tripwires`.
   - `issue@ventus@campaign-report`: #display-at-check, with its unmeasured assumption on Chromium and
     `file://`, which that item checks; the display of a skipped study.
@@ -2204,8 +2311,9 @@ end, in the commit that deletes this document or before it:
     options, the selection as given and resolved, and each adaptation's name and version; the
     record's layout stays with it.
   - `issue@ventus@detach-stop-resume`: a resume compares the reported provenance with the recorded
-    one, and the adaptations' names and versions with the recorded ones, and reuses the recorded
-    manifest and options; what follows a difference.
+    one, and the adaptations' names and versions with the recorded ones, reuses the recorded
+    manifest and options, and runs the recorded resolved list of studies without resolving the
+    selection again (#study-selection); what follows a difference.
   - `issue@ventus@scheduling-policy`: the use of the oversubscribable flag; the outcome for a
     resource name the executor does not declare; passing a task the ids of its instances.
   - `issue@ventus@cluster-executor`: file staging; `policy-placement`, which
@@ -2213,9 +2321,12 @@ end, in the commit that deletes this document or before it:
   - `issue@ventus@history-and-approval-server`: `kind/compare` between two kept campaigns, outside a
     run; stable study identities; premortem cause 9 as a cause.
 - **The citations of this document** in issue entries and in `design@ventus@no-reader-for-earlier-tool-records`
-  are re-pointed to the heads the slices wrote, since they dangle when this document leaves; the
-  sentence of `issue@ventus@goal-easy-adaptation` on the owner's statements about a project's own
-  kinds is re-pointed to the head of #kind-adaptation.
+  dangle when this document leaves, and are re-pointed by what they name: a citation that names a
+  decision harvested as a head, to that head; one that names a decision whose behaviour no slice
+  builds, to the issue entry that received it as a decided constraint, by the first bullet above.
+  The sentence of `issue@ventus@goal-easy-adaptation` on the owner's statements about a project's own
+  kinds is re-pointed to the head of #kind-adaptation, which records the owner's expectation as a
+  premise (slice 3's harvest).
 - **The losing alternatives** go to the `rejected` homes only where
   `skill@knowledge-architect-decision-recording@losing-alternatives` admits them, each cited by the
   head whose argument covers it.
@@ -2229,13 +2340,24 @@ end, in the commit that deletes this document or before it:
 
 - **The graph-engine item** reads the manifest, builds ventus's first command line, ships the local
   executor as a built-in started by self-spawn, and builds the behaviour of the project and executor
-  messages. The step that builds the first built-in has a claim that its crate depends on the
+  messages that the third mapping table gives it. The step that builds the first built-in has a claim that its crate depends on the
   protocol crate only, as `cargo tree` shows (premortem cause 3); the step that builds the reader has
   a claim that ventus prints the manifest's path before starting (cause 8). It measures a real
   adaptation's cost of statelessness and the delay between a task's end and its dependent's start.
 - **The testing item** may move the test adaptation and the Python test adaptation into its shared
-  suite, and decides what the shared mock adaptation simulates; it may fuzz the protocol once the
-  protocol has converged.
+  suite, and decides what the shared mock adaptation simulates; on the owner's word, fuzzing should
+  probably wait until the protocol has converged somewhat.
+- **The checks item** answers two readings of `goal@strict-verdicts` put to the owner after this
+  document's review, which `issue@ventus@checks-and-references` records with their defaults and
+  rivals; the protocol's shape is the same under either:
+  - Q1: may a project adaptation derive a result's declared comparison from a campaign option set
+    with `-o`? The default: yes, since the project adaptation speaks for the project and its
+    declaration per result is a declaration, both values recorded. The rival: a campaign option never
+    changes a declared comparison.
+  - Q2: does a study the project adaptation skips count as part of the campaign, so that its declared
+    results are missing and fail the verdict unless declared optional? The default: yes, by the
+    goal's words "one missing from the campaign fails the verdict, unless the project declared it
+    optional". The rival: a skipped study is outside the campaign, shown with its reason.
 - **The run-record, checks, report, resume, scheduling, cluster and history items** build the
   behaviour the third mapping table gives them, and may change the messages as a first shape, under
   `instructions@no-compatibility`.

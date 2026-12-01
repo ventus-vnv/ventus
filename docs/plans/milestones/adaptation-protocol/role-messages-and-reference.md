@@ -24,8 +24,13 @@ leaves when its slice lands.
   - the task description (`thread@adaptation-protocol@task-description`,
     `thread@adaptation-protocol@parallel-launch`): argv, added environment, run-relative directory,
     stdout and stderr files, walltime, resources with `cores`, `processes` and cores per process;
-  - the declarations of options for the project and executor roles
-    (`thread@adaptation-protocol@adaptation-options`);
+  - the options of the project and executor roles
+    (`thread@adaptation-protocol@adaptation-options`): their declarations in the reply of
+    `initialize`, keyed by role; their values in its request; and the refusal of a value by the
+    adaptation, the error -32003 with `option` and `reason`, row 9 of the milestone document's first
+    mapping table, which the serving loop gains here: `initialize` of slice 1's `Adaptation` returns
+    the reply's content or that refusal;
+  - the executor capacities and the kind declarations, also in the reply of `initialize`;
   - warnings in answers (`thread@adaptation-protocol@adaptation-diagnostics`).
 - **The schema and the reference document**, generated from those types and committed:
   `planned@ventus@protocol/reference/protocol.schema.json` and
@@ -33,9 +38,23 @@ leaves when its slice lands.
   The reference states each message's meaning as decided, including the rules no type can carry:
   statelessness; stable study identities; a handle readable by any instance, exit status included;
   no task inherits the executor's stdin or stdout; a resume compares the provenance the adaptation
-  reports; the one-line framing and the error codes of slice 1; the stop an adaptation must obey.
+  reports; a comparison depends only on its comparator, its version and the options declared for the
+  result, and anything else a kind adaptation reads that can change it, an external tool's version
+  for instance, is reported in the comparison's result file; the one-line framing and the first
+  mapping table, with its order and its fixed messages; the stop an adaptation must obey.
+- **The guard on the protocol version.** The committed reference holds `PROTOCOL_VERSION` beside a
+  hash of the generated schema, and a test fails when the schema's hash changed and the version did
+  not, naming the rule of the milestone document's "Version exchange". The slice chooses the hash
+  function and names its dependency, if any. This slice changes the shape of messages, so it moves
+  the version, as that rule asks.
 - **A command of xtask**, `cargo x protocol-reference`, a subcommand in `path@xtask@src/main.rs`,
-  that regenerates both files (`design@ventus@mechanical-tasks-as-commands`).
+  that regenerates both files (`design@ventus@mechanical-tasks-as-commands`). `xtask` does not
+  depend on the protocol crate: the command runs the generator through cargo, either as a test of
+  the protocol crate that rewrites the committed files when an environment variable is set, or as a
+  binary of the crate run by `cargo run -p ventus-protocol`. The slice chooses one and states it in
+  the command's doc comment.
+- **The lock file**: the change of `path@ventus@Cargo.lock` that the slice's dependencies make, such
+  as the JSON Schema generator, committed with them.
 - **A test of the protocol crate** that fails when the committed files differ from what the types
   generate, naming the command that repairs them. It runs in the gate `test` of `cargo x gates`, so
   the check needs no new gate (`design@xtask@one-gates-verdict`).
@@ -55,9 +74,13 @@ table says. This slice builds types, their serialisation and their documentation
 3. **The command regenerates exactly the committed files.** Run on a tree whose files are current,
    `cargo x protocol-reference` changes nothing (`git status` shows no change). Test: run in the
    slice's commit. Shown to fail: mutate the generator's output order.
-4. **The reference document states every rule listed under Builds.** Tested by reading the generated
+4. **A changed schema with an unchanged version fails a test.** Test: the test of the guard compares
+   the committed hash and version with the generated schema's hash and `PROTOCOL_VERSION`. Shown to
+   fail: change a field of one type and regenerate the files without moving the version; the test
+   fails and names the rule.
+5. **The reference document states every rule listed under Builds.** Tested by reading the generated
    document against the list, rule by rule, at the slice's review; a phrase search is a lead only.
-5. **The JSON of an enum is readable without Rust.** Each enum of the messages is encoded in a shape
+6. **The JSON of an enum is readable without Rust.** Each enum of the messages is encoded in a shape
    the reference document states in plain JSON terms, such as an object with a named tag field, so
    that an author in Python or C++ can read it (premortem cause 4). Tested by
    `acceptance@adaptation-protocol@a2-reference-document-alone` at slice 4, and by reading the
@@ -68,8 +91,8 @@ table says. This slice builds types, their serialisation and their documentation
 - The milestone document's "Decided design", every subsection of a message, and the third table of
   "Mapping tables".
 - `design@ventus@mechanical-tasks-as-commands` and `design@xtask@one-gates-verdict`.
-- `path@xtask@src/main.rs`, where the subcommand goes, and `design@ventus@maintenance-crate`, since
-  xtask then depends on the protocol crate.
+- `path@xtask@src/main.rs`, where the subcommand goes, `path@xtask@README.md`, which lists the
+  commands of `xtask`, and `design@ventus@maintenance-crate`, whose list of commands gains this one.
 - `issue@ventus@checks-and-references`, `issue@ventus@run-record-and-provenance` and
   `issue@ventus@scheduling-policy`, whose items may change the messages as a first shape.
 - The crates the slice chooses for generating a JSON Schema from Rust types, read for how they encode
@@ -96,7 +119,15 @@ consume): `thread@adaptation-protocol@project-messages`,
 `thread@adaptation-protocol@kind-adaptation`, `thread@adaptation-protocol@comparison-as-task`,
 `thread@adaptation-protocol@heavy-work-as-tasks`, `thread@adaptation-protocol@adaptation-options`,
 `thread@adaptation-protocol@study-selection`, `thread@adaptation-protocol@adaptation-diagnostics`;
-and `thread@adaptation-protocol@protocol-source`. The losing alternatives of these threads, among
+and `thread@adaptation-protocol@protocol-source`. The head of
+`thread@adaptation-protocol@kind-adaptation` records, as a premise attributed to the owner, the
+owner's expectation that a project's own kinds of results and comparisons are not very hard to
+support if they are planned for early on, and the rule that a comparison depends only on its
+comparator, its version and the options declared for the result. The losing alternatives of these threads, among
 them `thread@adaptation-protocol@kind-campaign-options` and
 `thread@adaptation-protocol@reuse-argument-for-kinds`, go to the Component's `rejected` home where
 `skill@knowledge-architect-decision-recording@losing-alternatives` admits them.
+
+Into the root design home, `register@ventus@design`: `design@ventus@maintenance-crate` gains the
+command `cargo x protocol-reference` in its list of what `xtask` serves; and `path@xtask@README.md`
+lists the command beside the others.

@@ -17,28 +17,65 @@ leaves when its slice lands.
   with its generated `index.md` written by `cargo klarch check --fix`. The homes start with no entry,
   as `register@xtask@rejected` does.
 - **The crate**, package `ventus-protocol`, `planned@ventus@protocol/Cargo.toml`, a library. Its
-  package name takes the prefix `ventus-`, apart from the prefix of the project's own skills that
-  `instructions@own-files` sets.
+  package name takes the prefix `ventus-`, chosen here for the project's packages;
+  `instructions@own-files` sets the same word as the prefix of the project's own skills, agents and
+  saved workflows. Its library root, `planned@ventus@protocol/src/lib.rs`, reads
+  `const _: Option<&str> = option_env!("VENTUS_CHECKOUT");`, which
+  `skill@knowledge-architect-setup@rust-project` requires of every library root of the workspace,
+  `path@ventus@.cargo/config.toml` setting the variable. The slice commits the change of
+  `path@ventus@Cargo.lock` that its dependencies make.
 - **The line framing** (`thread@adaptation-protocol@transport-framing`): reading one line as one
-  JSON-RPC 2.0 message, and writing one message as one line of compact JSON ended by a newline; a
-  batch refused; a line that is not one JSON value reported with the line quoted.
-- **The JSON-RPC envelope and the error codes** of the first table of the milestone document's
-  "Mapping tables": request, response, error object, with -32001 carrying `supported` and
-  `requested`.
+  JSON-RPC 2.0 message, and writing one message as one line of compact JSON ended by a newline; the
+  judgement of each line read, in the order of the first table of the milestone document's "Mapping
+  tables", every row but row 9, which is slice 3's.
+- **The JSON-RPC envelope and the error codes** of that table: request, response, error object, each
+  error with the table's fixed `message`, -32001 carrying `supported` and `requested`.
 - **The types of the `initialize` exchange** (`thread@adaptation-protocol@version-exchange`,
   `thread@adaptation-protocol@adaptation-roles`): the request with the protocol version; the reply
-  with the adaptation's name, its version, its roles, its capabilities and its declared options; the
-  refusal of a version. The protocol version is one constant of the crate. Roles, capabilities and
-  options are declared as types here, with no role message.
+  with the adaptation's name, its version, its roles and its capabilities, an object of named flags,
+  a flag absent meaning unsupported, empty at this slice; the refusal of a version. The protocol
+  version is the string constant `PROTOCOL_VERSION`, "0.1" at this slice. The option declarations,
+  keyed by role, in the reply, and the option values, in the request, are slice 3's, with the refusal
+  of an option, -32003; so are the executor capacities and the kind declarations.
 - **The serving loop** (`thread@adaptation-protocol@one-request-at-a-time`,
   `thread@adaptation-protocol@builtin-through-protocol`, `thread@adaptation-protocol@protocol-crate`):
-  a function of the crate's public API that takes a reader, a writer and the adaptation's handlers;
-  reads one line, answers it and flushes the answer, then reads the next; refuses every request
-  before a successful `initialize`; and returns when its input ends. A Rust adaptation, a built-in
-  included, serves the protocol through it alone.
+  a function of the crate's public API, `serve`, that takes a reader, a writer and the adaptation's
+  handler; reads one line, answers it as the first mapping table says and flushes the answer, then
+  reads the next; and returns when its input ends, or with an error when a write fails. A Rust
+  adaptation, a built-in included, serves the protocol through it alone.
+
+**The shape of the public API**, an illustration of shape, not code to copy: the slice's audit may
+adjust the names and the signatures, and states what it changed. The names and their files are listed
+under "New names, in one place" of the milestone document.
+
+```rust
+// the library root (New names)
+pub const PROTOCOL_VERSION: &str = "0.1";
+
+// the module of the serving loop (New names)
+pub trait Adaptation {
+    /// Called only once the loop has checked the protocol version (rows 7 and 8).
+    /// Returns the reply's content; slice 3 adds the refusal of an option (row 9).
+    fn initialize(&mut self, params: InitializeParams) -> InitializeResult;
+    /// Every other request, after a successful `initialize` (rows 11 to 14).
+    fn handle(&mut self, method: &str, params: serde_json::Value)
+        -> Result<serde_json::Value, HandlerError>;
+}
+
+pub enum HandlerError {
+    MethodNotFound,        // -32601
+    InvalidParams(String), // -32602
+    Internal(String),      // -32603
+}
+
+pub fn serve(reader: impl BufRead, writer: impl Write, handler: &mut impl Adaptation)
+    -> Result<(), ServeError>;
+```
+
+Slice 3 adds, on top of `handle`, a typed dispatch per role, whose names it chooses.
 
 No role message exists at this slice: the mechanism lands empty. Its tests run in-process, over
-byte streams.
+byte streams, with a test-only `Adaptation` whose methods exist only in the tests.
 
 ## Claims
 
@@ -52,10 +89,11 @@ Each claim's test is written first and shown to fail against a wrong implementat
 2. **A batch is refused.** A line holding a JSON array is answered by one error -32600 with a null
    id, and the loop goes on to the next line. Test: a stream holding a batch then a valid request.
    Shown to fail: mutate the loop to dispatch the array's first element.
-3. **A line that is not one JSON value is reported with the line quoted.** It is answered by one
-   error -32700 with a null id, whose data holds the line as received. Test: a stream holding such a
-   line then a valid request; the answer's data equals the line. Shown to fail: mutate the error to
-   drop its data.
+3. **A line that is not one JSON value is reported with the line.** It is answered by one error
+   -32700 with a null id, whose data holds the line without its ending, decoded with U+FFFD
+   replacing each invalid UTF-8 sequence. Test: a stream holding a line of text, then a line that is
+   not valid UTF-8, then a valid request; each answer's data equals its line so decoded. Shown to
+   fail: mutate the error to drop its data, or to keep the newline.
 4. **Nothing is accepted before `initialize`.** A request of any other method before a successful
    `initialize` is answered -32002 and never reaches a handler. Test: a stream with a request before
    `initialize`, then `initialize`, then the same request. Shown to fail: mutate the loop to skip the
@@ -64,14 +102,23 @@ Each claim's test is written first and shown to fail against a wrong implementat
    than the crate's constant is answered -32001 with `supported` and `requested`, and the loop stays
    uninitialised. Test: `initialize` with another version, then a request, answered -32002. Shown to
    fail: mutate the comparison to accept a prefix match.
-6. **Each other error has its code.** An unknown method is answered -32601, params of the wrong type
-   -32602, a handler's failure -32603. Test: one stream per case. Shown to fail: swap two codes.
+6. **Each other row of the table has its answer, in the table's order.** An empty line and a
+   notification get no answer; a line ended by CRLF is read as the same message as with LF; a
+   response object gets -32600; a second `initialize` gets -32600; an `initialize` whose params do
+   not decode gets -32602, even when its version also differs; after `initialize`, an unknown method
+   gets -32601, params of the wrong type -32602 and a handler's failure -32603, through a test-only
+   method of the test's `Adaptation` whose params are typed and which fails on demand. Each error
+   carries the table's `message`. Test: one stream per row. Shown to fail: swap two codes, or judge
+   the version before the params.
 7. **One request at a time.** The loop writes and flushes the answer to a request before it reads the
    next line. Test: a reader that, when asked for line n+1, checks that the writer already holds n
    flushed answers. Shown to fail: mutate the loop to read every line before answering.
 8. **The loop ends at end of input.** When its input ends, the loop returns without error, so an
    adaptation exits when ventus closes its stdin. Test: a stream that ends after `initialize`. Shown
    to fail: mutate the loop to wait for a further line.
+9. **A failed write ends the loop with an error.** Test: a writer that fails on its first write; the
+   loop returns an error and reads no further line. Shown to fail: mutate the loop to ignore the
+   write's result.
 
 ## Audit subjects
 
@@ -84,7 +131,11 @@ Each claim's test is written first and shown to fail against a wrong implementat
 - `skill@knowledge-architect-component-creation@creation-procedure`,
   `skill@knowledge-architect-component-creation@component-naming` and
   `skill@knowledge-architect-setup@components-and-locations`.
-- `design@ventus@maintenance-crate`, since the crate joins the workspace beside `xtask`.
+- `design@ventus@maintenance-crate`, since the crate joins the workspace beside `xtask`; and, since
+  the Component `protocol` does not exist before this slice, the homes of the root and of `xtask`:
+  `path@ventus@CLAUDE.md`, `register@ventus@design`, `register@ventus@rejected`,
+  `path@xtask@CLAUDE.md`, `register@xtask@design` and `register@xtask@rejected`.
+- `skill@knowledge-architect-setup@rust-project`, for the tie of the library root to its checkout.
 - `issue@ventus@testing-architecture`, which may move the tests' fixtures.
 
 ## Fails alone on
@@ -94,10 +145,10 @@ Each claim's test is written first and shown to fail against a wrong implementat
 
 ## Premises that expire
 
-- The protocol version constant is the one version this slice knows. Every later change to a message
-  under `instructions@no-compatibility` changes the messages and every producer and consumer in the
-  tree in the same change; whether a change also moves the constant is the changing slice's to
-  state. Nothing watches this beyond the review of each slice.
+- The protocol version constant is the one version this slice knows. Every change to the shape of a
+  message moves it in the same change, as the milestone document's "Version exchange" states. Until
+  slice 3 adds the test that fails when the schema changed and the version did not, the rule is
+  applied by hand, and the review of each slice watches it.
 
 ## Harvest
 
@@ -110,9 +161,12 @@ At this slice's landing, under `skill@knowledge-architect-decision-recording`:
   `thread@adaptation-protocol@adaptation-roles` and
   `thread@adaptation-protocol@one-request-at-a-time` with the serving loop, each with its standing
   argument, and the readings of JSON-RPC 2.0 and RFC 8259 of the milestone document's "Readings".
-- **The root design home or the Component `protocol`'s**, as
-  `skill@knowledge-architect-decision-recording@owning-component` decides: the part of
-  `thread@adaptation-protocol@builtin-through-protocol` that built-ins use the crate's public
-  adaptation API only.
+- **The root design home**: the part of `thread@adaptation-protocol@builtin-through-protocol` that
+  built-ins use the crate's public adaptation API only, a rule on how other Components depend on
+  `protocol`.
+- **The losing alternatives of these threads**, from the milestone document's "Losing
+  alternatives", judged under `skill@knowledge-architect-decision-recording@losing-alternatives`
+  and written into the `rejected` home of the Component that holds the citing head, with the heads
+  that cite them, in the same change.
 - Each `planned` citation of this milestone's documents whose target this slice created is converted
   to a `path` citation in the same change.

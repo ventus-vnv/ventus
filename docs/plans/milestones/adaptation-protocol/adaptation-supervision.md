@@ -20,7 +20,11 @@ The core's side of the protocol, in the protocol crate
 - **stderr captured line by line** into a log file the caller names.
 - **The stop sequence** of the milestone document's second mapping table, on Unix and on Windows.
   The two waits are durations this slice chooses and states in a comment at the code, with their
-  basis.
+  basis. Step 3 sends SIGTERM from the crate's own code, which the standard library cannot do:
+  `std::process::Child::kill` sends SIGKILL on Unix, and the call that sends another signal is
+  unstable. The slice adds a dependency for it, its choice, such as `libc` or `nix`, names it here
+  when it chooses, and commits the matching change of `path@ventus@Cargo.lock`. The same dependency
+  serves the test adaptation's mode that ignores SIGTERM.
 - **A bounded restart** of a crashed adaptation: its request in flight fails, and a new instance is
   started and handshaken for the next request, up to a bound on crashes this slice chooses and
   states, with its basis; past the bound, the supervision reports the adaptation as failed. The prior
@@ -40,8 +44,9 @@ implementation with `cargo x mutate`.
 
 1. **A started adaptation is handshaken.** Spawned from an argv in a working directory, the test
    adaptation receives `initialize` and its reply's name, version and roles reach the caller; it ran
-   in the directory given. Test: the test adaptation reports its working directory in its reply.
-   Shown to fail: mutate the spawn to ignore the working directory.
+   in the directory given. Test: the test adaptation writes its working directory on its stderr, and
+   the test reads it from the captured log file; the reply carries no field for it. Shown to fail:
+   mutate the spawn to ignore the working directory.
 2. **A start that does not answer in time fails, and leaves no process.** An adaptation that never
    answers `initialize` is reported as a start timeout naming it, and its process has ended when the
    call returns. Test: the test adaptation in its silent mode. Shown to fail: mutate the timeout
@@ -83,9 +88,10 @@ serving loop, holds no role, and takes its mode from its argv: a normal mode; a 
 never answers `initialize`; a mode that refuses the version; a mode that crashes on its nth request;
 a mode that ignores the end of its input; a mode that also ignores SIGTERM; a mode that prints a line
 that is not a message; a mode that writes known lines to stderr; the checking mode of claim 4; and a
-mode that reports its working directory. The tests find it through `CARGO_BIN_EXE_test-adaptation`,
-which Cargo sets for integration tests. Ignoring SIGTERM needs a signal call the standard library
-does not offer; the slice names the dependency it adds for it. Where `issue@ventus@testing-architecture`
+mode that writes its working directory on its stderr. The tests find it through
+`CARGO_BIN_EXE_test-adaptation`, which Cargo sets for integration tests. Ignoring SIGTERM needs a
+signal call the standard library does not offer; it uses the dependency that "Builds" adds for the
+stop sequence. Where `issue@ventus@testing-architecture`
 later puts the shared fixtures, it may move this one.
 
 ## Audit subjects
@@ -98,7 +104,7 @@ later puts the shared fixtures, it may move this one.
   executor's process control.
 - `issue@ventus@testing-architecture`, which owns the shared mock adaptation.
 - The Rust standard library's `std::process::Child`: what `kill` sends on each platform, and how
-  closing a child's stdin is done.
+  closing a child's stdin is done; and the signal crate the slice chooses.
 
 ## Fails alone on
 
@@ -122,4 +128,8 @@ At this slice's landing, under `skill@knowledge-architect-decision-recording`:
   `thread@adaptation-protocol@adaptation-lifecycle`, with the stop sequence per platform, the start
   timeout and the bounded restart; and `thread@adaptation-protocol@stateless-adaptations`, as far as
   the restart relies on it.
+- **The losing alternatives of these threads**, from the milestone document's "Losing
+  alternatives", judged under `skill@knowledge-architect-decision-recording@losing-alternatives`
+  and written into the Component's `rejected` home, with the heads that cite them, in the same
+  change.
 - Premortem cause 5 is reported as this slice's claim 8, with its test.

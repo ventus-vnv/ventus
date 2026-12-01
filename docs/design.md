@@ -44,23 +44,22 @@ earlier states of it: not the records and references of campaigns, not the proto
 and its adaptations, not its public interfaces. What a change owes under this decision is stated in
 the root CLAUDE.md, `instructions@no-compatibility`.
 
-The argument is the owner's: before its first release, ventus supports nothing built against it, so
-no shape is owed to anyone, and a shape can be replaced as soon as a better one is found; the
-shapes, the protocols and the interfaces then converge sooner toward something more powerful and
-easier to use. No project is expected to use ventus before that release. One that builds on it
-anyway, such as another project's adaptation linking a crate of ventus, does so with no
-support, and the README states it. In the session's reading, that is what serves
-`goal@easy-adaptation`, which asks that anyone can adapt ventus in any language, and
-`goal@reuse-across-projects`, which asks little of a project. The rival, keeping compatibility from
-the start, would pay for migrations, version negotiation and readers of old formats on shapes still
-expected to change.
+The owner chose to support nothing built against ventus before its first release over supporting
+it, which would mean keeping compatibility for it; no goal ranks the two. Supporting nothing lets a
+shape be replaced as soon as a better one is found, so the shapes, the protocols and the interfaces
+converge sooner toward something more powerful and easier to use. No project is expected to use
+ventus before that release; one that builds on it anyway, such as another project's adaptation
+linking a crate of ventus, does so with no support, and `path@ventus@README.md` states it. The
+rival, keeping compatibility from the start, would pay for migrations, version negotiation and
+readers of old formats on shapes still expected to change.
 
-It rests on two premises: no version is released, and ventus announces that it supports nothing
-built against it before its first release. At that release, the owner announces the level of support
-ventus gives to new versions and to migrations. The release ends the decision, and when it happens
-is the owner's call (`issue@ventus@first-release-ends-no-compatibility`). It strains no goal:
-`goal@durable-record` asks that a campaign's record stays readable when moved, copied or archived,
-which its static report keeps; it does not ask that a later state of ventus can use that record.
+It rests on two premises: no version is released, and the owner's choice stands, which the README
+states in its section "Support before the first release". At that release, the owner announces the
+level of support ventus gives to new versions and to migrations. The release ends the decision, and
+when it happens is the owner's call (`issue@ventus@first-release-ends-no-compatibility`). It strains
+no goal: `goal@durable-record` asks that a campaign's record stays readable when moved, copied or
+archived, which its static report keeps; it does not ask that a later state of ventus can use that
+record.
 
 ## Origin of the project
 

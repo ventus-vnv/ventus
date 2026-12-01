@@ -11,7 +11,7 @@ The root README still says what ventus is for is "not written yet"; the owner wi
 
 ### What
 
-README.md at the root holds only its title and "not written yet". The owner stated three things for it:
+README.md at the root holds its title, "not written yet", and a section on support before the first release. The owner stated three things for it:
 
 - ASCII logos, which the owner will send, to include in the project and in the README;
 - the name ventus, chosen because its stylised form can show the letters v, n, v;

@@ -5,13 +5,13 @@ kind: deferred
 
 ## Summary
 
-`design@ventus@no-compatibility-before-release` and `instructions@no-compatibility` hold only while no version of ventus is released; the release that ends them must remove or replace both.
+`design@ventus@no-compatibility-before-release`, `instructions@no-compatibility` and the section "Support before the first release" of `path@ventus@README.md` hold only while no version of ventus is released; the release that ends them must remove or replace all three.
 
 ## Details
 
 ### What
 
-While no version is released, no change keeps compatibility with earlier states of ventus. Both the design head and the root CLAUDE.md section state that condition, and nothing removes them when it stops holding.
+While no version is released, no change keeps compatibility with earlier states of ventus. Three texts state that condition, the design head, the root CLAUDE.md section and the README's section on support before the first release, and nothing removes them when it stops holding.
 
 ### Why it matters
 
@@ -19,4 +19,4 @@ After a release, sessions that still load `instructions@no-compatibility` would 
 
 ### Trigger
 
-The owner decides to release a first version of ventus. The work of preparing that release removes `design@ventus@no-compatibility-before-release` and `instructions@no-compatibility`, or replaces them with the compatibility policy the release adopts, and replaces the README's section on support before the first release with the level of support the release announces. `design@ventus@no-reader-for-earlier-tool-records` stays: it does not end at the release.
+The owner decides to release a first version of ventus. The work of preparing that release removes `design@ventus@no-compatibility-before-release` and `instructions@no-compatibility`, or replaces them with the compatibility policy the release adopts, and replaces the section on support before the first release of `path@ventus@README.md` with the level of support the release announces. `design@ventus@no-reader-for-earlier-tool-records` stays: it does not end at the release.
