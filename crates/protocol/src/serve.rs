@@ -97,7 +97,7 @@ impl std::error::Error for ServeError {
 /// that byte is removed; a last line that ends with no newline keeps every byte, a carriage return
 /// included (`design@protocol@transport-framing`). A line has no bound on its length: the whole
 /// line is held in memory before it is judged. Nothing but answers is written to `writer`, so a
-/// backend writes its logs to its standard error (`design@protocol@stdout-protocol-only`).
+/// backend writes its logs to its standard error (`design@protocol@logs-on-stderr`).
 ///
 /// # Errors
 ///

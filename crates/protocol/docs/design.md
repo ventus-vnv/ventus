@@ -42,11 +42,10 @@ transport frames JSON-RPC 2.0 the same way (`path@ventus@docs/grounding/mcp.md`)
 The nearest rival, LSP's `Content-Length` header framing, makes every author write a header parser
 (`rejected@protocol@content-length-framing`).
 
-### A backend's standard output carries protocol messages only, and its logs go to standard error `##stdout-protocol-only`
+### A backend's standard output carries protocol messages only `##stdout-protocol-only`
 
-A backend writes nothing but protocol messages to its standard output. It writes its logs to
-standard error, and lets neither a library it calls nor a process it starts write to its standard
-output.
+A backend writes nothing but protocol messages to its standard output, and lets neither a library
+it calls nor a process it starts write to it.
 
 Every line of the stream is a message (`design@protocol@transport-framing`), so a line written to
 standard output by anything but the protocol corrupts the stream. go-plugin redirects a plugin's
@@ -55,11 +54,18 @@ reader that skips the lines that are no message, does not repair the stream: a w
 writer that does not end with a newline joins the line of the message written after it, and that
 message is lost.
 
-The rival for the logs, a log sent to ventus as a protocol message, needs support in the protocol
-and in each backend, where standard error needs none: a backend in any language writes to it with
-its standard library, as Python's `print(..., file=sys.stderr)` does, and the supervision of a
-backend captures it into the run's record (#backend-lifecycle of
-`milestone@plans@backend-protocol`).
+### A backend writes its logs to its standard error `##logs-on-stderr`
+
+A backend's logs go to its standard error, which the protocol leaves free for them
+(`design@protocol@stdout-protocol-only`).
+
+It derives from `goal@easy-adaptation`, read as `design@protocol@transport-framing` reads it: a
+backend needs only its language's standard library, a JSON library and its standard input and
+output. A backend in any language writes to standard error with its standard library, as Python's
+`print(..., file=sys.stderr)` does, and the supervision of a backend captures it
+(#backend-lifecycle of `milestone@plans@backend-protocol`). The nearest rival, a log sent to ventus
+as a protocol message, needs support in the protocol and in each backend, where standard error
+needs none.
 
 ### A backend is one long-lived process that answers requests until its standard input ends `##long-lived-backend`
 
@@ -182,16 +188,9 @@ request and no notification. The protocol has no message that cancels a request:
 longer wanted ends with the backend's process, and parallel work takes several processes of a
 backend.
 
-No message this version of the protocol defines is a notification. The serving loop neither
-answers a notification, as JSON-RPC 2.0, section 4.1, asks: "The Server MUST NOT reply to a
-Notification", nor passes one to the backend. The second half is the protocol's own restriction, not a reading of section 4.1, which
-forbids only the reply and still calls a notification a Request object: the protocol defines no
-notification for a backend to act on.
-
 A backend is then a loop that reads one line, answers it, and reads the next. In the crate, a Rust
 backend implements the trait `Backend` and runs the function `serve`, which calls one method of the
-trait at a time, writes and flushes its answer before it reads the next line, and returns an error,
-reading no further line, when an answer cannot be written.
+trait at a time, and writes and flushes its answer before it reads the next line.
 
 It derives from `goal@easy-adaptation`, read as for `design@protocol@transport-framing`: a backend
 needs no threads, no asynchronous input and output and no handling of a cancellation that arrives
@@ -204,6 +203,18 @@ ventus that something happened, so ventus asks, and an executor backend is polle
 its tasks: a dependent task can start up to one polling interval after its dependency ends. The
 nearest rival, concurrent requests with LSP's cancellation and notifications, makes every backend
 author write concurrent code (`rejected@protocol@concurrent-requests`).
+
+### The serving loop neither answers a notification nor passes it to the backend `##notification-not-served`
+
+A request with no `id`, a notification, gets no answer, and the serving loop does not call the
+backend for it: it reads the next line. No message this version of the protocol defines is a
+notification.
+
+Answering one is ruled out by JSON-RPC 2.0, section 4.1: "The Server MUST NOT reply to a
+Notification". Passing it to the backend is the protocol's own restriction, not a reading of
+section 4.1, which forbids only the reply and still calls a notification a Request object: the
+protocol defines no notification for a backend to act on, so the trait `Backend` has no method
+that receives one.
 
 ### A value is a request only when it meets every requirement JSON-RPC 2.0 sets on a Request object `##request-envelope`
 
@@ -244,7 +255,7 @@ of the table.
 | 1 | empty (`design@protocol@empty-line-skipped`) | none: the line is skipped | - | - | - |
 | 2 | not valid UTF-8, or not one JSON value | error, null `id` | -32700 | `Parse error` | the line without its ending, as a string, decoded with U+FFFD replacing each invalid sequence |
 | 3 | a JSON array (`design@protocol@no-batches`), or a value that is no request (`design@protocol@request-envelope`), a response object included | error, null `id` | -32600 | `Invalid Request` | none |
-| 4 | a notification, a request with no `id` (`design@protocol@one-request-at-a-time`) | none: neither answered nor passed to the backend | - | - | - |
+| 4 | a notification, a request with no `id` (`design@protocol@notification-not-served`) | none: neither answered nor passed to the backend | - | - | - |
 | 5 | before a successful `initialize`, any method but `initialize`, an unknown one included | error | -32002 | `Not initialized` | none |
 | 6 | `initialize` after a successful one (`design@protocol@initialize-refusal-order`) | error | -32004 | `Already initialized` | none |
 | 7 | `initialize` whose params do not decode (`design@protocol@initialize-params-by-name`) | error | -32602 | `Invalid params` | none |

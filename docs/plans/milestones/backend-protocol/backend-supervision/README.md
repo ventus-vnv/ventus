@@ -226,12 +226,12 @@ the harvest:
 
 - `design@protocol@stdout-protocol-only` holds two decisions, standard output for messages only and
   the logs on standard error, each with a rival of its own: the second becomes a head of its own,
-  `logs-on-stderr`, which names `goal@easy-adaptation`, the goal its argument already reads as
+  `design@protocol@logs-on-stderr`, which names `goal@easy-adaptation`, the goal its argument already reads as
   `design@protocol@transport-framing` reads it; the reference to the logs in
   `path@protocol@src/serve.rs` follows it.
 - `design@protocol@one-request-at-a-time` holds a second decision, that the serving loop neither
   answers a notification nor passes one to the backend, with rivals and a reading of JSON-RPC 2.0
-  section 4.1 of its own: it becomes a head of its own, `notification-not-served`, which row 4 of
+  section 4.1 of its own: it becomes a head of its own, `design@protocol@notification-not-served`, which row 4 of
   `design@protocol@error-codes` then cites; and the clause on what `serve` does when an answer
   cannot be written, a choice of that function with no argument in the head, leaves the head, since
   the doc comment of `serve` states it.
