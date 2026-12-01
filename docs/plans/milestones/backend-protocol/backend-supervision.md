@@ -108,6 +108,13 @@ this one.
 - `issue@ventus@testing-architecture`, which owns the shared mock backend.
 - The Rust standard library's `std::process::Child`: what `kill` sends on each platform, and how
   closing a child's stdin is done; and the signal crate the slice chooses.
+- What slice 1 built for the core's side, found by its review: the module `message` of
+  `path@protocol@src/message.rs` serves the backend's direction only, `Request` read from a JSON
+  value and `Response` written, so the core's side writes requests and reads responses with types
+  this slice adds or extends; the removal of a line's ending is private to the serving loop, in
+  `path@protocol@src/serve.rs`, while the core reads the backend's stdout by the same rule; and the
+  JSON library refuses to read a value nested 128 levels deep or more, while a backend may write a
+  result at any depth (the milestone document's paragraph before its first mapping table).
 - Prior art for the wait between SIGTERM and SIGKILL: the earlier tool waits 10 seconds,
   `TERMINATE_GRACE_S = 10.0`, before it sends SIGKILL to a study's process group
   (`path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/base.py`, lines 55 and 56, and its

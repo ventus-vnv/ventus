@@ -75,7 +75,7 @@ pub enum HandlerError {
     Internal(String),      // -32603
 }
 
-pub fn serve(reader: impl BufRead, writer: impl Write, handler: &mut impl Backend)
+pub fn serve(reader: impl BufRead, writer: impl Write, backend: &mut impl Backend)
     -> Result<(), ServeError>;
 ```
 
@@ -195,7 +195,7 @@ At this slice's landing, under `skill@knowledge-architect-decision-recording`:
   `rejected` home, `register@ventus@rejected`, each cited by `design@ventus@backend-term`, in the
   same change, as the milestone document's harvest says.
 - In the commit that declares the Component `protocol`, every `planned` citation of this milestone's
-  documents whose target lies under `protocol/` changes, since a reference names the deepest anchor
+  documents whose target lies under `path@ventus@crates/protocol/` changes, since a reference names the deepest anchor
   that holds its target: one whose target this slice created becomes a `path` citation under the
   anchor `protocol`, and one whose target a later slice creates is anchored at `protocol` as a
   `planned` citation. `cargo klarch check` names each of them, as a citation of a path that now

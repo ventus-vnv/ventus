@@ -244,7 +244,10 @@ What exists today at each site the work touches:
 - **The workspace.** `path@ventus@Cargo.toml` lists one member, `xtask`, and the manifest,
   `path@ventus@knowledge-architect.toml`, declares one Component, `xtask`. The only Rust code is
   `path@xtask@src/main.rs`, which serves the checker, the gates and the mutation tool
-  (`design@ventus@maintenance-crate`). The tree holds no protocol, no core and no backend.
+  (`design@ventus@maintenance-crate`). The tree holds no protocol, no core and no backend. That
+  was the tree before slice 1; slice 1 adds the Component `protocol` at `path@ventus@crates/protocol/`,
+  a second member of the workspace and a second Component of the manifest, holding the framing, the
+  handshake and the serving loop.
 - **The README.** `path@ventus@README.md` holds a section "Support before the first release", added
   by the branch's first commit, "Rest the pre-release policy on announced lack of support, not on no
   consumer".
@@ -1981,7 +1984,7 @@ the Component and its crate
 the public API of slice 1, an illustration of shape its audit may adjust (slice 1's spec)
   PROTOCOL_VERSION            the protocol version, a string constant, "0.1" at slice 1,
                               `path@protocol@src/lib.rs`
-  serve                       the serving loop: serve(reader, writer, handler),
+  serve                       the serving loop: serve(reader, writer, backend),
                               `path@protocol@src/serve.rs`
   Backend                     the trait a backend implements: initialize, handle,
                               `path@protocol@src/serve.rs`
@@ -1989,7 +1992,7 @@ the public API of slice 1, an illustration of shape its audit may adjust (slice 
                               InvalidParams, Internal, `path@protocol@src/serve.rs`
   ServeError                  what serve returns when a write or a read fails,
                               `path@protocol@src/serve.rs`
-  InitializeParams, InitializeResult, Capabilities
+  InitializeParams, InitializeResult, Capabilities, Role
                               the types of the initialize exchange,
                               `path@protocol@src/initialize.rs`
   the envelope and the error object
@@ -2582,24 +2585,35 @@ session's choice, and neither are members of the params of `initialize` beyond t
 declares. The data of rows 12 and 13 is a string saying why, the text of the handler's
 `HandlerError` (slice 1's spec), so that ventus records why a backend refused or failed.
 
-Points the specifications leave open, each the session's choice at slice 1's design audit, since
-ventus is the one client and none of them arises from what it sends:
+Points the table decides beyond its rows, set at slice 1's design audit and its review. Two follow
+from the specification's words; the others are points the specifications leave open, each the
+session's choice, since ventus is the one client and none of them, but its integer ids, is a case
+it sends:
 
-- `params` of null is no request envelope (row 3): the specification asks a structured value where
-  `params` is present, and null is none.
+- `params` of null is no request envelope (row 3): JSON-RPC 2.0 section 4.2 asks a structured value
+  where `params` is present, and null is none.
+- A handler's result of null is written as the member `result` with the value null: section 5
+  requires `result` on success, and `id` in every response.
 - An `id` is answered with the JSON value the loop read. ventus sends integer ids, which are echoed
-  exactly; a number the JSON library reads with a loss of precision is echoed as read.
+  exactly; a number the JSON library reads with a loss of precision is echoed as read, which RFC
+  8259 section 9 permits by letting a parser limit the range and precision of numbers.
+- A line the JSON library refuses at one of its limits, a value nested 128 levels deep or more,
+  the request object counting as one, or a number beyond the range it reads, is refused as row 2: RFC 8259 section 9 lets a
+  parser set such limits. A result the backend returns is written at any depth, so a result nested
+  that deep cannot be read back by a reader with the same limit.
+- The params of `initialize` are named, an object: params given by position, an array, do not
+  decode (row 7), since the reference document names each field, and an array's meaning would
+  change with every field a later slice adds.
 - A member named twice in one object takes its last value, as the JSON library reads it; RFC 8259
   leaves the behaviour open.
 - A byte order mark before a line, and a string holding an escaped lone surrogate, are refused as row
   2: RFC 8259 forbids a sender to add the first and lets a parser refuse the second, and ventus
   sends neither.
-- An object of JSON-RPC 1.0, with no member `jsonrpc`, is no request envelope (row 3), as
-  `instructions@no-compatibility` asks of an earlier shape.
+- An object of JSON-RPC 1.0, with no member `jsonrpc`, is no request envelope (row 3), since the
+  envelope asks `jsonrpc` to be exactly "2.0"; section 3 of JSON-RPC 2.0 only suggests that a server
+  consider handling one.
 - A method whose name begins with `rpc.` is judged like any other method.
 - A line has no bound on its length; row 2 quotes it whole.
-- A handler's result of null is written as the member `result` with the value null: the
-  specification requires `result` on success, and `id` in every response.
 
 | order | the line | answer | code | `message` | data |
 | --- | --- | --- | --- | --- | --- |
@@ -2741,8 +2755,8 @@ name and the version; the rest is built where this table says.
 ## Readings
 
 The work implements JSON-RPC 2.0, as its specification at https://www.jsonrpc.org/specification
-states it: the request, the response, the notification, the error object, and the reserved error
-codes -32700, -32600, -32601, -32602 and -32603, with -32000 to -32099 left to implementation-defined
+states it: the request, the response, the notification, the error object, and the error codes it
+defines, -32700, -32600, -32601, -32602 and -32603, with -32000 to -32099 left to implementation-defined
 server errors. Its departure from that specification: no batch is accepted; a batch that is not
 empty is answered by one error -32600, where section 6 asks for an array of responses
 (`thread@backend-protocol@transport-framing`). Beside it, a restriction on a point the
@@ -2764,7 +2778,7 @@ UTF-8 the byte 0x0A encodes only U+000A. The line framing rests on these two rea
 line is split on the byte 0x0A alone.
 
 Each reading is recorded in the design home of the Component `protocol` at the harvest of the slice
-that builds it: both at slice 1's.
+that builds it: every one of them at slice 1's.
 
 ## Premortem
 
