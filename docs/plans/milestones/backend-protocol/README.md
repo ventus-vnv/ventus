@@ -19,14 +19,15 @@ did not witness that discussion.
 - Where the owner's word is awaited, `skill@knowledge-architect-planning@working-a-slice` says what
   waits. D1 was ruled in round 11 (section "Defaults awaiting the owner"). Two questions await the
   owner's word, Q1 and Q2 of `issue@ventus@checks-and-references`, and no work of this milestone
-  rests on them. The wording of the goals that the fourth record search graded `conflicts` awaits
-  the owner's ruling under `skill@knowledge-architect-goal-setting` (section "What is already
-  decided").
+  rests on them. The wording of the goals that the fourth record search graded `conflicts` was put
+  to the owner as Q3, ruled in rounds 15 and 16 under `skill@knowledge-architect-goal-setting`, and
+  written by the commit "Reword the goals to name the checked results among a study's results"
+  (section "What is already decided").
 
 It was assembled from one session's transcript, by an extraction of that transcript. The discussion
 begins at the owner's message "Start the design discussion for adaptation-protocol". Find the
 session by that message, never by a session identifier. It converged at the owner's word on the
-last checkpoint table, "agreed on this table". Seven later messages of the owner, rounds 8 to 14
+last checkpoint table, "agreed on this table". Nine later messages of the owner, rounds 8 to 16
 below, came after this document was written. They are recorded from the owner's words, quoted
 verbatim, and from the session's answers as the session reported them, not from the transcript.
 
@@ -49,7 +50,7 @@ one as the discussion wrote it and the new one as this document defines it:
 | `adaptation-environment` | `thread@backend-protocol@backend-environment` |
 | `adaptation-diagnostics` | `thread@backend-protocol@backend-diagnostics` |
 
-This document numbers the rounds 1 to 14, one per message of the owner: a round is an owner message
+This document numbers the rounds 1 to 16, one per message of the owner: a round is an owner message
 and the session's replies to it.
 
 | round | the owner's message opens | the session's own label for its replies in the round |
@@ -68,6 +69,8 @@ and the session's replies to it.
 | 12 | "everything that surfaces from the investigating agents, should also get recorded as leads" | not recorded: see above |
 | 13 | "This stands until triocfd drops its vnv-pipeline, and starts using ventus" | not recorded: see above |
 | 14 | "The prior art survey results should go into docs/grounding/ directory" | not recorded: see above |
+| 15 | "Q3: I would go for B." | not recorded: see above |
+| 16 | "I think the goals should use the backend term too." | not recorded: see above |
 
 The session labelled its own replies "round 1", "round 2", "the survey's round", then "round 4" to
 "round 9": it counted its reply to the report of the prior-art survey as a round of its own, the
@@ -75,12 +78,14 @@ third, which it labelled "the survey's round" rather than "round 3". A quotation
 that names a round, such as "the criteria of round 5", uses the session's label; every other
 mention of a round uses the numbering of the first column.
 
-**Rounds 10 to 14, after the term "backend".**
+**Rounds 10 to 16, after the term "backend".**
 
 - **The discussion said "result" for what a project backend declares for checking; this document
   says "artifact"**, and names the message `project/artifacts`, on the owner's word of rounds 10 and
-  11 (`thread@backend-protocol@artifact-term`). "result" stays in the goals' general sense.
-  Quotations of the discussion keep their words, `project/results` included.
+  11 (`thread@backend-protocol@artifact-term`). In the goals, since rounds 15 and 16, a result is
+  any output of a study, and a checked result is one the project selects for checking: an artifact
+  is a checked result as a project backend declares it. Quotations of the discussion keep their
+  words, `project/results` included.
 - Round 10 also reopened `thread@backend-protocol@comparator-role`, which round 11 closed again: a
   comparator backend declares comparators, each under a kind name, and a kind is implicit. Round
   11's word ruled D1.
@@ -98,6 +103,17 @@ mention of a round uses the numbering of the first column.
   `instructions@design-leads`.
 - Round 14 gave the prior-art survey's findings their home: `path@ventus@docs/grounding/`, one
   file per project (`thread@backend-protocol@prior-art-survey`).
+- After round 14 the session put Q3 to the owner, on the goals' vocabulary: whether the goals stay
+  as they are, or change so that a result is any output and the project selects which results are
+  checked. Round 15 answered it: the goals change (`argument@backend-protocol@arg-138`). In round
+  16 the owner approved the session's draft of the rewording, and ruled that the goals keep
+  "backend" (`argument@backend-protocol@arg-139`). The batch was worked under
+  `skill@knowledge-architect-goal-setting`: the commit "Keep the record of the goal batch on
+  results, checked results and backends" kept its three rounds of review and the owner's answers,
+  and the commit "Reword the goals to name the checked results among a study's results" wrote it.
+  The two terms are design heads since the commit "Record the vocabulary of backends and artifacts
+  as design heads": `design@ventus@backend-term`, `design@ventus@comparator-backend-term` and
+  `design@ventus@artifact-term`.
 
 ## How the work is done
 
@@ -189,13 +205,13 @@ before each slice. Additions this milestone's work needs:
   scheduling item, `issue@ventus@scheduling-policy`; the cluster item,
   `issue@ventus@cluster-executor`; the history item, `issue@ventus@history-and-approval-server`; the
   testing item, `issue@ventus@testing-architecture`.
-- **campaign, study, task, result, check, verdict, reference, computing resources**: as the goals
-  home defines them, `register@goal`.
+- **campaign, study, task, result, checked result, check, verdict, reference, computing
+  resources**: as the goals home defines them, `register@goal`.
 - **an artifact**: an output of a study that its project backend declares for checking, with its
-  kind and its comparator, the way a project names a result of the goals; where it declares no
-  comparator, ventus compares bytes (`thread@backend-protocol@identity-in-core`). Outputs the project
-  backend does not declare are not checked. "result" keeps the goals' general sense
-  (`thread@backend-protocol@artifact-term`).
+  kind and its comparator: a checked result of the goals, as the project backend declares it; where
+  it declares no comparator, ventus compares bytes (`thread@backend-protocol@identity-in-core`).
+  Outputs the project backend does not declare for checking are not checked
+  (`thread@backend-protocol@artifact-term`, `design@ventus@artifact-term`).
 - **a kind**: the name under which comparators are declared. A kind carries nothing but its name, and
   exists as soon as one comparator names it (`thread@backend-protocol@comparator-role`).
 - **an attachment**: a file a study produced that the record keeps and the report links, and that no
@@ -329,10 +345,10 @@ to the first three's.
 | `issue@ventus@readme-presentation` | touches, respect; -; -; - | respected: the README section on support was added; that entry stays open |
 | `issue@ventus@testing-architecture` | touches, respect; touches, respect; -; touches, none | respected: the test backends are fixtures of this milestone's tests, which it may move; tests isolate themselves from a stray manifest with `--manifest` once the reader exists |
 | `issue@ventus@history-and-approval-server` | -; -; -; touches, respect | respected: `comparator/compare` carries no status of an artifact added or removed, which its lead keeps with the comparison layer between campaigns, and attachments enter no comparison between campaigns |
-| `goal@reuse-across-projects` | constrains, respect; constrains, respect; constrains, respect; conflicts, goal-setting | met, section "Criteria"; the fourth search's conflict, the noun "backend" in the goal since the commit "Rename the programs ventus talks to from adaptations to backends", is put to the owner under `skill@knowledge-architect-goal-setting`, with the wording of the goals' vocabulary |
-| `goal@easy-adaptation` | constrains, respect; constrains, respect; constrains, respect; conflicts, goal-setting | met, section "Criteria"; the fourth search's conflict, the noun "backend" in the goal, is put to the owner under `skill@knowledge-architect-goal-setting`, with the wording of the goals' vocabulary |
-| `goal@strict-verdicts` | constrains, respect; -; conflicts, goal-setting; conflicts, goal-setting | the conflict, a comparator backend's campaign option loosening a comparison, is removed by a change of shape, `thread@backend-protocol@kind-campaign-options`; no goal changes. Two readings that the protocol's shape does not depend on were put to the owner after this document's review: Q1 and Q2 of `issue@ventus@checks-and-references`, their one home. The fourth search's conflict, the goals' "result", each checked, beside this design's artifacts, the outputs a project backend declares for checking, is put to the owner under `skill@knowledge-architect-goal-setting`, with the wording of the goals' vocabulary |
-| `goal@traceable-verdicts` | constrains, respect; constrains, respect; constrains, respect; constrains, respect | met; the gap on the reference side's project version is repaired (`argument@backend-protocol@arg-59`); a fact a comparison depends on and its comparator cannot choose, such as an external tool's version, is reported in the comparison's result file (section "Messages of the comparator role") |
+| `goal@reuse-across-projects` | constrains, respect; constrains, respect; constrains, respect; conflicts, goal-setting | met, section "Criteria"; the fourth search's conflict, the noun "backend" in the goal since the commit "Rename the programs ventus talks to from adaptations to backends", was put to the owner under `skill@knowledge-architect-goal-setting`: in round 16 the owner ruled that the goals keep "backend", a generic term with a meaning that holds without this project, so that the goal standard's rule that a goal names no part of the design is met in the owner's reading (`design@ventus@backend-term`); the goals axis of the review before the merge judges it again. The goal also gained "and which of them are checked" in round 16 |
+| `goal@easy-adaptation` | constrains, respect; constrains, respect; constrains, respect; conflicts, goal-setting | met, section "Criteria"; the fourth search's conflict, the noun "backend" in the goal, was ruled with that of `goal@reuse-across-projects`: the goal keeps "backend", unchanged |
+| `goal@strict-verdicts` | constrains, respect; -; conflicts, goal-setting; conflicts, goal-setting | the conflict, a comparator backend's campaign option loosening a comparison, is removed by a change of shape, `thread@backend-protocol@kind-campaign-options`, with no change of the goal for it. Two readings that the protocol's shape does not depend on were put to the owner after this document's review: Q1 and Q2 of `issue@ventus@checks-and-references`, their one home. The fourth search's conflict, the goals' "result", each checked, beside this design's artifacts, the outputs a project backend declares for checking, was put to the owner as Q3 under `skill@knowledge-architect-goal-setting`, and ruled in rounds 15 and 16: the goal binds only the checked results, those the project selects, which the design calls artifacts (`design@ventus@artifact-term`). The readings that the project selects them for each study, that no campaign option removes one, and that a result the reference checked and this campaign no longer checks is shown as no longer checked, are decided readings in `issue@ventus@checks-and-references` |
+| `goal@traceable-verdicts` | constrains, respect; constrains, respect; constrains, respect; constrains, respect | met, under the words of round 16 too, "how each checked result was judged"; the gap on the reference side's project version is repaired (`argument@backend-protocol@arg-59`); a fact a comparison depends on and its comparator cannot choose, such as an external tool's version, is reported in the comparison's result file (section "Messages of the comparator role") |
 | `goal@durable-record` | constrains, respect; constrains, respect; constrains, respect; constrains, respect | met, section "Criteria" |
 | `goal@unattended-campaigns` | constrains, respect; -; -; - | met, section "Criteria" |
 | `goal@complete-stop` | constrains, respect; -; -; - | met, section "Criteria" |
@@ -340,8 +356,8 @@ to the first three's.
 | `goal@campaign-ends-early` | constrains, respect; -; -; - | met through `executor/wait`; the reading that the polling delay is outside the goal is not taken |
 | `goal@early-results` | constrains, respect; -; -; - | respected: a study's checks can run as soon as its artifacts exist (`argument@backend-protocol@arg-63`) |
 | `goal@trust-before-time` | constrains, respect; -; -; - | respected: no shape trades a verdict's trust or the record for time |
-| `goal@campaign-history` | constrains, respect; -; constrains, respect; constrains, respect | respected: `comparator/compare` works outside a run, and study identities are stable across campaigns |
-| `goal@human-approval` | -; -; constrains, respect; - | respected: study identities are stable across campaigns |
+| `goal@campaign-history` | constrains, respect; -; constrains, respect; constrains, respect | respected, under the words of round 16 too, "keeps the records of the campaigns": `comparator/compare` works outside a run, and study identities are stable across campaigns |
+| `goal@human-approval` | -; -; constrains, respect; - | respected, under the words of round 16 too, "one checked result at a time": study identities are stable across campaigns |
 
 ## Criteria
 
@@ -939,7 +955,7 @@ section "Arguments".
 - Arguments: `argument@backend-protocol@arg-119`, `argument@backend-protocol@arg-120`,
   `argument@backend-protocol@arg-121`, `argument@backend-protocol@arg-122`,
   `argument@backend-protocol@arg-123`, `argument@backend-protocol@arg-127`,
-  `argument@backend-protocol@arg-132`.
+  `argument@backend-protocol@arg-132`, `argument@backend-protocol@arg-139`.
 - Shape: "Decided design", "The term backend".
 - Harvest: done for the term, by the commit "Record the vocabulary of backends and artifacts as
   design heads": `design@ventus@backend-term`, and, for the name of the third role, #backend-term →
@@ -956,16 +972,20 @@ section "Arguments".
   The lsp standard uses provider for these kind of things too."; round 10: "I would not use just
   "comparator backend", since the backend a project can provide cover 2 sets of distinct things:
   artefact kinds, and comparators, which can be added to either an existing artefact kind (builtin or
-  not)."; round 11: "agreed on these changes."
+  not)."; round 11: "agreed on these changes."; round 16, on "backend" in the goals: "I think the
+  goals should use the backend term too. It is a term generic enough that it has a definition
+  without this project existing, which is sufficient justification to use it here IMO."
 - Relations: its rivals, "adaptation", "adapter", "plugin", and for the third role "kind backend",
   "artifact backend" and "artifact provider", in "Losing alternatives".
 
-### What a project backend declares for checking is an "artifact"; the goals keep "result" in its general sense `##artifact-term`
+### What a project backend declares for checking is an "artifact"; the goals say "result" for any output of a study, and "checked result" for one the project selects `##artifact-term`
 
 - Proposed by the owner, round 10; the session minted the slug.
-- Final state: `approved`, on the owner's word of round 11.
+- Final state: `approved`, on the owner's word of round 11. Its goals' side, how the goals name
+  what a project checks, was put to the owner as Q3 after round 14 and ruled in rounds 15 and 16.
 - Arguments: `argument@backend-protocol@arg-126`, `argument@backend-protocol@arg-129`,
-  `argument@backend-protocol@arg-133`.
+  `argument@backend-protocol@arg-133`, `argument@backend-protocol@arg-138`,
+  `argument@backend-protocol@arg-139`.
 - Shape: section "Names", "an artifact"; "Decided design", "The term artifact".
 - Harvest: done for the term, by the commit "Record the vocabulary of backends and artifacts as
   design heads": `design@ventus@artifact-term`, with its rival in `register@ventus@rejected`. The
@@ -981,7 +1001,14 @@ section "Arguments".
   had in mind got lost when writing the goals, which we did in this session before compaction and
   designing this milestone.
   Probably happened because goal standard asks to use generic terms and avoid refering to design
-  decisions."
+  decisions."; Q3, as the session put it after round 14: "(A) No goal changes: in the goals, a
+  result is already what a project declares for checking, and the rest are outputs; the design's
+  artifact is how the protocol carries a result. (B) The goals change: a result is any output, and a
+  project selects which ones are checked. The goals' head becomes "A study produces results, and the
+  project declares which of them are checked; each declared result is checked: …".
+  goal@strict-verdicts binds only declared results."; round 15: "Q3: I would go for B. Otherwise
+  the goal is not clear enough I think"; round 16, answering the session's draft of the goals'
+  rewording: "Agreed on the vocabulary changes for results and backends."
 - Relations: it renames `project/results` to `project/artifacts`; its rival, "result" in the
   design, in "Losing alternatives".
 
@@ -1010,8 +1037,8 @@ section "Arguments".
   `project/artifacts` after a failed task too, in the root design home at the milestone's last
   landing (this document's harvest row), which the graph-engine item's issue entry cites. How an
   artifact not produced enters the verdict stays with the checks item, a lead in its entry.
-- The argument that closed it: `goal@strict-verdicts` says "A result missing on either side is
-  shown, never passed over". A study whose task failed still has artifacts to show, and an artifact
+- The argument that closed it: `goal@strict-verdicts` says "A checked result missing on either side
+  is shown, never passed over". A study whose task failed still has artifacts to show, and an artifact
   missing for a reason the project backend knows must say so.
 
 ### `comparator/compare` takes the campaign side and the reference side, either one absent; a comparator declares whether it needs a reference or judges one side alone; every comparator accepts an absent side and still writes its display `##one-sided-check`
@@ -1024,10 +1051,10 @@ section "Arguments".
   interface of `comparator/compare` and of a comparator's declaration. The verdict of a one-sided
   check stays with the checks item, and the display of a side absent with the report item, each a
   lead in its entry.
-- The argument that closed it: the goals' head says each result is checked, compared with the
+- The argument that closed it: the goals' head says each checked result is compared with the
   matching result of a reference "or judged by a criterion the project declares, such as an error
-  bound", and
-  `goal@strict-verdicts` says a result "missing from the reference is shown as new". A comparison
+  bound", and `goal@strict-verdicts` says a checked result "missing from the reference is shown as
+  new". A comparison
   that takes two paths can neither judge a criterion on one artifact nor show an artifact with no
   reference side.
 - Relations: it changes the two paths of `thread@backend-protocol@comparison-as-task`, and adds a
@@ -1871,6 +1898,18 @@ Round 11, the session, from the comparison with the earlier tool. Threads: none:
 
 Key words, as reported: seven needs the comparison found have no place in the protocol, and no goal establishes a need for them, so this milestone decides none of them; each becomes a lead in the issue entry of each item the comparison names for it.
 
+### The goals change, so that a result is any output and the project selects which are checked, since the goal is otherwise not clear enough `##arg-138`
+
+Round 15, the owner, answering Q3. Threads: `thread@backend-protocol@artifact-term`.
+
+Key words: "Q3: I would go for B. Otherwise the goal is not clear enough I think"
+
+### "backend" has a definition without this project, so the goals use it too `##arg-139`
+
+Round 16, the owner, answering the session's draft of the goals' rewording. Threads: `thread@backend-protocol@backend-term`, `thread@backend-protocol@artifact-term`.
+
+Key words: "I think the goals should use the backend term too. It is a term generic enough that it has a definition without this project existing, which is sufficient justification to use it here IMO." / "Agreed on the vocabulary changes for results and backends."
+
 ## New names, in one place
 
 The names the design fixes, with the file each goes in. A name of a Rust item that only one slice
@@ -2112,8 +2151,8 @@ A first draft, which later items complete:
   those the project declares", and a file whose bytes change on every run, such as an archive, would
   fail byte identity if declared as an artifact. An attachment left out of the answer would leave
   nothing to say it was expected (`argument@backend-protocol@arg-134`).
-- Argument for asking after a failure: `goal@strict-verdicts` says "A result missing on either side
-  is shown, never passed over"; a study whose task failed still has artifacts that explain the
+- Argument for asking after a failure: `goal@strict-verdicts` says "A checked result missing on
+  either side is shown, never passed over"; a study whose task failed still has artifacts that explain the
   failure, and an artifact missing for a reason the project backend knows says so
   (`argument@backend-protocol@arg-135`).
 - Nearest rival of `project/reference`: none was proposed; how a reference is matched to a campaign
@@ -2403,8 +2442,8 @@ beside an artifact in `project/artifacts`. These two are the only sites the disc
 warning about a study as a whole is a lead for the report item ("Later consequences"). stderr stays
 the log, kept in the record. A skipped study is shown in the record and the report with its reason;
 whether "skipped" is a verdict of its own or a failure is the checks item's verdict rule, which must
-respect the whole clause of `goal@strict-verdicts`: a result missing on either side is "shown, never
-passed over: one missing from the campaign fails the verdict, unless the project declared it
+respect the whole clause of `goal@strict-verdicts`: a checked result missing on either side is
+"shown, never passed over: one missing from the campaign fails the verdict, unless the project declared it
 optional". Whether a skipped study's declared artifacts count as missing from the campaign is Q2 of
 `issue@ventus@checks-and-references`, put to the owner.
 
@@ -2418,7 +2457,9 @@ backend. By its role it is a project backend, an executor backend or a comparato
 program may be several. The protocol names the roles `project`, `executor` and `comparator`, and the
 method of the third role `comparator/compare`; the trait of the serving loop is `Backend`. "adapt"
 stays only as a verb, for the act: anyone adapts ventus to a project, to computing resources and to a
-kind of result (`goal@easy-adaptation`) by writing a backend.
+kind of result (`goal@easy-adaptation`) by writing a backend. The goals say "backend" too, on the
+owner's word of round 16. Recorded as `design@ventus@backend-term` and, for the third role,
+`design@ventus@comparator-backend-term`.
 
 - Argument, the owner's: "adapter" is no term that a developer with an average background
   understands at a read, and "backend", the earlier tool's word, is more explicit. The session's,
@@ -2435,9 +2476,10 @@ kind of result (`goal@easy-adaptation`) by writing a backend.
 Thread `thread@backend-protocol@artifact-term`. What a project backend declares for checking is an
 artifact: an output of a study, with its kind and its comparator. The design, the protocol, this
 document and the issue entries of ventus say "artifact", and the message is `project/artifacts`. The
-goals keep "result" in its general sense: a study produces results, and a project names, as its
-artifacts, the results it wants checked. Outputs the project backend does not declare are not
-checked.
+goals keep the general words: a study produces results, its outputs, and the project names which of
+them are checked; an artifact is a checked result as the project backend declares it. Outputs the
+project backend does not declare for checking are not checked. Recorded as
+`design@ventus@artifact-term`.
 
 - Argument: the owner's, "result" is too wide, since a project backend does not compare every
   result, but a selected set of artifacts of given kinds with given comparators
@@ -2779,9 +2821,13 @@ claims and its harvest row.
 
 Two questions on readings of `goal@strict-verdicts` were put to the owner after this document's
 review, and await the owner's word: Q1 and Q2 of `issue@ventus@checks-and-references`, their one
-home. No work of this milestone rests on them. The wording of the goals' vocabulary awaits the
-owner's ruling under `skill@knowledge-architect-goal-setting` (section "What is already
-decided").
+home. No work of this milestone rests on them.
+
+Q3, on the goals' vocabulary, was put to the owner after round 14 (thread
+`thread@backend-protocol@artifact-term`). **Ruled**: the owner chose in round 15 that the goals
+change, a result being any output and the project selecting which results are checked; in round 16
+the owner approved the rewording and ruled that the goals keep "backend". The commit "Reword the
+goals to name the checked results among a study's results" wrote it.
 
 The owner's hedge of round 6, on the four round-5 threads: "They might not be in scope of what
 is needed in the current milestone yet, I mostly wanted to make sure they were considered." This
