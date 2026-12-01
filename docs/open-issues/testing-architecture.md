@@ -26,7 +26,7 @@ The main open design questions:
 - how a test drives ventus: through its public interfaces only, or also inside the core;
 - which of these runs in the gates of `design@xtask@one-gates-verdict`, and which runs apart because of its cost.
 
-This item designs a first shape. Each later item adds what its own tests need to the shared fixtures, and may change them (`instructions@no-compatibility`).
+This item designs a first shape; most of it is built by the items after it, not upfront. On the owner's word: fuzzing applies only to protocols and untrusted boundaries that exist, and waits until a protocol has converged somewhat, so as not to fuzz an unfinished state; the integrated suite with the mock adaptation cannot run in full before ventus reaches an end-to-end usable state, at `issue@ventus@campaign-report`, though parts of it can be built along the items before. Each later item builds the part of the testing its own work needs, reopens the shapes of this design that its own design meets, and may change them (`instructions@no-compatibility`).
 
 Inputs from the earlier tool, located by `issue@ventus@vnv-pipeline-inventory`: its mock backend, `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/mock/`, which follows the real backend's contracts wherever the core can observe them, and its demonstration trees in `demo.py` there; section 11 of its design document and `#trust-integration`, on tests that run the real program instead of a stand-in.
 
@@ -38,4 +38,4 @@ Without it, each later item writes its own fixtures, mocks and runner logic, and
 
 ### What would close it
 
-A milestone document that schedules this work. Adding that document closes this entry, per `skill@knowledge-architect-planning@spec-or-milestone`.
+A plan document that records this design and schedules its first part, with each other part named in the entry, or the plan document, of the later item that builds it. Adding that document closes this entry, per `skill@knowledge-architect-planning@spec-or-milestone`.

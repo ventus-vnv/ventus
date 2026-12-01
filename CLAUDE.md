@@ -19,7 +19,9 @@ change that alters a format, a protocol or an interface of ventus:
   version is exchanged, a mismatch is refused;
 - rewrites the tests, fixtures and recorded outputs to the new shape, rather than keeping the old
   ones passing;
-- writes nothing that reads what vnv-pipeline, the tool ventus comes from, wrote.
+- puts nothing in what ventus ships that reads what vnv-pipeline, the tool ventus comes from,
+  wrote. A measurement over its records, kept apart from what ventus ships, keeps nothing compatible
+  and is not concerned.
 
 An agent adds compatibility by default when nothing tells it otherwise; this section is that
 instruction. An interface a roadmap item designs may be redesigned by a later one.
