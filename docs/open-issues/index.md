@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-13 entries
+14 entries
 
 | kind | title |
 | --- | --- |
@@ -16,4 +16,5 @@
 | todo | [No check yet guarantees a verdict is never looser than the project declared](goal-strict-verdicts.md) |
 | todo | [No verdict yet records how it was reached](goal-traceable-verdicts.md) |
 | todo | [No campaign yet runs without the user's session](goal-unattended-campaigns.md) |
+| todo | [The README does not yet present ventus](readme-presentation.md) |
 | todo | [The record of vnv-pipeline is not yet sorted into ventus's record](vnv-pipeline-inventory.md) |
