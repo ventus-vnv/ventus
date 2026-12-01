@@ -26,8 +26,8 @@ The owner decides to release a first version of ventus. The work of preparing th
 - At the first release, the protocol crate becomes an interface with the level of support the
   release announces; before it, other projects' Rust backends may link it, with no support. The
   manifest `ventus.toml` is a format consumers write, with no version field. Source:
-  `milestone@plans@backend-protocol`, section "Later consequences", and #protocol-crate,
-  #project-manifest. The work this entry's trigger starts states the support of these interfaces
+  `milestone@plans@backend-protocol`, section "Later consequences", and #project-manifest;
+  `design@ventus@protocol-crate`. The work this entry's trigger starts states the support of these interfaces
   too, beside the three texts the entry names.
 - The package `ventus-protocol` is built with `publish = false`, so a project that links it before
   the release names the repository as its source; a publication to a registry cannot be undone, so

@@ -2704,7 +2704,7 @@ name and the version; the rest is built where this table says.
 | --- | --- | --- |
 | LSP's `Content-Length` framing | `thread@backend-protocol@transport-framing` | each author writes a header parser; LSP libraries would bring LSP's types |
 | gRPC, as go-plugin uses | `thread@backend-protocol@transport-framing` | code generation in every language fails `criterion@backend-protocol@no-sdk-needed` |
-| one process per call | `thread@backend-protocol@transport-framing` | only a process's parent receives its exit status, so every end of a task becomes a poll |
+| one process per call | `thread@backend-protocol@transport-framing` | only a process's parent receives its exit status, so every end of a task becomes a poll; the review before the merge of slice 1 found this true of the kept executor design too, and the rejected entry `rejected@protocol@process-per-call` gives the narrower reason that holds |
 | JSON-RPC batches | `thread@backend-protocol@transport-framing` | MCP removed JSON-RPC batching |
 | flags over versions, as DAP and LSP | `thread@backend-protocol@version-exchange` | old clients working is the goal `design@ventus@no-compatibility-before-release` rejects |
 | one program per role | `thread@backend-protocol@backend-roles` | a project's own kinds would need a second program |

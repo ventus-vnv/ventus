@@ -46,7 +46,7 @@ A milestone document that schedules this work. Adding that document closes this 
   LSP's work-done progress in 3.15, DAP's progress events behind the capability
   `supportsProgressReporting`, BSP's `originId`. Source: `path@ventus@docs/grounding/lsp.md`,
   `path@ventus@docs/grounding/dap.md`, `path@ventus@docs/grounding/bsp.md`. Under
-  `milestone@plans@backend-protocol` #one-request-at-a-time a backend sends no notification, so
+  `design@protocol@one-request-at-a-time` a backend sends no notification, so
   progress of a long project request, such as `project/studies` over hundreds of studies, has no
   channel; the item decides whether one is needed, and the survey reads it as a capability for
   later.
@@ -56,8 +56,8 @@ A milestone document that schedules this work. Adding that document closes this 
   of a first start; the item decides whether a task's outputs must tolerate a second start.
 - MCP asks that every request have a timeout, and that the sender cancel the request when it
   expires; it may reset the timeout on progress, keeping a maximum. Source:
-  `path@ventus@docs/grounding/mcp.md`. Under `milestone@plans@backend-protocol`
-  #one-request-at-a-time a request is cancelled by killing the backend process, and the milestone
+  `path@ventus@docs/grounding/mcp.md`. Under `design@protocol@one-request-at-a-time` a request is
+  cancelled by ending the backend process, and the milestone
   bounds only the start of a backend; this item, which builds the behaviour of `project/studies`,
   `project/prepare` and `project/tasks`, decides how long ventus waits for each answer.
 - PSI/J and Nextflow write a task's exit code to a file beside the job, since the scheduler forgets
@@ -75,7 +75,8 @@ A milestone document that schedules this work. Adding that document closes this 
 - Premortem cause 7 of `milestone@plans@backend-protocol`: waiting dominates campaigns of many short
   tasks. With a polling interval of about one second and tasks of minutes the delay is small; with
   many tasks of a few seconds it is not. Source: `milestone@plans@backend-protocol`, section
-  "Premortem", cause 7, on #executor-messages and #one-request-at-a-time. The milestone leaves to
+  "Premortem", cause 7, on #executor-messages and `design@protocol@one-request-at-a-time`. The
+  milestone leaves to
   this item a measurement of the delay between a task's end and its dependent's start.
 - Premortem cause 6 of `milestone@plans@backend-protocol`: the stop does not work on Windows.
   Source: `milestone@plans@backend-protocol`, section "Premortem", cause 6, on #backend-lifecycle.
@@ -87,7 +88,8 @@ A milestone document that schedules this work. Adding that document closes this 
   wanted" (`path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 774 on `next`).
 - Premortem cause 3 of `milestone@plans@backend-protocol`: built-ins drift from the protocol through
   shortcuts into ventus's internals. Source: `milestone@plans@backend-protocol`, section
-  "Premortem", cause 3, on #builtin-through-protocol. The milestone makes it a claim of the step of
+  "Premortem", cause 3, on `design@ventus@builtin-through-protocol`. The milestone makes it a claim
+  of the step of
   this item that builds the first built-in: its crate depends on the protocol crate only, as
   `cargo tree` shows.
 - Premortem cause 8 of `milestone@plans@backend-protocol`: a stray `ventus.toml` in a parent
@@ -131,3 +133,19 @@ A milestone document that schedules this work. Adding that document closes this 
   `design@ventus@crates-directory`: under `crates/` if the project publishes or means to publish
   the crate, outside it otherwise. Source: the record search of the in-change decision on the layout of the crates, met
   at the slice #framing-and-handshake of `milestone@plans@backend-protocol`.
+- The earlier tool tells a refusal from a defect: "A :class:`VnvError` is a refusal: the command
+  could not do what it was asked, and its message says why", and any other exception "is a defect
+  or a crash" (`path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/model/errors.py`, lines 3 to 6
+  on `next`); and its runner treats a backend's failure by the step that raised it, the study failed
+  or a problem of the study. The protocol's error answers tell -32602, params the handler refused,
+  from -32603, the handler failed (`design@protocol@error-codes`), and name no such outcome; this
+  item decides what ventus does with each error answer, per method. Source: the comparison with the
+  earlier tool at the design audit of the slice #framing-and-handshake of
+  `milestone@plans@backend-protocol`.
+- The earlier tool refuses, before a campaign starts, a project whose scheduler is not reachable,
+  "start it first: vnv never starts it"
+  (`path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/runner/campaign.py`, lines 128 to 133 on
+  `next`), and a project whose executable choice fails (`select_executable` raising
+  `ExecutableError`). They are checks at the creation of a campaign, beside the refusal of a
+  capability a backend lacks that the milestone's harvest list gives this item. Source: the same
+  comparison.

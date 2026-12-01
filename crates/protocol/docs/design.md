@@ -287,9 +287,10 @@ The serving loop takes each such point as the JSON library reads it:
 - a member named twice in one object takes its last value;
 - a byte order mark before a line, a string holding an escaped lone surrogate, a value nested 128
   levels deep or more, the request object counting as one, and a number beyond the range the
-  library reads are refused as a line that is not one JSON value, -32700: RFC 8259 forbids a
-  sender to add a byte order mark (section 8.1), leaves the handling of a lone surrogate
-  unpredictable (section 8.2) and lets a parser limit depth and numbers (section 9); a result the
+  library reads are refused as a line that is not one JSON value, -32700: RFC 8259 lets a
+  parser that meets a byte order mark ignore it "rather than treating it as an error" (section 8.1),
+  so it may treat it as one, and lets a parser limit the character contents of strings, a lone
+  surrogate among them, the depth of nesting and the range of numbers (section 9); a result the
   backend returns is written at any depth, so a result nested that deep cannot be read back by a
   reader with the same limit. The limit of 128 levels is serde_json's default at 1.0.154, the
   version `path@ventus@Cargo.lock` locks: its `Deserializer::new` sets `remaining_depth: 128`, in

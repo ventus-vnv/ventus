@@ -55,7 +55,7 @@ A milestone document that schedules this work. Adding that document closes this 
   milestone's harvest row for `issue@ventus@run-record-and-provenance` does not list the capacities
   an executor declares in `initialize`; a replay of a recorded campaign under another policy needs
   them.
-- Under `milestone@plans@backend-protocol` #one-request-at-a-time a dependent task could start up to
+- Under `design@protocol@one-request-at-a-time` a dependent task could start up to
   one polling interval after its dependency ended; `executor/wait` answers as soon as a handle
   changes state, so the delay is each executor's own (`milestone@plans@backend-protocol`
   #executor-messages). Source: the first record search of `milestone@plans@backend-protocol`, its

@@ -71,3 +71,10 @@ A milestone document that schedules this work. Adding that document closes this 
   ruling: `goal@unattended-campaigns` fails if a scheduler outage marks every remaining task failed.
   The executor states have no answer for a scheduler that accepts no work; a campaign that pauses,
   then resumes its queue, is this item's subject as much as the graph engine's.
+- The earlier tool refuses to resume a run with another backend than the one it was created with:
+  "{store.root} was created for backend {self.manifest.backend!r}, not {backend.name!r}"
+  (`path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/runner/engine.py`, lines 172 to 176 on
+  `next`). The name and the version a backend gives in its reply to `initialize`
+  (`design@protocol@backend-name-and-version`) are what such a check reads. Source: the comparison
+  with the earlier tool at the design audit of the slice #framing-and-handshake of
+  `milestone@plans@backend-protocol`.

@@ -99,6 +99,9 @@ table says. This slice builds types, their serialisation and their documentation
 
 - The milestone document's "Decided design", every subsection of a message, and the third table of
   "Mapping tables".
+- Adding the code -32003 touches four sites by hand: the enum `ErrorCode`, its `code` and its
+  `message` in `path@protocol@src/message.rs`, and the table of `design@protocol@error-codes`; the
+  compiler checks only the two matches. Found by the review before the merge of slice 1.
 - `design@ventus@mechanical-tasks-as-commands` and `design@xtask@one-gates-verdict`.
 - `path@xtask@src/main.rs`, where the subcommand goes, and `path@xtask@README.md`, which lists the
   commands of `xtask` and gains this one.

@@ -84,6 +84,11 @@ generates; it needs nothing the vocabulary cannot express, or A2 fires.
 - `skill@knowledge-architect-component-creation`, since the package is a new crate of the
   workspace: whether it belongs to the Component `protocol`, to another Component, or to none.
 - `issue@ventus@testing-architecture`.
+- A line is split on the byte 0x0A alone (`design@protocol@transport-framing`): the writer of the
+  independent test backend reads its input by that rule, not by a function that also splits on
+  U+0085, U+2028 or U+2029, which a JSON string may hold raw, as Python's `str.splitlines` does.
+  Found by the specification reading at slice 1's design audit, from Python's documentation, not
+  measured.
 
 ## Fails alone on
 
