@@ -27,7 +27,7 @@ did not witness that discussion.
 It was assembled from one session's transcript, by an extraction of that transcript. The discussion
 begins at the owner's message "Start the design discussion for adaptation-protocol". Find the
 session by that message, never by a session identifier. It converged at the owner's word on the
-last checkpoint table, "agreed on this table". Eleven later messages of the owner, rounds 8 to 18
+last checkpoint table, "agreed on this table". Twelve later messages of the owner, rounds 8 to 19
 below, came after this document was written. They are recorded from the owner's words, quoted
 verbatim, and from the session's answers as the session reported them, not from the transcript.
 
@@ -50,7 +50,7 @@ one as the discussion wrote it and the new one as this document defines it:
 | `adaptation-environment` | `thread@backend-protocol@backend-environment` |
 | `adaptation-diagnostics` | `thread@backend-protocol@backend-diagnostics` |
 
-This document numbers the rounds 1 to 18, one per message of the owner: a round is an owner message
+This document numbers the rounds 1 to 19, one per message of the owner: a round is an owner message
 and the session's replies to it.
 
 | round | the owner's message opens | the session's own label for its replies in the round |
@@ -73,6 +73,7 @@ and the session's replies to it.
 | 16 | "I think the goals should use the backend term too." | not recorded: see above |
 | 17 | "The definitions can enter the goals." | not recorded: see above |
 | 18 | "yes to the las one too" | not recorded: see above |
+| 19 | "default approved" | not recorded: see above |
 
 The session labelled its own replies "round 1", "round 2", "the survey's round", then "round 4" to
 "round 9": it counted its reply to the report of the prior-art survey as a round of its own, the
@@ -357,7 +358,7 @@ to the first three's.
 | `issue@ventus@history-and-approval-server` | -; -; -; touches, respect | respected: `comparator/compare` carries no status of an artifact added or removed, which its lead keeps with the comparison layer between campaigns, and attachments enter no comparison between campaigns |
 | `goal@reuse-across-projects` | constrains, respect; constrains, respect; constrains, respect; conflicts, goal-setting | met, section "Criteria"; the fourth search's conflict, the noun "backend" in the goal since the commit "Rename the programs ventus talks to from adaptations to backends", was put to the owner under `skill@knowledge-architect-goal-setting`: in round 16 the owner ruled that the goals keep "backend", a generic term with a meaning that holds without this project, so that the goal standard's rule that a goal names no part of the design is met in the owner's reading (`design@ventus@backend-term`); the goals axis of the review before the merge judges it again. The goal also gained "and which of them are checked" in round 16 |
 | `goal@easy-adaptation` | constrains, respect; constrains, respect; constrains, respect; conflicts, goal-setting | met, section "Criteria"; the fourth search's conflict, the noun "backend" in the goal, was ruled with that of `goal@reuse-across-projects`: the goal keeps "backend", unchanged |
-| `goal@strict-verdicts` | constrains, respect; -; conflicts, goal-setting; conflicts, goal-setting | the conflict, a comparator backend's campaign option loosening a comparison, is removed by a change of shape, `thread@backend-protocol@kind-campaign-options`, with no change of the goal for it. Two readings that the protocol's shape does not depend on were put to the owner after this document's review: Q1 and Q2 of `issue@ventus@checks-and-references`, their one home. The fourth search's conflict, the goals' "result", each checked, beside this design's artifacts, the outputs a project backend declares for checking, was put to the owner as Q3 under `skill@knowledge-architect-goal-setting`, and ruled in rounds 15 and 16: the goal binds only the checked results, those the project selects, which the design calls artifacts (`design@ventus@artifact-term`). The readings that the project selects them for each study, that no campaign option removes one, and that a result the reference checked and this campaign no longer checks is shown as no longer checked, are decided readings in `issue@ventus@checks-and-references` |
+| `goal@strict-verdicts` | constrains, respect; -; conflicts, goal-setting; conflicts, goal-setting | the conflict, a comparator backend's campaign option loosening a comparison, is removed by a change of shape, `thread@backend-protocol@kind-campaign-options`, with no change of the goal for it. Two readings that the protocol's shape does not depend on were put to the owner after this document's review: Q1 and Q2 of `issue@ventus@checks-and-references`, their one home. The fourth search's conflict, the goals' "result", each checked, beside this design's artifacts, the outputs a project backend declares for checking, was put to the owner as Q3 under `skill@knowledge-architect-goal-setting`, and ruled in rounds 15 and 16: the goal binds only the checked results, those the project selects, which the design calls artifacts (`design@ventus@artifact-term`). The readings that the project selects them for each study, that no campaign option removes one, and that a result the reference checked and this campaign no longer checks is shown as no longer checked, are the heads `design@ventus@checks-selected-per-study` and `design@ventus@campaign-selection-decides`, which the owner approved by name in round 19 |
 | `goal@traceable-verdicts` | constrains, respect; constrains, respect; constrains, respect; constrains, respect | met, under the words of round 16 too, "how each checked result was judged"; the gap on the reference side's project version is repaired (`argument@backend-protocol@arg-59`); a fact a comparison depends on and its comparator cannot choose, such as an external tool's version, is reported in the comparison's result file (section "Messages of the comparator role") |
 | `goal@durable-record` | constrains, respect; constrains, respect; constrains, respect; constrains, respect | met, section "Criteria" |
 | `goal@unattended-campaigns` | constrains, respect; -; -; - | met, section "Criteria" |

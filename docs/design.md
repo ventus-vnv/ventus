@@ -101,7 +101,9 @@ repository. The session proposed this as its default, and the owner approved it.
 ### A program that ventus talks to over its protocol is called a backend `##backend-term`
 
 Every text of ventus, its design homes, its documents, its issue entries and its code, calls a
-program that ventus talks to over its protocol a **backend**. "adapt" is used only as a verb, for
+program that ventus talks to over its protocol a **backend**: in the design, the goals' backend,
+what adapts ventus to a project, to computing resources or to a kind of result (`register@goal`, its
+head), takes the form of such a program. "adapt" is used only as a verb, for
 the act: anyone adapts ventus to a project, to computing resources or to a kind of result by
 describing a project's studies or by writing a backend.
 
@@ -161,7 +163,7 @@ out a check that fails, and its verdict would pass where the project's declarati
 the goal rules out. If the goals' head stopped saying that the project declares the checked results
 for each study, this decision would be argued again.
 
-### Where the reference checked an artifact that the campaign no longer checks, the campaign's selection decides, and the artifact is shown as no longer checked `##campaign-selection-decides`
+### Where the reference checked an artifact that the campaign no longer checks, the campaign's selection decides `##campaign-selection-decides`
 
 When the project's declaration for a study, as the campaign runs it, no longer makes an output an
 artifact, while the reference's declaration made it one, that output is not checked in the
@@ -174,7 +176,7 @@ declaration of the version that produced the campaign. The rival reading: a decl
 either side, so that the output stays checked because the reference checked it. Under both
 readings no check is looser than one the project declared, so the goal ranks neither: the session
 chose the campaign's declaration over the reference's, which no goal ranks, and the owner approved
-it. An argument or a fact that ranks the two reopens the choice.
+it by name. An argument or a fact that ranks the two reopens the choice.
 
 That the output is shown stands on the goal's rule that a checked result missing on either side is
 shown, never passed over: here the check is missing on the campaign's side, and silence would pass
