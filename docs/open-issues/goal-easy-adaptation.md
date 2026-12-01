@@ -30,4 +30,4 @@ The owner's statements on supporting a project's own kinds of results early are 
 
 ### What would close it
 
-The goal is met once the work listed above has landed and meets it.
+The goal is met once the work listed above has landed and this test holds: an adaptation of each of the three kinds, written in a language other than ventus's and outside its repository, is used by a campaign.

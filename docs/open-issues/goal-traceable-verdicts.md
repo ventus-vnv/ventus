@@ -18,6 +18,7 @@ The work that serves it:
 - `issue@ventus@run-record-and-provenance`
 - `issue@ventus@checks-and-references`
 - `issue@ventus@campaign-report`
+- `issue@ventus@generic-study-adaptation`
 
 ### Why it matters
 
@@ -25,4 +26,4 @@ The work that serves it:
 
 ### What would close it
 
-The goal is met once the work listed above has landed and meets it.
+The goal is met once the work listed above has landed and this test holds: a campaign's record names, for each check, both sides, the project version of each, and the comparison or criterion with its version and options.

@@ -13,17 +13,17 @@ Design how each result is checked against its reference or a criterion, how a st
 
 Each result a study declares has a kind. Its check compares it with the matching result of a reference, or judges it by a criterion the project declares; the comparison is exact unless the project declared a looser one; the record names what was compared, the comparison, its version and its options. A study's verdict follows from its checks. This item designs:
 
-- the contract of a kind of result: its comparisons, their defaults and options, and how a kind reaches the report's display, which `issue@ventus@campaign-report` uses; whether a kind is an adaptation is decided in `issue@ventus@adaptation-protocol`, and this item builds on that answer;
+- the contract of a kind of result: its comparisons, their defaults and options, and how a kind reaches the report's display, which `issue@ventus@campaign-report` uses; how a kind is adapted, as a third axis of the protocol or by another means, is decided in `issue@ventus@adaptation-protocol`, and this item builds on that answer;
 - the verdict rule, including a result missing on either side, and roles such as the earlier tool's decisive and context results;
 - optional results, whose absence from a campaign does not fail its verdict;
 - the kind of result with criteria that the owner described in `issue@ventus@goal-strict-verdicts`;
-- what a reference is (a first version: an earlier campaign of ventus), how its results are matched to the campaign's, and how it is copied into the run so that the record stays self-contained.
+- what a reference is, how its results are matched to the campaign's, and how it is copied into the run so that the record stays self-contained: a first version takes an earlier campaign of ventus, and the question also covers a reference that a project's own adaptation supplies, such as its old outputs, those of the earlier tool included (`design@ventus@no-reader-for-earlier-tool-records`).
 
 The split spec has no thread on comparison. The main open questions are the ones above, and which kinds and comparisons ventus ships first.
 
 The owner stated that ventus is aimed mainly at numerical simulation without being limited to it, and that this can drive which kinds of results and comparisons ventus itself adds over time, such as ones for standard simulation formats like CGNS or MED, used around TrioCFD. This is a statement of direction, not a plan.
 
-Results the earlier tool wrote enter a campaign of ventus only as a reference brought by a project's own adaptation (`design@ventus@no-compatibility-before-release`); this item writes no such adaptation (`instructions@consumer-projects`). The contracts it designs are a first shape, which later items may change (`instructions@no-compatibility`).
+Results the earlier tool wrote enter a campaign of ventus only as a reference brought by a project's own adaptation (`design@ventus@no-reader-for-earlier-tool-records`); this item writes no such adaptation (`instructions@consumer-projects`). The contracts it designs are a first shape, which later items may change (`instructions@no-compatibility`).
 
 Inputs from the earlier tool, located by `issue@ventus@vnv-pipeline-inventory`: `#kind-registry`, `#declaration-comparator`, `#artifact-identity`, `#missing-side`, `#verdict-rule`, `#compare-as-step`, `#text-viewer`, `#resources-kind`, `#ref-sources`, `#ref-inventory`, `#ref-snapshot`; its criterion `core-agnostic`, which `goal@easy-adaptation` contradicts; its modules `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/kinds/`, `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/runner/comparing.py` and `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/runner/reference.py`; and its open issue `comparators-beyond-pixels`. The reference adapter of its TrioCFD backend, `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/trust/reference.py`, is an input to read, nothing more.
 

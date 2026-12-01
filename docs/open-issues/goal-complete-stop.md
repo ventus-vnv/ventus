@@ -26,4 +26,4 @@ The work that serves it:
 
 ### What would close it
 
-The goal is met once the work listed above has landed and meets it.
+The goal is met once the work listed above has landed and this test holds: a test stops a campaign with tasks running and queued, and none of them runs afterwards.

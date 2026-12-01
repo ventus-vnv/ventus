@@ -24,7 +24,7 @@ The work that serves it:
 
 ### What would close it
 
-The goal is met once the work listed above has landed and meets it.
+The goal is met once the work listed above has landed and this test holds: ventus checks results with comparisons that are exact unless the project declared otherwise, and a test shows each case the goal names: a declared tolerance, a missing result on each side, an optional result.
 
 ### The owner's kind of result with criteria
 

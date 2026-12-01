@@ -25,7 +25,7 @@ The work that serves it:
 
 ### What would close it
 
-The goal is met once the work listed above has landed and meets it.
+The goal is met once the work listed above has landed and this test holds: ventus schedules declared tasks by a policy chosen against a measurement, such as the replay of a recorded campaign.
 
 ### The owner's argument on costs
 

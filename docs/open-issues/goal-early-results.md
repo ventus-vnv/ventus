@@ -24,4 +24,4 @@ The work that serves it:
 
 ### What would close it
 
-The goal is met once the work listed above has landed and meets it.
+The goal is met once the work listed above has landed and this test holds: the scheduler of `issue@ventus@scheduling-policy` breaks ties toward results that show failures early, and a measurement on a recorded campaign shows it does not delay the end.

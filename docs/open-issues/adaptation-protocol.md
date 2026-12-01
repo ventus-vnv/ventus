@@ -5,7 +5,7 @@ kind: todo
 
 ## Summary
 
-Design the protocol between ventus and the separate programs that adapt it: messages, transport, lifecycle, version and capability exchange, and the description of a task; and decide whether a kind of result is a third adaptation axis.
+Design the protocol between ventus and the separate programs that adapt it: messages, transport, lifecycle, version and capability exchange, and the description of a task; and decide how a kind of result is adapted: as a third axis of the protocol, or by another means.
 
 ## Details
 
@@ -18,9 +18,10 @@ ventus reaches a project and its computing resources through adaptations that ar
 - the exchange of protocol version and capabilities when an adaptation starts;
 - the description of a task as an adaptation of computing resources receives it: argv, environment, working directory relative to the run, and resources;
 - a draft of the messages of a project adaptation (find studies, prepare one, add its tasks, collect its results) and of an adaptation of computing resources (capacities, start a task and return a handle, query, kill), which later items complete;
-- whether a kind of result, its comparison and its display, is a third adaptation axis of the protocol.
+- how a kind of result, its comparison and its display, is adapted: as a third axis of the protocol, or by another means;
+- whether the messages of a project adaptation supply a reference: a project brings its old outputs, those of the earlier tool included, or any reference of its own, through its own adaptation (`design@ventus@no-reader-for-earlier-tool-records`).
 
-The last question is open in both directions in the sources. `goal@easy-adaptation` lists a kind of result as one of three things anyone can adapt, in any language and with no change to ventus. The earlier tool's binding criterion `core-agnostic` stated the opposite: kinds, comparators and viewers belong to the tool, and a backend only declares artifacts (section 12 of its design document). The goal prevails (`primer@goals-bind`); the split spec has no thread on it. The owner expects a project's own kinds of results and comparisons not to be very hard to support if they are planned for early on.
+`goal@easy-adaptation` settles that a kind of result is adapted: it lists a kind of result as one of three things anyone can adapt, in any language and with no change to ventus. What stays open is how. The earlier tool's binding criterion `core-agnostic` stated the opposite of the goal: kinds, comparators and viewers belong to the tool, and a backend only declares artifacts (section 12 of its design document). The goal prevails (`primer@goals-bind`); the split spec has no thread on it. The owner expects a project's own kinds of results and comparisons not to be very hard to support if they are planned for early on.
 
 The main open questions are the split spec's threads `lsp-like-protocol` (JSON-RPC over stdin and stdout with an `initialize` exchange, in discussion; the owner keeps it open while expecting it to be the shape that wins), `version-negotiation`, `command-description` (including whether tasks on several machines share a filesystem or declare their input and output files), `resource-vector` (a dictionary of resources with `cores` required) and `prior-art-survey` (which runs only on the owner's word). The thread `process-backends`, adaptations as separate executables speaking a fixed protocol, is the owner's decision in that spec. The opaque handle a task's start returns is carried from this item; what it holds is `durable-handles`, settled by `issue@ventus@graph-engine-and-local-executor` and `issue@ventus@detach-stop-resume`.
 

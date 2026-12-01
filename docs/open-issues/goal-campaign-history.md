@@ -23,7 +23,7 @@ The work that serves it:
 
 ### What would close it
 
-The goal is met once the work listed above has landed and meets it.
+The goal is met once the work listed above has landed and this test holds: people of a project read, on a shared service, the history of a study across the campaigns they kept, and compare two campaigns.
 
 ### The owner's sketch of a server
 

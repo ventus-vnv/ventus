@@ -23,4 +23,4 @@ The work that serves it:
 
 ### What would close it
 
-The goal is met once the work listed above has landed and meets it.
+The goal is met once the work listed above has landed and this test holds: people approve results of a kept campaign, and the history of a study shows its approval states.

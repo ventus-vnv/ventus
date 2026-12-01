@@ -18,7 +18,6 @@ The work that serves it:
 - `issue@ventus@run-record-and-provenance`
 - `issue@ventus@checks-and-references`
 - `issue@ventus@campaign-report`
-- `issue@ventus@history-and-approval-server`
 
 ### Why it matters
 
@@ -26,4 +25,4 @@ The work that serves it:
 
 ### What would close it
 
-The goal is met once the work listed above has landed and meets it.
+The goal is met once the work listed above has landed and this test holds: a campaign's record, moved to another directory and another machine without the project's environment, opens in a web browser and shows every result and verdict.

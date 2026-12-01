@@ -1,6 +1,6 @@
 # Roadmap
 
-The order in which the owner wants the known work done.
+The order in which the owner wants known work done.
 
 ## In order
 

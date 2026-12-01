@@ -24,4 +24,4 @@ The work that serves it:
 
 ### What would close it
 
-The goal is met once the work listed above has landed and meets it.
+The goal is met once the work listed above has landed and this test holds: a campaign started over a session that then closes runs to its end, shown by a test that closes the starting session.

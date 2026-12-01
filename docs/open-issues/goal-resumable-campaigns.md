@@ -25,4 +25,4 @@ The work that serves it:
 
 ### What would close it
 
-The goal is met once the work listed above has landed and meets it.
+The goal is met once the work listed above has landed and this test holds: tests interrupt a campaign by each of the three causes and resume it: finished work is kept, and a resume after a change of the project reruns the touched work or is refused.

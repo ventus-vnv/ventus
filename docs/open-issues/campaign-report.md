@@ -16,7 +16,7 @@ A campaign's report is read from its record. It opens in a web browser with no s
 The main open questions:
 
 - what the report shows of the graph of tasks, so that a reader sees what waits for what (premortem item 7 of the split spec);
-- how a kind of result supplies its display, under the contract of `issue@ventus@checks-and-references`, where a kind may be an adaptation in any language;
+- how a kind of result supplies its display, under the contract of `issue@ventus@checks-and-references`, where a kind is adapted in any language, as a third axis of the protocol or by another means, as `issue@ventus@adaptation-protocol` decides;
 - how the report updates during a campaign without a server that the running campaign owns (the earlier tool's `#two-servers`);
 - what it shows of how each verdict was reached.
 

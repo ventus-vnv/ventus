@@ -11,11 +11,11 @@ Design and ship a tool with which the author of an adaptation tests it against w
 
 ### What
 
-Projects that adopt ventus write their own adaptations, which the owner considers fairly hard. The owner would like to try designing and shipping a tool dedicated to testing the adaptation of a project, since a campaign that goes wrong because of a defect in an adaptation can cause real trouble. In the owner's view, this serves the goal that adopting ventus is easy.
+Projects that adopt ventus write their own adaptations, which the owner considers fairly hard. The owner would like to try designing and shipping a tool dedicated to testing the adaptation of a project, since a campaign that goes wrong because of a defect in an adaptation can be fairly problematic. In the owner's view, this serves the goal that adopting ventus is easy.
 
 The main open design questions:
 
-- which axes it tests: a project adaptation, an adaptation of computing resources, and a kind of result where `issue@ventus@adaptation-protocol` makes it one;
+- which axes it tests: a project adaptation, an adaptation of computing resources, and a kind of result, adapted as `issue@ventus@adaptation-protocol` decides: as a third axis of the protocol, or by another means;
 - what it checks beyond the messages' form: for an adaptation of computing resources, for instance, that a killed task stops and that a handle still reaches a task after ventus restarts; for a project adaptation, that a study's declared results are found after its tasks end;
 - how much it shares with the fuzz testing and the mock adaptation of `issue@ventus@testing-architecture`;
 - how it reports a failure to an author who does not know ventus's internals;
@@ -29,7 +29,7 @@ It depends on `issue@ventus@adaptation-protocol` and `issue@ventus@testing-archi
 
 ### Why it matters
 
-No goal is named "adoption is easy". The owner's words fit `goal@easy-adaptation`, under which anyone can adapt ventus in any language, and `goal@reuse-across-projects`, under which what ventus asks of a project, an adaptation included, is easy to provide. A defect in an adaptation can also lead a campaign to a wrong outcome, which the tool lets its author find before a campaign does.
+No goal is named after the ease of adoption, which the owner said the tool serves. The owner's words fit `goal@easy-adaptation`, under which anyone can adapt ventus in any language, and `goal@reuse-across-projects`, under which what ventus asks of a project, an adaptation included, is easy to provide. A defect in an adaptation can also lead a campaign to a wrong outcome, which the tool lets its author find before a campaign does.
 
 ### What would close it
 

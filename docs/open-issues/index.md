@@ -1,9 +1,10 @@
 **Generated — do not edit.** `cargo klarch index`
 
-26 entries
+27 entries
 
 | kind | title |
 | --- | --- |
+| deferred | [The first release must end the decision to keep no compatibility](first-release-ends-no-compatibility.md) |
 | todo | [No protocol yet connects ventus to its adaptations](adaptation-protocol.md) |
 | todo | [No tool yet lets a project test its adaptation of ventus](adaptation-testing-tool.md) |
 | todo | [No campaign report exists yet](campaign-report.md) |

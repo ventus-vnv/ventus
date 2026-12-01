@@ -25,7 +25,7 @@ These designs build on the handle and the record as they stand, and may change t
 
 Inputs from the earlier tool, located by `issue@ventus@vnv-pipeline-inventory`: `#detach-setsid`, with its measurement that a detached campaign ran to its end after the shell that launched it exited, `#orphan-detect`, `#orphan-watch`, `#pid-files`, `#abort`, `#exit-status`, `#disk-guard`, `#study-isolation`; its modules `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/runner/detach.py` and `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/runner/abort.py`; its two-staged stop (section 6 of its design document); and its open issues `resume-running-studies`, `per-task-timeouts` and `error-consistency`.
 
-It depends on `issue@ventus@graph-engine-and-local-executor` and `issue@ventus@run-record-and-provenance`, and its tests on the mock adaptation of `issue@ventus@testing-architecture`, which simulates hangs, deaths and reboots.
+It depends on `issue@ventus@graph-engine-and-local-executor` and `issue@ventus@run-record-and-provenance`, and its tests on the shared mock adaptation and fixtures of `issue@ventus@testing-architecture`, which this item extends with what its own tests need, such as simulated hangs, deaths and reboots.
 
 ### Why it matters
 

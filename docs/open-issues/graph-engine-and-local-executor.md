@@ -15,16 +15,16 @@ ventus runs a campaign as a graph of tasks: a task may need others to finish fir
 
 - a local executor, the first adaptation of computing resources, as a separate program speaking the protocol of `issue@ventus@adaptation-protocol`: it declares its capacities, starts a task, returns an opaque handle for it, reports its end, and kills it;
 - a first placement rule, such as starting the first ready task that fits in the free cores, preparations first, which `issue@ventus@scheduling-policy` replaces;
-- the default of `unschedulable-modes`, refusing a campaign whose task asks for more than the executor provides;
+- the default of `unschedulable-modes`, refusing a campaign whose task asks for more than the executor provides; its two other outcomes, skipping the study and running the task anyway, come in `issue@ventus@scheduling-policy`;
 - a stop from the terminal that kills every task through the executor.
 
 The main open questions are the split spec's threads `generic-dag-core` (approved: the core runs a graph of opaque tasks, a preparation may add tasks once) and `prepare-first` (new), what the local executor's handle holds (`durable-handles`: the spec proposes the process group and enough to reject a reused process id), who supervises the tasks when the core dies, and how the local executor runs on a host other than Linux. On that last point, the owner's statement on Windows is in `issue@ventus@goal-reuse-across-projects`. The earlier tool reads `/proc` for its process control (`#zombie-dead`, `#pid-files`), which does not carry over to Windows.
 
 The engine and the executor this item builds are a first shape; later items change them as they need, and may redesign them (`instructions@no-compatibility`).
 
-Inputs from the earlier tool, located by `issue@ventus@vnv-pipeline-inventory`: its study queue and phases (`#study-queue`, `#study-isolation`, section 5 of its design document), its process groups in `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/base.py` (`run_in_group`), `#zombie-dead`, `#group-not-ours`, and its two-staged stop (section 6 of its design document); and section 3.1 of the split spec, where the task replaces the study as the unit of work.
+Inputs from the earlier tool, located by `issue@ventus@vnv-pipeline-inventory`: its study queue and the isolation of its studies (`#study-queue`, `#study-isolation`, section 6 of its design document), its phases (section 5), its process groups in `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/base.py` (`run_in_group`), `#zombie-dead`, `#group-not-ours`, and its two-staged stop (section 6 of its design document); and section 3.1 of the split spec, where the task replaces the study as the unit of work.
 
-It depends on `issue@ventus@adaptation-protocol` and `issue@ventus@testing-architecture`, whose mock adaptation stands for a project.
+It depends on `issue@ventus@adaptation-protocol` and `issue@ventus@testing-architecture`. Its tests stand for a project with the shared mock adaptation and fixtures of `issue@ventus@testing-architecture`, which this item extends with what its own tests need.
 
 ### Why it matters
 

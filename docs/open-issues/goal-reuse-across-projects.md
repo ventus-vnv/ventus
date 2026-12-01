@@ -26,7 +26,7 @@ The work that serves it:
 
 ### What would close it
 
-The goal is met once the work listed above has landed and meets it.
+The goal is met once the work listed above has landed and this test holds: a project other than TrioCFD runs a campaign with ventus, and no code of ventus names a project's vocabulary.
 
 ### The owner's statements on platforms
 

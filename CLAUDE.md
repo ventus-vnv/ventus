@@ -20,14 +20,13 @@ change that alters a format, a protocol or an interface of ventus:
 - rewrites the tests, fixtures and recorded outputs to the new shape, rather than keeping the old
   ones passing;
 - puts nothing in what ventus ships that reads what vnv-pipeline, the tool ventus comes from,
-  wrote. A measurement over its records, kept apart from what ventus ships, keeps nothing compatible
-  and is not concerned.
+  wrote (`design@ventus@no-reader-for-earlier-tool-records`).
 
-An agent adds compatibility by default when nothing tells it otherwise; this section is that
-instruction. An interface a roadmap item designs may be redesigned by a later one.
+On the owner's report, agents tend to build compatibility when nothing tells them otherwise. An
+interface a roadmap item designs may be redesigned by a later one.
 
 ## Consumer projects `##consumer-projects`
 
 A project that adopts ventus, TrioCFD included, writes its own adaptation and migrates by itself:
 the work of ventus never includes writing or migrating one, and no issue or plan document of ventus
-plans it.
+plans it. This is the owner's ruling on the scope of ventus's work.

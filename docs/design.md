@@ -41,20 +41,39 @@ then the local command stays.
 
 Until the owner releases a first version of ventus, a change to ventus keeps nothing compatible with
 earlier states of it: not the records and references of campaigns, not the protocol between ventus
-and its adaptations, not its public interfaces; nor does it keep compatibility with what the tool it
-comes from wrote. A project that holds outputs of that tool can bring them as a reference through
-its own adaptation.
+and its adaptations, not its public interfaces. What a change owes under this decision is stated in
+the root CLAUDE.md, `instructions@no-compatibility`.
 
-The argument is the owner's: while no version is released, no consumer depends on a shape, so a
-shape can be replaced as soon as a better one is found, and the shapes, the protocols and the
-interfaces converge sooner toward what serves `goal@easy-adaptation` and
-`goal@reuse-across-projects`. The rival, keeping compatibility from the start, would pay for
-migrations, version negotiation and readers of old formats on shapes that are still expected to
-change. The premise is that no version is released; the first release ends this decision, and when
-it happens is the owner's call.
-What a change owes under this decision is stated in the root CLAUDE.md, `instructions@no-compatibility`.
+The argument is the owner's: no consumer of ventus exists yet, so no one depends on a shape, and a
+shape can be replaced as soon as a better one is found; the shapes, the protocols and the interfaces
+then converge sooner toward something more powerful and easier to use. In the session's reading,
+that is what serves `goal@easy-adaptation`, which asks that anyone can adapt ventus in any language,
+and `goal@reuse-across-projects`, which asks little of a project. The rival, keeping compatibility
+from the start, would pay for migrations, version negotiation and readers of old formats on shapes
+still expected to change.
+
+It rests on two premises: no version is released, and no consumer depends on ventus. The first
+release ends the decision, and when it happens is the owner's call
+(`issue@ventus@first-release-ends-no-compatibility`). It strains no goal: `goal@durable-record` asks
+that a campaign's record stays readable when moved, copied or archived, which its static report
+keeps; it does not ask that a later state of ventus can use that record.
 
 ## Origin of the project
+
+### What ventus ships reads nothing the earlier Python tool wrote `##no-reader-for-earlier-tool-records`
+
+No part of what ventus ships reads, imports or converts the records, references or outputs that
+vnv-pipeline, the tool ventus comes from, wrote. A project that holds such outputs brings them as a
+reference through its own adaptation, as a consumer project does any reference of its own
+(`instructions@consumer-projects`). A measurement kept apart from what ventus ships, such as a
+replay of timings that tool recorded, reads them and is not concerned: on the owner's word, the
+decision is about what ventus ships.
+
+The argument is the owner's: a project that migrates from that tool can bring its old outputs
+through its own way of supplying references, so ventus needs no reader for them. The rival, a
+reader of that tool's formats inside ventus, would tie what ventus ships to one project's history,
+against `goal@reuse-across-projects`, which asks that ventus assumes no project's vocabulary. Unlike
+`design@ventus@no-compatibility-before-release`, this does not end at the first release.
 
 ### ventus carries over no code of the earlier Python tool `##no-code-from-vnv-pipeline`
 
