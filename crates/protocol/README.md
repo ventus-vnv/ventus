@@ -142,6 +142,6 @@ What the supervision does:
   second for the log, and that process's later lines are still appended to it.
 
 Every error is a `SupervisionError`, which carries the backend's name. The defaults of
-`SupervisionConfig` are a start timeout of 60 seconds, 10 seconds for each wait of the stop
-sequence, and a restart bound of 5 failures within 180 seconds. A duration too large to add to the
+`SupervisionConfig` are a start timeout of 60 seconds, a wait of 2 seconds after the standard input
+is closed and one of 10 seconds after SIGTERM, and a restart bound of 5 failures within 180 seconds. A duration too large to add to the
 present instant bounds nothing: that wait has no end.

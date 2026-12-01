@@ -59,9 +59,11 @@ comes from, and any other project that publishes to the registry may take that w
 ### The protocol between ventus and its backends is a library crate of its own, which other projects' Rust backends link `##protocol-crate`
 
 The Component `protocol`, the crate `ventus-protocol`, is the one home of the protocol between
-ventus and its backends. It holds the protocol's messages, their framing, the `initialize`
-handshake and the serving loop a Rust backend runs. The backends ventus ships are to be written
-against it (`design@ventus@builtin-through-protocol`), and a Rust backend of another project links
+ventus and its backends, on both its sides. It holds the protocol's messages, their framing, the
+`initialize` handshake, the serving loop a Rust backend runs and the supervision of a backend
+process that ventus's core runs. Its users are ventus's core, the backends ventus ships, such as
+its local executor, which are to be written against it (`design@ventus@builtin-through-protocol`),
+the shared mock backend and the tool that tests a backend; and a Rust backend of another project links
 it, on the terms of `design@ventus@no-compatibility-before-release`. How the crate is built is its
 own design home, `register@protocol@design`; where it lives is `design@ventus@crates-directory`, and
 how its package is named is `design@ventus@package-prefix`.
@@ -73,7 +75,23 @@ argued again. One crate gives such a backend the protocol's types, their seriali
 loop, where without it each Rust backend writes them again from the protocol's description, and can
 drift from what ventus itself uses. A crate that other projects link is an interface others consume,
 and a change to it follows `design@ventus@no-compatibility-before-release` like any other interface
-of ventus. No rival was proposed against one crate.
+of ventus.
+
+It meets each default criterion of a Component. Its one purpose is the protocol between ventus and
+its backends, on both its sides. Its interface changes on its own: a new message, a new refusal of
+the serving loop, or a change of how a backend process is started, handshaken or stopped touches
+the crate, while a change of how the core orders and places tasks touches none of its items. It
+has its own tests, in `path@protocol@tests/`, which drive the serving loop over byte streams and
+the supervision against a backend that the serving loop serves. Its decisions about that one domain
+are its own design home. Of the signals against a split: it depends on no crate of ventus, so it
+makes no cycle, and each of its users adds one dependency, on it. A change of a message crosses the
+boundary between the crate and its users, since a user builds the request or acts on the answer;
+that does not prevail, since a Rust backend of another project links the protocol without ventus's
+core, which only a crate of its own allows, and so that such a backend needs no change to ventus
+(`goal@easy-adaptation`). The nearest rival, the supervision in a crate of the core, apart from the
+serving loop, would put the writer and the reader of each line in two crates: a change of the
+framing, of the envelope or of the `initialize` exchange would then touch both, and the supervision
+could be tested against the serving loop only from the core's crate.
 
 ### A backend that ventus ships may use only the protocol crate's public backend API, as another project's Rust backend does `##builtin-through-protocol`
 

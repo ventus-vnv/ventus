@@ -62,3 +62,8 @@ A milestone document that schedules this work. Adding that document closes this 
   name are refused at start, and a project may add a comparator to an existing kind, built-in or
   another backend's. Source: `milestone@plans@backend-protocol` #comparator-role. The tool can
   report such a collision to an author before a campaign starts and refuses it.
+- ventus does not judge a member of a response, or of its error object, beyond those the protocol
+  declares (`design@protocol@unknown-members-not-judged`), so a member a backend misspells or adds
+  by mistake reaches its author through no error of ventus: the tool is where such a member can be
+  reported. Source: the record search of the decision on the members of a response, at the slice
+  #backend-supervision of `milestone@plans@backend-protocol`.

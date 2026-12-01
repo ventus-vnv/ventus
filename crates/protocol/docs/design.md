@@ -62,8 +62,9 @@ A backend's logs go to its standard error, which the protocol leaves free for th
 It derives from `goal@easy-adaptation`, read as `design@protocol@transport-framing` reads it: a
 backend needs only its language's standard library, a JSON library and its standard input and
 output. A backend in any language writes to standard error with its standard library, as Python's
-`print(..., file=sys.stderr)` does, and the supervision of a backend captures it
-(#backend-lifecycle of `milestone@plans@backend-protocol`). The nearest rival, a log sent to ventus
+`print(..., file=sys.stderr)` does. The supervision of a backend copies it, line by line and parsing
+none, into a log file its caller names, which the lines of every process of that backend, its
+restarts included (`design@protocol@bounded-restart`), extend in order. The nearest rival, a log sent to ventus
 as a protocol message, needs support in the protocol and in each backend, where standard error
 needs none.
 
@@ -197,8 +198,8 @@ needs no threads, no asynchronous input and output and no handling of a cancella
 during a request, in Python, C++ or shell. LSP and DAP show the alternative: a cancellation or a
 progress message requires a server to read its input while it works on a request, which a
 single-threaded loop does not (`path@ventus@docs/grounding/lsp.md`,
-`path@ventus@docs/grounding/dap.md`). Ending a process loses only the request in flight as long as
-a backend keeps no state that ventus relies on between requests. Its cost: a backend never tells
+`path@ventus@docs/grounding/dap.md`). Ending a process loses only the request in flight, since a
+backend keeps no state that ventus relies on between requests (`design@protocol@stateless-backends`). Its cost: a backend never tells
 ventus that something happened, so ventus asks, and an executor backend is polled for the end of
 its tasks: a dependent task can start up to one polling interval after its dependency ends. The
 nearest rival, concurrent requests with LSP's cancellation and notifications, makes every backend
@@ -230,7 +231,7 @@ structured value where `params` is present, and null is none
 is no request either: section 3 only suggests that a server consider handling one, and ventus
 sends none (`rejected@protocol@jsonrpc-1-objects`).
 
-### Members of a request, and of the params of `initialize`, beyond those the protocol declares are not judged `##unknown-members-not-judged`
+### Members of a message, and of the params of `initialize`, beyond those the protocol declares are not judged `##unknown-members-not-judged`
 
 A request whose envelope holds a member beyond `jsonrpc`, `method`, `params` and `id`
 (`design@protocol@request-envelope`) is judged as if that member were absent, and so are params of
@@ -242,6 +243,16 @@ envelope and -32602 in the params of `initialize`. The session chose not judging
 them, which no goal ranks. The cost of the choice: a member that a sender misspells, or adds by
 mistake, is not reported. The cost of the rival: every backend, in every language, checks the
 members of each message it reads. An argument or a fact that ranks the two reopens the choice.
+
+A response a backend writes is read the same way: a member of its envelope beyond `jsonrpc`, `id`,
+`result` and `error`, or of its error object beyond `code`, `message` and `data`, is judged as if
+it were absent. JSON-RPC 2.0, sections 5 and 5.1, list those members and say nothing of others, so
+the rival conforms too: it refuses such a member, and the line is then no answer
+(`design@protocol@stray-line-stops-the-process`). It derives from `goal@easy-adaptation`, which asks
+that a backend can be written in any programming language: read as covering the library a backend
+writes its JSON with, it rules out the rival, under which a backend whose library or framework adds
+a member to its responses is stopped at each answer and counted as failed. A misspelled `result` or
+`error` is still refused, since a response holds exactly one of them.
 
 ### A refusal takes the code JSON-RPC 2.0 defines for it, in the meaning the specification gives it, or a code of the range it leaves to servers, and its data says why the backend refused or failed where ventus records it `##error-codes`
 
@@ -318,3 +329,109 @@ which are echoed exactly. The rival, a rule of the loop's own on each point, wou
 ventus sends. The session chose the library's readings over rules of the loop's own, which no goal
 ranks; an argument or a fact that ranks the two reopens the choice. The params of `initialize` are
 the exception, `design@protocol@initialize-params-by-name`.
+
+## Supervision of a backend
+
+### A backend keeps no state in memory that ventus relies on between two requests `##stateless-backends`
+
+Each request carries what the backend needs to answer it, such as a study's identity, the run's
+directory or the handles of tasks, and any file a backend writes for a task is found again from the
+request and the handle. A backend may keep a cache, and never needs it to answer.
+
+A process of a backend can then end at any time and lose only the request in flight
+(`design@protocol@one-request-at-a-time`): a backend restarted after a failure
+(`design@protocol@bounded-restart`), a ventus restarted while its tasks run, a resumed campaign, a
+request cancelled by ending the process, and several processes of one backend serving parallel work
+all need no message of their own. Snakemake and Parsl pass the list of jobs in at every status call
+for the same reason (`path@ventus@docs/grounding/snakemake-executor-plugins.md`,
+`path@ventus@docs/grounding/parsl.md`). The nearest rival, sessions with state as LSP keeps its
+open documents, makes every restart of ventus or of a backend a question the protocol must answer
+(`rejected@protocol@stateful-sessions`).
+
+### A backend inherits the environment of the process that runs ventus `##backend-environment`
+
+The supervision starts a backend with ventus's environment, unchanged.
+
+It derives from `goal@reuse-across-projects`, which says that ventus assumes no environment of the
+project: the variables a project's backend needs, those its toolchain sets or a credential it uses,
+are the project's, and ventus cannot name them. The nearest rival, an environment that ventus builds
+from variables the project declares, would ask each project to list them, and a variable missing
+from the list would fail the backend in a way ventus cannot explain.
+
+### ventus stops a backend by closing its standard input, then asking its process to terminate, then ending it forcibly `##stop-sequence`
+
+| step | Unix | Windows |
+| --- | --- | --- |
+| 1 | close the standard input | close the standard input |
+| 2 | wait | wait |
+| 3 | SIGTERM to the backend's process | skipped: no request exists beyond closing the standard input |
+| 4 | wait | skipped with step 3 |
+| 5 | SIGKILL | `TerminateProcess` |
+
+The stop ends at the first step after which the process has ended, and reports that step. It
+signals the backend's process alone, never its process group. The caller sets the two waits; by
+default the first is 2 seconds, go-plugin's wait before it kills a plugin whose client it closed
+(`path@ventus@docs/grounding/go-plugin.md`), and the second 10 seconds, the earlier tool's wait
+between SIGTERM and SIGKILL.
+
+A backend exits when its standard input ends (`design@protocol@long-lived-backend`), so one that
+keeps that rule ends at step 1, in any language and on Unix and Windows alike; Windows is not out of
+scope, on the owner's word (recorded in `issue@ventus@goal-reuse-across-projects`). The later steps
+end a backend that does not keep it, so that a stop always ends the process, as
+`goal@complete-stop` asks of all of a campaign's work. MCP's standard-input transport stops a server
+by the same sequence (`path@ventus@docs/grounding/mcp.md`). The rival of the first step, a
+`shutdown` request as LSP has, helps only a backend with work to finish before it exits, and a
+backend keeps none (`design@protocol@stateless-backends`, `rejected@protocol@shutdown-request`).
+The rival that stops by signals alone works on no Windows host (`rejected@protocol@signals-only-stop`).
+A signal to the process group would also reach a task that an executor backend started in its
+group, while the end of an executor backend leaves its tasks running, so that a resumed campaign
+keeps them (`goal@resumable-campaigns`).
+
+### A backend that does not answer `initialize` within a start timeout is stopped, and its start fails `##start-timeout`
+
+The supervision sends `initialize` when it starts a backend's process, and waits for its answer no
+longer than the start timeout, whatever the backend writes meanwhile: it then stops the process by
+`design@protocol@stop-sequence` and reports the start as failed, with the backend's name. The caller
+sets the timeout; by default it is 1 minute, go-plugin's `StartTimeout`
+(`path@ventus@docs/grounding/go-plugin.md`). No other request has a timeout of the supervision's.
+
+A backend that never answers would otherwise hold a campaign at its start with nothing reported, and
+`goal@unattended-campaigns` asks that a long campaign run to its end without the user. The rival,
+no timeout, leaves that wait unbounded.
+
+### A backend whose process failed is started again for the next request, until its failures within a window reach a bound `##bounded-restart`
+
+A process of a backend fails when it crashes, its standard output or its process ending, or its
+standard input refusing a write, while a request is in flight; when the supervision stops it for a
+line that is no answer (`design@protocol@stray-line-stops-the-process`); and when its start fails.
+The request in flight fails with the backend's name, and is not sent again: ventus cannot tell
+whether the backend acted on it. The next request starts a new process. Once the failures within a
+window of time reach a bound, the backend is failed, and no process of it is started again. The
+caller sets the bound; by default it is 5 failures within 180 seconds, where VS Code stops
+restarting a language server (`path@ventus@docs/grounding/lsp.md`).
+
+A restart loses only the request in flight, since a backend keeps no state ventus relies on
+(`design@protocol@stateless-backends`). The bound counts failures within a window, not in total, so
+that a backend that fails now and then over a campaign of days is restarted without the user, as
+`goal@unattended-campaigns` asks, where a bound on the total would end that campaign. The rivals:
+no restart, which ends such a campaign at the first failure; a restart with no bound, which starts
+again without end a backend that fails at every start, each request paying for a start.
+
+### ventus takes from a backend's standard output only the answer to the request in flight, and stops a process that writes any other line `##stray-line-stops-the-process`
+
+While a request is in flight, an empty line is skipped (`design@protocol@empty-line-skipped`), and
+the answer is a response whose `id` is the request's, or an error whose `id` is null, which JSON-RPC
+2.0, section 5, gives a server that could not read the request's `id`: with one request in flight it
+answers that one. An error reaches the caller with its code, its `message` and its data. Any other
+line fails the request with the backend's name, the line and why it is no answer: a line that is not
+one JSON value, or that the JSON library refuses at one of its limits
+(`design@protocol@points-left-open`); a request or a notification, which a backend never sends
+(`design@protocol@one-request-at-a-time`); a response with another `id`. A line the backend wrote
+while no request was in flight fails the next request the same way, before it is written. The
+process is then stopped, and the failure counts (`design@protocol@bounded-restart`).
+
+A stream that carried one line that is no message cannot be trusted for the next: a write that does
+not end with a newline joins the line of the message written after it
+(`design@protocol@stdout-protocol-only`), so the rival, skipping the line and reading on, can take a
+corrupted line for an answer or lose one. The error names the backend and quotes the line, so that
+the author finds the write that does not belong to the protocol, a debug print for instance.

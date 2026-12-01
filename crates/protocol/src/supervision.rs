@@ -73,18 +73,18 @@ impl Default for SupervisionConfig {
     fn default() -> Self {
         SupervisionConfig {
             // go-plugin's `StartTimeout` of 1 minute by default (`path@ventus@docs/grounding/go-plugin.md`;
-            // #arg-39 of `milestone@plans@backend-protocol`).
+            // `design@protocol@start-timeout`).
             start_timeout: Duration::from_secs(60),
-            // No prior art was read for this wait. A stateless backend has no work to finish once
-            // its input ends, so it needs little time; 10 seconds is the wait before SIGKILL below,
-            // taken again for want of another basis.
-            end_of_input_wait: Duration::from_secs(10),
+            // go-plugin closes a plugin's client, waits 2 seconds for it to exit, then kills it
+            // (`path@ventus@docs/grounding/go-plugin.md`); a backend keeps no work to finish once
+            // its input ends (`design@protocol@stateless-backends`), so it needs no longer.
+            end_of_input_wait: Duration::from_secs(2),
             // The earlier tool waits 10 seconds between SIGTERM and SIGKILL: `TERMINATE_GRACE_S`
             // in `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/base.py`, lines 55
             // and 56, on TrioCFD's branch `next`.
             terminate_wait: Duration::from_secs(10),
             // VS Code stops restarting a language server after 5 crashes in 180 seconds
-            // (`path@ventus@docs/grounding/lsp.md`; #arg-39 of `milestone@plans@backend-protocol`).
+            // (`path@ventus@docs/grounding/lsp.md`; `design@protocol@bounded-restart`).
             restart_bound: RestartBound {
                 failures: 5,
                 window: Duration::from_secs(180),
@@ -497,7 +497,7 @@ impl Instance {
             .open(&command.log)
             .map_err(SupervisionErrorKind::Log)?;
         // The environment is inherited: `Command` passes the calling process's own unless told
-        // otherwise (#backend-environment of `milestone@plans@backend-protocol`).
+        // otherwise (`design@protocol@backend-environment`).
         let mut child = Command::new(&command.program)
             .args(&command.args)
             .current_dir(&command.working_dir)
@@ -624,7 +624,7 @@ impl Instance {
         Ok(())
     }
 
-    /// Runs the stop sequence of the milestone's second mapping table, then waits, at most
+    /// Runs the stop sequence, `design@protocol@stop-sequence`, then waits, at most
     /// [`DRAIN_AFTER_EXIT`], for the copy of the standard error to end. When it returns, the process
     /// has ended, and the log holds every line it wrote on its standard error, unless a process
     /// it started holds that standard error open: the copy then goes on, detached, and appends

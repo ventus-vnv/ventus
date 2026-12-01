@@ -106,7 +106,7 @@ fn started_backend_is_handshaken_in_its_working_directory() {
 #[cfg(unix)]
 #[test]
 fn start_timeout_names_the_backend_and_leaves_no_process() {
-    let command = command("start-timeout", &["silent"]);
+    let command = command("silent-start", &["silent"]);
     let mut supervisor = Supervisor::new(
         command.clone(),
         SupervisionConfig {
@@ -115,7 +115,7 @@ fn start_timeout_names_the_backend_and_leaves_no_process() {
         },
     );
     let error = supervisor.start().expect_err("the start times out");
-    assert_eq!(error.backend, "backend-start-timeout");
+    assert_eq!(error.backend, "backend-silent-start");
     assert!(
         matches!(error.kind, SupervisionErrorKind::StartTimeout(_)),
         "{error}"

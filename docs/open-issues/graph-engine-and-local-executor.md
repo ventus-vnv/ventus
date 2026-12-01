@@ -149,3 +149,12 @@ A milestone document that schedules this work. Adding that document closes this 
   `ExecutableError`). They are checks at the creation of a campaign, beside the refusal of a
   capability a backend lacks that the milestone's harvest list gives this item. Source: the same
   comparison.
+- A process that a backend starts and that inherits the backend's standard error keeps that pipe
+  open after the backend ends: the stop of the backend then waits for it at most one second, and
+  the process's later lines go on into the backend's log, mixed with those of the backend's next
+  process; one that inherits its standard output delays the detection of the backend's crash by the
+  same second. `design@protocol@stdout-protocol-only` already keeps a task off the backend's standard
+  output; this item decides whether the local executor also gives each task a standard error of its
+  own, which the task description's stderr file suggests. Source: the review of the supervision of a
+  backend, slice #backend-supervision of `milestone@plans@backend-protocol`; the constant
+  `DRAIN_AFTER_EXIT` in `path@protocol@src/supervision.rs`.
