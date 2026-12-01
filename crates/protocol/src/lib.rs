@@ -4,10 +4,10 @@
 //! A backend written in Rust implements [`Backend`] and runs [`serve()`] over its standard input and
 //! standard output.
 //!
-//! The core's side, which ventus runs, is a [`Supervisor`] per backend process: it spawns the
-//! backend from a [`BackendCommand`], handshakes it, sends it one request at a time, captures its
-//! standard error into a log file, stops it by the stop sequence, and restarts it after a failure
-//! up to a bound.
+//! The core's side, for ventus's core, which is not built yet, is a [`Supervisor`] per backend
+//! process: it spawns the backend from a [`BackendCommand`], handshakes it, sends it one request
+//! at a time, captures its standard error into a log file, stops it by the stop sequence, and
+//! restarts it after a failure up to a bound.
 
 // Ties this crate's build to its checkout.
 const _: Option<&str> = option_env!("VENTUS_CHECKOUT");

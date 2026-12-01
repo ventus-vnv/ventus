@@ -7,11 +7,11 @@
 use std::collections::VecDeque;
 use std::ffi::OsString;
 use std::fmt;
-use std::fs::OpenOptions;
+use std::fs::{File, OpenOptions};
 use std::io::{self, BufRead, BufReader, Write};
 use std::path::PathBuf;
-use std::process::{Child, ChildStdin, Command, Stdio};
-use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
+use std::process::{Child, Command, Stdio};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -45,9 +45,11 @@ pub struct BackendCommand {
 /// stop sequence or of the restart does not wait for the defaults.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SupervisionConfig {
-    /// How long the handshake may take, from the spawn to the reply to `initialize`. Like each
-    /// duration of this type, one too large to add to the present instant is no bound: the wait
-    /// has no end.
+    /// How long the handshake may take, from the spawn to the reply to `initialize`. A start fails
+    /// no later than this timeout, plus one second where the backend's process was seen ended
+    /// before it, for the lines already written to be read: that start is then a crash, not a
+    /// timeout. Like each duration of this
+    /// type, one too large to add to the present instant is no bound: the wait has no end.
     pub start_timeout: Duration,
     /// Step 2 of the stop sequence: how long the supervision waits for the backend to exit once its
     /// standard input is closed.
@@ -77,11 +79,12 @@ impl Default for SupervisionConfig {
             start_timeout: Duration::from_secs(60),
             // go-plugin closes a plugin's client, waits 2 seconds for it to exit, then kills it
             // (`path@ventus@docs/grounding/go-plugin.md`); a backend keeps no work to finish once
-            // its input ends (`design@protocol@stateless-backends`), so it needs no longer.
+            // its input ends (`design@protocol@stateless-backends`), so it needs no longer
+            // (`design@protocol@stop-sequence`).
             end_of_input_wait: Duration::from_secs(2),
             // The earlier tool waits 10 seconds between SIGTERM and SIGKILL: `TERMINATE_GRACE_S`
             // in `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/base.py`, lines 55
-            // and 56, on TrioCFD's branch `next`.
+            // and 56, on TrioCFD's branch `next` (`design@protocol@stop-sequence`).
             terminate_wait: Duration::from_secs(10),
             // VS Code stops restarting a language server after 5 crashes in 180 seconds
             // (`path@ventus@docs/grounding/lsp.md`; `design@protocol@bounded-restart`).
@@ -130,7 +133,8 @@ pub enum SupervisionErrorKind {
     VersionRefused {
         /// The version the backend supports.
         supported: String,
-        /// The version the supervision sent, [`PROTOCOL_VERSION`].
+        /// The version the backend says was requested, which is [`PROTOCOL_VERSION`] where the
+        /// backend reports it truthfully; the supervision does not compare the two.
         requested: String,
     },
     /// The backend answered `initialize` with an error other than a refusal carrying both
@@ -139,14 +143,16 @@ pub enum SupervisionErrorKind {
     /// The backend's result for `initialize` is no reply of the protocol; the string says why. The
     /// process was stopped, and the failure counts toward the restart bound.
     InvalidReply(String),
-    /// The instance failed while a request was in flight, its standard output ending or its
-    /// standard input refusing a write; the string says which. The instance was stopped, and the
-    /// failure counts toward the restart bound.
+    /// The instance failed: its process ended, its standard output ended or its standard input
+    /// refused a write, while a request was in flight or, for the end of the output and a refused
+    /// write, before the next request was written; the string says which. The instance was
+    /// stopped, and the failure counts toward the restart bound.
     Crashed(String),
-    /// The backend wrote on its standard output, while a request was in flight, a line that is not
-    /// the answer to it. The line is kept as the backend wrote it, without its ending; the reason
-    /// says why it is no answer. The instance was stopped, and the failure counts toward the
-    /// restart bound.
+    /// The backend wrote on its standard output a line that is not the answer to the request in
+    /// flight, or any line but an empty one while no request was in flight, which fails the next
+    /// request before it is written (`design@protocol@stray-line-stops-the-process`). The line is
+    /// kept as the backend wrote it, without its ending; the reason says why it is no answer. The
+    /// instance was stopped, and the failure counts toward the restart bound.
     NotAnAnswer {
         /// The line, its ending removed, byte for byte.
         line: Vec<u8>,
@@ -262,7 +268,8 @@ impl Supervisor {
     /// The backend is spawned with the environment of the calling process, its standard input
     /// and output piped for the protocol and its standard error appended to the log. It is sent
     /// `initialize` with [`PROTOCOL_VERSION`], and its reply must arrive within the start timeout.
-    /// A start that fails blocks the caller up to the start timeout, then for the stop sequence.
+    /// A start that fails blocks the caller up to the start timeout, or up to that timeout plus one
+    /// second where the process was seen ended before it, then for the stop sequence.
     ///
     /// # Errors
     ///
@@ -340,6 +347,9 @@ impl Supervisor {
                     running.instance.stop(&self.config);
                 }
                 let kind = failure.into_kind(self.config.start_timeout);
+                // A line that is no answer counts toward the bound as a crash does: a backend that
+                // wrote such a line on every request would otherwise be restarted without end
+                // (`design@protocol@bounded-restart`).
                 Err(self.fail(kind))
             }
         }
@@ -474,15 +484,27 @@ impl Failure {
     }
 }
 
+/// What the threads of an instance tell the supervision, on one channel, in the order each thread
+/// sends it.
+#[derive(Debug)]
+enum Event {
+    /// A line of the standard output, its ending included.
+    Line(Vec<u8>),
+    /// The standard output ended, or a read of it failed.
+    OutputEnded,
+    /// The writer wrote a request to the standard input and flushed it, or failed to.
+    Written(io::Result<()>),
+}
+
 /// One running process of the backend.
 #[derive(Debug)]
 struct Instance {
     child: Child,
-    /// `None` once step 1 of the stop sequence dropped it.
-    stdin: Option<ChildStdin>,
-    /// The lines of the backend's standard output, each with its ending, sent by a reader thread,
-    /// which ends, disconnecting the channel, when the output ends or a read fails.
-    lines: Receiver<Vec<u8>>,
+    /// The requests for the writer thread, each one line. Dropping it, step 1 of the stop sequence,
+    /// ends the writer, which drops the standard input and so closes it.
+    requests: Option<Sender<Vec<u8>>>,
+    /// The events of the reader of the standard output and of the writer.
+    events: Receiver<Event>,
     /// Disconnected when the thread that appends the backend's standard error to the log ends;
     /// the stop waits for it, within a bound.
     stderr_done: Option<Receiver<()>>,
@@ -506,122 +528,89 @@ impl Instance {
             .stderr(Stdio::piped())
             .spawn()
             .map_err(SupervisionErrorKind::Spawn)?;
-        let stdin = child.stdin.take().expect("stdin was piped");
-        let stdout = child.stdout.take().expect("stdout was piped");
-        let stderr = child.stderr.take().expect("stderr was piped");
-        // Both output pipes are drained by threads of their own, so a backend that fills one while
-        // the supervision waits on the other never blocks. The reader of standard output is not
-        // joined: it ends when the output ends, or at its next line once its receiver is dropped.
-        // Where a process the backend started holds the output open and writes nothing, it
-        // outlives the stop.
-        let (sender, lines) = mpsc::channel();
-        thread::spawn(move || {
-            let mut reader = BufReader::new(stdout);
-            loop {
-                let mut line = Vec::new();
-                match reader.read_until(b'\n', &mut line) {
-                    Ok(0) | Err(_) => return,
-                    Ok(_) => {
-                        if sender.send(line).is_err() {
-                            return;
-                        }
-                    }
-                }
+        let (events_sender, events) = mpsc::channel();
+        let (requests, to_write) = mpsc::channel();
+        match spawn_threads(&mut child, log, events_sender, to_write) {
+            Ok(stderr_done) => Ok(Instance {
+                child,
+                requests: Some(requests),
+                events,
+                stderr_done: Some(stderr_done),
+                next_id: 0,
+            }),
+            Err(error) => {
+                // A thread the system could not create leaves no process behind: the threads
+                // already started end with the process's pipes.
+                let _ = child.kill();
+                let _ = child.wait();
+                Err(SupervisionErrorKind::Spawn(error))
             }
-        });
-        let (done, stderr_done) = mpsc::channel::<()>();
-        thread::spawn(move || {
-            copy_lines(stderr, log);
-            // Dropping the sender, here or in a panic's unwinding, disconnects the stop's receiver.
-            drop(done);
-        });
-        Ok(Instance {
-            child,
-            stdin: Some(stdin),
-            lines,
-            stderr_done: Some(stderr_done),
-            next_id: 0,
-        })
+        }
     }
 
     /// Writes one request and reads lines until its answer, within `timeout` where one is given,
     /// a timeout too large to add to the present instant bounding nothing. Returns the answer, a
     /// result or an error object, or the failure that ends the instance.
+    ///
+    /// This is the thin layer of input and output around [`Waiting`], which decides; the order of
+    /// the calls is the contract: the events queued while no request was in flight are judged
+    /// first, then each pass observes the process and the clock before it reads.
     fn exchange(
         &mut self,
         method: &str,
         params: Option<Value>,
         timeout: Option<Duration>,
     ) -> Result<Result<Value, ErrorObject>, Failure> {
-        self.judge_queued()?;
-        let deadline = timeout.and_then(|timeout| Instant::now().checked_add(timeout));
+        while let Ok(event) = self.events.try_recv() {
+            if let Some(failure) = judge_queued(event) {
+                return Err(failure);
+            }
+        }
         let id = self.next_id;
         self.next_id += 1;
+        let mut waiting = Waiting {
+            id,
+            deadline: timeout.and_then(|timeout| Instant::now().checked_add(timeout)),
+            exited: None,
+        };
+        let mut line = Vec::new();
         let request = Request {
             id: Some(Value::from(id)),
             method: method.to_owned(),
             params,
         };
-        let stdin = self
-            .stdin
-            .as_mut()
-            .expect("stdin is dropped only by the stop, after which no request is sent");
-        write_message(stdin, &request)
+        write_message(&mut line, &request)
             .map_err(|error| Failure::Crashed(format!("writing the request failed: {error}")))?;
-        // When the backend's process ended, if it did while the request was in flight. Its
-        // standard output can outlive it, held open by a process it started, so its end is watched
-        // as well as the end of the output.
-        let mut exited: Option<Instant> = None;
+        // The writer ends only after a write failed, which it reported, or at the stop.
+        let sent = self
+            .requests
+            .as_ref()
+            .is_some_and(|requests| requests.send(line).is_ok());
+        if !sent {
+            return Err(Failure::Crashed(
+                "its standard input refused an earlier write".to_owned(),
+            ));
+        }
         loop {
-            if exited.is_none() && matches!(self.child.try_wait(), Ok(Some(_))) {
-                exited = Some(Instant::now());
+            let ended = matches!(self.child.try_wait(), Ok(Some(_)));
+            if let Some(outcome) = waiting.check(Instant::now(), ended) {
+                return outcome;
             }
-            if exited.is_some_and(|exited| exited.elapsed() >= DRAIN_AFTER_EXIT) {
-                return Err(Failure::Crashed(
-                    "its process ended before the answer".to_owned(),
-                ));
-            }
-            // Checked on every pass, so that a backend that writes lines faster than they are read,
-            // empty ones that are skipped included, cannot hold the handshake past its timeout.
-            if deadline.is_some_and(|deadline| Instant::now() >= deadline) {
-                return Err(Failure::Timeout);
-            }
-            let raw = match self.lines.recv_timeout(WATCH) {
-                Ok(raw) => raw,
-                Err(RecvTimeoutError::Timeout) => continue,
+            match self.events.recv_timeout(WATCH) {
+                Ok(event) => {
+                    if let Some(outcome) = waiting.receive(event) {
+                        return outcome;
+                    }
+                }
+                Err(RecvTimeoutError::Timeout) => {}
+                // Both threads ended: the output ended and the writer failed.
                 Err(RecvTimeoutError::Disconnected) => {
                     return Err(Failure::Crashed(
                         "its standard output ended before the answer".to_owned(),
                     ))
                 }
-            };
-            match judge_line(&raw, id) {
-                Line::Skip => {}
-                Line::Answer(outcome) => return Ok(outcome),
-                Line::NotAnAnswer(reason) => {
-                    return Err(Failure::NotAnAnswer {
-                        line: strip_ending(&raw).to_vec(),
-                        reason,
-                    })
-                }
             }
         }
-    }
-
-    /// Judges the lines the backend wrote while no request was in flight, before a request is
-    /// written: an empty line is skipped, and any other line is no answer, since no request was
-    /// there to answer, and fails the request about to be written, which is then not written.
-    fn judge_queued(&mut self) -> Result<(), Failure> {
-        while let Ok(raw) = self.lines.try_recv() {
-            let line = strip_ending(&raw);
-            if !line.is_empty() {
-                return Err(Failure::NotAnAnswer {
-                    line: line.to_vec(),
-                    reason: "it came while no request was in flight".to_owned(),
-                });
-            }
-        }
-        Ok(())
     }
 
     /// Runs the stop sequence, `design@protocol@stop-sequence`, then waits, at most
@@ -641,17 +630,21 @@ impl Instance {
     }
 
     fn end_process(&mut self, config: &SupervisionConfig) -> StopStep {
-        // Step 1: close the standard input; a backend exits at its end
-        // (`design@protocol@long-lived-backend`). Step 2: wait.
-        drop(self.stdin.take());
+        // Step 1: close the standard input, which the writer drops once its channel is dropped; a
+        // backend exits at its end (`design@protocol@long-lived-backend`). Step 2: wait.
+        drop(self.requests.take());
         if wait_until(&mut self.child, config.end_of_input_wait) {
             return StopStep::EndOfInput;
         }
         // Steps 3 and 4, on Unix only: SIGTERM to the backend's process alone, never to its
-        // process group, since tasks an executor backend started must outlive it; then wait.
-        // Windows has no request to terminate beyond closing the standard input.
+        // process group, since tasks an executor backend started must outlive it
+        // (`design@protocol@stop-sequence`); then wait. Windows has no request to terminate beyond
+        // closing the standard input.
         #[cfg(unix)]
         if let Ok(pid) = i32::try_from(self.child.id()) {
+            // `Child::kill` sends SIGKILL alone on Unix, and the standard library's call that sends
+            // another signal is unstable; every call of `libc` is unsafe, which the crate forbids,
+            // while `nix::sys::signal::kill` is a safe function.
             use nix::sys::signal::{kill, Signal};
             use nix::unistd::Pid;
             // An error means the process is gone already, which the wait below sees.
@@ -666,6 +659,151 @@ impl Instance {
         let _ = self.child.kill();
         let _ = self.child.wait();
         StopStep::Killed
+    }
+}
+
+/// Starts the three threads of an instance, which take the child's pipes: the reader of the
+/// standard output and the writer of the standard input, which send `events`, and the copy of the
+/// standard error into `log`. Returns the receiver the copy disconnects when it ends.
+///
+/// The pipes are drained by threads of their own, so that a backend that fills one while the
+/// supervision waits on the other never blocks, and a request is written by a thread of its own,
+/// so that the supervision watches the process while a write is pending: a write larger than the
+/// pipe's buffer blocks while nothing reads it, as when the backend has ended and a process it
+/// started holds its standard input. Neither the reader nor the writer is joined. The reader ends
+/// when the output ends, or at its next line once the receiver is dropped; where a process the
+/// backend started holds the output open and writes nothing, it outlives the stop. The writer ends
+/// when its channel is dropped, or after a failed write; a writer left blocked in a write after the
+/// process ended stays blocked, detached, until whatever holds the standard input closes it.
+fn spawn_threads(
+    child: &mut Child,
+    log: File,
+    events: Sender<Event>,
+    to_write: Receiver<Vec<u8>>,
+) -> io::Result<Receiver<()>> {
+    let stdin = child.stdin.take().expect("stdin was piped");
+    let stdout = child.stdout.take().expect("stdout was piped");
+    let stderr = child.stderr.take().expect("stderr was piped");
+    let reader_events = events.clone();
+    thread::Builder::new().spawn(move || {
+        let mut reader = BufReader::new(stdout);
+        loop {
+            let mut line = Vec::new();
+            let event = match reader.read_until(b'\n', &mut line) {
+                Ok(0) | Err(_) => Event::OutputEnded,
+                Ok(_) => Event::Line(line),
+            };
+            let ended = matches!(event, Event::OutputEnded);
+            if reader_events.send(event).is_err() || ended {
+                return;
+            }
+        }
+    })?;
+    thread::Builder::new().spawn(move || {
+        let mut stdin = stdin;
+        for line in to_write {
+            let written = stdin.write_all(&line).and_then(|()| stdin.flush());
+            let failed = written.is_err();
+            if events.send(Event::Written(written)).is_err() || failed {
+                return;
+            }
+        }
+    })?;
+    let (done, stderr_done) = mpsc::channel::<()>();
+    thread::Builder::new().spawn(move || {
+        copy_lines(stderr, log);
+        // Dropping the sender, here or in a panic's unwinding, disconnects the stop's receiver.
+        drop(done);
+    })?;
+    Ok(stderr_done)
+}
+
+/// What an event queued while no request was in flight does to the request about to be written:
+/// `None` lets it be written. An empty line is skipped; any other line fails it, unwritten, since
+/// no request was there to answer (`design@protocol@stray-line-stops-the-process`); so do the end
+/// of the output and a failed write. Only the lines the reader has already sent are judged here: a
+/// line still in the pipe, or in the reader, when the request is written is judged after it, as a
+/// line of that request, against its id.
+fn judge_queued(event: Event) -> Option<Failure> {
+    match event {
+        Event::Line(raw) => {
+            let line = strip_ending(&raw);
+            (!line.is_empty()).then(|| Failure::NotAnAnswer {
+                line: line.to_vec(),
+                reason: "it came while no request was in flight".to_owned(),
+            })
+        }
+        Event::OutputEnded => Some(Failure::Crashed(
+            "its standard output ended while no request was in flight".to_owned(),
+        )),
+        Event::Written(Ok(())) => None,
+        Event::Written(Err(error)) => Some(Failure::Crashed(format!(
+            "writing a request failed: {error}"
+        ))),
+    }
+}
+
+/// The outcome of an exchange: the answer, a result or an error object, or the failure that ends
+/// the instance.
+type Outcome = Result<Result<Value, ErrorObject>, Failure>;
+
+/// The wait for the answer to the request `id`: what it decides at each pass, with no process and
+/// no clock of its own, so that its decisions are tested without them.
+#[derive(Debug)]
+struct Waiting {
+    id: u64,
+    /// The start timeout's end, for `initialize`; `None` waits with no bound.
+    deadline: Option<Instant>,
+    /// When the backend's process was first seen ended, if it was before the deadline.
+    exited: Option<Instant>,
+}
+
+impl Waiting {
+    /// What the wait does at `now`, before it reads, given whether the process has ended.
+    ///
+    /// Until the process is seen ended, the deadline is checked on every pass, so that a backend
+    /// that writes lines faster than they are read, empty ones that are skipped included, cannot
+    /// hold the handshake past its timeout. Once the process is seen ended before the deadline, the
+    /// outcome is a crash, after the lines already written have been read for
+    /// [`DRAIN_AFTER_EXIT`], even where that drain ends past the deadline: the backend failed, and
+    /// a timeout would misname it. Its standard output can outlive it, held open by a process it
+    /// started, so its end is watched as well as the end of the output.
+    fn check(&mut self, now: Instant, ended: bool) -> Option<Outcome> {
+        let Some(exited) = self.exited else {
+            if self.deadline.is_some_and(|deadline| now >= deadline) {
+                return Some(Err(Failure::Timeout));
+            }
+            if ended {
+                self.exited = Some(now);
+            }
+            return None;
+        };
+        (now.duration_since(exited) >= DRAIN_AFTER_EXIT).then(|| {
+            Err(Failure::Crashed(
+                "its process ended before the answer".to_owned(),
+            ))
+        })
+    }
+
+    /// What an event does to the wait: `None` goes on waiting.
+    fn receive(&self, event: Event) -> Option<Outcome> {
+        match event {
+            Event::Line(raw) => match judge_line(&raw, self.id) {
+                Line::Skip => None,
+                Line::Answer(outcome) => Some(Ok(outcome)),
+                Line::NotAnAnswer(reason) => Some(Err(Failure::NotAnAnswer {
+                    line: strip_ending(&raw).to_vec(),
+                    reason,
+                })),
+            },
+            Event::OutputEnded => Some(Err(Failure::Crashed(
+                "its standard output ended before the answer".to_owned(),
+            ))),
+            Event::Written(Ok(())) => None,
+            Event::Written(Err(error)) => Some(Err(Failure::Crashed(format!(
+                "writing the request failed: {error}"
+            )))),
+        }
     }
 }
 
@@ -750,7 +888,9 @@ fn judge_line(raw: &[u8], id: u64) -> Line {
         Ok(value) => value,
         Err(error) => return Line::NotAnAnswer(format!("it is not one JSON value: {error}")),
     };
-    if Request::from_value(value.clone()).is_some() {
+    // An object holding a string `method` is a request or a notification, whatever its other
+    // members, and so no answer, even where those members make it no valid request.
+    if value.get("method").is_some_and(Value::is_string) {
         return Line::NotAnAnswer(
             "it is a request or a notification, which a backend never sends".to_owned(),
         );
@@ -760,7 +900,7 @@ fn judge_line(raw: &[u8], id: u64) -> Line {
     };
     // JSON-RPC 2.0, section 5: a server that could not detect the id of a request answers its
     // error with a null id. With one request in flight, such an error can only answer that one; a
-    // null id with a result answers nothing.
+    // null id with a result answers nothing (`design@protocol@stray-line-stops-the-process`).
     let null_id_error = response.id.is_null() && response.outcome.is_err();
     if response.id != id && !null_id_error {
         return Line::NotAnAnswer(format!(
@@ -817,6 +957,7 @@ mod tests {
             r#"{"jsonrpc":"2.0","id":7,"method":"m"}"#,
             r#"{"jsonrpc":"2.0","method":"m"}"#,
             r#"{"jsonrpc":"2.0","id":7,"method":"m","result":1}"#,
+            r#"{"jsonrpc":"2.0","id":7,"result":1,"method":"m","params":5}"#,
         ] {
             assert!(
                 not_an_answer(line.as_bytes()).contains("request or a notification"),
@@ -894,5 +1035,98 @@ mod tests {
         let mut log = Vec::new();
         copy_lines(&b"one\ntwo"[..], &mut log);
         assert_eq!(log, b"one\ntwo\n");
+    }
+
+    fn waiting(deadline: Option<Instant>) -> Waiting {
+        Waiting {
+            id: 7,
+            deadline,
+            exited: None,
+        }
+    }
+
+    // The deadline ends a wait whose process has not been seen ended, on every pass.
+    #[test]
+    fn deadline_ends_a_wait_while_the_process_runs() {
+        let start = Instant::now();
+        let mut wait = waiting(Some(start + Duration::from_secs(1)));
+        assert!(wait.check(start, false).is_none());
+        assert!(matches!(
+            wait.check(start + Duration::from_secs(1), false),
+            Some(Err(Failure::Timeout))
+        ));
+    }
+
+    // A process seen ended before the deadline is a crash after the drain, even past the deadline.
+    #[test]
+    fn crash_seen_before_the_deadline_wins_after_the_drain() {
+        let start = Instant::now();
+        let mut wait = waiting(Some(start + Duration::from_millis(500)));
+        assert!(wait
+            .check(start + Duration::from_millis(400), true)
+            .is_none());
+        assert!(wait
+            .check(start + Duration::from_millis(900), false)
+            .is_none());
+        assert!(matches!(
+            wait.check(start + Duration::from_millis(1400), false),
+            Some(Err(Failure::Crashed(why))) if why.contains("process ended")
+        ));
+    }
+
+    // A process seen ended only after the deadline is a timeout.
+    #[test]
+    fn process_seen_ended_after_the_deadline_is_a_timeout() {
+        let start = Instant::now();
+        let mut wait = waiting(Some(start));
+        assert!(matches!(
+            wait.check(start, true),
+            Some(Err(Failure::Timeout))
+        ));
+    }
+
+    // What each event does to a wait.
+    #[test]
+    fn events_while_waiting() {
+        let wait = waiting(None);
+        let line = |text: &str| Event::Line(text.as_bytes().to_vec());
+        assert!(wait.receive(line("\n")).is_none());
+        assert!(matches!(
+            wait.receive(line("{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":1}\n")),
+            Some(Ok(Ok(result))) if result == json!(1)
+        ));
+        assert!(matches!(
+            wait.receive(line("text\n")),
+            Some(Err(Failure::NotAnAnswer { line, .. })) if line == b"text"
+        ));
+        assert!(matches!(
+            wait.receive(Event::OutputEnded),
+            Some(Err(Failure::Crashed(why))) if why.contains("standard output ended")
+        ));
+        assert!(wait.receive(Event::Written(Ok(()))).is_none());
+        assert!(matches!(
+            wait.receive(Event::Written(Err(io::ErrorKind::BrokenPipe.into()))),
+            Some(Err(Failure::Crashed(why))) if why.contains("writing the request failed")
+        ));
+    }
+
+    // What each event queued while no request was in flight does to the next request.
+    #[test]
+    fn events_queued_between_requests() {
+        assert!(judge_queued(Event::Line(b"\r\n".to_vec())).is_none());
+        assert!(matches!(
+            judge_queued(Event::Line(b"stray\n".to_vec())),
+            Some(Failure::NotAnAnswer { line, reason })
+                if line == b"stray" && reason.contains("no request was in flight")
+        ));
+        assert!(matches!(
+            judge_queued(Event::OutputEnded),
+            Some(Failure::Crashed(_))
+        ));
+        assert!(judge_queued(Event::Written(Ok(()))).is_none());
+        assert!(matches!(
+            judge_queued(Event::Written(Err(io::ErrorKind::BrokenPipe.into()))),
+            Some(Failure::Crashed(_))
+        ));
     }
 }

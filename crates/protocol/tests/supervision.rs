@@ -519,7 +519,7 @@ fn request_ids_are_distinct() {
 }
 
 // Claim 18: a crash is seen when the backend's process ends, while a process it started holds its
-// standard output open.
+// standard output open, within the drain after the end and one watch slice, well under 1.5 s.
 #[cfg(unix)]
 #[test]
 fn crash_is_seen_while_a_child_holds_stdout() {
@@ -527,14 +527,19 @@ fn crash_is_seen_while_a_child_holds_stdout() {
     let mut supervisor = Supervisor::new(command.clone(), config());
     supervisor.start().expect("the backend starts");
     let outcome = within(Duration::from_secs(5), move || {
+        let begun = std::time::Instant::now();
         let outcome = supervisor.request("echo", None).map_err(|error| error.kind);
-        (outcome, supervisor)
+        (outcome, begun.elapsed(), supervisor)
     });
     kill_child(&command);
-    let (outcome, _supervisor) = outcome.expect("the request returns within 5 s");
+    let (outcome, elapsed, _supervisor) = outcome.expect("the request returns within 5 s");
     assert!(
         matches!(outcome, Err(SupervisionErrorKind::Crashed(_))),
         "{outcome:?}"
+    );
+    assert!(
+        elapsed < Duration::from_millis(1400),
+        "seen after {elapsed:?}"
     );
 }
 
@@ -560,7 +565,9 @@ fn handshake_is_bounded_under_a_flood_of_empty_lines() {
 }
 
 // Claim 20: a line written while no request is in flight fails the next request, which is not
-// written, and the instance is stopped.
+// written, and the instance is stopped. This holds for a line that has reached the supervision when
+// the request is about to be written, hence the sleep; a line still in the pipe then is judged
+// after the request is written, as a line of that request.
 #[test]
 fn line_between_requests_fails_the_next_one_unwritten() {
     let command = command("stray", &["normal"]);
@@ -596,7 +603,7 @@ fn line_between_requests_fails_the_next_one_unwritten() {
 fn durations_too_large_bound_nothing() {
     let command = command("max-durations", &["normal"]);
     let mut supervisor = Supervisor::new(
-        command,
+        command.clone(),
         SupervisionConfig {
             start_timeout: Duration::MAX,
             end_of_input_wait: Duration::MAX,
@@ -606,4 +613,162 @@ fn durations_too_large_bound_nothing() {
     );
     supervisor.start().expect("the backend starts");
     assert_eq!(supervisor.stop(), Some(StopStep::EndOfInput));
+    #[cfg(unix)]
+    assert!(
+        !process_exists(started_pids(&command)[0]),
+        "the process has ended and was reaped"
+    );
+}
+
+/// A backend written in `sh`: it answers `initialize` with the reply `reply`, then runs `then`.
+#[cfg(unix)]
+fn sh_backend(test: &str, then: &str) -> BackendCommand {
+    let reply = r#"{"jsonrpc":"2.0","id":0,"result":{"name":"sh","version":"0","roles":[],"capabilities":{}}}"#;
+    let mut command = command(test, &[]);
+    command.program = OsString::from("sh");
+    command.args = [
+        "-c",
+        &format!(r#"read line; printf '%s\n' "$1"; {then}"#),
+        "sh",
+        reply,
+    ]
+    .iter()
+    .map(OsString::from)
+    .collect();
+    command
+}
+
+// Claim 22: a crash is seen while a process the backend started holds its standard input and its
+// standard output, and the request is larger than the pipe's buffer, so that its write stays
+// pending.
+#[cfg(unix)]
+#[test]
+fn crash_is_seen_while_a_child_holds_stdin_and_a_write_is_pending() {
+    let command = command("stdin-holder", &["exit-holding-stdin"]);
+    let mut supervisor = Supervisor::new(command.clone(), config());
+    supervisor.start().expect("the backend starts");
+    let large = "x".repeat(1_000_000);
+    let outcome = within(Duration::from_secs(5), move || {
+        let outcome = supervisor
+            .request("echo", params(json!({ "s": large })))
+            .map_err(|error| error.kind);
+        (outcome, supervisor)
+    });
+    kill_child(&command);
+    let (outcome, _supervisor) = outcome.expect("the request returns within 5 s");
+    assert!(
+        matches!(outcome, Err(SupervisionErrorKind::Crashed(_))),
+        "{outcome:?}"
+    );
+}
+
+// Claim 23: a backend's process seen ended before the start timeout is a crash, not a timeout,
+// though the drain of its output ends past the timeout.
+#[cfg(unix)]
+#[test]
+fn crash_before_the_start_timeout_wins_over_it() {
+    let mut command = command("exit-late", &[]);
+    command.program = OsString::from("sh");
+    command.args = ["-c", "sleep 5 & sleep 1.2; exit 3"]
+        .iter()
+        .map(OsString::from)
+        .collect();
+    let mut supervisor = Supervisor::new(
+        command,
+        SupervisionConfig {
+            start_timeout: Duration::from_millis(1500),
+            ..config()
+        },
+    );
+    let error = supervisor.start().expect_err("the backend ends");
+    assert!(
+        matches!(error.kind, SupervisionErrorKind::Crashed(_)),
+        "{error}"
+    );
+}
+
+// Claim 24: an empty line written while no request is in flight is skipped.
+#[test]
+fn empty_line_between_requests_is_skipped() {
+    let command = command("empty-between", &["normal"]);
+    let mut supervisor = Supervisor::new(command, config());
+    supervisor
+        .request("empty-after", None)
+        .expect("the backend answers");
+    std::thread::sleep(Duration::from_millis(400));
+    assert_eq!(
+        supervisor
+            .request("echo", params(json!({ "n": 1 })))
+            .expect("the empty line is skipped"),
+        json!({ "n": 1 })
+    );
+}
+
+// Claim 25: the end of the standard output while a request is in flight and the process runs is a
+// crash.
+#[cfg(unix)]
+#[test]
+fn end_of_stdout_while_the_process_runs_is_a_crash() {
+    // The output closes once the request is read, so that it ends while the request is in flight.
+    let command = sh_backend("stdout-closed", "read line; exec 1>&-; exec sleep 30");
+    let mut supervisor = Supervisor::new(command, config());
+    supervisor.start().expect("the backend starts");
+    let outcome = within(Duration::from_secs(5), move || {
+        let outcome = supervisor.request("echo", None).map_err(|error| error.kind);
+        (outcome, supervisor)
+    });
+    let (outcome, _supervisor) = outcome.expect("the request returns within 5 s");
+    assert!(
+        matches!(&outcome, Err(SupervisionErrorKind::Crashed(why)) if why.contains("standard output ended")),
+        "{outcome:?}"
+    );
+}
+
+// Claim 26: an answer that a process the backend started writes after the backend's end, within
+// the drain, is the answer.
+#[cfg(unix)]
+#[test]
+fn answer_written_within_the_drain_after_the_end_is_read() {
+    let command = command("late-answer", &["late-answer"]);
+    let mut supervisor = Supervisor::new(command, config());
+    assert_eq!(
+        supervisor
+            .request("echo", None)
+            .expect("the late answer is read"),
+        json!("late")
+    );
+}
+
+// Claim 27: a log that cannot be opened, and a program that cannot be spawned, are errors of the
+// start that count toward the restart bound.
+#[test]
+fn log_and_spawn_errors_count_toward_the_bound() {
+    let bound = SupervisionConfig {
+        restart_bound: RestartBound {
+            failures: 1,
+            window: Duration::from_secs(180),
+        },
+        ..config()
+    };
+    let mut log = command("log-error", &["normal"]);
+    log.log = log.working_dir.join("missing").join("log");
+    let mut supervisor = Supervisor::new(log, bound);
+    let error = supervisor.start().expect_err("the log cannot be opened");
+    assert!(
+        matches!(error.kind, SupervisionErrorKind::Log(_)),
+        "{error}"
+    );
+    assert!(supervisor.is_failed());
+
+    let mut spawn = command("spawn-error", &[]);
+    spawn.program = OsString::from(spawn.working_dir.join("missing-program"));
+    let mut supervisor = Supervisor::new(spawn, bound);
+    let error = supervisor
+        .start()
+        .expect_err("the program cannot be spawned");
+    assert!(
+        matches!(error.kind, SupervisionErrorKind::Spawn(_)),
+        "{error}"
+    );
+    assert!(supervisor.is_failed());
 }

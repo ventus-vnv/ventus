@@ -26,15 +26,24 @@
 //! - `sleep`: sleeps 30 seconds, then exits;
 //! - `eof-log`: serves as `normal`, then writes 100 000 lines `x`, then `end of input`, on its
 //!   standard error and exits;
-//! - `flood`: writes empty lines on its standard output without end, and answers nothing.
+//! - `flood`: writes empty lines on its standard output without end, and answers nothing;
+//! - `exit-holding-stdin`: answers `initialize`, sleeps 300 ms, reading nothing more, then starts
+//!   a child, this binary in the mode `sleep`, which inherits its standard input and its standard
+//!   output, writes `child <pid>` on its standard error, and exits with status 3;
+//! - `late-answer`: answers `initialize`; on any other request, starts a child, this binary in the
+//!   mode `write-answer <id>` with the request's `id`, which inherits its standard output and its
+//!   standard error, writes `child <pid>` on its standard error, and exits with status 3;
+//! - `write-answer <id>`: sleeps 300 ms, then writes on its standard output the answer to `<id>`,
+//!   the result `"late"`.
 //!
-//! The modes `silent`, `refuse`, `bad-reply`, `checking`, `sleep` and `flood` do not run the
-//! serving loop. Every other mode serves these methods: `echo`, which answers its params; `pid`,
+//! The modes `silent`, `refuse`, `bad-reply`, `checking`, `sleep`, `flood`, `exit-holding-stdin`,
+//! `late-answer` and `write-answer` do not run the serving loop. Every other mode serves these methods: `echo`, which answers its params; `pid`,
 //! which answers the process's id; `log`, which writes each string of its param `lines` as a line
 //! on standard error and answers null; `garbage`, which writes the line `this is not a message` on
 //! standard output before it answers null; `fail`, which answers the error -32603 with the data
-//! `failed on demand`; and `stray-after`, which answers null, then writes the line `stray line` on
-//! standard output 100 ms later.
+//! `failed on demand`; `stray-after`, which answers null, then writes the line `stray line` on
+//! standard output 100 ms later; and `empty-after`, which answers null, then writes an empty line
+//! on standard output 100 ms later.
 
 use std::collections::HashSet;
 use std::io::{self, BufRead, Write};
@@ -97,6 +106,14 @@ impl Backend for TestBackend {
                 Ok(Value::Null)
             }
             "fail" => Err(HandlerError::Internal("failed on demand".to_owned())),
+            "empty-after" => {
+                thread::spawn(|| {
+                    thread::sleep(Duration::from_millis(100));
+                    let mut stdout = io::stdout().lock();
+                    let _ = writeln!(stdout).and_then(|()| stdout.flush());
+                });
+                Ok(Value::Null)
+            }
             "stray-after" => {
                 thread::spawn(|| {
                     thread::sleep(Duration::from_millis(100));
@@ -158,6 +175,38 @@ fn main() {
             while stdout.write_all(&[b'\n'; 4096]).is_ok() {}
         }
         "bad-reply" => answer_each(|_| Ok(json!({ "name": 1 }))),
+        "exit-holding-stdin" => {
+            answer_initialize();
+            // The next request arrives meanwhile, and stays unread.
+            thread::sleep(Duration::from_millis(300));
+            let child = spawn_sleeper(Stdio::inherit(), Stdio::inherit(), Stdio::null());
+            eprintln!("child {}", child.id());
+            std::process::exit(3);
+        }
+        "late-answer" => after_initialize(|request| {
+            let id = request.id.clone().unwrap_or(Value::Null);
+            let child = Command::new(std::env::current_exe().expect("the binary's path"))
+                .args(["write-answer", &id.to_string()])
+                .stdin(Stdio::null())
+                .stdout(Stdio::inherit())
+                .stderr(Stdio::inherit())
+                .spawn()
+                .expect("spawning the child");
+            eprintln!("child {}", child.id());
+            std::process::exit(3);
+        }),
+        "write-answer" => {
+            let id: Value = args
+                .get(1)
+                .and_then(|id| serde_json::from_str(id).ok())
+                .expect("write-answer takes the id it answers");
+            thread::sleep(Duration::from_millis(300));
+            let response = Response {
+                id,
+                outcome: Ok(json!("late")),
+            };
+            write_message(&mut io::stdout().lock(), &response).expect("writing");
+        }
         "silent" => {
             // Reads to the end of the input, answering nothing.
             io::copy(&mut io::stdin().lock(), &mut io::sink()).expect("reading stdin");
@@ -223,6 +272,57 @@ fn refuse() {
         let data = json!({ "supported": "0.0-test", "requested": requested });
         Err(ErrorCode::ProtocolVersionRefused.error(Some(data)))
     });
+}
+
+/// Starts this binary in the mode `sleep`, with the given standard streams, and never waits for it:
+/// it is meant to outlive this process, holding the streams it inherits.
+fn spawn_sleeper(stdin: Stdio, stdout: Stdio, stderr: Stdio) -> std::process::Child {
+    Command::new(std::env::current_exe().expect("the binary's path"))
+        .arg("sleep")
+        .stdin(stdin)
+        .stdout(stdout)
+        .stderr(stderr)
+        .spawn()
+        .expect("spawning the child")
+}
+
+/// Reads one line, `initialize`, and answers it with the test backend's reply, reading nothing more.
+fn answer_initialize() {
+    let mut line = String::new();
+    io::stdin().read_line(&mut line).expect("reading stdin");
+    let request = serde_json::from_str(&line)
+        .ok()
+        .and_then(Request::from_value)
+        .expect("a request");
+    let response = Response {
+        id: request.id.unwrap_or(Value::Null),
+        outcome: Ok(serde_json::to_value(reply()).expect("the reply serialises")),
+    };
+    write_message(&mut io::stdout().lock(), &response).expect("writing");
+}
+
+/// Answers `initialize` with the test backend's reply, and calls `then` with every other request,
+/// until the end of the input.
+fn after_initialize(then: impl Fn(&Request)) {
+    let mut stdout = io::stdout().lock();
+    for line in io::stdin().lock().lines() {
+        let line = line.expect("reading stdin");
+        let Some(request) = serde_json::from_str(&line)
+            .ok()
+            .and_then(Request::from_value)
+        else {
+            continue;
+        };
+        if request.method != "initialize" {
+            then(&request);
+            continue;
+        }
+        let response = Response {
+            id: request.id.unwrap_or(Value::Null),
+            outcome: Ok(serde_json::to_value(reply()).expect("the reply serialises")),
+        };
+        write_message(&mut stdout, &response).expect("writing");
+    }
 }
 
 /// Answers every line that is a request, whatever its method, with what `answer` gives, until the

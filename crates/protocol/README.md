@@ -3,8 +3,8 @@
 The crate `ventus-protocol`: the protocol between ventus and its backends, JSON-RPC 2.0 with one
 message per line over a backend's standard input and standard output. A backend written in Rust
 links it to serve the protocol, and every backend ventus ships is to be written against its
-public API alone (`design@ventus@builtin-through-protocol`). ventus's core uses it to supervise
-each backend it runs.
+public API alone (`design@ventus@builtin-through-protocol`). It also holds the supervision of a
+backend process, for ventus's core, which is not built yet.
 
 A project that links the crate does so with no support before the first release of ventus, as the
 section "Support before the first release" of `path@ventus@README.md` states. The crate is not
@@ -111,37 +111,44 @@ fn ask(command: BackendCommand) -> Result<(), ventus_protocol::SupervisionError>
 
 What the supervision does:
 
-- it spawns the backend with the environment of the calling process, its standard input and
-  output piped for the protocol, and appends each line of its standard error to the log file, for
-  every instance of the backend in turn, ending a last line that has no newline with one; it
-  parses no line of the log;
+- it spawns the backend with the environment of the calling process
+  (`design@protocol@backend-environment`), its standard input and output piped for the protocol,
+  and appends each line of its standard error to the log file, for every instance of the backend in
+  turn, ending a last line that has no newline with one; it parses no line of the log
+  (`design@protocol@logs-on-stderr`);
 - `start` sends `initialize` with `PROTOCOL_VERSION`, and returns the reply of the instance last
-  handshaken, which must arrive within the start timeout; that instance's end is seen at the next
-  request. A refusal -32001 whose data carries the versions supported and requested as strings is
-  the error `SupervisionErrorKind::VersionRefused`, with both; any other error answered to
-  `initialize` is `SupervisionErrorKind::InitializeRefused`, with the error object;
+  handshaken, which must arrive within the start timeout (`design@protocol@start-timeout`); that
+  instance's end is seen at the next request. Where the backend's process is seen ended before the
+  timeout, the start fails as a crash, after the lines already written are read for one second,
+  even past the timeout. A refusal -32001 whose data carries the versions supported and requested
+  as strings is the error `SupervisionErrorKind::VersionRefused`, with both; any other error
+  answered to `initialize` is `SupervisionErrorKind::InitializeRefused`, with the error object;
 - `request` starts an instance where none runs, sends one request, its params an object or absent,
-  and returns its result; it takes the supervisor exclusively, so one request at most is in
-  flight, and no timeout bounds its answer. An error the backend answers is
+  and returns its result; it takes the supervisor exclusively, so one request at most is in flight,
+  and no timeout bounds its answer. An error the backend answers is
   `SupervisionErrorKind::ErrorAnswer`, with the error object, a `data` of null kept as
   `Some(Value::Null)`; it counts nothing, and the instance runs on. An error answered with a null
   `id` is the answer to the request in flight, as JSON-RPC 2.0, section 5, has a server answer a
   request whose id it could not read;
-- a line on the backend's standard output that is not the answer, `SupervisionErrorKind::NotAnAnswer`
-  with the line, a line written while no request was in flight included, which fails the next
-  request before it is written; and the end of the backend's output or of its process, or a
-  refused write, while a request is in flight, `SupervisionErrorKind::Crashed`, fail the request
-  and stop the instance; each counts as a
-  failure, and the next request starts a new instance, until the failures within the window of the
-  restart bound reach the bound: the backend is then failed, and no instance is started again. A
-  start that fails, whatever its cause, leaves no process and counts as a failure too;
-- `stop`, and dropping the supervisor, end the instance by the stop sequence: close its standard
-  input and wait; on Unix, send SIGTERM to its process alone and wait; then kill it. `stop` returns
-  the step that ended it, as a `StopStep`, once the log holds every line the instance wrote. Where
-  a process the backend started still holds its standard error open, `stop` waits at most one
-  second for the log, and that process's later lines are still appended to it.
+- a line on the backend's standard output that is not the answer is
+  `SupervisionErrorKind::NotAnAnswer`, with the line
+  (`design@protocol@stray-line-stops-the-process`). A line written while no request was in flight is
+  one too, and fails the next request before it is written, where the line has reached the
+  supervision by then; a line still in the pipe when the request is written is judged after it, as a
+  line of that request. The end of the backend's output or of its process, or a refused write, while
+  a request is in flight, is `SupervisionErrorKind::Crashed`. Either fails the request and stops the
+  instance, and counts as a failure; the next request starts a new instance, until the failures
+  within the window of the restart bound reach the bound: the backend is then failed, and no
+  instance is started again. A start that fails, whatever its cause, leaves no process and counts as
+  a failure too (`design@protocol@bounded-restart`);
+- `stop`, and dropping the supervisor, end the instance by the stop sequence
+  (`design@protocol@stop-sequence`): close its standard input and wait; on Unix, send SIGTERM to its
+  process alone and wait; then kill it. `stop` returns the step that ended it, as a `StopStep`, once
+  the log holds every line the instance wrote. Where a process the backend started still holds its
+  standard error open, `stop` waits at most one second for the log, and that process's later lines
+  are still appended to it.
 
 Every error is a `SupervisionError`, which carries the backend's name. The defaults of
 `SupervisionConfig` are a start timeout of 60 seconds, a wait of 2 seconds after the standard input
-is closed and one of 10 seconds after SIGTERM, and a restart bound of 5 failures within 180 seconds. A duration too large to add to the
-present instant bounds nothing: that wait has no end.
+is closed and one of 10 seconds after SIGTERM, and a restart bound of 5 failures within 180
+seconds. A duration too large to add to the present instant bounds nothing: that wait has no end.
