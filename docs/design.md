@@ -128,7 +128,7 @@ again. Among the names the owner offered, the session chose "comparator backend"
 backend", which reads as a program that produces artifacts, and over "artifact provider", since in
 the Language Server Protocol a provider is a capability inside one server, not a backend of its own,
 so the word would give one concept two names; no goal ranks the three, and the owner approved the
-choice. "kind backend" reads poorly, on the owner's word.
+choice by name. "kind backend" reads poorly, on the owner's word.
 
 ### A result that the project selects for checking is called an artifact in the design and the code `##artifact-term`
 

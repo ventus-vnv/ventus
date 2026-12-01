@@ -17,7 +17,7 @@ did not witness that discussion.
   disagreement is a defect of this document.
 - Every name it uses is defined in it, under Names or under New names, or exists in the tree.
 - Where the owner's word is awaited, `skill@knowledge-architect-planning@working-a-slice` says what
-  waits. D1 was ruled in round 11 (section "Defaults awaiting the owner"). Two questions await the
+  waits. D1 was ruled in round 20 (section "Defaults awaiting the owner"). Two questions await the
   owner's word, Q1 and Q2 of `issue@ventus@checks-and-references`, and no work of this milestone
   rests on them. The wording of the goals that the fourth record search graded `conflicts` was put
   to the owner as Q3, ruled in rounds 15 and 16 under `skill@knowledge-architect-goal-setting`, and
@@ -27,7 +27,7 @@ did not witness that discussion.
 It was assembled from one session's transcript, by an extraction of that transcript. The discussion
 begins at the owner's message "Start the design discussion for adaptation-protocol". Find the
 session by that message, never by a session identifier. It converged at the owner's word on the
-last checkpoint table, "agreed on this table". Twelve later messages of the owner, rounds 8 to 19
+last checkpoint table, "agreed on this table". Thirteen later messages of the owner, rounds 8 to 20
 below, came after this document was written. They are recorded from the owner's words, quoted
 verbatim, and from the session's answers as the session reported them, not from the transcript.
 
@@ -50,7 +50,7 @@ one as the discussion wrote it and the new one as this document defines it:
 | `adaptation-environment` | `thread@backend-protocol@backend-environment` |
 | `adaptation-diagnostics` | `thread@backend-protocol@backend-diagnostics` |
 
-This document numbers the rounds 1 to 19, one per message of the owner: a round is an owner message
+This document numbers the rounds 1 to 20, one per message of the owner: a round is an owner message
 and the session's replies to it.
 
 | round | the owner's message opens | the session's own label for its replies in the round |
@@ -74,6 +74,7 @@ and the session's replies to it.
 | 17 | "The definitions can enter the goals." | not recorded: see above |
 | 18 | "yes to the las one too" | not recorded: see above |
 | 19 | "default approved" | not recorded: see above |
+| 20 | "D1 agreed on the term." | not recorded: see above |
 
 The session labelled its own replies "round 1", "round 2", "the survey's round", then "round 4" to
 "round 9": it counted its reply to the report of the prior-art survey as a round of its own, the
@@ -91,7 +92,7 @@ mention of a round uses the numbering of the first column.
   words, `project/results` included.
 - Round 10 also reopened `thread@backend-protocol@comparator-role`, which round 11 closed again: a
   comparator backend declares comparators, each under a kind name, and a kind is implicit. Round
-  11's word ruled D1.
+  11's word was first read as ruling D1, which round 20 ruled by name.
 - In round 11 the owner asked whether the earlier tool had been read again for this design. The
   session answered that its grounding read only part of it, and ran the comparison with the earlier
   tool (section "Names"). Its three findings that a goal requires are the threads
@@ -433,16 +434,17 @@ and marked the threads the owner did not contest `presumed-settled`. Each later 
 put "Contest any of these. A word given against this table confirms it as a whole." The round-6
 checkpoint table was the last; in round 7 the owner answered it "agreed on this table". That word
 closes every thread of that table, after all three record searches had run: each thread in the
-table's bucket `presumed-settled` closes `approved` on it; the three threads of the bucket "approved,
-your word" stay `approved`, each with its own words, which the item quotes; and the two rows of the
-bucket `ruled-out` close `ruled-out`. Below, "the round-7 word" names this closure. Rounds 8 and 9
-came after it: the owner's word of round 8 reopened `thread@backend-protocol@milestone-scope` and
-closed it again, and `thread@backend-protocol@backend-term` closed on the owner's word of round 9.
-The owner's message of round 10 reopened `thread@backend-protocol@comparator-role` and proposed
+table's bucket `presumed-settled` closes `approved` on it; the three threads of the bucket
+"approved, your word" stay `approved`, each with its own words, which the item quotes; and the two
+rows of the bucket `ruled-out` close `ruled-out`. Below, "the round-7 word" names this closure.
+Rounds 8 and 9 came after it: the owner's word of round 8 reopened
+`thread@backend-protocol@milestone-scope` and closed it again, and
+`thread@backend-protocol@backend-term` closed on the owner's word of round 9. The owner's message of
+round 10 reopened `thread@backend-protocol@comparator-role` and proposed
 `thread@backend-protocol@artifact-term`; the owner's word of round 11, "agreed on these changes",
-closed both, and ruled D1. The comparison with the earlier tool, run in round 11, gave three threads
-that the session closed `argued`, on goals the comparison quotes. Each item cites its arguments from
-section "Arguments".
+closed both; it was first read as ruling D1, which round 20 ruled by name. The comparison with the
+earlier tool, run in round 11, gave three threads that the session closed `argued`, on goals the
+comparison quotes. Each item cites its arguments from section "Arguments".
 
 ### JSON-RPC 2.0, one message per line, over the backend's standard input and output; stderr for logs; no batches; no task inherits the executor's stdio `##transport-framing`
 
@@ -959,8 +961,8 @@ section "Arguments".
 - Proposed by the owner, round 8, as a question on the term; the session minted the slug.
 - Final state: `approved`, on the owner's word of round 9, for "backend" everywhere. The name of the
   third role, "comparator backend", is the session's choice among the owner's options, put to the
-  owner as D1 and approved by the owner's word of round 11, "agreed on these changes", which
-  answered a message that kept "comparator backend" (section "Defaults awaiting the owner"). In
+  owner as D1 and approved by the owner by name in round 20, "D1 agreed on the term. I defended it
+  myself after refusing it initially." (section "Defaults awaiting the owner"). In
   round 10 the owner wrote that "comparator backend" alone left out kinds; the session answered that
   once a backend declares only comparators, the name fits (`argument@backend-protocol@arg-132`).
 - Arguments: `argument@backend-protocol@arg-119`, `argument@backend-protocol@arg-120`,
@@ -2509,7 +2511,7 @@ owner's word of round 16. Recorded as `design@ventus@backend-term` and, for the 
   understands at a read, and "backend", the earlier tool's word, is more explicit. The session's,
   for the third role: "comparator backend" names what the program does, which is to declare
   comparators under kind names, run comparisons and write their displays. That name was D1, which the
-  owner approved in round 11 (`argument@backend-protocol@arg-132`); the role name `comparator` and
+  owner approved by name in round 20 (`argument@backend-protocol@arg-132`); the role name `comparator` and
   the method `comparator/compare` follow it.
 - Nearest rival: "adapter", the session's recommendation of round 8. Defeated by the owner's word of
   round 9 that it is no general term. "adaptation", the session's word since the drafting of the
@@ -2708,8 +2710,8 @@ name and the version; the rest is built where this table says.
 | "adapter", the session's recommendation of round 8 | `thread@backend-protocol@backend-term` | the owner's word of round 9: no term a developer with an average background understands at a read; judged as a `rejected` entry at slice 1's harvest |
 | "plugin" | `thread@backend-protocol@backend-term` | it suggests code loaded inside ventus's process, which the design rejects (`argument@backend-protocol@arg-140`); the owner's word of round 9, "backend" everywhere; judged as a `rejected` entry at slice 1's harvest |
 | "kind backend", for the third role | `thread@backend-protocol@backend-term` | the owner's word of round 9 that it reads poorly; judged as a `rejected` entry at slice 3's harvest |
-| "artifact backend", for the third role | `thread@backend-protocol@backend-term` | it reads as a program that produces artifacts, while the backend declares only comparators (the session's choice, D1, approved by the owner in round 11); judged as a `rejected` entry at slice 3's harvest |
-| "artifact provider", for the third role | `thread@backend-protocol@backend-term` | in LSP a provider is a capability inside one server, not a backend of its own, and two words for one concept would follow (the session's choice, D1, approved by the owner in round 11); judged as a `rejected` entry at slice 3's harvest |
+| "artifact backend", for the third role | `thread@backend-protocol@backend-term` | it reads as a program that produces artifacts, while the backend declares only comparators (the session's choice, D1, approved by the owner by name in round 20); judged as a `rejected` entry at slice 3's harvest |
+| "artifact provider", for the third role | `thread@backend-protocol@backend-term` | in LSP a provider is a capability inside one server, not a backend of its own, and two words for one concept would follow (the session's choice, D1, approved by the owner by name in round 20); judged as a `rejected` entry at slice 3's harvest |
 | "result", the goals' word, for what a project backend declares for checking | `thread@backend-protocol@artifact-term` | the owner's word of rounds 10 and 11: a project backend checks a selected set of artifacts, not every result; judged as a `rejected` entry at slice 3's harvest |
 
 ## Readings
@@ -2859,8 +2861,10 @@ claims and its harvest row.
   the method `comparator/compare`. It is the session's choice among the options the owner gave in
   round 9, "artefact backend", "comparator backend" and "artifact provider", on
   `argument@backend-protocol@arg-123`. Thread: `thread@backend-protocol@backend-term`. **Ruled**:
-  the owner approved it in round 11, "agreed on these changes", which answered the session's message
-  of round 10 that kept "comparator backend" once a backend declares only comparators
+  the owner approved it by name in round 20: "D1 agreed on the term. I defended it myself after
+  refusing it initially." The session had first read the owner's round-11 "agreed on these changes"
+  as ruling it; that word answered a message whose list of changes did not name D1, so the
+  transcript review of the branch put it to the owner by name
   (`argument@backend-protocol@arg-132`).
 
 Two questions on readings of `goal@strict-verdicts` were put to the owner after this document's
