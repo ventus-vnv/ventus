@@ -127,3 +127,7 @@ A milestone document that schedules this work. Adding that document closes this 
   answer meaning that the scheduler behind an executor accepts no work; the item decides what the
   engine does when `executor/start` fails for that reason. An argued reading, not a ruling:
   `goal@unattended-campaigns` fails if a scheduler outage marks every remaining task failed.
+- Where the crates this item creates live, the core's binary among them, follows
+  `design@ventus@crates-directory`: under `crates/` if the project publishes the crate, outside it
+  otherwise. Source: the record search of the in-change decision on the layout of the crates, met
+  at the slice #framing-and-handshake of `milestone@plans@backend-protocol`.

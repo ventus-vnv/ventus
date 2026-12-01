@@ -24,6 +24,23 @@ installed with `cargo install --root` into a directory of the project's own, is 
 workflow gives a project with no Rust; it would make ventus build and pin the checker apart from
 the workspace its core will live in.
 
+### A crate the project publishes lives under `crates/`, and a crate it never publishes does not `##crates-directory`
+
+A crate that ventus publishes, or builds for other projects to link, lives in a directory of its own
+under `crates/`, named by what it does: its Component is named by that basename, and its package
+takes the prefix `ventus-`. The first is the protocol crate, `crates/protocol/`, the Component
+`protocol`, built for other projects' Rust backends to link (`milestone@plans@backend-protocol`,
+#protocol-crate); its publication to a registry waits for the owner's word. A crate the project
+never publishes, such as the maintenance crate `xtask` (`design@ventus@maintenance-crate`) or a
+package that serves only the project's tests, lives outside `crates/`.
+
+The argument is the owner's: the later items plan several crates beside the protocol crate, and with
+one directory per crate at the root, the root would list each of them beside the project's own
+files. Which crates go under `crates/` is the owner's choice: the owner chose the crates the project
+publishes over every crate but `xtask`, which no goal ranks, as the owner's usual practice. An
+argument or a fact that ranks the two reopens the choice. The rival that keeps every crate at the
+root loses to the argument above.
+
 ## Development policies
 
 ### A mechanical task the project's own instructions require at a recurring moment is a command of xtask `##mechanical-tasks-as-commands`

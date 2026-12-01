@@ -167,7 +167,7 @@ before each slice. Additions this milestone's work needs:
   are the three things `goal@easy-adaptation` lists.
 - **a project backend**, **an executor backend**, **a comparator backend**: a backend that holds the
   role `project`, `executor` or `comparator`. One program that holds several roles is each of them.
-- **the protocol crate**: the Rust package `ventus-protocol`, at `planned@ventus@protocol/`, which
+- **the protocol crate**: the Rust package `ventus-protocol`, at `planned@ventus@crates/protocol/`, which
   slice 1 creates. **The Component `protocol`** is the Component of the same directory.
 - **the serving loop**: the function `serve` of the protocol crate's public API that a backend
   written in Rust calls to serve the protocol: it reads one request, answers it, then reads the next.
@@ -1969,33 +1969,33 @@ signal. Slice 3 also chooses the value it moves `PROTOCOL_VERSION` to, any strin
 the Component and its crate
   protocol                    Component, declared in `path@ventus@knowledge-architect.toml`
                               and a member of the workspace in `path@ventus@Cargo.toml`
-  ventus-protocol             package, `planned@ventus@protocol/Cargo.toml`
-  the Component's documents   `planned@ventus@protocol/README.md`, `planned@ventus@protocol/CLAUDE.md`,
-                              `planned@ventus@protocol/docs/design.md`,
-                              `planned@ventus@protocol/docs/rejected.md`,
-                              `planned@ventus@protocol/docs/tripwires.md`,
-                              `planned@ventus@protocol/docs/open-issues/README.md`
+  ventus-protocol             package, `planned@ventus@crates/protocol/Cargo.toml`
+  the Component's documents   `planned@ventus@crates/protocol/README.md`, `planned@ventus@crates/protocol/CLAUDE.md`,
+                              `planned@ventus@crates/protocol/docs/design.md`,
+                              `planned@ventus@crates/protocol/docs/rejected.md`,
+                              `planned@ventus@crates/protocol/docs/tripwires.md`,
+                              `planned@ventus@crates/protocol/docs/open-issues/README.md`
   test-backend                binary target of the package, slice 2's fixture,
-                              `planned@ventus@protocol/src/bin/test-backend.rs`
+                              `planned@ventus@crates/protocol/src/bin/test-backend.rs`
 
 the public API of slice 1, an illustration of shape its audit may adjust (slice 1's spec)
   PROTOCOL_VERSION            the protocol version, a string constant, "0.1" at slice 1,
-                              `planned@ventus@protocol/src/lib.rs`
+                              `planned@ventus@crates/protocol/src/lib.rs`
   serve                       the serving loop: serve(reader, writer, handler),
-                              `planned@ventus@protocol/src/serve.rs`
+                              `planned@ventus@crates/protocol/src/serve.rs`
   Backend                     the trait a backend implements: initialize, handle,
-                              `planned@ventus@protocol/src/serve.rs`
+                              `planned@ventus@crates/protocol/src/serve.rs`
   HandlerError                what handle returns on failure: MethodNotFound,
-                              InvalidParams, Internal, `planned@ventus@protocol/src/serve.rs`
+                              InvalidParams, Internal, `planned@ventus@crates/protocol/src/serve.rs`
   ServeError                  what serve returns when a write or a read fails,
-                              `planned@ventus@protocol/src/serve.rs`
+                              `planned@ventus@crates/protocol/src/serve.rs`
   InitializeParams, InitializeResult, Capabilities
                               the types of the initialize exchange,
-                              `planned@ventus@protocol/src/initialize.rs`
+                              `planned@ventus@crates/protocol/src/initialize.rs`
   the envelope and the error object
-                              `planned@ventus@protocol/src/message.rs`
+                              `planned@ventus@crates/protocol/src/message.rs`
 
-methods, in the types of `planned@ventus@protocol/src/`
+methods, in the types of `planned@ventus@crates/protocol/src/`
   initialize
   project/studies  project/prepare  project/tasks  project/artifacts  project/provenance
   project/reference
@@ -2025,8 +2025,8 @@ error codes (first table of "Mapping tables")
   -32700 -32600 -32601 -32602 -32603 -32002 -32001 -32004, slice 1; -32003, slice 3
 
 generated files, slice 3
-  `planned@ventus@protocol/reference/protocol.schema.json`   the schema
-  `planned@ventus@protocol/reference/protocol.md`            the reference document
+  `planned@ventus@crates/protocol/reference/protocol.schema.json`   the schema
+  `planned@ventus@crates/protocol/reference/protocol.md`            the reference document
   cargo x protocol-reference  the xtask command that regenerates both,
                               a subcommand in `path@xtask@src/main.rs`, running the
                               generator through cargo

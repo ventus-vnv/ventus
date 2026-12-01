@@ -7,27 +7,27 @@ leaves when its slice lands.
 
 ## Builds
 
-- **The Component `protocol`**, at `planned@ventus@protocol/`, created under
+- **The Component `protocol`**, at `planned@ventus@crates/protocol/`, created under
   `skill@knowledge-architect-component-creation@creation-procedure`: declared in
   `path@ventus@knowledge-architect.toml` under `components`, a member of the workspace in
   `path@ventus@Cargo.toml`, with the documents and register homes every Component carries,
-  `planned@ventus@protocol/README.md`, `planned@ventus@protocol/CLAUDE.md`,
-  `planned@ventus@protocol/docs/design.md`, `planned@ventus@protocol/docs/rejected.md`,
-  `planned@ventus@protocol/docs/tripwires.md` and `planned@ventus@protocol/docs/open-issues/README.md`,
+  `planned@ventus@crates/protocol/README.md`, `planned@ventus@crates/protocol/CLAUDE.md`,
+  `planned@ventus@crates/protocol/docs/design.md`, `planned@ventus@crates/protocol/docs/rejected.md`,
+  `planned@ventus@crates/protocol/docs/tripwires.md` and `planned@ventus@crates/protocol/docs/open-issues/README.md`,
   with its generated `index.md` written by `cargo klarch check --fix`. The homes start with no entry,
   as `register@xtask@rejected` does. The Component's README says that a backend links the crate with
   no support before the first release by a pointer to the section "Support before the first release"
   of `path@ventus@README.md`, never by a restatement of it: that section is one of the three texts
   `issue@ventus@first-release-ends-no-compatibility` names for the release to remove or replace, and
   a restatement would be a fourth.
-- **The crate**, package `ventus-protocol`, `planned@ventus@protocol/Cargo.toml`, a library. Its
+- **The crate**, package `ventus-protocol`, `planned@ventus@crates/protocol/Cargo.toml`, a library. Its
   package name takes the prefix `ventus-`, chosen here for the project's packages;
   `instructions@own-files` sets the same word as the prefix of the project's own skills, agents and
-  saved workflows. Its library root, `planned@ventus@protocol/src/lib.rs`, reads
+  saved workflows. Its library root, `planned@ventus@crates/protocol/src/lib.rs`, reads
   `const _: Option<&str> = option_env!("VENTUS_CHECKOUT");`, which
   `skill@knowledge-architect-setup@rust-project` requires of every library root of the workspace,
   `path@ventus@.cargo/config.toml` setting the variable. The slice commits the change of
-  `path@ventus@Cargo.lock` that its dependencies make. `planned@ventus@protocol/Cargo.toml` sets
+  `path@ventus@Cargo.lock` that its dependencies make. `planned@ventus@crates/protocol/Cargo.toml` sets
   `publish = false`, as `path@xtask@Cargo.toml` does: a publication to a registry cannot be undone,
   so it waits for the owner's word, and a project that links the crate before then names the
   repository as its source.

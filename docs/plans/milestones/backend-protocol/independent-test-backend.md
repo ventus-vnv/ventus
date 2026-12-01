@@ -10,6 +10,8 @@ document. This spec leaves when its slice lands.
 - **The independent test backend**, a Rust program in a package of its own, a member of the
   workspace in `path@ventus@Cargo.toml`. The slice chooses the package's directory and its name,
   with the prefix `ventus-` of the project's packages, and states both here when it chooses. The
+  package is never published, so its directory is outside `crates/`, as
+  `design@ventus@crates-directory` says. The
   package does not depend on `ventus-protocol`, nor on any other package of the workspace. Its one
   dependency is `serde_json`, beside Rust's standard library: Rust's standard library has no JSON
   parser, so A1 admits a general JSON library. It uses `serde_json::Value` only: no derive, and no
@@ -20,8 +22,8 @@ document. This spec leaves when its slice lands.
   package makes.
 - **It is written from the generated reference document alone.** Its writer is an agent the
   implementing session dispatches with only a copy of the generated reference files,
-  `planned@ventus@protocol/reference/protocol.md` and
-  `planned@ventus@protocol/reference/protocol.schema.json`, placed in a directory outside the
+  `planned@ventus@crates/protocol/reference/protocol.md` and
+  `planned@ventus@crates/protocol/reference/protocol.schema.json`, placed in a directory outside the
   repository, and the documentation of Rust's standard library and of `serde_json`; the agent works
   in that directory and has no access to the repository. The writer reports every fact it needed
   that the document did not state. The implementing session then moves the program into the
