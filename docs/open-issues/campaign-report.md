@@ -11,12 +11,12 @@ Design the report of a campaign: a static page built from its record that opens 
 
 ### What
 
-A campaign's report is read from its record. It opens in a web browser with no server running and without the project's environment, shows each study with its tasks, its results, their checks and its verdict, shows results missing on either side, and is updated while the campaign runs. This item designs and builds it. At its end, ventus runs a campaign end to end in the foreground: a project adaptation, a local executor, a record, checks against a reference, and a report. That is the first state of ventus a user can use.
+A campaign's report is read from its record. It opens in a web browser with no server running and without the project's environment, shows each study with its tasks, its results, their checks and its verdict, shows results missing on either side, and is updated while the campaign runs. This item designs and builds it. At its end, ventus runs a campaign end to end in the foreground: a project backend, a local executor, a record, checks against a reference, and a report. That is the first state of ventus a user can use.
 
 The main open questions:
 
 - what the report shows of the graph of tasks, so that a reader sees what waits for what (premortem item 7 of the split spec);
-- how a kind of result supplies its display, under the contract of `issue@ventus@checks-and-references`, where a kind is adapted in any language as the third role of the protocol, and its display is written into the record as static files when the check runs, as `milestone@plans@adaptation-protocol` decides (#kind-adaptation, #display-at-check);
+- how a kind of result supplies its display, under the contract of `issue@ventus@checks-and-references`, where a kind is adapted in any language as the third role of the protocol, and its display is written into the record as static files when the check runs, as `milestone@plans@backend-protocol` decides (#comparator-role, #display-at-check);
 - how the report updates during a campaign without a server that the running campaign owns (the earlier tool's `#two-servers`);
 - what it shows of how each verdict was reached.
 

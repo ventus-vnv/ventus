@@ -1,4 +1,4 @@
-# The protocol between ventus and its adaptations: framing, handshake, supervision, role messages and a Python test adaptation
+# The protocol between ventus and its backends: framing, handshake, supervision, role messages and a Python test backend
 
 ## Status and audience
 
@@ -17,14 +17,35 @@ witness that discussion.
   disagreement is a defect of this document.
 - Every name it uses is defined in it, under Names or under New names, or exists in the tree.
 - Where the owner's word is awaited, `skill@knowledge-architect-planning@working-a-slice` says what
-  waits. No default awaits the owner at assembly (section "Defaults awaiting the owner").
+  waits. One default awaits the owner, D1 (section "Defaults awaiting the owner").
 
 It was assembled from one session's transcript, by an extraction of that transcript. The discussion
 begins at the owner's message "Start the design discussion for adaptation-protocol". Find the
-session by that message, never by a session identifier. It ends at the owner's word on the last
-checkpoint table, "agreed on this table".
+session by that message, never by a session identifier. It converged at the owner's word on the
+last checkpoint table, "agreed on this table". Two later messages of the owner, rounds 8 and 9 below,
+came after this document was written. They are recorded from the owner's words, quoted verbatim, and
+from the session's answers as the session reported them, not from the transcript.
 
-This document numbers the rounds 1 to 7, one per message of the owner: a round is an owner message
+**The discussion said "adaptation" for a program that ventus talks to, and named the third role
+`kind`; this document says "backend", and names the roles the project backend, the executor backend
+and the comparator backend**, on the owner's word of round 9 (`thread@backend-protocol@backend-term`).
+Quotations of the discussion keep its words and its slugs. Each slug renamed with the term, the old
+one as the discussion wrote it and the new one as this document defines it:
+
+| the discussion's slug | this document's slug |
+| --- | --- |
+| `adaptation-protocol`, this milestone | `milestone@plans@backend-protocol` |
+| `adaptation-supervision`, slice 2 | `spec@backend-protocol@backend-supervision` |
+| `python-test-adaptation`, slice 4 | `spec@backend-protocol@independent-test-backend` |
+| `adaptation-roles` | `thread@backend-protocol@backend-roles` |
+| `adaptation-lifecycle` | `thread@backend-protocol@backend-lifecycle` |
+| `stateless-adaptations` | `thread@backend-protocol@stateless-backends` |
+| `kind-adaptation` | `thread@backend-protocol@comparator-role` |
+| `adaptation-options` | `thread@backend-protocol@backend-options` |
+| `adaptation-environment` | `thread@backend-protocol@backend-environment` |
+| `adaptation-diagnostics` | `thread@backend-protocol@backend-diagnostics` |
+
+This document numbers the rounds 1 to 9, one per message of the owner: a round is an owner message
 and the session's replies to it.
 
 | round | the owner's message opens | the session's own label for its replies in the round |
@@ -36,6 +57,8 @@ and the session's replies to it.
 | 5 | "I think there's a few other items we did not discuss" | "round 8" |
 | 6 | "agreed those four threads." | an unlabelled reply; "round 9" |
 | 7 | "agreed on this table" | no reply in the discussion |
+| 8 | "wait a second, why is there a test adapation in python ?" | not recorded: see above |
+| 9 | "Is the term "adapter" one that someone with average background in software dev understand at a read ?" | not recorded: see above |
 
 The session labelled its own replies "round 1", "round 2", "the survey's round", then "round 4" to
 "round 9": it counted its reply to the report of the prior-art survey as a round of its own, the
@@ -72,56 +95,58 @@ before each slice. Additions this milestone's work needs:
 ## Names
 
 - **ventus, the core**: the Rust program of this project that runs campaigns and starts the
-  adaptations. It does not exist yet. In this milestone, the core's side of the protocol is the
+  backends. It does not exist yet. In this milestone, the core's side of the protocol is the
   supervision of slice 2, in the protocol crate.
-- **an adaptation**: a separate program that speaks the protocol with ventus over its standard input
+- **a backend**: a separate program that speaks the protocol with ventus over its standard input
   and output. It holds one or more roles.
-- **a role**: what an adaptation adapts, one of three: `project` (a project's studies, how they are
+- **a role**: what a backend adapts, one of three: `project` (a project's studies, how they are
   prepared and run, and what they produce), `executor` (the computing resources that run tasks), and
-  `kind` (a kind of result: how it is compared and shown). The three are the three things
+  `comparator` (a kind of result: how it is compared and shown). The three are the three things
   `goal@easy-adaptation` lists.
+- **a project backend**, **an executor backend**, **a comparator backend**: a backend that holds the
+  role `project`, `executor` or `comparator`. One program that holds several roles is each of them.
 - **the protocol crate**: the Rust package `ventus-protocol`, at `planned@ventus@protocol/`, which
   slice 1 creates. **The Component `protocol`** is the Component of the same directory.
-- **the serving loop**: the function `serve` of the protocol crate's public API that an adaptation
+- **the serving loop**: the function `serve` of the protocol crate's public API that a backend
   written in Rust calls to serve the protocol: it reads one request, answers it, then reads the next.
   Its shape is in slice 1's spec, and its names under "New names, in one place".
-- **the supervision**: the part of the protocol crate that the core uses to start an adaptation,
+- **the supervision**: the part of the protocol crate that the core uses to start a backend,
   exchange messages with it and stop it, built by slice 2.
 - **the schema** and **the reference document**: the JSON Schema and the document describing every
   message, both generated from the Rust types of the protocol crate and committed, built by slice 3.
-- **the test adaptation**: the small Rust program of slice 2's tests, which a test tells to crash,
+- **the test backend**: the small Rust program of slice 2's tests, which a test tells to crash,
   hang, print a line that is not a message, or refuse the version.
-- **the Python test adaptation**: the Python program of slice 4, written with Python's standard
+- **the Python test backend**: the Python program of slice 4, written with Python's standard
   library alone, from the reference document alone.
-- **a built-in**: an adaptation that ventus itself ships, such as the local executor, a kind of
-  result ventus supports, or the generic study adaptation. It speaks the protocol, ships inside the
-  `ventus` binary and is started by **self-spawn**: ventus starts its own binary in an adaptation
+- **a built-in**: a backend that ventus itself ships, such as the local executor, a kind of
+  result ventus supports, or the generic study backend. It speaks the protocol, ships inside the
+  `ventus` binary and is started by **self-spawn**: ventus starts its own binary in a backend
   mode. The manifest names one as `builtin:<name>`.
-- **the manifest**: the file `ventus.toml` that names a project's adaptations
-  (`thread@adaptation-protocol@project-manifest`). Its reader is not built in this milestone.
+- **the manifest**: the file `ventus.toml` that names a project's backends
+  (`thread@backend-protocol@project-manifest`). Its reader is not built in this milestone.
 - **the earlier tool**: vnv-pipeline, the Python tool inside TrioCFD that ventus comes from, at
   `path@elsewhere@tools/vnv-pipeline/` in the TrioCFD repository.
 - **the split spec**: the earlier tool's spec of its split into a standalone project,
   `path@elsewhere@tools/vnv-pipeline/docs/specs/task-graph-core.md`, on the owner's branch `teo/vnv`
   of the TrioCFD repository.
-- **the survey**: the prior-art survey of `thread@adaptation-protocol@prior-art-survey`, run by one
+- **the survey**: the prior-art survey of `thread@backend-protocol@prior-art-survey`, run by one
   agent in round 2. Its report was a scratch file, not kept; its findings are the arguments
-  `argument@adaptation-protocol@arg-33` to `argument@adaptation-protocol@arg-47`.
+  `argument@backend-protocol@arg-33` to `argument@backend-protocol@arg-47`.
 - **the record search**: each of the three searches of the whole record the discussion ran against a
   draft of this design, under `skill@knowledge-architect-design@discussion-loop`: the first over the
-  threads of rounds 1 to 3, the second over `thread@adaptation-protocol@project-manifest`, the third
+  threads of rounds 1 to 3, the second over `thread@backend-protocol@project-manifest`, the third
   over the four threads of round 5.
-- **the four round-5 threads**: `thread@adaptation-protocol@adaptation-options`,
-  `thread@adaptation-protocol@adaptation-environment`,
-  `thread@adaptation-protocol@study-selection` and
-  `thread@adaptation-protocol@adaptation-diagnostics`. The session called them "the four round-8
+- **the four round-5 threads**: `thread@backend-protocol@backend-options`,
+  `thread@backend-protocol@backend-environment`,
+  `thread@backend-protocol@study-selection` and
+  `thread@backend-protocol@backend-diagnostics`. The session called them "the four round-8
   threads", in its own labels.
 - **the later items**, by their issue entries: the graph-engine item,
   `issue@ventus@graph-engine-and-local-executor`; the run-record item,
   `issue@ventus@run-record-and-provenance`; the checks item, `issue@ventus@checks-and-references`;
   the report item, `issue@ventus@campaign-report`; the generic-study item,
-  `issue@ventus@generic-study-adaptation`; the testing tool item,
-  `issue@ventus@adaptation-testing-tool`; the resume item, `issue@ventus@detach-stop-resume`; the
+  `issue@ventus@generic-study-backend`; the testing tool item,
+  `issue@ventus@backend-testing-tool`; the resume item, `issue@ventus@detach-stop-resume`; the
   scheduling item, `issue@ventus@scheduling-policy`; the cluster item,
   `issue@ventus@cluster-executor`; the history item, `issue@ventus@history-and-approval-server`; the
   testing item, `issue@ventus@testing-architecture`.
@@ -135,16 +160,16 @@ What exists today at each site the work touches:
 - **The workspace.** `path@ventus@Cargo.toml` lists one member, `xtask`, and the manifest,
   `path@ventus@knowledge-architect.toml`, declares one Component, `xtask`. The only Rust code is
   `path@xtask@src/main.rs`, which serves the checker, the gates and the mutation tool
-  (`design@ventus@maintenance-crate`). The tree holds no protocol, no core, no adaptation and no
+  (`design@ventus@maintenance-crate`). The tree holds no protocol, no core, no backend and no
   Python file.
 - **The README.** `path@ventus@README.md` holds a section "Support before the first release", added
   by the branch's first commit, "Rest the pre-release policy on announced lack of support, not on no
   consumer".
 - **The issue this document closes.** The issue entry of the same name as this milestone asked to design the
-  message format and the transport, how ventus starts and stops an adaptation and what happens when
+  message format and the transport, how ventus starts and stops a backend and what happens when
   one dies, the exchange of protocol version and capabilities, the description of a task, drafts of
-  the messages of a project adaptation and of an adaptation of computing resources, how a kind of
-  result is adapted, and whether a project adaptation supplies a reference. It recorded that the
+  the messages of a project backend and of an executor backend, how a kind of
+  result is adapted, and whether a project backend supplies a reference. It recorded that the
   owner expects a project's own kinds of results and comparisons not to be very hard to support if
   they are planned for early on. The commit that adds this document closes it; the designs it asked
   for are the threads below.
@@ -156,9 +181,9 @@ What exists today at each site the work touches:
   its open issue `backend-profiles`, which lists where it hard-codes one project.
 
 What the work builds: the Component `protocol` and its crate; the line framing, the JSON-RPC
-envelope, the error codes and the `initialize` exchange, with the serving loop; the supervision of an
-adaptation process by the core; the types of every message of the three roles, with the schema and
-the reference document generated from them; and the Python test adaptation that checks the protocol
+envelope, the error codes and the `initialize` exchange, with the serving loop; the supervision of a
+backend process by the core; the types of every message of the three roles, with the schema and
+the reference document generated from them; and the Python test backend that checks the protocol
 can be served from another language with its standard library. Section "Implementation sequence"
 cuts it into four slices.
 
@@ -167,24 +192,24 @@ Outside the work, each with the work or the decision that owns it:
 - **The behaviour of the role messages**: what ventus does with each answer, and what a built-in
   answers. The later items build it, each message's owner named in the third table of "Mapping
   tables". This milestone specifies the messages as types and in the reference document only, as
-  thread `thread@adaptation-protocol@milestone-scope` decided.
+  thread `thread@backend-protocol@milestone-scope` decided.
 - **The manifest's reader and ventus's command line**: the graph-engine item, which builds ventus's
-  first command line (`thread@adaptation-protocol@project-manifest`). The tests of this milestone
-  pass an adaptation's argv directly.
+  first command line (`thread@backend-protocol@project-manifest`). The tests of this milestone
+  pass a backend's argv directly.
 - **The built-ins and self-spawn**: the local executor in the graph-engine item, ventus's own kinds
-  in the checks item, the generic study adaptation in the generic-study item
-  (`thread@adaptation-protocol@builtin-through-protocol`).
-- **The shared mock adaptation, the integrated test suite and fuzzing**: the testing item. On the
+  in the checks item, the generic study backend in the generic-study item
+  (`thread@backend-protocol@builtin-through-protocol`).
+- **The shared mock backend, the integrated test suite and fuzzing**: the testing item. On the
   owner's word recorded there, fuzzing should probably wait until a protocol has converged somewhat,
-  so as not to fuzz an unfinished state. The test adaptation and
-  the Python test adaptation are fixtures of the protocol crate's own tests, which the testing item
+  so as not to fuzz an unfinished state. The test backend and
+  the Python test backend are fixtures of the protocol crate's own tests, which the testing item
   may move.
-- **The adaptation-testing tool**: the testing tool item.
-- **Any consumer project's adaptation, TrioCFD's included**: never ventus's work
+- **The backend-testing tool**: the testing tool item.
+- **Any consumer project's backend, TrioCFD's included**: never ventus's work
   (`instructions@consumer-projects`).
 - **A reader of what the earlier tool wrote**: none is shipped
   (`design@ventus@no-reader-for-earlier-tool-records`); a project brings such outputs through
-  `thread@adaptation-protocol@reference-supply`.
+  `thread@backend-protocol@reference-supply`.
 - **The level of support ventus gives after its first release**: the release decides it
   (`issue@ventus@first-release-ends-no-compatibility`).
 
@@ -200,7 +225,7 @@ against which section "Criteria" judges the design.
 commit, "Rest the pre-release policy on announced lack of support, not on no consumer", rewrote in
 place its argument and its premise that no consumer depends on ventus: the head now rests on an
 announced policy, that nothing built against ventus before its first release is supported
-(`thread@adaptation-protocol@no-support-before-release`). Its rule is unchanged. The same commit
+(`thread@backend-protocol@no-support-before-release`). Its rule is unchanged. The same commit
 added the README section "Support before the first release". Every text that `cargo klarch show`
 lists as referencing the head, at that commit, and what judged or updated each:
 
@@ -220,44 +245,44 @@ search did not grade it), and its outcome.
 | --- | --- | --- |
 | `design@ventus@maintenance-crate` | constrains, none; constrains, none; - | respected: the protocol crate joins the workspace beside `xtask`, and `xtask` gains no dependency on it; slice 3 adds the command `cargo x protocol-reference`, which runs the generator through cargo, and its harvest adds that command to the head's list of commands |
 | `design@ventus@mechanical-tasks-as-commands` | constrains, respect; -; - | respected: regenerating the schema and the reference document is a command of xtask (slice 3) |
-| `design@ventus@no-compatibility-before-release` | conflicts, check-reversal; constrains, respect; constrains, respect | rewritten, as above; `thread@adaptation-protocol@version-exchange` refuses a mismatch, and the manifest has no version field |
-| `design@ventus@no-reader-for-earlier-tool-records` | constrains, respect; constrains, none; constrains, none | respected: `thread@adaptation-protocol@reference-supply` builds the route its premise needs, and nothing this milestone writes reads the earlier tool's formats; this document's commit re-points its citation of the closed issue to this document |
-| `design@ventus@no-code-from-vnv-pipeline` | constrains, respect; constrains, respect; constrains, respect | respected: adaptations run as separate processes, built-ins too, each self-spawned from the `ventus` binary in an adaptation mode rather than installed as a program of its own; the test adaptations are written from no code of the earlier tool |
+| `design@ventus@no-compatibility-before-release` | conflicts, check-reversal; constrains, respect; constrains, respect | rewritten, as above; `thread@backend-protocol@version-exchange` refuses a mismatch, and the manifest has no version field |
+| `design@ventus@no-reader-for-earlier-tool-records` | constrains, respect; constrains, none; constrains, none | respected: `thread@backend-protocol@reference-supply` builds the route its premise needs, and nothing this milestone writes reads the earlier tool's formats; this document's commit re-points its citation of the closed issue to this document |
+| `design@ventus@no-code-from-vnv-pipeline` | constrains, respect; constrains, respect; constrains, respect | respected: backends run as separate processes, built-ins too, each self-spawned from the `ventus` binary in a backend mode rather than installed as a program of its own; the test backends are written from no code of the earlier tool |
 | `design@xtask@one-gates-verdict` | constrains, respect; -; - | respected: the check that the generated files are current is a test of the protocol crate, inside the gate `test` (slice 3) |
 | the issue entry this document closes | closes, close-with-the-work; touches, respect; closes, close-with-the-work | closed by the commit that adds this document |
-| `issue@ventus@first-release-ends-no-compatibility` | touches, respect; constrains, none; constrains, none | respected: the README announces only that a level of support will be stated at the first release (`argument@adaptation-protocol@arg-70`) |
-| `issue@ventus@run-record-and-provenance` | touches, respect; touches, respect; touches, respect | its part on the selection of studies is rewritten by this document's commit, since `thread@adaptation-protocol@study-selection` decides it; the record's layout stays with it |
+| `issue@ventus@first-release-ends-no-compatibility` | touches, respect; constrains, none; constrains, none | respected: the README announces only that a level of support will be stated at the first release (`argument@backend-protocol@arg-70`) |
+| `issue@ventus@run-record-and-provenance` | touches, respect; touches, respect; touches, respect | its part on the selection of studies is rewritten by this document's commit, since `thread@backend-protocol@study-selection` decides it; the record's layout stays with it |
 | `issue@ventus@graph-engine-and-local-executor` | touches, respect; touches, respect; touches, none | respected: what the handle holds and who supervises tasks when the core dies stay with it; this document's harvest row writes into it the decisions it builds |
-| `issue@ventus@checks-and-references` | touches, respect; touches, respect; touches, respect | respected: byte identity, the result file and the reference copy are fixed only as protocol messages, a first shape (`argument@adaptation-protocol@arg-76`); the verdict of a skipped study stays with it |
-| `issue@ventus@scheduling-policy` | touches, respect; touches, respect; - | respected: the oversubscribable flag travels in the declared capacities, and its use and the outcome for an unknown resource name stay with it; options in the manifest are no pluggable policy (`argument@adaptation-protocol@arg-95`) |
+| `issue@ventus@checks-and-references` | touches, respect; touches, respect; touches, respect | respected: byte identity, the result file and the reference copy are fixed only as protocol messages, a first shape (`argument@backend-protocol@arg-76`); the verdict of a skipped study stays with it |
+| `issue@ventus@scheduling-policy` | touches, respect; touches, respect; - | respected: the oversubscribable flag travels in the declared capacities, and its use and the outcome for an unknown resource name stay with it; options in the manifest are no pluggable policy (`argument@backend-protocol@arg-95`) |
 | `issue@ventus@vnv-pipeline-inventory` | touches, respect; -; touches, respect | answered by the fourth table of "Mapping tables": where each thread of the split spec now stands |
-| `issue@ventus@adaptation-testing-tool` | touches, respect; -; - | respected: the design settles none of its open questions; the tool may link the protocol crate |
-| `issue@ventus@campaign-report` | touches, respect; -; - | respected: `thread@adaptation-protocol@display-at-check` answers how a kind's display reaches the report, which that item builds on |
-| `issue@ventus@cluster-executor` | touches, respect; -; - | respected: `policy-placement` stays open (`argument@adaptation-protocol@arg-77`), and file staging stays with it |
+| `issue@ventus@backend-testing-tool` | touches, respect; -; - | respected: the design settles none of its open questions; the tool may link the protocol crate |
+| `issue@ventus@campaign-report` | touches, respect; -; - | respected: `thread@backend-protocol@display-at-check` answers how a kind's display reaches the report, which that item builds on |
+| `issue@ventus@cluster-executor` | touches, respect; -; - | respected: `policy-placement` stays open (`argument@backend-protocol@arg-77`), and file staging stays with it |
 | `issue@ventus@detach-stop-resume` | touches, respect; touches, respect; touches, respect | respected: what a handle holds stays with it; what follows a difference found at resume stays with it |
-| `issue@ventus@generic-study-adaptation` | touches, respect; touches, none; - | respected: it ships as a built-in under `thread@adaptation-protocol@builtin-through-protocol`; its description format stays with it |
-| `issue@ventus@goal-campaign-ends-early` | touches, respect; -; - | respected: `executor/wait` removes the polling delay rather than reading it out of the goal (`argument@adaptation-protocol@arg-72`) |
+| `issue@ventus@generic-study-backend` | touches, respect; touches, none; - | respected: it ships as a built-in under `thread@backend-protocol@builtin-through-protocol`; its description format stays with it |
+| `issue@ventus@goal-campaign-ends-early` | touches, respect; -; - | respected: `executor/wait` removes the polling delay rather than reading it out of the goal (`argument@backend-protocol@arg-72`) |
 | `issue@ventus@goal-complete-stop` | touches, respect; -; - | respected: `executor/kill` takes lists of handles and reaches queued tasks |
 | `issue@ventus@goal-durable-record` | touches, respect; touches, none; - | respected: displays are static files in the record, and a reference is copied into the run |
 | `issue@ventus@goal-easy-adaptation` | touches, respect; touches, respect; touches, none | respected: it stays open, since no campaign runs at the end of this milestone; this document's commit re-points its citations of the closed issue |
 | `issue@ventus@goal-resumable-campaigns` | touches, none; touches, respect; touches, none | respected: a resume uses the recorded manifest, the recorded options and the recorded resolved list of studies, and compares the reported provenance |
-| `issue@ventus@goal-reuse-across-projects` | touches, respect; touches, respect; touches, none | the stop sequence is restated for Windows (`argument@adaptation-protocol@arg-73`); the manifest's search and argv must work there; this document's commit re-points its citation of the closed issue |
-| `issue@ventus@goal-strict-verdicts` | touches, respect; -; - | respected: `thread@adaptation-protocol@identity-in-core` |
-| `issue@ventus@goal-traceable-verdicts` | touches, respect; touches, none; touches, none | respected: names and versions of adaptations and comparisons, and `ventus/bytes`, are recorded |
+| `issue@ventus@goal-reuse-across-projects` | touches, respect; touches, respect; touches, none | the stop sequence is restated for Windows (`argument@backend-protocol@arg-73`); the manifest's search and argv must work there; this document's commit re-points its citation of the closed issue |
+| `issue@ventus@goal-strict-verdicts` | touches, respect; -; - | respected: `thread@backend-protocol@identity-in-core` |
+| `issue@ventus@goal-traceable-verdicts` | touches, respect; touches, none; touches, none | respected: names and versions of backends and comparisons, and `ventus/bytes`, are recorded |
 | `issue@ventus@readme-presentation` | touches, respect; -; - | respected: the README section on support was added; that entry stays open |
-| `issue@ventus@testing-architecture` | touches, respect; touches, respect; - | respected: the test adaptations are fixtures of the protocol crate's tests, which it may move; tests isolate themselves from a stray manifest with `--manifest` once the reader exists |
+| `issue@ventus@testing-architecture` | touches, respect; touches, respect; - | respected: the test backends are fixtures of the protocol crate's tests, which it may move; tests isolate themselves from a stray manifest with `--manifest` once the reader exists |
 | `goal@reuse-across-projects` | constrains, respect; constrains, respect; constrains, respect | met, section "Criteria" |
 | `goal@easy-adaptation` | constrains, respect; constrains, respect; constrains, respect | met, section "Criteria" |
-| `goal@strict-verdicts` | constrains, respect; -; conflicts, goal-setting | the conflict, a kind adaptation's campaign option loosening a comparison, is removed by a change of shape, `thread@adaptation-protocol@kind-campaign-options`; no goal changes. Two readings that the protocol's shape does not depend on were put to the owner after this document's review, and are recorded for the checks item: whether a project adaptation may derive a declared comparison from a campaign option, and whether a skipped study's declared results are missing from the campaign ("Later consequences") |
-| `goal@traceable-verdicts` | constrains, respect; constrains, respect; constrains, respect | met; the gap on the reference side's project version is repaired (`argument@adaptation-protocol@arg-59`); what a kind adaptation reads that can change a comparison, beyond the comparator, its version and its options, is reported in the comparison's result file (section "Messages of the kind role") |
+| `goal@strict-verdicts` | constrains, respect; -; conflicts, goal-setting | the conflict, a comparator backend's campaign option loosening a comparison, is removed by a change of shape, `thread@backend-protocol@kind-campaign-options`; no goal changes. Two readings that the protocol's shape does not depend on were put to the owner after this document's review, and are recorded for the checks item: whether a project backend may derive a declared comparison from a campaign option, and whether a skipped study's declared results are missing from the campaign ("Later consequences") |
+| `goal@traceable-verdicts` | constrains, respect; constrains, respect; constrains, respect | met; the gap on the reference side's project version is repaired (`argument@backend-protocol@arg-59`); what a comparator backend reads that can change a comparison, beyond the comparator, its version and its options, is reported in the comparison's result file (section "Messages of the comparator role") |
 | `goal@durable-record` | constrains, respect; constrains, respect; constrains, respect | met, section "Criteria" |
 | `goal@unattended-campaigns` | constrains, respect; -; - | met, section "Criteria" |
 | `goal@complete-stop` | constrains, respect; -; - | met, section "Criteria" |
 | `goal@resumable-campaigns` | constrains, respect; constrains, respect; constrains, respect | met; also through the recorded manifest, the recorded options, the recorded resolved list of studies, which a resume runs without resolving the selection again, and the comparison of provenance |
 | `goal@campaign-ends-early` | constrains, respect; -; - | met through `executor/wait`; the reading that the polling delay is outside the goal is not taken |
-| `goal@early-results` | constrains, respect; -; - | respected: a study's checks can run as soon as its results exist (`argument@adaptation-protocol@arg-63`) |
+| `goal@early-results` | constrains, respect; -; - | respected: a study's checks can run as soon as its results exist (`argument@backend-protocol@arg-63`) |
 | `goal@trust-before-time` | constrains, respect; -; - | respected: no shape trades a verdict's trust or the record for time |
-| `goal@campaign-history` | constrains, respect; -; constrains, respect | respected: `kind/compare` works outside a run, and study identities are stable across campaigns |
+| `goal@campaign-history` | constrains, respect; -; constrains, respect | respected: `comparator/compare` works outside a run, and study identities are stable across campaigns |
 | `goal@human-approval` | -; -; constrains, respect | respected: study identities are stable across campaigns |
 
 ## Criteria
@@ -276,8 +301,8 @@ builtin-through-protocol, one-request-at-a-time".
 
 Binding. Source: `goal@strict-verdicts`. Satisfaction: "met: identity-in-core, kind-adaptation".
 The record search of round 6 graded this goal `conflicts` against
-`thread@adaptation-protocol@adaptation-options`, and the session removed the conflict by a change of
-shape, `thread@adaptation-protocol@kind-campaign-options`, before stating that every criterion stands
+`thread@backend-protocol@backend-options`, and the session removed the conflict by a change of
+shape, `thread@backend-protocol@kind-campaign-options`, before stating that every criterion stands
 met.
 
 ### A check names the comparison, its version and its options `##check-names-comparison`
@@ -285,7 +310,7 @@ met.
 Binding. Source: `goal@traceable-verdicts`. Satisfaction: "met: version-exchange, identity-in-core,
 reference-supply (repaired)".
 
-### The report opens with no server; the adaptations' logs are in the record; paths are relative to the run `##record-opens-without-server`
+### The report opens with no server; the backends' logs are in the record; paths are relative to the run `##record-opens-without-server`
 
 Binding. Source: `goal@durable-record`. Satisfaction: "met: display-at-check, adaptation-lifecycle,
 task-description".
@@ -306,11 +331,11 @@ executor-messages (wait)".
 Binding, as a presumption. Source: `design@ventus@no-compatibility-before-release`. Satisfaction:
 "met: version-exchange".
 
-### An adaptation can be written with only its language's standard library, JSON and standard input and output `##no-sdk-needed`
+### A backend can be written with only its language's standard library, JSON and standard input and output `##no-sdk-needed`
 
 Weighed. Source: proposed by the session in round 1 as "the checkable form of "easy"", the word
 of `goal@easy-adaptation`. Satisfaction: "met: transport-framing, one-request-at-a-time; checked by
-A1", that is `acceptance@adaptation-protocol@a1-standard-library-only`.
+A1", that is `acceptance@backend-protocol@a1-standard-library-only`.
 
 In round 6 the session stated, of every criterion: "The criteria of round 5 stand, all met, with no
 binding criterion unmet."
@@ -325,26 +350,27 @@ checkpoint table was the last; in round 7 the owner answered it "agreed on this 
 closes every thread of that table, after all three record searches had run: each thread in the
 table's bucket `presumed-settled` closes `approved` on it; the three threads of the bucket "approved,
 your word" stay `approved`, each with its own words, which the item quotes; and the two rows of the
-bucket `ruled-out` close `ruled-out`. Below, "the round-7 word" names this closure. Each item cites
-its arguments from section "Arguments".
+bucket `ruled-out` close `ruled-out`. Below, "the round-7 word" names this closure. Rounds 8 and 9
+came after it: `thread@backend-protocol@backend-term` closed on the owner's word of round 9. Each item
+cites its arguments from section "Arguments".
 
-### JSON-RPC 2.0, one message per line, over the adaptation's standard input and output; stderr for logs; no batches; no task inherits the executor's stdio `##transport-framing`
+### JSON-RPC 2.0, one message per line, over the backend's standard input and output; stderr for logs; no batches; no task inherits the executor's stdio `##transport-framing`
 
 - Proposed by the session, round 1.
 - Final state: `approved`, by the round-7 word. States before it: in discussion until the survey
   (round 2), then presumed settled.
-- Arguments: `argument@adaptation-protocol@arg-1`, `argument@adaptation-protocol@arg-2`,
-  `argument@adaptation-protocol@arg-3`, `argument@adaptation-protocol@arg-4`,
-  `argument@adaptation-protocol@arg-5`, `argument@adaptation-protocol@arg-21`,
-  `argument@adaptation-protocol@arg-26`, `argument@adaptation-protocol@arg-33`,
-  `argument@adaptation-protocol@arg-34`, `argument@adaptation-protocol@arg-35`,
-  `argument@adaptation-protocol@arg-53`.
+- Arguments: `argument@backend-protocol@arg-1`, `argument@backend-protocol@arg-2`,
+  `argument@backend-protocol@arg-3`, `argument@backend-protocol@arg-4`,
+  `argument@backend-protocol@arg-5`, `argument@backend-protocol@arg-21`,
+  `argument@backend-protocol@arg-26`, `argument@backend-protocol@arg-33`,
+  `argument@backend-protocol@arg-34`, `argument@backend-protocol@arg-35`,
+  `argument@backend-protocol@arg-53`.
 - Shape: "Decided design", "Transport and framing"; the first table of "Mapping tables"; "Readings".
 - Harvest: the design home of the Component `protocol`, at slice 1's harvest, with its readings.
 - The owner's words that bear on it, round 2: "Beside python, I would discourage adapters written in
-  shell scripts, but not rule them out either." This weakened `argument@adaptation-protocol@arg-2`,
+  shell scripts, but not rule them out either." This weakened `argument@backend-protocol@arg-2`,
   and the session argued the thread again on Python, Rust and C++.
-- Relations: `acceptance@adaptation-protocol@a1-standard-library-only` reopens it; premortem cause 5
+- Relations: `acceptance@backend-protocol@a1-standard-library-only` reopens it; premortem cause 5
   stresses it.
 
 ### ventus sends the exact protocol version in `initialize`; any other version is refused with the supported and the requested one; nothing is accepted before `initialize`; the reply carries name, version, roles, capabilities and options `##version-exchange`
@@ -352,24 +378,24 @@ its arguments from section "Arguments".
 - Proposed by the session, round 1.
 - Final state: `approved`, by the round-7 word. In discussion until the survey; presumed settled
   from round 2. "options" joined the reply in round 6, from
-  `thread@adaptation-protocol@adaptation-options`.
-- Arguments: `argument@adaptation-protocol@arg-6`, `argument@adaptation-protocol@arg-7`,
-  `argument@adaptation-protocol@arg-8`, `argument@adaptation-protocol@arg-36`,
-  `argument@adaptation-protocol@arg-37`, `argument@adaptation-protocol@arg-48`,
-  `argument@adaptation-protocol@arg-64`.
+  `thread@backend-protocol@backend-options`.
+- Arguments: `argument@backend-protocol@arg-6`, `argument@backend-protocol@arg-7`,
+  `argument@backend-protocol@arg-8`, `argument@backend-protocol@arg-36`,
+  `argument@backend-protocol@arg-37`, `argument@backend-protocol@arg-48`,
+  `argument@backend-protocol@arg-64`.
 - Shape: "Decided design", "Version exchange"; the first table of "Mapping tables".
 - Harvest: the design home of the Component `protocol`, at slice 1's harvest.
 - Relations: the first record search graded `design@ventus@no-compatibility-before-release`
-  `conflicts` against it and `thread@adaptation-protocol@no-support-before-release`; the conflict
+  `conflicts` against it and `thread@backend-protocol@no-support-before-release`; the conflict
   was with the head's premise, which the branch's first commit rewrote, and the rule this thread
   applies stands.
 
-### An adaptation declares its roles in `initialize`, and one program may hold several `##adaptation-roles`
+### A backend declares its roles in `initialize`, and one program may hold several `##backend-roles`
 
 - Proposed by the session, round 1.
 - Final state: `approved`, by the round-7 word. Presumed settled from round 2, on the owner's answer
   that a project ships its own kinds.
-- Arguments: `argument@adaptation-protocol@arg-9`, `argument@adaptation-protocol@arg-24`.
+- Arguments: `argument@backend-protocol@arg-9`, `argument@backend-protocol@arg-24`.
 - Shape: "Decided design", "Roles".
 - Harvest: the design home of the Component `protocol`, at slice 1's harvest.
 - The owner's words, round 2: "For kinds: the plan is more that a specific project can ship its own
@@ -378,63 +404,63 @@ its arguments from section "Arguments".
   how this bears on our design."
 - Relations: rival, one program per role, in "Losing alternatives".
 
-### ventus starts an adaptation from an argv, under a start timeout; stops it by closing stdin, then asking it to terminate, then ending it forcibly; it exits at end of input; a crashed one is restarted up to a bound; stderr goes into the record `##adaptation-lifecycle`
+### ventus starts a backend from an argv, under a start timeout; stops it by closing stdin, then asking it to terminate, then ending it forcibly; it exits at end of input; a crashed one is restarted up to a bound; stderr goes into the record `##backend-lifecycle`
 
 - Proposed by the session, round 1.
 - Final state: `approved`, by the round-7 word. In discussion through rounds 1 to 3: the survey
   removed the `shutdown` request (round 2), the first record search had the stop sequence restated
   for Windows (round 3), and in round 4 the "configuration" that names the command line became
-  `thread@adaptation-protocol@project-manifest`.
-- Arguments: `argument@adaptation-protocol@arg-10`, `argument@adaptation-protocol@arg-38`,
-  `argument@adaptation-protocol@arg-39`, `argument@adaptation-protocol@arg-65`,
-  `argument@adaptation-protocol@arg-73`, `argument@adaptation-protocol@arg-91`.
-- Shape: "Decided design", "Lifecycle of an adaptation process"; the second table of "Mapping
+  `thread@backend-protocol@project-manifest`.
+- Arguments: `argument@backend-protocol@arg-10`, `argument@backend-protocol@arg-38`,
+  `argument@backend-protocol@arg-39`, `argument@backend-protocol@arg-65`,
+  `argument@backend-protocol@arg-73`, `argument@backend-protocol@arg-91`.
+- Shape: "Decided design", "Lifecycle of a backend process"; the second table of "Mapping
   tables".
 - Harvest: the design home of the Component `protocol`, at slice 2's harvest.
 - Relations: premortem cause 6 stresses it.
 
-### An adaptation keeps no state in memory that ventus relies on between requests; any file it writes for a task is found from the request and the handle `##stateless-adaptations`
+### A backend keeps no state in memory that ventus relies on between requests; any file it writes for a task is found from the request and the handle `##stateless-backends`
 
 - Proposed by the session, round 1.
 - Final state: `approved`, by the round-7 word. Its rule was refined by the survey in round 2.
-- Arguments: `argument@adaptation-protocol@arg-11`, `argument@adaptation-protocol@arg-40`.
+- Arguments: `argument@backend-protocol@arg-11`, `argument@backend-protocol@arg-40`.
 - Shape: "Decided design", "Statelessness".
 - Harvest: the design home of the Component `protocol`, at slice 2's harvest, as far as the
   supervision's restart relies on it; the reference document states the rule to authors (slice 3).
-- Relations: it lets `thread@adaptation-protocol@one-request-at-a-time` cancel by a kill and
-  `thread@adaptation-protocol@executor-messages` wait on one instance while another starts tasks.
+- Relations: it lets `thread@backend-protocol@one-request-at-a-time` cancel by a kill and
+  `thread@backend-protocol@executor-messages` wait on one instance while another starts tasks.
   Premortem cause 2 stresses it.
 
-### Preparation, finalisation and comparison are tasks the executor runs, never work inside an adaptation `##heavy-work-as-tasks`
+### Preparation, finalisation and comparison are tasks the executor runs, never work inside a backend `##heavy-work-as-tasks`
 
 - Proposed by the session, round 1.
 - Final state: `approved`, by the round-7 word; presumed settled from round 2.
-- Arguments: `argument@adaptation-protocol@arg-12`, `argument@adaptation-protocol@arg-63`.
+- Arguments: `argument@backend-protocol@arg-12`, `argument@backend-protocol@arg-63`.
 - Shape: "Decided design", "Heavy work as tasks".
 - Harvest: the design home of the Component `protocol`, at slice 3's harvest, as part of the
-  interface of `project/prepare` and `kind/compare`, which return task descriptions.
-- Relations: `thread@adaptation-protocol@comparison-as-task` follows from it.
+  interface of `project/prepare` and `comparator/compare`, which return task descriptions.
+- Relations: `thread@backend-protocol@comparison-as-task` follows from it.
 
 ### The project role answers `project/studies`, `project/prepare`, `project/tasks`, `project/results` and `project/provenance`, as drafts later items complete `##project-messages`
 
 - Proposed by the session, round 1, as "A first draft, which later items complete".
 - Final state: `approved`, by the round-7 word; presumed settled from round 2.
-- Arguments: none names it alone. `argument@adaptation-protocol@arg-47` bears on every protocol
-  thread, and `argument@adaptation-protocol@arg-61` adds to `project/results` whether a result is
+- Arguments: none names it alone. `argument@backend-protocol@arg-47` bears on every protocol
+  thread, and `argument@backend-protocol@arg-61` adds to `project/results` whether a result is
   optional.
 - Shape: "Decided design", "Messages of the project role"; the third table of "Mapping tables".
 - Harvest: the design home of the Component `protocol`, at slice 3's harvest, as an interface
   decision.
-- Relations: completed in part by `thread@adaptation-protocol@study-selection` and
-  `thread@adaptation-protocol@adaptation-diagnostics`, in round 5.
+- Relations: completed in part by `thread@backend-protocol@study-selection` and
+  `thread@backend-protocol@backend-diagnostics`, in round 5.
 
 ### Supplying a reference is an optional capability of the project role, `project/reference`, which also returns the version of the project that produced the reference's side `##reference-supply`
 
 - Proposed by the session, round 1.
 - Final state: `approved`, by the round-7 word. The first record search found its gap on the
   reference side's project version, repaired in round 3.
-- Arguments: `argument@adaptation-protocol@arg-13`, `argument@adaptation-protocol@arg-59`,
-  `argument@adaptation-protocol@arg-66`, `argument@adaptation-protocol@arg-76`.
+- Arguments: `argument@backend-protocol@arg-13`, `argument@backend-protocol@arg-59`,
+  `argument@backend-protocol@arg-66`, `argument@backend-protocol@arg-76`.
 - Shape: "Decided design", "Messages of the project role".
 - Harvest: the design home of the Component `protocol`, at slice 3's harvest. How a reference is
   matched to a campaign stays with the checks item.
@@ -446,13 +472,13 @@ its arguments from section "Arguments".
 - Proposed by the session, round 1.
 - Final state: `approved`, by the round-7 word. In discussion through round 3: the survey replaced
   the notification `executor/ended` by polling (absorbed by
-  `thread@adaptation-protocol@one-request-at-a-time`), and in round 3 `executor/wait` was added in
+  `thread@backend-protocol@one-request-at-a-time`), and in round 3 `executor/wait` was added in
   place of a reading of `goal@campaign-ends-early`.
-- Arguments: `argument@adaptation-protocol@arg-42`, `argument@adaptation-protocol@arg-43`,
-  `argument@adaptation-protocol@arg-44`, `argument@adaptation-protocol@arg-48`,
-  `argument@adaptation-protocol@arg-50`, `argument@adaptation-protocol@arg-60`,
-  `argument@adaptation-protocol@arg-67`, `argument@adaptation-protocol@arg-72`,
-  `argument@adaptation-protocol@arg-75`, `argument@adaptation-protocol@arg-77`.
+- Arguments: `argument@backend-protocol@arg-42`, `argument@backend-protocol@arg-43`,
+  `argument@backend-protocol@arg-44`, `argument@backend-protocol@arg-48`,
+  `argument@backend-protocol@arg-50`, `argument@backend-protocol@arg-60`,
+  `argument@backend-protocol@arg-67`, `argument@backend-protocol@arg-72`,
+  `argument@backend-protocol@arg-75`, `argument@backend-protocol@arg-77`.
 - Shape: "Decided design", "Messages of the executor role".
 - Harvest: the design home of the Component `protocol`, at slice 3's harvest. What a handle holds
   stays with the graph-engine and resume items (`durable-handles`); how the oversubscribable flag is
@@ -466,9 +492,9 @@ its arguments from section "Arguments".
   stdout and stderr files, the walltime and the stated filesystem rule (round 2); the first record
   search turned "refused at campaign creation" for an unknown resource name into "reported at
   creation under the outcome the scheduling item decides" (round 3).
-- Arguments: `argument@adaptation-protocol@arg-14`, `argument@adaptation-protocol@arg-45`,
-  `argument@adaptation-protocol@arg-51`, `argument@adaptation-protocol@arg-67`,
-  `argument@adaptation-protocol@arg-75`.
+- Arguments: `argument@backend-protocol@arg-14`, `argument@backend-protocol@arg-45`,
+  `argument@backend-protocol@arg-51`, `argument@backend-protocol@arg-67`,
+  `argument@backend-protocol@arg-75`.
 - Shape: "Decided design", "The description of a task".
 - Harvest: the design home of the Component `protocol`, at slice 3's harvest. File staging stays
   with the cluster item.
@@ -476,45 +502,45 @@ its arguments from section "Arguments".
 ### A task declares `processes` and `cores` per process; the project's command launches its own ranks `##parallel-launch`
 
 - Proposed by the session, round 2, from the survey's finding
-  (`argument@adaptation-protocol@arg-46`).
+  (`argument@backend-protocol@arg-46`).
 - Final state: `approved`, by the round-7 word; still open in round 3, presumed settled from the
   round-3 checkpoint.
-- Arguments: `argument@adaptation-protocol@arg-46`, `argument@adaptation-protocol@arg-52`.
+- Arguments: `argument@backend-protocol@arg-46`, `argument@backend-protocol@arg-52`.
 - Shape: "Decided design", "The description of a task".
 - Harvest: the design home of the Component `protocol`, at slice 3's harvest.
 - Relations: rival, the executor owns the launcher, in "Losing alternatives".
 
-### A kind of result is adapted over the same protocol, as a third role declaring kinds and comparators with name, version and options; no default comparator; no campaign options `##kind-adaptation`
+### A kind of result is adapted over the same protocol, as a third role declaring kinds and comparators with name, version and options; no default comparator; no campaign options `##comparator-role`
 
 - Proposed by the session, round 1.
 - Final state: `approved`, by the round-7 word. Presumed settled from round 2, after the session
-  withdrew its argument from reuse (`thread@adaptation-protocol@reuse-argument-for-kinds`). "no
+  withdrew its argument from reuse (`thread@backend-protocol@reuse-argument-for-kinds`). "no
   default comparator" was added in round 3 and "no campaign options" in round 6
-  (`thread@adaptation-protocol@kind-campaign-options`).
-- Arguments: `argument@adaptation-protocol@arg-15`, `argument@adaptation-protocol@arg-16`,
-  `argument@adaptation-protocol@arg-23`, `argument@adaptation-protocol@arg-24`,
-  `argument@adaptation-protocol@arg-27`, `argument@adaptation-protocol@arg-37`,
-  `argument@adaptation-protocol@arg-74`, `argument@adaptation-protocol@arg-114`.
-- Shape: "Decided design", "Messages of the kind role".
+  (`thread@backend-protocol@kind-campaign-options`).
+- Arguments: `argument@backend-protocol@arg-15`, `argument@backend-protocol@arg-16`,
+  `argument@backend-protocol@arg-23`, `argument@backend-protocol@arg-24`,
+  `argument@backend-protocol@arg-27`, `argument@backend-protocol@arg-37`,
+  `argument@backend-protocol@arg-74`, `argument@backend-protocol@arg-114`.
+- Shape: "Decided design", "Messages of the comparator role".
 - Harvest: the design home of the Component `protocol`, at slice 3's harvest, with, as a premise
   attributed to the owner, the owner's expectation that a project's own kinds of results and
   comparisons are not very hard to support if they are planned for early on (section "What the work
-  is"), and the rule on what a comparison depends on (section "Messages of the kind role"). The
+  is"), and the rule on what a comparison depends on (section "Messages of the comparator role"). The
   rest of a kind's contract stays with the checks item.
 - The owner's words, round 2: "For kinds: the plan is more that a specific project can ship its own
   ways to compare artifacts that have very specific constraints or formats." and "Our own kinds and
   adapters should probably make use of the same protocol as externally provided ones, if possible
   (though this might make installation more complicated, so I'm not sure)."
 
-### `kind/compare` takes two paths and an output directory and returns a task that writes a result file `##comparison-as-task`
+### `comparator/compare` takes two paths and an output directory and returns a task that writes a result file `##comparison-as-task`
 
 - Proposed by the session, round 1.
 - Final state: `approved`, by the round-7 word. "two paths and an output directory, not a run" was
   added in round 3.
-- Arguments: `argument@adaptation-protocol@arg-17`, `argument@adaptation-protocol@arg-62`,
-  `argument@adaptation-protocol@arg-63`, `argument@adaptation-protocol@arg-66`,
-  `argument@adaptation-protocol@arg-76`, `argument@adaptation-protocol@arg-78`.
-- Shape: "Decided design", "Messages of the kind role".
+- Arguments: `argument@backend-protocol@arg-17`, `argument@backend-protocol@arg-62`,
+  `argument@backend-protocol@arg-63`, `argument@backend-protocol@arg-66`,
+  `argument@backend-protocol@arg-76`, `argument@backend-protocol@arg-78`.
+- Shape: "Decided design", "Messages of the comparator role".
 - Harvest: the design home of the Component `protocol`, at slice 3's harvest. The result file's
   format and the verdict rule stay with the checks item; a comparison outside a run, with the
   history item.
@@ -523,7 +549,7 @@ its arguments from section "Arguments".
 
 - Proposed by the session, round 1.
 - Final state: `approved`, by the round-7 word; presumed settled from round 2.
-- Arguments: `argument@adaptation-protocol@arg-18`.
+- Arguments: `argument@backend-protocol@arg-18`.
 - Shape: "Decided design", "Display at check time".
 - Harvest: the issue entries of the checks item and of the report item, as a decided constraint, at
   the milestone's end (this document's harvest row).
@@ -535,35 +561,35 @@ its arguments from section "Arguments".
 
 - Proposed by the session, round 1, which first said it "rests on a reading of
   `goal@strict-verdicts`"; in round 3 the session found that no reading is taken, since the goal's
-  words rule out the rival (`argument@adaptation-protocol@arg-74`).
+  words rule out the rival (`argument@backend-protocol@arg-74`).
 - Final state: `approved`, by the round-7 word.
-- Arguments: `argument@adaptation-protocol@arg-19`, `argument@adaptation-protocol@arg-32`,
-  `argument@adaptation-protocol@arg-61`, `argument@adaptation-protocol@arg-66`,
-  `argument@adaptation-protocol@arg-71`, `argument@adaptation-protocol@arg-74`,
-  `argument@adaptation-protocol@arg-76`.
+- Arguments: `argument@backend-protocol@arg-19`, `argument@backend-protocol@arg-32`,
+  `argument@backend-protocol@arg-61`, `argument@backend-protocol@arg-66`,
+  `argument@backend-protocol@arg-71`, `argument@backend-protocol@arg-74`,
+  `argument@backend-protocol@arg-76`.
 - Shape: "Decided design", "Byte identity in ventus".
 - Harvest: the issue entry of the checks item, as a decided constraint, at the milestone's end.
-- Relations: it stays in ventus under `thread@adaptation-protocol@builtin-through-protocol`; premortem
+- Relations: it stays in ventus under `thread@backend-protocol@builtin-through-protocol`; premortem
   cause 1 stresses it.
 
 ### The Rust types are the source of the protocol: a JSON Schema and a reference document are generated from them, committed, and checked current by the tests `##protocol-source`
 
 - Proposed by the session, round 1.
 - Final state: `approved`, by the round-7 word; presumed settled from round 2.
-- Arguments: `argument@adaptation-protocol@arg-68`.
+- Arguments: `argument@backend-protocol@arg-68`.
 - Shape: "Decided design", "The source of the protocol"; slice 3.
 - Harvest: the design home of the Component `protocol`, at slice 3's harvest.
-- Relations: `acceptance@adaptation-protocol@a2-reference-document-alone` reopens it; premortem
+- Relations: `acceptance@backend-protocol@a2-reference-document-alone` reopens it; premortem
   cause 4 stresses it.
 
-### One library crate holds the protocol, its core side and its adaptation side, and other projects' Rust adaptations may link it, unsupported before the first release `##protocol-crate`
+### One library crate holds the protocol, its core side and its backend side, and other projects' Rust backends may link it, unsupported before the first release `##protocol-crate`
 
 - Proposed by the session, round 1.
 - Final state: `approved`, by the round-7 word. It waited in round 2 on the session's question
   whether projects linking the crate would adopt it only after the first release, which the owner
-  answered in round 3 (`thread@adaptation-protocol@no-support-before-release`).
-- Arguments: `argument@adaptation-protocol@arg-22`, `argument@adaptation-protocol@arg-25`,
-  `argument@adaptation-protocol@arg-28`, `argument@adaptation-protocol@arg-54`.
+  answered in round 3 (`thread@backend-protocol@no-support-before-release`).
+- Arguments: `argument@backend-protocol@arg-22`, `argument@backend-protocol@arg-25`,
+  `argument@backend-protocol@arg-28`, `argument@backend-protocol@arg-54`.
 - Shape: "Decided design", "The protocol crate and its Component"; slice 1.
 - Harvest: the root design home, at slice 1's harvest: the head that argues the Component `protocol`
   exists.
@@ -572,12 +598,12 @@ its arguments from section "Arguments".
   protocol serializer/deserializers and types)."; round 3: "obviously, no project starts using
   ventus before release."
 
-### This milestone builds the crate, the handshake and its refusal, the supervision, the schema and the reference document with every message specified there, and the Python test adaptation; the four round-5 threads and the manifest's reader are built by the items that first need them `##milestone-scope`
+### This milestone builds the crate, the handshake and its refusal, the supervision, the schema and the reference document with every message specified there, and the Python test backend; the four round-5 threads and the manifest's reader are built by the items that first need them `##milestone-scope`
 
 - Proposed by the session, round 1.
 - Final state: `approved`, by the round-7 word. Its round-6 position added "(every message above
   specified there)" and the sentence on the four round-5 threads and the reader.
-- Arguments: `argument@adaptation-protocol@arg-20`.
+- Arguments: `argument@backend-protocol@arg-20`.
 - Shape: "Implementation sequence" and the slice specs.
 - Harvest: none: the scope of this milestone leaves with this document, and the history keeps it.
 - The owner's words, round 6: "agreed those four threads. They might not be in scope of what is
@@ -590,24 +616,24 @@ its arguments from section "Arguments".
 - Proposed by the session, round 1, as running "only on your word".
 - Final state: `approved`, the owner's word, round 2: "Agreed on the survey." The round-7 word
   confirmed it.
-- Arguments: no argument bears on it; its findings are `argument@adaptation-protocol@arg-33` to
-  `argument@adaptation-protocol@arg-47`.
+- Arguments: no argument bears on it; its findings are `argument@backend-protocol@arg-33` to
+  `argument@backend-protocol@arg-47`.
 - Shape: "Decided design", "Prior art"; its findings are in the threads they changed.
 - Harvest: none of its own: each finding lands with the thread it changed, and the findings for
   later items land in their issue entries (this document's harvest row).
 
-### ventus's own adaptations speak the protocol through the crate's public adaptation API only, ship inside the `ventus` binary and are started by self-spawn `##builtin-through-protocol`
+### ventus's own backends speak the protocol through the crate's public backend API only, ship inside the `ventus` binary and are started by self-spawn `##builtin-through-protocol`
 
 - Proposed by the session, round 2, from the owner's point on built-ins and installation.
 - Final state: `approved`, the owner's words, round 3: "builtin-through-protocol looks right." and
   the argument that follows them, quoted below. The round-7 word confirmed it.
-- Arguments: `argument@adaptation-protocol@arg-23`, `argument@adaptation-protocol@arg-29`,
-  `argument@adaptation-protocol@arg-30`, `argument@adaptation-protocol@arg-31`,
-  `argument@adaptation-protocol@arg-32`, `argument@adaptation-protocol@arg-55`,
-  `argument@adaptation-protocol@arg-57`, `argument@adaptation-protocol@arg-68`,
-  `argument@adaptation-protocol@arg-94`.
+- Arguments: `argument@backend-protocol@arg-23`, `argument@backend-protocol@arg-29`,
+  `argument@backend-protocol@arg-30`, `argument@backend-protocol@arg-31`,
+  `argument@backend-protocol@arg-32`, `argument@backend-protocol@arg-55`,
+  `argument@backend-protocol@arg-57`, `argument@backend-protocol@arg-68`,
+  `argument@backend-protocol@arg-94`.
 - Shape: "Decided design", "Built-ins through the protocol".
-- Harvest: at slice 1's harvest, the part that the crate's public adaptation API is what built-ins
+- Harvest: at slice 1's harvest, the part that the crate's public backend API is what built-ins
   use, in the root design home, since it is a rule on how other Components depend on `protocol`;
   at the milestone's end, the shipping in the binary and the self-spawn into the graph-engine item's
   issue entry.
@@ -618,33 +644,33 @@ its arguments from section "Arguments".
   nearly no work if the adapter was already in rust, and it is a near 1 to 1 port if in another
   language, which is still considerably simpler than reimplementing with a different logic." /
   "Shipping inside the same binary solves the installation pain that could have occured."
-- Relations: it keeps `thread@adaptation-protocol@identity-in-core` inside ventus and grounds
-  `thread@adaptation-protocol@kind-adaptation` after the withdrawal. Premortem cause 3 stresses it.
+- Relations: it keeps `thread@backend-protocol@identity-in-core` inside ventus and grounds
+  `thread@backend-protocol@comparator-role` after the withdrawal. Premortem cause 3 stresses it.
 
-### ventus has at most one request in flight per adaptation process, only ventus sends requests, a request is cancelled by killing the process, and parallel work uses more instances `##one-request-at-a-time`
+### ventus has at most one request in flight per backend process, only ventus sends requests, a request is cancelled by killing the process, and parallel work uses more instances `##one-request-at-a-time`
 
 - Proposed by the session, round 2, from the survey's finding on cancellation
-  (`argument@adaptation-protocol@arg-41`).
+  (`argument@backend-protocol@arg-41`).
 - Final state: `approved`, by the round-7 word; presumed settled from round 3.
-- Arguments: `argument@adaptation-protocol@arg-41`, `argument@adaptation-protocol@arg-49`,
-  `argument@adaptation-protocol@arg-58`, `argument@adaptation-protocol@arg-60`,
-  `argument@adaptation-protocol@arg-72`.
+- Arguments: `argument@backend-protocol@arg-41`, `argument@backend-protocol@arg-49`,
+  `argument@backend-protocol@arg-58`, `argument@backend-protocol@arg-60`,
+  `argument@backend-protocol@arg-72`.
 - Shape: "Decided design", "One request at a time".
 - Harvest: the design home of the Component `protocol`, at slice 1's harvest, with the serving loop.
 - The owner's words, round 3, a question: "one-request-at-a-time is meant to simplify writing an
   adapter as I understand it ?" The session answered yes in the same round.
 - Relations: it absorbed the notification `executor/ended` of
-  `thread@adaptation-protocol@executor-messages`; its polling cost is answered by `executor/wait`.
-  `acceptance@adaptation-protocol@a1-standard-library-only` reopens it; premortem cause 7 stresses
+  `thread@backend-protocol@executor-messages`; its polling cost is answered by `executor/wait`.
+  `acceptance@backend-protocol@a1-standard-library-only` reopens it; premortem cause 7 stresses
   it.
 
 ### Nothing built against ventus before its first release is supported; the level of support is announced at the release; the README says so `##no-support-before-release`
 
 - Proposed by the owner's word, round 3; the session minted the slug.
 - Final state: `approved`, the owner's words, round 3, quoted below. The round-7 word confirmed it.
-- Arguments: `argument@adaptation-protocol@arg-54`, `argument@adaptation-protocol@arg-56`,
-  `argument@adaptation-protocol@arg-64`, `argument@adaptation-protocol@arg-69`,
-  `argument@adaptation-protocol@arg-70`.
+- Arguments: `argument@backend-protocol@arg-54`, `argument@backend-protocol@arg-56`,
+  `argument@backend-protocol@arg-64`, `argument@backend-protocol@arg-69`,
+  `argument@backend-protocol@arg-70`.
 - Shape: "What is already decided".
 - Harvest: done before this document, by the branch's first commit, "Rest the pre-release policy on
   announced lack of support, not on no consumer": the rewritten premise of
@@ -655,20 +681,20 @@ its arguments from section "Arguments".
   release, from which point we will announce some level of support over new versions and for
   migrations.
   This should be stated in the repo README.md clearly."
-- Relations: it unblocked `thread@adaptation-protocol@protocol-crate`.
+- Relations: it unblocked `thread@backend-protocol@protocol-crate`.
 
-### A project names its adaptations in a TOML manifest, `ventus.toml`, found in the nearest parent directory or named by `--manifest`, recorded resolved in the run, and reused at resume `##project-manifest`
+### A project names its backends in a TOML manifest, `ventus.toml`, found in the nearest parent directory or named by `--manifest`, recorded resolved in the run, and reused at resume `##project-manifest`
 
 - Proposed by the owner, round 4; the session minted the slug and filled the shape's gaps.
 - Final state: `approved`, by the round-7 word. Its own record search, the second, changed it in
-  round 4: an optional `root`, adaptations run in the root, a resume uses the recorded copy, and
+  round 4: an optional `root`, backends run in the root, a resume uses the recorded copy, and
   built-in kinds are always present with collisions refused.
-- Arguments: `argument@adaptation-protocol@arg-79` to `argument@adaptation-protocol@arg-95`, and
-  `argument@adaptation-protocol@arg-97`.
+- Arguments: `argument@backend-protocol@arg-79` to `argument@backend-protocol@arg-95`, and
+  `argument@backend-protocol@arg-97`.
 - Shape: "Decided design", "The project manifest".
 - Harvest: the graph-engine item's issue entry, as decided constraints, at the milestone's end; the
   manifest's format earns a design head when its reader is built
-  (`argument@adaptation-protocol@arg-86`).
+  (`argument@backend-protocol@arg-86`).
 - The owner's words, round 4: "There's one thing which I'm not sure has been decided, or maybe I
   missed it in the discussion. How does a consumer project declares which adapters to use to ventus
   ?
@@ -678,25 +704,25 @@ its arguments from section "Arguments".
   This would keep each invocation in a project simple, with the manifest declaring where to find any
   adapter executable and maybe other options coming later, such as controlling scheduling policies,
   for instance."
-- Relations: it absorbed the configuration part of `thread@adaptation-protocol@adaptation-lifecycle`;
-  it gained `[options.<role>]` from `thread@adaptation-protocol@adaptation-options`. Premortem cause
+- Relations: it absorbed the configuration part of `thread@backend-protocol@backend-lifecycle`;
+  it gained `[options.<role>]` from `thread@backend-protocol@backend-options`. Premortem cause
   8 stresses it.
 
-### The project and executor roles declare options in `initialize`; values come from the manifest, overridden by `-o`; ventus checks them, then the adaptation; they travel in `initialize`, are recorded, reused at resume, and resolved in provenance `##adaptation-options`
+### The project and executor roles declare options in `initialize`; values come from the manifest, overridden by `-o`; ventus checks them, then the backend; they travel in `initialize`, are recorded, reused at resume, and resolved in provenance `##backend-options`
 
 - Proposed by the owner's request, round 5; the session minted the slug and proposed the shape.
 - Final state: `approved`, by the round-7 word. Its record search, the third, graded
   `goal@strict-verdicts` `conflicts` against it; the session removed the conflict in round 6 by
   restricting options to the project and executor roles
-  (`thread@adaptation-protocol@kind-campaign-options`). The owner was not asked the reading the
+  (`thread@backend-protocol@kind-campaign-options`). The owner was not asked the reading the
   search raised during the discussion; after this document's review, it was put to the owner for the
-  checks item, whether a project adaptation may derive a declared comparison from a campaign option
+  checks item, whether a project backend may derive a declared comparison from a campaign option
   ("Later consequences").
-- Arguments: `argument@adaptation-protocol@arg-98` to `argument@adaptation-protocol@arg-104`,
-  `argument@adaptation-protocol@arg-108`, `argument@adaptation-protocol@arg-110`,
-  `argument@adaptation-protocol@arg-112`, `argument@adaptation-protocol@arg-114`,
-  `argument@adaptation-protocol@arg-116`.
-- Shape: "Decided design", "Options an adaptation declares".
+- Arguments: `argument@backend-protocol@arg-98` to `argument@backend-protocol@arg-104`,
+  `argument@backend-protocol@arg-108`, `argument@backend-protocol@arg-110`,
+  `argument@backend-protocol@arg-112`, `argument@backend-protocol@arg-114`,
+  `argument@backend-protocol@arg-116`.
+- Shape: "Decided design", "Options a backend declares".
 - Harvest: the design home of the Component `protocol`, at slice 3's harvest, for the declaration
   and the passing in `initialize`; the graph-engine item's issue entry, at the milestone's end, for
   the validation, `-o` and `ventus options`; the resume item's, for the reuse at resume.
@@ -710,13 +736,13 @@ its arguments from section "Arguments".
   sure they were considered."
 - Relations: it generalises the earlier tool's `#executable-choice`.
 
-### An adaptation inherits ventus's environment, which is not recorded; provenance reports what was used, and a resume compares provenance `##adaptation-environment`
+### A backend inherits ventus's environment, which is not recorded; provenance reports what was used, and a resume compares provenance `##backend-environment`
 
 - Proposed by the session, round 5, "my proposal".
 - Final state: `approved`, by the round-7 word. "a resume compares provenance" was added in round 6.
-- Arguments: `argument@adaptation-protocol@arg-105`, `argument@adaptation-protocol@arg-109`,
-  `argument@adaptation-protocol@arg-112`, `argument@adaptation-protocol@arg-116`.
-- Shape: "Decided design", "The environment of an adaptation".
+- Arguments: `argument@backend-protocol@arg-105`, `argument@backend-protocol@arg-109`,
+  `argument@backend-protocol@arg-112`, `argument@backend-protocol@arg-116`.
+- Shape: "Decided design", "The environment of a backend".
 - Harvest: the graph-engine item's issue entry, at the milestone's end; the comparison at resume, the
   resume item's.
 - The owner's words, round 6: "agreed those four threads. They might not be in scope of what is
@@ -729,339 +755,366 @@ its arguments from section "Arguments".
 - Proposed by the session, round 5, "my proposal".
 - Final state: `approved`, by the round-7 word. "identities stable across campaigns" was added in
   round 6.
-- Arguments: `argument@adaptation-protocol@arg-106`, `argument@adaptation-protocol@arg-109`,
-  `argument@adaptation-protocol@arg-111`, `argument@adaptation-protocol@arg-113`,
-  `argument@adaptation-protocol@arg-115`, `argument@adaptation-protocol@arg-117`,
-  `argument@adaptation-protocol@arg-118`.
+- Arguments: `argument@backend-protocol@arg-106`, `argument@backend-protocol@arg-109`,
+  `argument@backend-protocol@arg-111`, `argument@backend-protocol@arg-113`,
+  `argument@backend-protocol@arg-115`, `argument@backend-protocol@arg-117`,
+  `argument@backend-protocol@arg-118`.
 - Shape: "Decided design", "Selection of studies".
 - Harvest: the design home of the Component `protocol`, at slice 3's harvest, for the answer of
   `project/studies`; at the milestone's end, the filtering into the graph-engine item's issue entry,
   the stable identities into the history item's. This document's commit rewrites the part of
   `issue@ventus@run-record-and-provenance` that this thread decides.
-- The owner's words, round 6: as for `thread@adaptation-protocol@adaptation-environment`.
+- The owner's words, round 6: as for `thread@backend-protocol@backend-environment`.
 - Relations: premortem cause 9 stresses it.
 
-### Warnings and skip reasons travel in the answers; stderr stays the log; a skipped study is shown, and its verdict is the checks item's `##adaptation-diagnostics`
+### Warnings and skip reasons travel in the answers; stderr stays the log; a skipped study is shown, and its verdict is the checks item's `##backend-diagnostics`
 
 - Proposed by the session, round 5, "my proposal".
 - Final state: `approved`, by the round-7 word. "a skipped study shown, its verdict for the checks
   item" was added in round 6.
-- Arguments: `argument@adaptation-protocol@arg-107`, `argument@adaptation-protocol@arg-111`,
-  `argument@adaptation-protocol@arg-115`.
+- Arguments: `argument@backend-protocol@arg-107`, `argument@backend-protocol@arg-111`,
+  `argument@backend-protocol@arg-115`.
 - Shape: "Decided design", "Diagnostics in answers".
 - Harvest: the design home of the Component `protocol`, at slice 3's harvest; the verdict of a
   skipped study into the checks item's issue entry, at the milestone's end.
-- The owner's words, round 6: as for `thread@adaptation-protocol@adaptation-environment`.
+- The owner's words, round 6: as for `thread@backend-protocol@backend-environment`.
 
-### The argument from reuse for the kind role, that a kind must be adaptable apart from a project so that other projects can reuse it, is ruled out `##reuse-argument-for-kinds`
+### The argument from reuse for the comparator role, that a kind must be adaptable apart from a project so that other projects can reuse it, is ruled out `##reuse-argument-for-kinds`
 
-- Proposed by the session, round 1, as the ground of `thread@adaptation-protocol@kind-adaptation`
-  (`argument@adaptation-protocol@arg-15`). It is a checkpoint row with no slug of its own in the
+- Proposed by the session, round 1, as the ground of `thread@backend-protocol@comparator-role`
+  (`argument@backend-protocol@arg-15`). It is a checkpoint row with no slug of its own in the
   discussion; this document gives it this slug.
 - Final state: `ruled-out`, by the round-7 word. The session withdrew it in round 2 on the owner's
   answer, and every checkpoint from round 3 listed it `ruled-out`, "withdrawn on your word".
-- Arguments: `argument@adaptation-protocol@arg-15`, `argument@adaptation-protocol@arg-24`,
-  `argument@adaptation-protocol@arg-27`.
+- Arguments: `argument@backend-protocol@arg-15`, `argument@backend-protocol@arg-24`,
+  `argument@backend-protocol@arg-27`.
 - Shape: "Losing alternatives".
 - Harvest: judged at slice 3's harvest under
   `skill@knowledge-architect-decision-recording@losing-alternatives`.
 - The fact that decided it, the owner's words, round 2: "Reusing a comparator of another project is
   something a project has to decide by itself though. I do not see how this bears on our design."
 
-### Campaign options declared by the kind role are ruled out, since they would loosen checks that no result declared `##kind-campaign-options`
+### Campaign options declared by the comparator role are ruled out, since they would loosen checks that no result declared `##kind-campaign-options`
 
-- Proposed by the session, round 5, in the shape of `thread@adaptation-protocol@adaptation-options`,
+- Proposed by the session, round 5, in the shape of `thread@backend-protocol@backend-options`,
   which let any role declare options. It is a checkpoint row with no slug of its own in the
   discussion; this document gives it this slug.
 - Final state: `ruled-out`, by the round-7 word. The round-6 checkpoint listed it: "defeated by
   `goal@strict-verdicts`: they would loosen checks that no result declared".
-- Arguments: `argument@adaptation-protocol@arg-108`, `argument@adaptation-protocol@arg-110`,
-  `argument@adaptation-protocol@arg-114`.
+- Arguments: `argument@backend-protocol@arg-108`, `argument@backend-protocol@arg-110`,
+  `argument@backend-protocol@arg-114`.
 - Shape: "Losing alternatives".
 - Harvest: the `rejected` home of the Component `protocol`, at slice 3's harvest, where
   `skill@knowledge-architect-decision-recording@losing-alternatives` admits it.
 - The argument that closed it: `goal@strict-verdicts` admits a looser comparison only where "the
-  project declared [it] for that result" (`argument@adaptation-protocol@arg-114`); a campaign
+  project declared [it] for that result" (`argument@backend-protocol@arg-114`); a campaign
   option set by `-o` is no declaration for a result.
+
+### "backend" names every program that ventus talks to: the project backend, the executor backend and the comparator backend `##backend-term`
+
+- Proposed by the owner, round 8, as a question on the term; the session minted the slug.
+- Final state: `approved`, on the owner's word of round 9, for "backend" everywhere. The name of the
+  third role, "comparator backend", is the session's choice among the owner's options, which awaits
+  the owner: D1 (section "Defaults awaiting the owner").
+- Arguments: `argument@backend-protocol@arg-119`, `argument@backend-protocol@arg-120`,
+  `argument@backend-protocol@arg-121`, `argument@backend-protocol@arg-122`,
+  `argument@backend-protocol@arg-123`.
+- Shape: "Decided design", "The term backend".
+- Harvest: the vocabulary of the goals home, `register@goal`, which the commit that records this
+  thread rewords; and the vocabulary of every head harvested from this milestone, at each slice's
+  harvest. Nothing else.
+- The owner's words, round 8: "Also, this is a bit late, but where does the term "adapter" comes
+  from ? I was using backend in the previous tool, it seemed a bit more explicit to me"; round 9:
+  "Is the term "adapter" one that someone with average background in software dev understand at a
+  read ? I don't think so, I never met it before in such context. I'd keep backend everywhere. I
+  only started using adapter by mimicing you, but I don't think it is a general term.
+  FOr artefacts, kind backend reads poorly, but artefact backend or comparator backend looks clear
+  to me. Or artifact provider.
+  The lsp standard uses provider for these kind of things too."
+- Relations: its rivals, "adaptation", "adapter", "plugin", and for the third role "kind backend",
+  "artifact backend" and "artifact provider", in "Losing alternatives".
 
 ## Arguments
 
 Each argument as given, in order of appearance. Its round follows the numbering of "Status and
 audience". The key words are verbatim; a label before them, such as "Rival:", is the extraction's.
+From `argument@backend-protocol@arg-119` on, the arguments of rounds 8 and 9, the owner's key words
+are verbatim, and the session's are its answer as it reported it, not verbatim, since those rounds
+were recorded without the transcript.
 
 ### Compact JSON holds no raw newline, so one line can carry one message `##arg-1`
 
-Round 1, the session. Threads: `thread@adaptation-protocol@transport-framing`.
+Round 1, the session. Threads: `thread@backend-protocol@transport-framing`.
 
 Key words: "compact JSON never contains a raw newline, since RFC 8259 §7 requires control characters inside strings to be escaped."
 
 ### Reading one message per line needs only the standard library of a language `##arg-2`
 
-Round 1, the session. Threads: `thread@adaptation-protocol@transport-framing`, `criterion@adaptation-protocol@no-sdk-needed`.
+Round 1, the session. Threads: `thread@backend-protocol@transport-framing`, `criterion@backend-protocol@no-sdk-needed`.
 
 Key words: "reading a message becomes `for line in sys.stdin`, or `read -r` in a shell. That serves #no-sdk-needed."
 
 ### LSP framing makes each author write a header parser `##arg-3`
 
-Round 1, the session. Threads: `thread@adaptation-protocol@transport-framing` (against LSP framing).
+Round 1, the session. Threads: `thread@backend-protocol@transport-framing` (against LSP framing).
 
 Key words: "works in any language, but each author has to write a header parser."
 
 ### gRPC needs code generation in every language and fails the standard-library criterion `##arg-4`
 
-Round 1, the session. Threads: `thread@adaptation-protocol@transport-framing` (against gRPC, go-plugin).
+Round 1, the session. Threads: `thread@backend-protocol@transport-framing` (against gRPC, go-plugin).
 
 Key words: "needs code generation in every language, so it fails #no-sdk-needed."
 
 ### One process per call makes every task end a poll, since only a parent receives an exit status `##arg-5`
 
-Round 1, the session. Threads: `thread@adaptation-protocol@transport-framing` (against one process per call).
+Round 1, the session. Threads: `thread@backend-protocol@transport-framing` (against one process per call).
 
 Key words: "only a process's parent receives its exit status (POSIX `waitpid`), so a local executor built this way needs a wrapper around every task to write that status to a file. Every end of a task becomes a poll."
 
 ### Any version difference is refused, and capabilities never exist to accept an earlier version `##arg-6`
 
-Round 1, the session. Threads: `thread@adaptation-protocol@version-exchange`.
+Round 1, the session. Threads: `thread@backend-protocol@version-exchange`.
 
 Key words: "Any difference is refused, as `instructions@no-compatibility` requires." / "They never exist to accept an earlier version."
 
-### A capability the campaign needs and an adaptation lacks is refused when the campaign is created `##arg-7`
+### A capability the campaign needs and a backend lacks is refused when the campaign is created `##arg-7`
 
-Round 1, the session. Threads: `thread@adaptation-protocol@version-exchange`.
+Round 1, the session. Threads: `thread@backend-protocol@version-exchange`.
 
 Key words: "A capability the campaign needs and an adaptation lacks is refused when the campaign is created, not days into it."
 
-### The adaptation gives its own name and version, which the record keeps `##arg-8`
+### The backend gives its own name and version, which the record keeps `##arg-8`
 
-Round 1, the session. Threads: `thread@adaptation-protocol@version-exchange`.
+Round 1, the session. Threads: `thread@backend-protocol@version-exchange`.
 
 Key words: "The adaptation also gives its own name and version, which the record keeps for `goal@traceable-verdicts`."
 
 ### One program may hold several roles, so a project's own kinds need no second program `##arg-9`
 
-Round 1, the session. Threads: `thread@adaptation-protocol@adaptation-roles`.
+Round 1, the session. Threads: `thread@backend-protocol@backend-roles`.
 
 Key words: "One program can then serve a project and its own kinds of results." Rival: "one program per role, which is simpler to check. Its cost is that a project's own kinds need a second program."
 
 ### stderr goes into the run's log, and an executor's death leaves its tasks running `##arg-10`
 
-Round 1, the session. Threads: `thread@adaptation-protocol@adaptation-lifecycle`.
+Round 1, the session. Threads: `thread@backend-protocol@backend-lifecycle`.
 
 Key words: "stderr goes into the run's log for that adaptation (`goal@durable-record`)." / "Death of an executor adaptation leaves its tasks running."
 
 ### Statelessness makes restart, reattach and resume need no new messages `##arg-11`
 
-Round 1, the session. Threads: `thread@adaptation-protocol@stateless-adaptations`.
+Round 1, the session. Threads: `thread@backend-protocol@stateless-backends`.
 
 Key words: "What it enables: the restart after a death in #adaptation-lifecycle, the reattach of a restarted ventus, and resume, all without new messages." Cost: "an adaptation may re-read its files on each request." Rival: "That rival makes every restart of ventus or of an adaptation a protocol problem."
 
-### Work done inside an adaptation can be neither placed by the scheduler nor reached by a stop `##arg-12`
+### Work done inside a backend can be neither placed by the scheduler nor reached by a stop `##arg-12`
 
-Round 1, the session. Threads: `thread@adaptation-protocol@heavy-work-as-tasks`.
+Round 1, the session. Threads: `thread@backend-protocol@heavy-work-as-tasks`.
 
 Key words: "work done inside the adaptation, on the core's host, cannot be placed by the scheduler (`goal@campaign-ends-early`), and a stop cannot reach it through a handle (`goal@complete-stop`)."
 
 ### Reference supply keeps the premise of the no-reader decision alive `##arg-13`
 
-Round 1, the session. Threads: `thread@adaptation-protocol@reference-supply`.
+Round 1, the session. Threads: `thread@backend-protocol@reference-supply`.
 
 Key words: "This keeps alive the premise of `design@ventus@no-reader-for-earlier-tool-records`: TrioCFD can bring vnv-pipeline's outputs through its own adaptation."
 
 ### An undeclared resource name is refused at campaign creation `##arg-14`
 
-Round 1, the session. Threads: `thread@adaptation-protocol@task-description`.
+Round 1, the session. Threads: `thread@backend-protocol@task-description`.
 
-Key words: "A resource name the executor does not declare is refused when the campaign is created, which closes what remained of the spec's premortem item 5." (Reworded in round 3, `argument@adaptation-protocol@arg-75`.)
+Key words: "A resource name the executor does not declare is refused when the campaign is created, which closes what remained of the spec's premortem item 5." (Reworded in round 3, `argument@backend-protocol@arg-75`.)
 
-### A kind declared by the project adaptation alone would be written again for each project `##arg-15`
+### A kind declared by the project backend alone would be written again for each project `##arg-15`
 
-Round 1, the session. Threads: `thread@adaptation-protocol@kind-adaptation` (against a kind declared by the project adaptation alone), `thread@adaptation-protocol@reuse-argument-for-kinds`.
+Round 1, the session. Threads: `thread@backend-protocol@comparator-role` (against a kind declared by the project backend alone), `thread@backend-protocol@reuse-argument-for-kinds`.
 
-Key words: "A CGNS kind would then have to be written again for each project, which `goal@reuse-across-projects` argues against." (Withdrawn in round 2, `argument@adaptation-protocol@arg-27`.)
+Key words: "A CGNS kind would then have to be written again for each project, which `goal@reuse-across-projects` argues against." (Withdrawn in round 2, `argument@backend-protocol@arg-27`.)
 
-### WebAssembly plug-ins would restrict adaptations to languages that compile to WebAssembly `##arg-16`
+### WebAssembly plug-ins would restrict backends to languages that compile to WebAssembly `##arg-16`
 
-Round 1, the session. Threads: `thread@adaptation-protocol@kind-adaptation` (against WebAssembly plug-ins).
+Round 1, the session. Threads: `thread@backend-protocol@comparator-role` (against WebAssembly plug-ins).
 
 Key words: ""Any language" then means only languages that compile to WebAssembly, which fails `goal@easy-adaptation` for Python, for example."
 
-### A comparison inside the kind adaptation's process escapes the scheduler and the stop `##arg-17`
+### A comparison inside the comparator backend's process escapes the scheduler and the stop `##arg-17`
 
-Round 1, the session. Threads: `thread@adaptation-protocol@comparison-as-task`.
+Round 1, the session. Threads: `thread@backend-protocol@comparison-as-task`.
 
 Key words: Rival: "That is simpler, but a comparison of large fields would escape the scheduler and the stop." Cost: "a result-file format besides the messages."
 
 ### A report opened from disk cannot fetch result files, so a viewer run at view time would embed data anyway `##arg-18`
 
-Round 1, the session. Threads: `thread@adaptation-protocol@display-at-check`.
+Round 1, the session. Threads: `thread@backend-protocol@display-at-check`.
 
 Key words: "A report opened from disk cannot load the result files: Chromium refuses `fetch` of `file://` URLs by default. So the rival would have to embed the data at check time anyway." / "This is an assumption from the browser's documented behaviour, not measured here."
 
 ### "Identical" read as the same bytes; a kind's own default comparator would be a claim ventus cannot check `##arg-19`
 
-Round 1, the session. Threads: `thread@adaptation-protocol@identity-in-core`.
+Round 1, the session. Threads: `thread@backend-protocol@identity-in-core`.
 
 Key words: "Reading of `goal@strict-verdicts`: "identical" means the same bytes." Rival: "ventus trusts a claim made by an adaptation it cannot check." Cost: "a project must declare a comparison for every result whose bytes change from run to run, a PDF with a date for example."
 
-### A minimal Python test adaptation checks the standard-library criterion against the real thing `##arg-20`
+### A minimal Python test backend checks the standard-library criterion against the real thing `##arg-20`
 
-Round 1, the session. Threads: `thread@adaptation-protocol@milestone-scope`, `criterion@adaptation-protocol@no-sdk-needed`.
+Round 1, the session. Threads: `thread@backend-protocol@milestone-scope`, `criterion@backend-protocol@no-sdk-needed`.
 
 Key words: "a minimal test adaptation in Python with only the standard library, which checks #no-sdk-needed against the real thing."
 
-### Adaptations are expected in Python, Rust and maybe C++; shell discouraged, not ruled out `##arg-21`
+### Backends are expected in Python, Rust and maybe C++; shell discouraged, not ruled out `##arg-21`
 
-Round 2, the owner. Threads: `thread@adaptation-protocol@transport-framing`, `criterion@adaptation-protocol@no-sdk-needed` (a fact asked in round 1).
+Round 2, the owner. Threads: `thread@backend-protocol@transport-framing`, `criterion@backend-protocol@no-sdk-needed` (a fact asked in round 1).
 
 Key words: "Beside python, I would discourage adapters written in shell scripts, but not rule them out either." / "I also expect that some written  in c++ might happen."
 
-### Other Rust projects plan adaptations that link ventus's protocol crates `##arg-22`
+### Other Rust projects plan backends that link ventus's protocol crates `##arg-22`
 
-Round 2, the owner. Threads: `thread@adaptation-protocol@protocol-crate`.
+Round 2, the owner. Threads: `thread@backend-protocol@protocol-crate`.
 
 Key words: "I plan on using this tool in other rust projects which would write an adapter in rust (so they could be even easier to write by linking to our own crates shipping the protocol serializer/deserializers and types)."
 
 ### A project ships comparisons for its own formats; ventus's own kinds should use the same protocol `##arg-23`
 
-Round 2, the owner. Threads: `thread@adaptation-protocol@kind-adaptation`, (later also `thread@adaptation-protocol@builtin-through-protocol`).
+Round 2, the owner. Threads: `thread@backend-protocol@comparator-role`, (later also `thread@backend-protocol@builtin-through-protocol`).
 
 Key words: "a specific project can ship its own ways to compare artifacts that have very specific constraints or formats." / "Our own kinds and adapters should probably make use of the same protocol as externally provided ones, if possible (though this might make installation more complicated, so I'm not sure)."
 
 ### Reusing another project's comparator is that project's decision and does not bear on the design `##arg-24`
 
-Round 2, the owner. Threads: `thread@adaptation-protocol@kind-adaptation`, `thread@adaptation-protocol@adaptation-roles`, `thread@adaptation-protocol@reuse-argument-for-kinds`.
+Round 2, the owner. Threads: `thread@backend-protocol@comparator-role`, `thread@backend-protocol@backend-roles`, `thread@backend-protocol@reuse-argument-for-kinds`.
 
 Key words: "Reusing a comparator of another project is something a project has to decide by itself though. I do not see how this bears on our design."
 
 ### A Rust project linking the crate before the first release would be a consumer, failing a premise of the pre-release decision `##arg-25`
 
-Round 2, the session. Threads: `thread@adaptation-protocol@protocol-crate`, `design@ventus@no-compatibility-before-release`.
+Round 2, the session. Threads: `thread@backend-protocol@protocol-crate`, `design@ventus@no-compatibility-before-release`.
 
 Key words: "A Rust project that links the crate before the first release is a consumer, so that premise would fail for the crate."
 
 ### Python, Rust and C++ read a line with their standard library; LSP libraries would bring LSP's own types `##arg-26`
 
-Round 2, the session. Threads: `thread@adaptation-protocol@transport-framing`.
+Round 2, the session. Threads: `thread@backend-protocol@transport-framing`.
 
 Key words: "Python, Rust and C++ can all read a line with their standard library (`sys.stdin`, `BufRead::lines`, `std::getline`). A `Content-Length` header is a parser every author writes. The rival keeps one advantage: existing LSP libraries. They come with LSP's own types, though, so all ventus would reuse is the framing."
 
-### The reuse argument for the kind role is withdrawn; the thread rests on ventus's own kinds instead `##arg-27`
+### The reuse argument for the comparator role is withdrawn; the thread rests on ventus's own kinds instead `##arg-27`
 
-Round 2, the session. Threads: `thread@adaptation-protocol@kind-adaptation` (withdraws `argument@adaptation-protocol@arg-15`), `thread@adaptation-protocol@reuse-argument-for-kinds`.
+Round 2, the session. Threads: `thread@backend-protocol@comparator-role` (withdraws `argument@backend-protocol@arg-15`), `thread@backend-protocol@reuse-argument-for-kinds`.
 
 Key words: "I withdraw the argument I gave for #kind-adaptation from `goal@reuse-across-projects`." New ground: "ventus's own kinds have no project to belong to, and you want them to use the same protocol as external ones."
 
 ### The crate becomes an interface others consume, so it earns a design head when built `##arg-28`
 
-Round 2, the session. Threads: `thread@adaptation-protocol@protocol-crate`.
+Round 2, the session. Threads: `thread@backend-protocol@protocol-crate`.
 
 Key words: "The crate becomes an interface others consume, so it earns a design head when it is built."
 
 ### Built-ins that speak the protocol exercise it from the first campaign `##arg-29`
 
-Round 2, the session. Threads: `thread@adaptation-protocol@builtin-through-protocol`.
+Round 2, the session. Threads: `thread@backend-protocol@builtin-through-protocol`.
 
 Key words: "every built-in exercises the protocol from the first campaign. A message the protocol lacks then shows up in ventus's own work, not first in an external author's. That is the failure of premortem item 1 of the split spec."
 
 ### Built-ins ship inside the ventus binary, so installing ventus stays one binary `##arg-30`
 
-Round 2, the session. Threads: `thread@adaptation-protocol@builtin-through-protocol`.
+Round 2, the session. Threads: `thread@backend-protocol@builtin-through-protocol`.
 
 Key words: "**To avoid the installation cost you raised,** they ship inside the `ventus` binary." / "Installing ventus is then still one binary." Cost: "a process and serialisation for every built-in. A built-in kind's comparison is already a task under #comparison-as-task, so it gets a process of its own either way."
 
 ### In-process built-ins never exercise the protocol; one program per built-in costs installation `##arg-31`
 
-Round 2, the session. Threads: `thread@adaptation-protocol@builtin-through-protocol` (rivals).
+Round 2, the session. Threads: `thread@backend-protocol@builtin-through-protocol` (rivals).
 
 Key words: Rival A: "Calls are cheaper, but the built-ins never exercise the protocol, which defeats the reason above." Rival B: "It works, but it is the installation cost you raised."
 
 ### Byte identity is no kind: it stays in ventus itself `##arg-32`
 
-Round 2, the session. Threads: `thread@adaptation-protocol@identity-in-core`, `thread@adaptation-protocol@builtin-through-protocol`.
+Round 2, the session. Threads: `thread@backend-protocol@identity-in-core`, `thread@backend-protocol@builtin-through-protocol`.
 
 Key words: "**#identity-in-core is not a kind:** it is the check that applies when no comparison is declared. It stays in ventus itself under this thread."
 
 ### MCP stdio already runs JSON-RPC with newline framing `##arg-33`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@adaptation-protocol@transport-framing`.
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@transport-framing`.
 
 Key words: "**MCP stdio** uses JSON-RPC with newline framing: "Messages are delimited by newlines, and MUST NOT contain embedded newlines."" / "**Confirms** one JSON message per line".
 
 ### Anything printing to stdout corrupts the stream, so no task inherits the executor's stdio `##arg-34`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@adaptation-protocol@transport-framing`.
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@transport-framing`.
 
 Key words: "A library inside an adaptation that prints to stdout corrupts the stream. So does a task process that inherits the executor adaptation's stdout (inference). The executor adaptation must never let a task inherit its stdin or stdout."
 
 ### MCP removed JSON-RPC batching, so batches are banned `##arg-35`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@adaptation-protocol@transport-framing`.
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@transport-framing`.
 
 Key words: "MCP 2025-06-18 removed JSON-RPC batching" / "**Adds** a ban on JSON-RPC batches."
 
 ### Exact version refusal with supported and requested; nothing accepted before initialize `##arg-36`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@adaptation-protocol@version-exchange`.
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@version-exchange`.
 
 Key words: "go-plugin and CTest refuse any version they do not know. MCP's error shape (`supported`, `requested`) gives the user both versions" / "Requests sent before `initialize` get -32002." / "DAP and LSP chose flags over versions so that old clients keep working. ventus rejects that goal before its first release."
 
-### A kind adaptation must report its name and version, which the core records with each verdict `##arg-37`
+### A comparator backend must report its name and version, which the core records with each verdict `##arg-37`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@adaptation-protocol@version-exchange`, `thread@adaptation-protocol@kind-adaptation`.
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@version-exchange`, `thread@backend-protocol@comparator-role`.
 
 Key words: "`goal@traceable-verdicts` requires the comparison to be named "at which version". So a kind adaptation must report its name and version at `initialize`, and the core records them with each verdict (inference)."
 
-### Stop by closing stdin, then SIGTERM, then SIGKILL; a stateless adaptation needs no shutdown request `##arg-38`
+### Stop by closing stdin, then SIGTERM, then SIGKILL; a stateless backend needs no shutdown request `##arg-38`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@adaptation-protocol@adaptation-lifecycle`.
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@backend-lifecycle`.
 
 Key words: "MCP's sequence is the simplest that works in any language: close stdin, wait, SIGTERM, wait, SIGKILL." / "That rule also covers the death of the core, which closes the pipe, so no `processId` watch is needed (inference)." / "An LSP-style `shutdown` request helps only if an adaptation has work to finish before it exits. A stateless adaptation has none (inference)."
 
 ### Prior art bounds start time and restarts `##arg-39`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@adaptation-protocol@adaptation-lifecycle`.
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@backend-lifecycle`.
 
 Key words: "Start times out after 1 minute by default (`StartTimeout`)." / "VS Code stops after 5 crashes in 180 seconds"
 
 ### The host owning the list of jobs is established practice; persisted sessions are a cost `##arg-40`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@adaptation-protocol@stateless-adaptations`.
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@stateless-backends`.
 
 Key words: "Snakemake and Parsl already work this way: the host owns the list of jobs and passes it in at every status call." / "PSI/J needs an exit-code file to report a result after it reattaches, and DRMAA2 needs a persisted session."
 
 ### Cancellation requires reading stdin during a request, which a single-threaded loop cannot `##arg-41`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@adaptation-protocol@one-request-at-a-time` (minted after this argument).
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@one-request-at-a-time` (minted after this argument).
 
 Key words: "cancellation and progress require the adaptation to read stdin while it works on a request. A single-threaded adaptation that reads one line, works, then answers cannot see a cancel." / "If it may, cancellation falls back to killing the adaptation process (inference)."
 
 ### Scheduler-facing tools poll and batch their status and cancel calls `##arg-42`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@adaptation-protocol@executor-messages`.
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@executor-messages`.
 
 Key words: "Every scheduler-facing tool read here polls, and DRMAA2 lets notifications drop events. A notification can be at most a hint to poll early." / "PSI/J, Parsl, Snakemake and Nextflow all batch their status and cancel calls, to spare the scheduler."
 
 ### A handle that keeps only a PID loses the exit code after a reattach `##arg-43`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@adaptation-protocol@executor-messages`.
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@executor-messages`.
 
 Key words: "A local executor that keeps only a PID reproduces PSI/J's known defect, and that breaks `goal@resumable-campaigns`: a task must not be taken as passed when its exit code is lost."
 
 ### A kill is a request; a task may start twice; timed out is apart from failed `##arg-44`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@adaptation-protocol@executor-messages`.
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@executor-messages`.
 
 Key words: "a kill is a request, not a result (PSI/J)" / "DRMAA2 has REQUEUED, so a scheduler may start a task twice." / "timed out, kept apart from failed (Parsl)"
 
 ### The task description needs stdout and stderr files, a walltime, a filesystem rule and room for new fields `##arg-45`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@adaptation-protocol@task-description`.
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@task-description`.
 
 Key words: stdout/stderr: "ventus needs them in the record (`goal@durable-record`)"; walltime: ""specifying a walltime is often necessary to prevent LRMs from prematurely terminating a job""; shared filesystem: "ventus must decide whether the run directory is visible from every host."; free keys: "PSI/J needed a new field later (`memory`, added in 2025)."
 
 ### A core count alone does not say threads or MPI ranks `##arg-46`
 
-Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@adaptation-protocol@parallel-launch` (minted after this argument).
+Round 2, the prior-art survey agent, relayed by the session. Threads: `thread@backend-protocol@parallel-launch` (minted after this argument).
 
 Key words: "A `cores` count alone does not say whether a task is one process with 8 threads or 8 MPI ranks, and a Slurm executor needs to know (inference)."
 
@@ -1073,7 +1126,7 @@ Key words: "The first version should carry items 1, 3, 5 and 6, at least as stat
 
 ### Measured: PSI/J reports exit code 0 after reattach; go-plugin refuses inexact versions `##arg-48`
 
-Round 2, the session, a measurement on the sources the survey downloaded. Threads: `thread@adaptation-protocol@executor-messages`, `thread@adaptation-protocol@version-exchange`.
+Round 2, the session, a measurement on the sources the survey downloaded. Threads: `thread@backend-protocol@executor-messages`, `thread@backend-protocol@version-exchange`.
 
 Key words: "**PSI/J:** after a reattach, its local executor reports exit code 0 for every job (`psij-local.py:212` and `:380`)." / "**go-plugin:** it refuses any plugin whose version is not an exact match (`goplugin-client.go:1051`)."
 
@@ -1084,285 +1137,285 @@ curl -s https://raw.githubusercontent.com/ExaWorks/psij-python/main/src/psij/exe
 curl -s https://raw.githubusercontent.com/hashicorp/go-plugin/main/client.go | grep -n 'serverVersion != version\|incompatible API version'
 ```
 
-### One request at a time makes an adaptation a read-work-write loop with no concurrency `##arg-49`
+### One request at a time makes a backend a read-work-write loop with no concurrency `##arg-49`
 
-Round 2, the session. Threads: `thread@adaptation-protocol@one-request-at-a-time`.
+Round 2, the session. Threads: `thread@backend-protocol@one-request-at-a-time`.
 
 Key words: "a loop that reads a line, works, and writes a line. It needs no threads and no asynchronous I/O, in Python, C++ or shell." / "Under #stateless-adaptations, that loses only the request in flight." Cost: "A dependent task can start up to one polling interval after its dependency ends." Rival: "Every author would then write concurrent code."
 
 ### ventus must not count a task as passed when its exit code is lost `##arg-50`
 
-Round 2, the session. Threads: `thread@adaptation-protocol@executor-messages`.
+Round 2, the session. Threads: `thread@backend-protocol@executor-messages`.
 
 Key words: "ventus must not count a task as passed when its exit code is lost (`goal@resumable-campaigns`, `goal@strict-verdicts`)."
 
 ### No unsetting of variables: a project wraps its command to clear the environment `##arg-51`
 
-Round 2, the session. Threads: `thread@adaptation-protocol@task-description`.
+Round 2, the session. Threads: `thread@backend-protocol@task-description`.
 
 Key words: "**No unsetting of variables:** a project that needs a clean environment wraps its command in `env -i …`."
 
 ### The project's command launches its own ranks; an executor-owned launcher fights projects with their own `##arg-52`
 
-Round 2, the session. Threads: `thread@adaptation-protocol@parallel-launch`.
+Round 2, the session. Threads: `thread@backend-protocol@parallel-launch`.
 
 Key words: "The project's command launches its own ranks, as TrioCFD's `trust` launches `mpirun` itself, and inside a Slurm allocation `mpirun` takes the allocation it is given." Rival: "That is more portable, but it fights a project that has its own launcher."
 
 ### LSP framing has no advantage left once MCP confirms line framing `##arg-53`
 
-Round 2, the session. Threads: `thread@adaptation-protocol@transport-framing`.
+Round 2, the session. Threads: `thread@backend-protocol@transport-framing`.
 
 Key words: delta note: "confirmed by MCP; LSP framing has no advantage left"
 
 ### No support for anything built on ventus before its first release `##arg-54`
 
-Round 3, the owner. Threads: `thread@adaptation-protocol@no-support-before-release`, `thread@adaptation-protocol@protocol-crate`.
+Round 3, the owner. Threads: `thread@backend-protocol@no-support-before-release`, `thread@backend-protocol@protocol-crate`.
 
 Key words: "obviously, no project starts using ventus before release. Obviously again, we cannot restrict the actions of other people. The correct solution is that even if one did, we offer no support for anything that was built against ventus before a first official release"
 
 ### Built-ins speak the protocol so that upstreaming a kind stays cheap, and one binary removes installation pain `##arg-55`
 
-Round 3, the owner. Threads: `thread@adaptation-protocol@builtin-through-protocol`.
+Round 3, the owner. Threads: `thread@backend-protocol@builtin-through-protocol`.
 
 Key words: "The main idea behind this is that upstreaming a kind or comparator stays as simple as possible." / "any custom protocol can use any protocol feature we build for a builtin kind" / "upstreaming a kind is nearly no work if the adapter was already in rust, and it is a near 1 to 1 port if in another language" / "Shipping inside the same binary solves the installation pain that could have occured."
 
 ### The pre-release decision rests on the announced policy, true even if someone builds on ventus `##arg-56`
 
-Round 3, the session. Threads: `thread@adaptation-protocol@no-support-before-release`.
+Round 3, the session. Threads: `thread@backend-protocol@no-support-before-release`.
 
 Key words: "On your word it rests instead on this announced policy, and it stays true even if someone builds on ventus anyway."
 
-### Built-ins use only the crate's public adaptation API, so a Rust kind moves upstream unchanged `##arg-57`
+### Built-ins use only the crate's public backend API, so a Rust kind moves upstream unchanged `##arg-57`
 
-Round 3, the session. Threads: `thread@adaptation-protocol@builtin-through-protocol`.
+Round 3, the session. Threads: `thread@backend-protocol@builtin-through-protocol`.
 
 Key words: "ventus's built-ins are written only against the crate's public adaptation API, never against the core's internals. Otherwise a Rust kind could not move upstream unchanged."
 
 ### The polling delay is small for long tasks and large for many short ones `##arg-58`
 
-Round 3, the session. Threads: `thread@adaptation-protocol@one-request-at-a-time`.
+Round 3, the session. Threads: `thread@backend-protocol@one-request-at-a-time`.
 
 Key words: "With the local executor at about one second and tasks that run for minutes, that delay is small. With many tasks of a few seconds each, it would not be. That is a premise the premortem will look at."
 
 ### project/reference must return the reference side's project version `##arg-59`
 
-Round 3, agent 2 of the first record search. Threads: `thread@adaptation-protocol@reference-supply`.
+Round 3, agent 2 of the first record search. Threads: `thread@backend-protocol@reference-supply`.
 
 Key words: "`project/reference` must also return the version of the project that produced the reference side. The byte-identity comparison must be named with ventus's version."
 
 ### Polling delay is the speed of a step, which the goal leaves out (reading not taken) `##arg-60`
 
-Round 3, agent 2 of the first record search. Threads: `thread@adaptation-protocol@one-request-at-a-time`, `thread@adaptation-protocol@executor-messages`.
+Round 3, agent 2 of the first record search. Threads: `thread@backend-protocol@one-request-at-a-time`, `thread@backend-protocol@executor-messages`.
 
-Key words: "Polling delays a dependent task by at most the executor's declared interval per dependency. That is the speed of a step, which the goal's body puts outside the goal" (reading of `goal@campaign-ends-early`; rejected by the session, `argument@adaptation-protocol@arg-72`)
+Key words: "Polling delays a dependent task by at most the executor's declared interval per dependency. That is the speed of a step, which the goal's body puts outside the goal" (reading of `goal@campaign-ends-early`; rejected by the session, `argument@backend-protocol@arg-72`)
 
 ### "Identical" means byte identity; project/results carries whether a result is optional `##arg-61`
 
-Round 3, agent 2 of the first record search. Threads: `thread@adaptation-protocol@identity-in-core`.
+Round 3, agent 2 of the first record search. Threads: `thread@backend-protocol@identity-in-core`.
 
 Key words: ""identical" means byte identity" (Decided) / "`project/results` must carry whether each result is optional."
 
-### kind/compare must work between two kept campaigns outside a run `##arg-62`
+### comparator/compare must work between two kept campaigns outside a run `##arg-62`
 
-Round 3, agent 2 of the first record search. Threads: `thread@adaptation-protocol@comparison-as-task`.
+Round 3, agent 2 of the first record search. Threads: `thread@backend-protocol@comparison-as-task`.
 
 Key words: "`kind/compare` must also work when comparing two kept campaigns outside a run." (`goal@campaign-history`)
 
 ### A study's checks must be able to run during the campaign as soon as its results exist `##arg-63`
 
-Round 3, agent 2 of the first record search. Threads: `thread@adaptation-protocol@comparison-as-task`, `thread@adaptation-protocol@heavy-work-as-tasks`.
+Round 3, agent 2 of the first record search. Threads: `thread@backend-protocol@comparison-as-task`, `thread@backend-protocol@heavy-work-as-tasks`.
 
 Key words: "the protocol must let a study's checks run during the campaign, as soon as its results exist." (`goal@early-results`)
 
 ### The owner's word replaces the premise and argument of the pre-release head; its rule stands `##arg-64`
 
-Round 3, agent 1 of the first record search. Threads: `thread@adaptation-protocol@no-support-before-release`, `thread@adaptation-protocol@version-exchange`.
+Round 3, agent 1 of the first record search. Threads: `thread@backend-protocol@no-support-before-release`, `thread@backend-protocol@version-exchange`.
 
 Key words: "The owner's word replaces the head's premise "no consumer depends on ventus" and its argument "no consumer exists yet". The rule stands"
 
 ### Windows is in scope, so the stop sequence needs a meaning there `##arg-65`
 
-Round 3, agent 1 of the first record search. Threads: `thread@adaptation-protocol@adaptation-lifecycle`.
+Round 3, agent 1 of the first record search. Threads: `thread@backend-protocol@backend-lifecycle`.
 
 Key words: "That issue records the owner's word that Windows is not out of scope, so the stop sequence needs a meaning on Windows."
 
 ### Byte identity, the result file and the reference copy are parts of a kind's contract held by the checks item `##arg-66`
 
-Round 3, agent 1 of the first record search. Threads: `thread@adaptation-protocol@identity-in-core`, `thread@adaptation-protocol@comparison-as-task`, `thread@adaptation-protocol@reference-supply`.
+Round 3, agent 1 of the first record search. Threads: `thread@backend-protocol@identity-in-core`, `thread@backend-protocol@comparison-as-task`, `thread@backend-protocol@reference-supply`.
 
 Key words: "This sits against the draft's own line that the contract of kinds is outside the work."
 
 ### Two unruled details of unschedulable-modes are settled; policy-placement must stay open `##arg-67`
 
-Round 3, agent 1 of the first record search. Threads: `thread@adaptation-protocol@executor-messages`, `thread@adaptation-protocol@task-description`.
+Round 3, agent 1 of the first record search. Threads: `thread@backend-protocol@executor-messages`, `thread@backend-protocol@task-description`.
 
 Key words: "Two details that this issue lists as unruled in unschedulable-modes are settled by executor-messages and task-description" / "executor-messages must not close the thread policy-placement"
 
 ### Schema generation and its check are xtask commands within the gates; built-ins stay separate processes `##arg-68`
 
-Round 3, agent 1 of the first record search. Threads: `thread@adaptation-protocol@protocol-source`, `thread@adaptation-protocol@builtin-through-protocol`.
+Round 3, agent 1 of the first record search. Threads: `thread@backend-protocol@protocol-source`, `thread@backend-protocol@builtin-through-protocol`.
 
 Key words: "generating the schema and checking it is current are xtask commands." / "the schema currency check joins `cargo x gates`" / "built-ins stay separate processes."
 
 ### The README announcement must not fix the policy the release adopts `##arg-69`
 
-Round 3, agent 1 of the first record search. Threads: `thread@adaptation-protocol@no-support-before-release`.
+Round 3, agent 1 of the first record search. Threads: `thread@backend-protocol@no-support-before-release`.
 
 Key words: "the README announcement must not fix the policy the release adopts."
 
 ### The README announces only that a level of support will be stated at the release `##arg-70`
 
-Round 3, the session. Threads: `thread@adaptation-protocol@no-support-before-release`.
+Round 3, the session. Threads: `thread@backend-protocol@no-support-before-release`.
 
 Key words: "the README announces only that a level of support will be stated at the first release. It does not fix what that level is, since the release decides it."
 
 ### ventus's byte identity is named in the record as ventus/bytes at ventus's version `##arg-71`
 
-Round 3, the session. Threads: `thread@adaptation-protocol@identity-in-core`.
+Round 3, the session. Threads: `thread@backend-protocol@identity-in-core`.
 
 Key words: "The byte identity that ventus applies itself must be named in the record like any comparison: `ventus/bytes`, at ventus's version."
 
 ### executor/wait removes the polling delay instead of reading it out of the goal `##arg-72`
 
-Round 3, the session. Threads: `thread@adaptation-protocol@executor-messages`, `thread@adaptation-protocol@one-request-at-a-time`.
+Round 3, the session. Threads: `thread@backend-protocol@executor-messages`, `thread@backend-protocol@one-request-at-a-time`.
 
 Key words: "I don't take that reading. A core left idle until the next poll is a loss of placement, which the goal covers." / "The delay is then each executor's own, not a delay ventus imposes. It also stays compatible with #one-request-at-a-time: ventus sends `start` and `kill` to another instance while one instance waits, which #stateless-adaptations allows."
 
 ### The stop sequence restated without Unix signals, since closing stdin works on both platforms `##arg-73`
 
-Round 3, the session. Threads: `thread@adaptation-protocol@adaptation-lifecycle`.
+Round 3, the session. Threads: `thread@backend-protocol@backend-lifecycle`.
 
 Key words: stop sequence restated without Unix signals: "Closing stdin works the same way on both."
 
 ### The goal's words rule out identity in a kind's terms, so no kind declares a default comparator `##arg-74`
 
-Round 3, the session. Threads: `thread@adaptation-protocol@identity-in-core`, `thread@adaptation-protocol@kind-adaptation`.
+Round 3, the session. Threads: `thread@backend-protocol@identity-in-core`, `thread@backend-protocol@comparator-role`.
 
 Key words: "The rival reading, identical in a kind's own terms, would let two results with different bytes agree with no looser comparison declared. The goal's sentence rules that out." / "So no reading is taken here, and a kind declares no default comparator."
 
 ### An unknown resource name is reported at creation under the scheduling item's outcome; the flag travels in capacities `##arg-75`
 
-Round 3, the session. Threads: `thread@adaptation-protocol@task-description`, `thread@adaptation-protocol@executor-messages`.
+Round 3, the session. Threads: `thread@backend-protocol@task-description`, `thread@backend-protocol@executor-messages`.
 
 Key words: "The draft's line "refused at campaign creation" becomes "reported at campaign creation, under the outcome that item decides"." / "The protocol carries the flag in the declared capacities."
 
 ### The milestone fixes kind-contract items only as protocol messages, a first shape `##arg-76`
 
-Round 3, the session. Threads: `thread@adaptation-protocol@identity-in-core`, `thread@adaptation-protocol@comparison-as-task`, `thread@adaptation-protocol@reference-supply`.
+Round 3, the session. Threads: `thread@backend-protocol@identity-in-core`, `thread@backend-protocol@comparison-as-task`, `thread@backend-protocol@reference-supply`.
 
 Key words: "this milestone fixes them only as protocol messages, as a first shape. The verdict rule, the roles of results and the rest of a kind's contract stay with that item, which may change the messages (`instructions@no-compatibility`)."
 
 ### A scheduler-executor accepts tasks beyond capacity as queued; holding back is the cluster item's decision `##arg-77`
 
-Round 3, the session. Threads: `thread@adaptation-protocol@executor-messages`.
+Round 3, the session. Threads: `thread@backend-protocol@executor-messages`.
 
 Key words: "an executor that is itself a scheduler accepts tasks beyond its capacity and reports them `queued`;" / "whether ventus then holds tasks back is that item's decision."
 
-### kind/compare takes two paths and an output directory, not a run `##arg-78`
+### comparator/compare takes two paths and an output directory, not a run `##arg-78`
 
-Round 3, the session. Threads: `thread@adaptation-protocol@comparison-as-task`.
+Round 3, the session. Threads: `thread@backend-protocol@comparison-as-task`.
 
 Key words: "`kind/compare` takes two paths and an output directory, not a run, so its task can run on the local executor."
 
 ### A TOML manifest found in parent directories keeps each invocation simple `##arg-79`
 
-Round 4, the owner. Threads: `thread@adaptation-protocol@project-manifest`.
+Round 4, the owner. Threads: `thread@backend-protocol@project-manifest`.
 
 Key words: "My idea for this was to use a toml manifest, which an invocation of ventus would look for in parent directories. A project would then be able to write one at project root or in any path, or create one in a scratch die when needed." / "This would keep each invocation in a project simple"
 
 ### Each invocation stays one short command inside the project, as with Cargo or git `##arg-80`
 
-Round 4, the session. Threads: `thread@adaptation-protocol@project-manifest`.
+Round 4, the session. Threads: `thread@backend-protocol@project-manifest`.
 
 Key words: "Each invocation stays one short command inside the project, as with Cargo or git."
 
 ### Relative paths are read from the manifest's directory, wherever the user stands `##arg-81`
 
-Round 4, the session. Threads: `thread@adaptation-protocol@project-manifest`.
+Round 4, the session. Threads: `thread@backend-protocol@project-manifest`.
 
 Key words: paths from the manifest's directory: "Without this rule, the same manifest would start different programs depending on where the user stands."
 
 ### Layered manifests need tracing and a merge rule; a complete scratch manifest serves the scratch case `##arg-82`
 
-Round 4, the session. Threads: `thread@adaptation-protocol@project-manifest`.
+Round 4, the session. Threads: `thread@backend-protocol@project-manifest`.
 
 Key words: against layered manifests: "which setting came from which file must then be traced, and a merge rule written and tested." / "**The fact that defeats it for now:** your scratch-directory case is served by a small complete manifest in the scratch directory."
 
 ### ventus prints the path of the manifest it uses, against a stray manifest `##arg-83`
 
-Round 4, the session. Threads: `thread@adaptation-protocol@project-manifest`.
+Round 4, the session. Threads: `thread@backend-protocol@project-manifest`.
 
 Key words: "A forgotten `ventus.toml` in a parent directory, `~` for example, would be picked up without the user knowing. So ventus prints the path of the manifest it uses before it starts anything."
 
 ### The resolved manifest is copied into the record `##arg-84`
 
-Round 4, the session. Threads: `thread@adaptation-protocol@project-manifest`.
+Round 4, the session. Threads: `thread@backend-protocol@project-manifest`.
 
 Key words: "The record then says which adaptations ran, whatever happens to the file later." (`goal@traceable-verdicts`, `goal@durable-record`)
 
-### Two kind adaptations declaring the same kind are refused `##arg-85`
+### Two comparator backends declaring the same kind are refused `##arg-85`
 
-Round 4, the session. Threads: `thread@adaptation-protocol@project-manifest`.
+Round 4, the session. Threads: `thread@backend-protocol@project-manifest`.
 
 Key words: duplicate kinds: "Choosing silently would make a verdict depend on the order of a list."
 
 ### The manifest format is an interface consumers write; its reader is not built in this milestone `##arg-86`
 
-Round 4, the session. Threads: `thread@adaptation-protocol@project-manifest`.
+Round 4, the session. Threads: `thread@backend-protocol@project-manifest`.
 
 Key words: "The file format is an interface consumers write, so it gets a design head when it is built. It falls under #no-support-before-release until the first release." / "this milestone builds no `ventus` command for it to serve."
 
 ### Flags, environment variables and a fixed path each fail a stated need `##arg-87`
 
-Round 4, the session. Threads: `thread@adaptation-protocol@project-manifest` (rivals).
+Round 4, the session. Threads: `thread@backend-protocol@project-manifest` (rivals).
 
 Key words: flags: "fails the simple invocation you want"; environment variables: "invisible in the project's files, and lost from one shell to the next"; one fixed path: "fails your scratch-directory case."
 
-### A resume from elsewhere or after an edit could pick other adaptations (reading not taken) `##arg-88`
+### A resume from elsewhere or after an edit could pick other backends (reading not taken) `##arg-88`
 
-Round 4, agent 2 of the record search on #project-manifest. Threads: `thread@adaptation-protocol@project-manifest`.
+Round 4, agent 2 of the record search on #project-manifest. Threads: `thread@backend-protocol@project-manifest`.
 
-Key words: "a resume invoked from another directory, or after the manifest was edited, could pick other adaptations or another project root" / reading: a changed manifest "is a change of the project in the goal's "where the project changed"" (rejected by the session, `argument@adaptation-protocol@arg-93`)
+Key words: "a resume invoked from another directory, or after the manifest was edited, could pick other adaptations or another project root" / reading: a changed manifest "is a change of the project in the goal's "where the project changed"" (rejected by the session, `argument@backend-protocol@arg-93`)
 
-### The record keeps a copy of the resolved manifest with each adaptation's resolved argv `##arg-89`
+### The record keeps a copy of the resolved manifest with each backend's resolved argv `##arg-89`
 
-Round 4, agent 2 of the record search on #project-manifest. Threads: `thread@adaptation-protocol@project-manifest`.
+Round 4, agent 2 of the record search on #project-manifest. Threads: `thread@backend-protocol@project-manifest`.
 
 Key words: "the copy must hold the resolved argv of each adaptation" / "the record keeps a copy of the resolved manifest rather than a pointer to the project's `ventus.toml`"
 
 ### The manifest has no version field; tests need --manifest; the search must work on Windows `##arg-90`
 
-Round 4, agent 1 of the record search on #project-manifest. Threads: `thread@adaptation-protocol@project-manifest`.
+Round 4, agent 1 of the record search on #project-manifest. Threads: `thread@backend-protocol@project-manifest`.
 
 Key words: "`ventus.toml` is a public format, so it gets no version field and no reader for an earlier shape." / "tests need `--manifest` or another way to isolate themselves." / "Windows is in scope, so the search, the argv and the relative paths must work there."
 
 ### A scratch manifest would become the project root; built-in kinds are unaddressed; the draft's scope contradicts itself `##arg-91`
 
-Round 4, agent 1 of the record search on #project-manifest. Threads: `thread@adaptation-protocol@project-manifest`, `thread@adaptation-protocol@adaptation-lifecycle`.
+Round 4, agent 1 of the record search on #project-manifest. Threads: `thread@backend-protocol@project-manifest`, `thread@backend-protocol@backend-lifecycle`.
 
 Key words: "Together these pass the scratch directory as the project root" / "The thread does not say whether ventus's built-in kinds are always present" / "The draft contradicts itself on scope."
 
-### An optional root keeps a scratch manifest from handing the project adaptation an empty directory `##arg-92`
+### An optional root keeps a scratch manifest from handing the project backend an empty directory `##arg-92`
 
-Round 4, the session. Threads: `thread@adaptation-protocol@project-manifest`.
+Round 4, the session. Threads: `thread@backend-protocol@project-manifest`.
 
 Key words: "Your scratch-directory case would then hand the project adaptation an empty directory." → optional `root`.
 
 ### A resume never looks for a manifest: it uses the recorded copy `##arg-93`
 
-Round 4, the session. Threads: `thread@adaptation-protocol@project-manifest`.
+Round 4, the session. Threads: `thread@backend-protocol@project-manifest`.
 
 Key words: "I don't take it: this shape removes the question instead." / "**A resume never looks for a manifest.** It uses the copy of the resolved manifest kept in the run's record."
 
 ### Built-in kinds are always present and collisions refused, so upstreaming keeps kind names `##arg-94`
 
-Round 4, the session. Threads: `thread@adaptation-protocol@project-manifest`, `thread@adaptation-protocol@builtin-through-protocol`.
+Round 4, the session. Threads: `thread@backend-protocol@project-manifest`, `thread@backend-protocol@builtin-through-protocol`.
 
 Key words: "When a project's kind moves into ventus, the project removes its own copy, and its result declarations keep the same kind name." Rival namespace: "upstreaming a kind renames it and changes every declaration that uses it."
 
 ### "Later options" in the owner's message means manifest options, not a pluggable policy `##arg-95`
 
-Round 4, the session. Threads: `thread@adaptation-protocol@project-manifest`.
+Round 4, the session. Threads: `thread@backend-protocol@project-manifest`.
 
 Key words: ""later options such as the scheduling policy" means options in the manifest, not a pluggable policy."
 
@@ -1374,137 +1427,167 @@ Key words: "That is false: the tree is at `path@elsewhere@tools/vnv-pipeline/` i
 
 ### A stray manifest is a visible failure, so it is no tripwire `##arg-97`
 
-Round 4, the session. Threads: `thread@adaptation-protocol@project-manifest` (premortem 8).
+Round 4, the session. Threads: `thread@backend-protocol@project-manifest` (premortem 8).
 
 Key words: "The failure is visible, since ventus prints the manifest's path before starting, so it is no tripwire."
 
-### A project needs runtime options its adaptation uses, such as which TrioCFD build `##arg-98`
+### A project needs runtime options its backend uses, such as which TrioCFD build `##arg-98`
 
-Round 5, the owner. Threads: `thread@adaptation-protocol@adaptation-options`.
+Round 5, the owner. Threads: `thread@backend-protocol@backend-options`.
 
 Key words: "a project should be able to define its own runtime options that the adapter would use. For example, the triocfd adapter would choose which triocfd build to use between optim (default) and semi_optim."
 
 ### The earlier tool's executable choice, made generic, since ventus knows no option by name `##arg-99`
 
-Round 5, the session. Threads: `thread@adaptation-protocol@adaptation-options`.
+Round 5, the session. Threads: `thread@backend-protocol@backend-options`.
 
 Key words: earlier tool `#executable-choice`: "That worked, but only for one option the tool's core knew by name." / "ventus knows no option by name, which `goal@reuse-across-projects` requires."
 
 ### Option values travel in initialize, so every instance and restart gets them `##arg-100`
 
-Round 5, the session. Threads: `thread@adaptation-protocol@adaptation-options`.
+Round 5, the session. Threads: `thread@backend-protocol@backend-options`.
 
 Key words: values in `initialize`: "Under #stateless-adaptations, every instance and every restart gets them again, at no cost." Rival, per request: "It is redundant, and it lets two requests of one campaign carry different values."
 
 ### Options are recorded and reused at resume, and provenance reports what they resolved to `##arg-101`
 
-Round 5, the session. Threads: `thread@adaptation-protocol@adaptation-options`.
+Round 5, the session. Threads: `thread@backend-protocol@backend-options`.
 
 Key words: "A different build is effectively another version of the project, which `goal@resumable-campaigns` forbids mixing into one run." / "The record then says what ran, not only the word `semi_optim`."
 
 ### ventus options lists what an author can set `##arg-102`
 
-Round 5, the session. Threads: `thread@adaptation-protocol@adaptation-options`.
+Round 5, the session. Threads: `thread@backend-protocol@backend-options`.
 
 Key words: `ventus options`: "Without it, an author would have to read the adaptation's code to know what to set."
 
 ### Options apply to the whole campaign and hold no secret `##arg-103`
 
-Round 5, the session. Threads: `thread@adaptation-protocol@adaptation-options`.
+Round 5, the session. Threads: `thread@backend-protocol@backend-options`.
 
 Key words: "Per-study choices would vary the project's version inside one run." / "Options are recorded, so they are no place for a secret"
 
 ### Free arguments could be neither checked, listed nor recorded by name `##arg-104`
 
-Round 5, the session. Threads: `thread@adaptation-protocol@adaptation-options` (rival).
+Round 5, the session. Threads: `thread@backend-protocol@backend-options` (rival).
 
 Key words: free arguments: "ventus can then neither check, nor list, nor record them by name."
 
-### Adaptations inherit ventus's environment, which is not recorded `##arg-105`
+### Backends inherit ventus's environment, which is not recorded `##arg-105`
 
-Round 5, the session. Threads: `thread@adaptation-protocol@adaptation-environment`.
+Round 5, the session. Threads: `thread@backend-protocol@backend-environment`.
 
 Key words: "TrioCFD's adaptation needs the variables TRUST sets, and a secret travels this way." / "The environment itself is not recorded, since it may hold secrets."
 
 ### ventus filters studies by patterns, so selection works the same in every project `##arg-106`
 
-Round 5, the session. Threads: `thread@adaptation-protocol@study-selection`.
+Round 5, the session. Threads: `thread@backend-protocol@study-selection`.
 
 Key words: "The selection then works the same way in every project" Rival: "That is faster if listing every study of a very large project is slow, but each project would then invent its own syntax."
 
 ### Warnings travel in answers, apart from the stderr log `##arg-107`
 
-Round 5, the session. Threads: `thread@adaptation-protocol@adaptation-diagnostics`.
+Round 5, the session. Threads: `thread@backend-protocol@backend-diagnostics`.
 
 Key words: "Without this, a warning that matters is lost among the debug lines."
 
 ### Nothing stops a campaign option from loosening a comparison (graded conflicts) `##arg-108`
 
-Round 6, agent 2 of the record search on the four round-5 threads. Threads: `thread@adaptation-protocol@adaptation-options`, `thread@adaptation-protocol@kind-campaign-options`.
+Round 6, agent 2 of the record search on the four round-5 threads. Threads: `thread@backend-protocol@backend-options`, `thread@backend-protocol@kind-campaign-options`.
 
 Key words: "Nothing stops such an option from loosening a comparison. The goal allows a looser check only where the project declared it for that result." (graded `conflicts`, owner question with readings (a) and (b))
 
 ### A changed environment is caught only by comparing provenance; study identities key history `##arg-109`
 
-Round 6, agent 2 of the record search on the four round-5 threads. Threads: `thread@adaptation-protocol@adaptation-environment`, `thread@adaptation-protocol@study-selection`.
+Round 6, agent 2 of the record search on the four round-5 threads. Threads: `thread@backend-protocol@backend-environment`, `thread@backend-protocol@study-selection`.
 
 Key words: "a changed environment (such as TRUST variables pointing at another build) is caught only by comparing the provenance reported at resume with the recorded one" / "the study identity returned by project/studies is what keys a study's history across campaigns, so it must stay stable"
 
 ### A tolerance set from the command line is no declaration for a result `##arg-110`
 
-Round 6, agent 1 of the record search on the four round-5 threads. Threads: `thread@adaptation-protocol@adaptation-options`, `thread@adaptation-protocol@kind-campaign-options`.
+Round 6, agent 1 of the record search on the four round-5 threads. Threads: `thread@backend-protocol@backend-options`, `thread@backend-protocol@kind-campaign-options`.
 
 Key words: "A tolerance set for every result from the command line is not that, under the reading I took"
 
 ### A skipped study must not pass its verdict `##arg-111`
 
-Round 6, agent 1 of the record search on the four round-5 threads. Threads: `thread@adaptation-protocol@study-selection`, `thread@adaptation-protocol@adaptation-diagnostics`.
+Round 6, agent 1 of the record search on the four round-5 threads. Threads: `thread@backend-protocol@study-selection`, `thread@backend-protocol@backend-diagnostics`.
 
 Key words: "A skipped study must not pass its verdict." / "they fail the verdict unless declared optional"
 
 ### The earlier tool took the binary from the record, never from the environment `##arg-112`
 
-Round 6, agent 1 of the record search on the four round-5 threads. Threads: `thread@adaptation-protocol@adaptation-environment`, `thread@adaptation-protocol@adaptation-options`.
+Round 6, agent 1 of the record search on the four round-5 threads. Threads: `thread@backend-protocol@backend-environment`, `thread@backend-protocol@backend-options`.
 
 Key words: "The earlier tool's `#executable-choice` prevented this: its runner took the binary from the run's record, never from its own environment"
 
 ### The run-record issue goes stale on selection `##arg-113`
 
-Round 6, agent 1 of the record search on the four round-5 threads. Threads: `thread@adaptation-protocol@study-selection`.
+Round 6, agent 1 of the record search on the four round-5 threads. Threads: `thread@backend-protocol@study-selection`.
 
 Key words: "issue@ventus@run-record-and-provenance goes stale."
 
-### The kind role declares no campaign options `##arg-114`
+### The comparator role declares no campaign options `##arg-114`
 
-Round 6, the session. Threads: `thread@adaptation-protocol@adaptation-options`, `thread@adaptation-protocol@kind-adaptation`, `thread@adaptation-protocol@kind-campaign-options`.
+Round 6, the session. Threads: `thread@backend-protocol@backend-options`, `thread@backend-protocol@comparator-role`, `thread@backend-protocol@kind-campaign-options`.
 
 Key words: "A change of shape removes the need for either: **the kind role declares no campaign options.**" Cost: "a kind adaptation cannot take a global setting through options. It takes it from the environment instead". Rival: "It would need you to rule on a reading of the goal, and it would let one `-o` loosen every check of a kind at once."
 
-The cost as the decided design bounds it: a setting a kind adaptation reads from the environment, or from anywhere else, that can change a comparison is reported in the comparison's result file and recorded with the check (section "Messages of the kind role"); the environment is no route to change a comparison unrecorded.
+The cost as the decided design bounds it: a setting a comparator backend reads from the environment, or from anywhere else, that can change a comparison is reported in the comparison's result file and recorded with the check (section "Messages of the comparator role"); the environment is no route to change a comparison unrecorded.
 
 ### No reading of the goal on strict verdicts is taken on skipped studies, since the protocol is the same either way `##arg-115`
 
-Round 6, the session. Threads: `thread@adaptation-protocol@study-selection`, `thread@adaptation-protocol@adaptation-diagnostics`.
+Round 6, the session. Threads: `thread@backend-protocol@study-selection`, `thread@backend-protocol@backend-diagnostics`.
 
 Key words: "I don't take a reading here, because the protocol's shape is the same either way."
 
-### A resume compares the provenance the adaptation reports, binary path and sha256 included `##arg-116`
+### A resume compares the provenance the backend reports, binary path and sha256 included `##arg-116`
 
-Round 6, the session. Threads: `thread@adaptation-protocol@adaptation-environment`, `thread@adaptation-protocol@adaptation-options`.
+Round 6, the session. Threads: `thread@backend-protocol@backend-environment`, `thread@backend-protocol@backend-options`.
 
 Key words: "the protocol's reference states that a resume compares the provenance the adaptation reports, including the resolved binary's path and sha256" / "ventus cannot force a project adaptation to use a binary it resolved earlier, but it can refuse to mix the two."
 
 ### A study identity names the same study from one campaign to the next `##arg-117`
 
-Round 6, the session. Threads: `thread@adaptation-protocol@study-selection`.
+Round 6, the session. Threads: `thread@backend-protocol@study-selection`.
 
 Key words: "an identity names the same study from one campaign to the next" (`goal@campaign-history`, `goal@human-approval`)
 
 ### The run-record issue's selection part is rewritten, else it duplicates the selection thread `##arg-118`
 
-Round 6, the session. Threads: `thread@adaptation-protocol@study-selection`.
+Round 6, the session. Threads: `thread@backend-protocol@study-selection`.
 
 Key words: "Ground: its selection part would otherwise duplicate what #study-selection decides." (rewrite of `issue@ventus@run-record-and-provenance`)
+
+### "backend", the earlier tool's word, is more explicit than "adapter" `##arg-119`
+
+Round 8, the owner. Threads: `thread@backend-protocol@backend-term`.
+
+Key words: "where does the term "adapter" comes from ? I was using backend in the previous tool, it seemed a bit more explicit to me"
+
+### "adaptation" was the session's word, chosen to cover three roles; the session recommended "adapter" `##arg-120`
+
+Round 8, the session. Threads: `thread@backend-protocol@backend-term`.
+
+Key words, as reported: "adaptation" was the session's, introduced while drafting the goals (`goal@easy-adaptation`), because one word had to cover three roles, and a comparison of a kind of result is no "backend" in the usual sense; the session recommended "adapter".
+
+### "adapter" is no term a developer with an average background understands at a read; "backend" everywhere `##arg-121`
+
+Round 9, the owner. Threads: `thread@backend-protocol@backend-term`.
+
+Key words: "Is the term "adapter" one that someone with average background in software dev understand at a read ? I don't think so, I never met it before in such context. I'd keep backend everywhere. I only started using adapter by mimicing you, but I don't think it is a general term."
+
+### For the third role, "kind backend" reads poorly; "artefact backend", "comparator backend" or "artifact provider" read clearly `##arg-122`
+
+Round 9, the owner. Threads: `thread@backend-protocol@backend-term`.
+
+Key words: "FOr artefacts, kind backend reads poorly, but artefact backend or comparator backend looks clear to me. Or artifact provider." / "The lsp standard uses provider for these kind of things too."
+
+### "comparator backend" names what the program does; "artifact backend" and "artifact provider" each mislead `##arg-123`
+
+Round 9, the session. Threads: `thread@backend-protocol@backend-term`.
+
+Key words, as reported: "comparator backend" names what the program does: it declares kinds of results and their comparators, runs comparisons, and writes their displays. "artifact backend" reads as a program that produces artifacts, and the goals say "results". In LSP a provider is a capability inside one server (`completionProvider`), not a separate program, and two words for one concept would follow.
 
 ## New names, in one place
 
@@ -1522,15 +1605,15 @@ the Component and its crate
                               `planned@ventus@protocol/docs/rejected.md`,
                               `planned@ventus@protocol/docs/tripwires.md`,
                               `planned@ventus@protocol/docs/open-issues/README.md`
-  test-adaptation             binary target of the package, slice 2's fixture,
-                              `planned@ventus@protocol/src/bin/test-adaptation.rs`
+  test-backend             binary target of the package, slice 2's fixture,
+                              `planned@ventus@protocol/src/bin/test-backend.rs`
 
 the public API of slice 1, an illustration of shape its audit may adjust (slice 1's spec)
   PROTOCOL_VERSION            the protocol version, a string constant, "0.1" at slice 1,
                               `planned@ventus@protocol/src/lib.rs`
   serve                       the serving loop: serve(reader, writer, handler),
                               `planned@ventus@protocol/src/serve.rs`
-  Adaptation                  the trait an adaptation implements: initialize, handle,
+  Backend                  the trait a backend implements: initialize, handle,
                               `planned@ventus@protocol/src/serve.rs`
   HandlerError                what handle returns on failure: MethodNotFound,
                               InvalidParams, Internal, `planned@ventus@protocol/src/serve.rs`
@@ -1547,7 +1630,7 @@ methods, in the types of `planned@ventus@protocol/src/`
   project/studies  project/prepare  project/tasks  project/results  project/provenance
   project/reference
   executor/start  executor/status  executor/kill  executor/wait
-  kind/compare
+  comparator/compare
 
 fields and values fixed by the discussion
   protocol                    the protocol version, in the request of initialize
@@ -1577,21 +1660,21 @@ generated files, slice 3
                               a subcommand in `path@xtask@src/main.rs`, running the
                               generator through cargo
 
-the Python test adaptation, slice 4
-  `planned@ventus@protocol/tests/python/test_adaptation.py`
+the Python test backend, slice 4
+  `planned@ventus@protocol/tests/python/test_backend.py`
 
 decided here, built by later items
-  ventus.toml                 the manifest; keys root, [adaptations], [options.<role>]
+  ventus.toml                 the manifest; keys root, [backends], [options.<role>]
   --manifest <path>           names the manifest, skipping the search
   -o <role>.<name>=<value>    overrides an option for one campaign
-  ventus options              lists the options of the manifest's adaptations
+  ventus options              lists the options of the manifest's backends
 ```
 
 ## Decided design
 
 One subsection per thread closed `approved`, except that three subsections cover two threads each,
 whose shapes are one: "Messages of the project role", "The description of a task" and "Messages of
-the kind role". Each gives the shape, its argument, the nearest rival and the fact that defeated it,
+the comparator role". Each gives the shape, its argument, the nearest rival and the fact that defeated it,
 except the last three subsections, which hold no shape of their own: "Prior art" lists the survey's
 sources and its notes for later items, and "Scope of the milestone" and "Support before the first
 release" point to the sections that hold their threads' shapes. Section "Losing alternatives" lists
@@ -1599,15 +1682,15 @@ every rival.
 
 ### Transport and framing
 
-Thread `thread@adaptation-protocol@transport-framing`. Messages are JSON-RPC 2.0, one compact JSON
-message per line, on the adaptation's standard input (from ventus) and standard output (to ventus).
+Thread `thread@backend-protocol@transport-framing`. Messages are JSON-RPC 2.0, one compact JSON
+message per line, on the backend's standard input (from ventus) and standard output (to ventus).
 stdout and stdin carry protocol messages only. stderr is free for logs. JSON-RPC batches are never
-used. An executor adaptation never lets a task inherit its stdin or its stdout.
+used. An executor backend never lets a task inherit its stdin or its stdout.
 
 - Argument: compact JSON holds no raw newline, since RFC 8259 section 7 requires control characters
   in strings to be escaped, so a line is a message. Python, Rust and C++ read a line with their
   standard library (`sys.stdin`, `BufRead::lines`, `std::getline`), which serves
-  `criterion@adaptation-protocol@no-sdk-needed`. MCP's stdio transport already uses this framing.
+  `criterion@backend-protocol@no-sdk-needed`. MCP's stdio transport already uses this framing.
   A library or a task printing to stdout would corrupt the stream, hence the stdio rules.
 - Nearest rival: LSP's `Content-Length` header framing. Defeated: every author writes a header
   parser, and the one advantage left, existing LSP libraries, brings LSP's own types, so all ventus
@@ -1615,17 +1698,17 @@ used. An executor adaptation never lets a task inherit its stdin or its stdout.
 
 ### Version exchange
 
-Thread `thread@adaptation-protocol@version-exchange`. ventus sends its exact protocol version in the
-request `initialize`. The adaptation accepts it, or refuses with an error whose data carries the
+Thread `thread@backend-protocol@version-exchange`. ventus sends its exact protocol version in the
+request `initialize`. The backend accepts it, or refuses with an error whose data carries the
 version it supports and the one requested. Nothing is accepted before `initialize`. The reply carries
-the adaptation's name and version, its roles, its capabilities and its declared options; the record
-keeps the name and version. Capabilities exist only for features an adaptation may lack by its
+the backend's name and version, its roles, its capabilities and its declared options; the record
+keeps the name and version. Capabilities exist only for features a backend may lack by its
 nature, such as supplying references; never to accept an earlier version. They are an object of
 named flags, a flag absent meaning that the feature is unsupported. A capability a campaign needs
-and an adaptation lacks is refused when the campaign is created.
+and a backend lacks is refused when the campaign is created.
 
 The protocol version is one string constant of the protocol crate, "0.1" at slice 1. Every change
-to the shape of a message moves the constant in the same change, so that an adaptation built
+to the shape of a message moves the constant in the same change, so that a backend built
 against the earlier shape is refused at `initialize`, as `instructions@no-compatibility` asks of an
 exchanged version. Slice 3 adds the guard: the committed reference holds the version beside a hash
 of the generated schema, and a test fails when the schema's hash changed and the version did not.
@@ -1633,62 +1716,62 @@ Until then, slices 1 and 2, which generate no schema, apply the rule by hand.
 
 - Argument: `instructions@no-compatibility` refuses a mismatch and forbids negotiation kept for an
   earlier shape; the refusal carrying both versions tells the user what to fix; the name and version
-  of a kind adaptation are the version of the comparison that `goal@traceable-verdicts` requires.
+  of a comparator backend are the version of the comparison that `goal@traceable-verdicts` requires.
 - Nearest rival: flags over versions, as DAP and LSP chose so that old clients keep working.
   Defeated: that goal is the one `design@ventus@no-compatibility-before-release` rejects before the
   first release.
 
 ### Roles
 
-Thread `thread@adaptation-protocol@adaptation-roles`. The reply to `initialize` lists the roles the
-adaptation holds, among `project`, `executor` and `kind`. One program may hold several.
+Thread `thread@backend-protocol@backend-roles`. The reply to `initialize` lists the roles the
+backend holds, among `project`, `executor` and `comparator`. One program may hold several.
 
 - Argument: a project ships comparisons for its own formats, so its own program can hold the
-  `project` and `kind` roles together.
+  `project` and `comparator` roles together.
 - Nearest rival: one program per role, simpler to check. Defeated: a project's own kinds would need
   a second program.
 
-### Lifecycle of an adaptation process
+### Lifecycle of a backend process
 
-Thread `thread@adaptation-protocol@adaptation-lifecycle`. ventus starts an adaptation from an argv,
+Thread `thread@backend-protocol@backend-lifecycle`. ventus starts a backend from an argv,
 or a built-in by self-spawn, in the project root. The handshake has a start timeout. stderr is
-captured into the run's record for that adaptation, as free text or one JSON object per line. ventus
-stops an adaptation by the sequence of the second table of "Mapping tables": close stdin, wait, ask
-it to terminate, wait, end it forcibly. An adaptation has one rule: it exits when its stdin reaches
-end of file, which also covers a ventus that dies. A crashed adaptation is restarted, up to a bound;
-its request in flight fails. The death of an executor adaptation leaves its tasks running.
+captured into the run's record for that backend, as free text or one JSON object per line. ventus
+stops a backend by the sequence of the second table of "Mapping tables": close stdin, wait, ask
+it to terminate, wait, end it forcibly. A backend has one rule: it exits when its stdin reaches
+end of file, which also covers a ventus that dies. A crashed backend is restarted, up to a bound;
+its request in flight fails. The death of an executor backend leaves its tasks running.
 
 - Argument: the sequence is MCP's, the simplest that works in any language; closing stdin works the
   same on Unix and on Windows, which is in scope (`issue@ventus@goal-reuse-across-projects`). The
   start timeout and the restart bound have prior art: a start timeout of 1 minute by default, and a
-  stop after 5 crashes in 180 seconds (`argument@adaptation-protocol@arg-39`).
-- Nearest rival: an LSP-style `shutdown` request. Defeated: it helps only an adaptation with work to
-  finish before it exits, and a stateless adaptation has none.
+  stop after 5 crashes in 180 seconds (`argument@backend-protocol@arg-39`).
+- Nearest rival: an LSP-style `shutdown` request. Defeated: it helps only a backend with work to
+  finish before it exits, and a stateless backend has none.
 
 ### Statelessness
 
-Thread `thread@adaptation-protocol@stateless-adaptations`. An adaptation keeps no state in memory that
+Thread `thread@backend-protocol@stateless-backends`. A backend keeps no state in memory that
 ventus relies on between two requests. Each request carries what it needs: the study's identity, the
-run directory, the handles. Any file an adaptation writes for a task is found from the request and
-the handle. An adaptation may keep a cache, but must not need it. ventus passes the list of handles
+run directory, the handles. Any file a backend writes for a task is found from the request and
+the handle. A backend may keep a cache, but must not need it. ventus passes the list of handles
 at each call.
 
 - Argument: restart after a death, reattach of a restarted ventus, resume, cancellation by a kill and
   parallel instances all work with no new message. Snakemake and Parsl already pass the job list at
   each status call.
 - Nearest rival: sessions with state, as LSP has with its open documents. Defeated: every restart of
-  ventus or of an adaptation becomes a protocol problem.
+  ventus or of a backend becomes a protocol problem.
 
 ### One request at a time
 
-Thread `thread@adaptation-protocol@one-request-at-a-time`. ventus has at most one request in flight
-to one adaptation process. Only ventus sends requests; an adaptation sends no notification. An
-adaptation is a loop that reads one line, answers it, and reads the next. ventus cancels a request
+Thread `thread@backend-protocol@one-request-at-a-time`. ventus has at most one request in flight
+to one backend process. Only ventus sends requests; a backend sends no notification. A
+backend is a loop that reads one line, answers it, and reads the next. ventus cancels a request
 by killing the process and starting another. ventus runs several instances of a stateless
-adaptation for parallel work.
+backend for parallel work.
 
-- Argument: an adaptation needs no threads, no asynchronous I/O and no handling of a cancellation
-  arriving mid-request, in Python, C++ or shell. Its purpose is to make an adaptation simple to
+- Argument: a backend needs no threads, no asynchronous I/O and no handling of a cancellation
+  arriving mid-request, in Python, C++ or shell. Its purpose is to make a backend simple to
   write, as the owner asked in round 3 and the session confirmed. Under statelessness, a kill loses
   only the request in flight.
 - Cost: executors never notify, so they are polled; `executor/wait` answers it.
@@ -1697,12 +1780,12 @@ adaptation for parallel work.
 
 ### Heavy work as tasks
 
-Thread `thread@adaptation-protocol@heavy-work-as-tasks`. Work that can take time is never done inside
-an adaptation's process: the adaptation describes it as a task, which an executor runs. This covers a
+Thread `thread@backend-protocol@heavy-work-as-tasks`. Work that can take time is never done inside
+a backend's process: the backend describes it as a task, which an executor runs. This covers a
 study's preparation, the earlier tool's finalisation steps such as an archive, and a comparison. The
-project adaptation answers only cheap questions about metadata.
+project backend answers only cheap questions about metadata.
 
-- Argument: work done inside an adaptation, on the core's host, can be neither placed by the
+- Argument: work done inside a backend, on the core's host, can be neither placed by the
   scheduler (`goal@campaign-ends-early`) nor reached by a stop through a handle
   (`goal@complete-stop`).
 - Nearest rival: the earlier tool's shape, where `prepare` and `finalize` run inside the backend.
@@ -1710,8 +1793,8 @@ project adaptation answers only cheap questions about metadata.
 
 ### Messages of the project role
 
-Threads `thread@adaptation-protocol@project-messages` and
-`thread@adaptation-protocol@reference-supply`. A first draft, which later items complete:
+Threads `thread@backend-protocol@project-messages` and
+`thread@backend-protocol@reference-supply`. A first draft, which later items complete:
 
 | request | answer | when |
 | --- | --- | --- |
@@ -1724,16 +1807,16 @@ Threads `thread@adaptation-protocol@project-messages` and
 
 - Argument: the session drafted them in round 1 from the method list of the earlier tool's
   `Backend` protocol, which the closed issue named as the inventory of what a project answers, with
-  every expensive step returned as a task (`thread@adaptation-protocol@heavy-work-as-tasks`). `project/reference` keeps alive the premise of
+  every expensive step returned as a task (`thread@backend-protocol@heavy-work-as-tasks`). `project/reference` keeps alive the premise of
   `design@ventus@no-reader-for-earlier-tool-records`: a project brings old outputs through its own
-  adaptation. `goal@traceable-verdicts` asks the version of the project that produced each side, so
+  backend. `goal@traceable-verdicts` asks the version of the project that produced each side, so
   the reference side's version comes with it.
 - Nearest rival of `project/reference`: none was proposed; how a reference is matched to a campaign
   stays with the checks item.
 
 ### Messages of the executor role
 
-Thread `thread@adaptation-protocol@executor-messages`.
+Thread `thread@backend-protocol@executor-messages`.
 
 - In `initialize`: capacities per resource, each with a flag saying whether it is oversubscribable,
   and a polling interval, such as 1 second for the local executor and 30 seconds for Slurm.
@@ -1750,7 +1833,7 @@ Thread `thread@adaptation-protocol@executor-messages`.
 - An executor that is itself a scheduler accepts tasks beyond its capacity and reports them
   `queued`; whether ventus then holds tasks back is the cluster item's decision.
 - Argument: every scheduler-facing tool the survey read polls and batches its calls; PSI/J's local
-  executor reports exit code 0 for every reattached job (`argument@adaptation-protocol@arg-48`),
+  executor reports exit code 0 for every reattached job (`argument@backend-protocol@arg-48`),
   and ventus must not count a task as passed when its exit code is lost. `executor/wait` makes the
   delay each executor's own: ventus sends `start` and `kill` to another instance while one waits.
 - Nearest rival: an `executor/ended` notification. Defeated by one request at a time, and DRMAA2
@@ -1758,8 +1841,8 @@ Thread `thread@adaptation-protocol@executor-messages`.
 
 ### The description of a task
 
-Threads `thread@adaptation-protocol@task-description` and
-`thread@adaptation-protocol@parallel-launch`. A task is described by:
+Threads `thread@backend-protocol@task-description` and
+`thread@backend-protocol@parallel-launch`. A task is described by:
 
 - its argv; the environment variables it adds, with no unsetting: a project that needs a clean
   environment wraps its command, for example in `env -i`;
@@ -1776,45 +1859,45 @@ cluster item.
 
 - Argument: the survey read the need for each field in its sources: the stdout and stderr files
   for the record, a walltime that schedulers need, a stated rule on shared filesystems, and room for
-  resource names added later (`argument@adaptation-protocol@arg-45`). A count of cores does not say whether a task is 8 threads or 8 MPI ranks, and a Slurm executor needs to know. TrioCFD's
+  resource names added later (`argument@backend-protocol@arg-45`). A count of cores does not say whether a task is 8 threads or 8 MPI ranks, and a Slurm executor needs to know. TrioCFD's
   `trust` launches `mpirun` itself, and inside a Slurm allocation `mpirun` takes the allocation it
   is given.
 - Nearest rival: the executor owns the launcher, `mpirun` locally and `srun` on Slurm. Defeated: it
   fights a project that has its own launcher.
 
-### Messages of the kind role
+### Messages of the comparator role
 
-Threads `thread@adaptation-protocol@kind-adaptation` and
-`thread@adaptation-protocol@comparison-as-task`. A kind of result is adapted over the same protocol,
-as the third role. In `initialize`, a kind adaptation declares its kinds and, for each, its
+Threads `thread@backend-protocol@comparator-role` and
+`thread@backend-protocol@comparison-as-task`. A kind of result is adapted over the same protocol,
+as the third role. In `initialize`, a comparator backend declares its kinds and, for each, its
 comparators: name, version, options and their types. A kind declares no default comparator. The
-kind role declares no campaign options. `kind/compare(paths, output directory)` takes two paths and
+comparator role declares no campaign options. `comparator/compare(paths, output directory)` takes two paths and
 an output directory, not a run, and returns the description of a task that compares the two and
 writes a result file: a verdict, a summary and a display. A comparison depends only on the
-comparator, its version and the options declared for the result. Anything else a kind adaptation
+comparator, its version and the options declared for the result. Anything else a comparator backend
 reads that can change a comparison, an external tool's version for instance, is reported in the
 comparison's result file, and recorded with the check.
 
 - Argument: ventus's own kinds have no project to belong to, and they use the same protocol as
-  external ones (`thread@adaptation-protocol@builtin-through-protocol`); a project ships its own
+  external ones (`thread@backend-protocol@builtin-through-protocol`); a project ships its own
   kinds. A comparison is a task so that a comparison of large fields is placed and stopped like any
   task. Taking paths, not a run, lets a comparison run between two kept campaigns
   (`goal@campaign-history`). This milestone fixes these only as protocol messages, a first shape:
   the verdict rule, the roles of results and the rest of a kind's contract stay with the checks
-  item, which may change the messages (`argument@adaptation-protocol@arg-76`). What a comparison
+  item, which may change the messages (`argument@backend-protocol@arg-76`). What a comparison
   reads beyond its declaration is reported, since `goal@traceable-verdicts` asks that the check name
-  the comparison, its version and its options so that it can be reproduced, and the kind role has no
+  the comparison, its version and its options so that it can be reproduced, and the comparator role has no
   `project/provenance` to report it.
-- Cost: a kind adaptation takes no campaign option, so a global setting it needs comes from the
+- Cost: a comparator backend takes no campaign option, so a global setting it needs comes from the
   environment or from its own files, and is reported in the result file when it can change a
   comparison.
 - Nearest rival: WebAssembly plug-ins run inside ventus. Defeated: "any language" would then mean
   only languages that compile to WebAssembly, which fails `goal@easy-adaptation` for Python. A
-  comparison inside the kind adaptation's process is defeated by the scheduler and the stop.
+  comparison inside the comparator backend's process is defeated by the scheduler and the stop.
 
 ### Display at check time
 
-Thread `thread@adaptation-protocol@display-at-check`. A comparison's display is produced when the
+Thread `thread@backend-protocol@display-at-check`. A comparison's display is produced when the
 check runs, as static files written into the record: an HTML fragment and its files. ventus places
 it in the report.
 
@@ -1822,14 +1905,14 @@ it in the report.
   of `file://` URLs by default; so a viewer run when the report is viewed would have to embed the
   data at check time anyway. **This is an assumption from the browser's documented behaviour, never
   measured in the discussion; the report item checks it.**
-- Nearest rival: a viewer shipped by the kind adaptation, run by the browser when the report is
+- Nearest rival: a viewer shipped by the comparator backend, run by the browser when the report is
   viewed. Defeated by the assumption above.
 
 ### Byte identity in ventus
 
-Thread `thread@adaptation-protocol@identity-in-core`. A result whose project declared no comparison
+Thread `thread@backend-protocol@identity-in-core`. A result whose project declared no comparison
 is compared by ventus itself, as byte identity, recorded as `ventus/bytes` at ventus's version. A
-kind adaptation's comparators are used only when the project's declaration names one.
+comparator backend's comparators are used only when the project's declaration names one.
 
 - Argument: `goal@strict-verdicts` says a result agrees with its reference only when identical,
   unless the project declared a looser comparison for that result. Identity in a kind's own terms
@@ -1843,7 +1926,7 @@ kind adaptation's comparators are used only when the project's declaration names
 
 ### The source of the protocol
 
-Thread `thread@adaptation-protocol@protocol-source`. The Rust types of the protocol crate are the
+Thread `thread@backend-protocol@protocol-source`. The Rust types of the protocol crate are the
 source of the protocol. A JSON Schema and a reference document are generated from them and
 committed. Authors in other languages read those; a C++ author can generate types from the schema.
 A command of xtask regenerates both (`design@ventus@mechanical-tasks-as-commands`); it runs the
@@ -1858,106 +1941,106 @@ result file.
 
 - Argument: the session proposed the shape in round 1 with no argument beyond it; the record search
   added that generating and checking the files are commands of xtask within the gates
-  (`argument@adaptation-protocol@arg-68`).
+  (`argument@backend-protocol@arg-68`).
 - Nearest rivals: a hand-written schema from which the Rust types are generated, or prose only. The
   discussion named them and stated no fact against them; the shape closed on the round-7 word with
   them standing, so a fact that ranks them reopens the thread.
 
 ### The protocol crate and its Component
 
-Thread `thread@adaptation-protocol@protocol-crate`. One library crate, `ventus-protocol`, holds the
-messages, the framing, the handshake, the serving loop an adaptation runs and the supervision the
-core runs. The core, the local executor, the shared mock adaptation and the adaptation-testing tool use it, as
+Thread `thread@backend-protocol@protocol-crate`. One library crate, `ventus-protocol`, holds the
+messages, the framing, the handshake, the serving loop a backend runs and the supervision the
+core runs. The core, the local executor, the shared mock backend and the backend-testing tool use it, as
 the session proposed in round 1.
-Other projects' Rust adaptations may link it, with no support before the first release
-(`thread@adaptation-protocol@no-support-before-release`). It is the Component `protocol`, the first
+Other projects' Rust backends may link it, with no support before the first release
+(`thread@backend-protocol@no-support-before-release`). It is the Component `protocol`, the first
 Component besides `xtask`.
 
-- Argument: the owner plans Rust adaptations in other projects that link ventus's protocol crates;
+- Argument: the owner plans Rust backends in other projects that link ventus's protocol crates;
   one crate gives them the types, the serialisation and a request loop. It becomes an interface
-  others consume, so it earns a design head when it is built (`argument@adaptation-protocol@arg-28`).
+  others consume, so it earns a design head when it is built (`argument@backend-protocol@arg-28`).
 - Nearest rival: none was proposed against one crate. Its compatibility question was settled by the
   owner's round-3 word.
 
 ### Built-ins through the protocol
 
-Thread `thread@adaptation-protocol@builtin-through-protocol`. ventus's own adaptations, the local
-executor, its built-in kinds and the generic study adaptation, speak the same protocol as external
-ones. They are written only against the protocol crate's public adaptation API, never against the
-core's internals. They ship inside the `ventus` binary; ventus starts one by spawning itself in an
-adaptation mode, and the manifest names it `builtin:<name>`. Installing ventus stays one binary.
+Thread `thread@backend-protocol@builtin-through-protocol`. ventus's own backends, the local
+executor, its built-in kinds and the generic study backend, speak the same protocol as external
+ones. They are written only against the protocol crate's public backend API, never against the
+core's internals. They ship inside the `ventus` binary; ventus starts one by spawning itself in a
+backend mode, and the manifest names it `builtin:<name>`. Installing ventus stays one binary.
 
 - Argument, the owner's: upstreaming a kind or comparator stays as simple as possible; any protocol
-  feature built for a built-in serves external adaptations too; one binary removes the installation
+  feature built for a built-in serves external backends too; one binary removes the installation
   cost. The session's: every built-in exercises the protocol from the first campaign, so a missing
   message shows in ventus's own work first, the failure of premortem item 1 of the split spec.
 - Cost: a process and serialisation per built-in; a built-in kind's comparison is a task anyway.
-- Nearest rival: built-ins called in-process through a Rust trait, external adaptations wrapped to
+- Nearest rival: built-ins called in-process through a Rust trait, external backends wrapped to
   fit it. Defeated: the built-ins would never exercise the protocol. One installed program per
   built-in is defeated by the installation cost the owner raised.
 
 ### The project manifest
 
-Thread `thread@adaptation-protocol@project-manifest`. A project names its adaptations in a TOML
+Thread `thread@backend-protocol@project-manifest`. A project names its backends in a TOML
 manifest, `ventus.toml`. ventus looks for it in the current directory, then each parent directory;
 the nearest one is used, whole, with no merging; `--manifest <path>` names one and skips the search.
-ventus prints the path of the manifest it uses before it starts anything. An adaptation is an argv or
+ventus prints the path of the manifest it uses before it starts anything. A backend is an argv or
 `builtin:<name>`. Relative paths in the manifest are read from the manifest's directory. An optional
-key `root` names the project's directory, by default the manifest's; each adaptation runs in the
+key `root` names the project's directory, by default the manifest's; each backend runs in the
 project root. ventus copies the manifest as resolved, with its path, into the run's record. A resume
 never looks for a manifest: it uses the recorded copy, and compares the names and versions the
-adaptations give in `initialize` with the recorded ones. Built-in kinds are always present; two kind
-adaptations declaring the same kind, or a project's kind with a built-in's name, are refused at start
+backends give in `initialize` with the recorded ones. Built-in kinds are always present; two comparator
+backends declaring the same kind, or a project's kind with a built-in's name, are refused at start
 with both named. The format has no version field. Its reader is built with ventus's first command
 line, in the graph-engine item; the format earns a design head then.
 
 - Argument: each invocation stays one short command inside the project, as with Cargo or git; a
   scratch directory holds a small complete manifest; paths read from the manifest's directory give
   the same programs wherever the user stands; the printed path makes a stray manifest visible; the
-  recorded copy keeps the record traceable and a resume on the same adaptations.
+  recorded copy keeps the record traceable and a resume on the same backends.
 - Nearest rival: layered manifests merged from several directories. Defeated for now: which setting
   came from which file must be traced, and a merge rule written and tested, while the owner's scratch
   case is served by a small complete manifest; a real need can reopen it.
 
-### Options an adaptation declares
+### Options a backend declares
 
-Thread `thread@adaptation-protocol@adaptation-options`. An adaptation of the project or the executor
+Thread `thread@backend-protocol@backend-options`. A backend of the project or the executor
 role may declare options in its `initialize` reply: each with a name, a type (string, integer,
 number, boolean, or a choice among listed values), a default and a one-line description. ventus knows
 no option by name. The user sets values in the manifest, `[options.<role>]`, and overrides one for a
 campaign with `-o <role>.<name>=<value>`; an option set nowhere takes its default. ventus checks each
-value against the declaration before the campaign starts; the adaptation checks what only it can
+value against the declaration before the campaign starts; the backend checks what only it can
 know, and refuses at `initialize` with a reason. The values travel in `initialize`. The resolved
 values are recorded in the run, defaults included; a resume reuses them and accepts no new ones.
 `project/provenance` reports what an option resolved to, such as a binary's path and sha256.
-`ventus options` lists the options of the manifest's adaptations. Options apply to the whole
+`ventus options` lists the options of the manifest's backends. Options apply to the whole
 campaign, never to one study, and hold no secret.
 
 - Argument: the earlier tool's `#executable-choice` worked for one option its core knew by name;
   this is its generic form, which `goal@reuse-across-projects` requires. In `initialize`, every
   instance and every restart gets the values again at no cost.
-- Nearest rival: free arguments passed to the adaptation unparsed. Defeated: ventus could then
+- Nearest rival: free arguments passed to the backend unparsed. Defeated: ventus could then
   neither check, nor list, nor record them by name. Sending values with every request is defeated:
   it is redundant and lets two requests of one campaign carry different values.
 
-### The environment of an adaptation
+### The environment of a backend
 
-Thread `thread@adaptation-protocol@adaptation-environment`. An adaptation inherits ventus's
-environment. The environment is not recorded, since it may hold secrets. The adaptation reports what
-it used through `project/provenance`, and a resume compares the provenance the adaptation reports,
+Thread `thread@backend-protocol@backend-environment`. A backend inherits ventus's
+environment. The environment is not recorded, since it may hold secrets. The backend reports what
+it used through `project/provenance`, and a resume compares the provenance the backend reports,
 including a resolved binary's path and sha256, with the recorded one. What follows a difference, a
-rerun or a refusal, stays with the resume item. A kind adaptation reports what it read that can
-change a comparison in the comparison's result file instead (section "Messages of the kind role").
+rerun or a refusal, stays with the resume item. A comparator backend reports what it read that can
+change a comparison in the comparison's result file instead (section "Messages of the comparator role").
 
-- Argument: TrioCFD's adaptation needs the variables TRUST sets, and a secret travels this way.
-  ventus cannot force a project adaptation to use a binary it resolved earlier, but it can refuse to
+- Argument: TrioCFD's backend needs the variables TRUST sets, and a secret travels this way.
+  ventus cannot force a project backend to use a binary it resolved earlier, but it can refuse to
   mix the two, which replaces the earlier tool's guard of taking the binary from its record.
 - Nearest rival: none was proposed beyond the earlier tool's guard, which needs ventus to know the
   binary by name.
 
 ### Selection of studies
 
-Thread `thread@adaptation-protocol@study-selection`. `project/studies` returns every study with an
+Thread `thread@backend-protocol@study-selection`. `project/studies` returns every study with an
 identity, its labels and, for a skipped study, its reason. An identity names the same study from one
 campaign to the next, and the reference document says so to authors. ventus filters the studies by
 the user's patterns on identities and labels. The record states both the selection as given and the
@@ -1967,12 +2050,12 @@ resolved list. A resume runs the recorded resolved list, and never resolves the 
   approvals are keyed by its identity (`goal@campaign-history`, `goal@human-approval`). A selection
   resolved again at resume could pick other studies from a changed project, and
   `goal@resumable-campaigns` asks that a resume never mixes work done on two versions of the project.
-- Nearest rival: the adaptation interprets the selection itself. Defeated: each project would invent
+- Nearest rival: the backend interprets the selection itself. Defeated: each project would invent
   its own syntax.
 
 ### Diagnostics in answers
 
-Thread `thread@adaptation-protocol@adaptation-diagnostics`. What an adaptation tells the user that is
+Thread `thread@backend-protocol@backend-diagnostics`. What a backend tells the user that is
 not a failure travels in its answers: a skipped study's reason in `project/studies`, a `warnings`
 list beside a result. stderr stays the log, kept in the record. A skipped study is shown in the
 record and the report with its reason; whether "skipped" is a verdict of its own or a failure is the
@@ -1984,33 +2067,51 @@ as missing from the campaign is put to the owner for that item ("Later consequen
 - Argument: without this, a warning that matters is lost among the debug lines.
 - Nearest rival: diagnostics on stderr only, which the argument defeats.
 
+### The term backend
+
+Thread `thread@backend-protocol@backend-term`. A program that ventus talks to over the protocol is a
+backend. By its role it is a project backend, an executor backend or a comparator backend, and one
+program may be several. The protocol names the roles `project`, `executor` and `comparator`, and the
+method of the third role `comparator/compare`; the trait of the serving loop is `Backend`. "adapt"
+stays only as a verb, for the act: anyone adapts ventus to a project, to computing resources and to a
+kind of result (`goal@easy-adaptation`) by writing a backend.
+
+- Argument, the owner's: "adapter" is no term that a developer with an average background
+  understands at a read, and "backend", the earlier tool's word, is more explicit. The session's,
+  for the third role: "comparator backend" names what the program does, which is to declare kinds of
+  results with their comparators, run comparisons and write their displays. That name is D1, which
+  awaits the owner; the role name `comparator` and the method `comparator/compare` follow it.
+- Nearest rival: "adapter", the session's recommendation of round 8. Defeated by the owner's word of
+  round 9 that it is no general term. "adaptation", the session's word since the drafting of the
+  goals, lost with it.
+
 ### Prior art
 
-Thread `thread@adaptation-protocol@prior-art-survey`. The survey read LSP, DAP, BSP, go-plugin,
+Thread `thread@backend-protocol@prior-art-survey`. The survey read LSP, DAP, BSP, go-plugin,
 PSI/J, DRMAA2, the executor interfaces of Snakemake, Nextflow and Parsl, CTest's resource
 specification, and MCP, which it added as the closest prior art to the framing. Its findings are the
-arguments `argument@adaptation-protocol@arg-33` to `argument@adaptation-protocol@arg-47`. Its notes
+arguments `argument@backend-protocol@arg-33` to `argument@backend-protocol@arg-47`. Its notes
 for later items: CTest fixtures as prior art for setup and cleanup tasks, for the graph-engine item;
 passing a task the ids of the instances it was given, such as GPUs, for the scheduling item;
 progress tied to the request that caused it, a capability for later, for the graph-engine item.
 
 ### Scope of the milestone
 
-Thread `thread@adaptation-protocol@milestone-scope`: section "Implementation sequence".
+Thread `thread@backend-protocol@milestone-scope`: section "Implementation sequence".
 
 ### Support before the first release
 
-Thread `thread@adaptation-protocol@no-support-before-release`: already recorded, section "What is
+Thread `thread@backend-protocol@no-support-before-release`: already recorded, section "What is
 already decided".
 
 ## Mapping tables
 
-**What the serving loop does with each line it reads.** A total function over every line an
-adaptation can receive, judged in the order of the rows: the first row that matches applies. Before
+**What the serving loop does with each line it reads.** A total function over every line a
+backend can receive, judged in the order of the rows: the first row that matches applies. Before
 the rows, the line's ending is removed: its newline, then one carriage return before it, since
 Windows is in scope and Python's text mode there writes CRLF. Codes -32700 to -32603 are the ones
 JSON-RPC 2.0 reserves, with the `message` that its specification names. -32002 is LSP's
-ServerNotInitialized, as the survey reported (`argument@adaptation-protocol@arg-36`). -32001 is the
+ServerNotInitialized, as the survey reported (`argument@backend-protocol@arg-36`). -32001 is the
 session's choice at assembly, and -32003 the session's choice at the repair of this document's
 review, both within the range -32000 to -32099 that JSON-RPC 2.0 leaves to implementation-defined
 server errors; the discussion fixed only the data of -32001. Each `message` is the fixed phrase of
@@ -2026,9 +2127,9 @@ the table. An error answers with the request's `id`, or with a null `id` where t
 | 6 | `initialize` after a successful one | error | -32600 | `Invalid Request` | none |
 | 7 | `initialize` whose params do not decode, judged before any comparison of versions | error | -32602 | `Invalid params` | none |
 | 8 | `initialize` with a protocol version other than the crate's | error, and the loop stays uninitialised | -32001 | `Protocol version refused` | `supported`, `requested` |
-| 9 | `initialize` with an option value the adaptation refuses (slice 3) | error, and the loop stays uninitialised | -32003 | `Option refused` | `option`, `reason` |
-| 10 | `initialize` otherwise | the adaptation's reply | - | - | - |
-| 11 | any other method, which the loop passes to the adaptation's handler: a method it does not serve | error | -32601 | `Method not found` | none |
+| 9 | `initialize` with an option value the backend refuses (slice 3) | error, and the loop stays uninitialised | -32003 | `Option refused` | `option`, `reason` |
+| 10 | `initialize` otherwise | the backend's reply | - | - | - |
+| 11 | any other method, which the loop passes to the backend's handler: a method it does not serve | error | -32601 | `Method not found` | none |
 | 12 | the same: params that do not match the method's type | error | -32602 | `Invalid params` | none |
 | 13 | the same: the handler failed while answering | error | -32603 | `Internal error` | none |
 | 14 | the same: the handler answered | the result | - | - | - |
@@ -2053,7 +2154,7 @@ name and the version; the rest is built where this table says.
 | message or declaration | the item that builds its behaviour |
 | --- | --- |
 | `initialize`: version, roles, capabilities, name and version | this milestone, slices 1 and 2 |
-| `initialize`: the option declarations and values, as types, and an adaptation's refusal of a value, -32003 | this milestone, slice 3 |
+| `initialize`: the option declarations and values, as types, and a backend's refusal of a value, -32003 | this milestone, slice 3 |
 | `initialize`: options checked by ventus, `-o`, `ventus options` | graph-engine item |
 | `project/studies`, the filtering by patterns | graph-engine item |
 | `project/studies`, stable identities | history item |
@@ -2062,41 +2163,41 @@ name and the version; the rest is built where this table says.
 | `project/results` | run-record item, for the declarations recorded; checks item, for their comparisons and optional results |
 | `project/provenance` | run-record item, for the version recorded; resume item, for its comparison at resume |
 | `project/reference` | checks item |
-| the answers of a built-in project adaptation | generic-study item |
+| the answers of a built-in project backend | generic-study item |
 | executor capacities and polling interval | graph-engine item; scheduling item, for the use of the oversubscribable flag and the outcome for an unknown resource name |
 | `executor/start`, `executor/wait` | graph-engine item, local executor; cluster item, Slurm |
 | `executor/status` | graph-engine item; resume item, for the reattach |
 | `executor/kill` | graph-engine item, stop from the terminal; resume item, the stop of every task; cluster item, queued jobs |
 | the task description | graph-engine item; cluster item, file staging; scheduling item, resources |
 | kind declarations | checks item, built-in kinds; graph-engine item, the refusal of a collision at start |
-| `kind/compare` | checks item; history item, between kept campaigns; report item, the display |
+| `comparator/compare` | checks item; history item, between kept campaigns; report item, the display |
 
 **Each thread of the split spec this design settles or carries, and where it now stands**, for
 `issue@ventus@vnv-pipeline-inventory`.
 
 | split spec thread | where it now stands |
 | --- | --- |
-| `lsp-like-protocol` | settled by `thread@adaptation-protocol@transport-framing`: JSON-RPC over stdin and stdout with an `initialize` exchange, framed one message per line instead of LSP's header |
-| `version-negotiation` | settled by `thread@adaptation-protocol@version-exchange`: no negotiation, an exact version refused otherwise |
-| `command-description` | settled by `thread@adaptation-protocol@task-description` for a first shape, the run directory visible from every host; declared files stay with the cluster item |
-| `resource-vector` | settled by `thread@adaptation-protocol@task-description` and `thread@adaptation-protocol@parallel-launch`: a dictionary with `cores` required, and `processes` |
-| its survey thread, of the same name as this document's | ran: `thread@adaptation-protocol@prior-art-survey` |
-| `process-backends` | carried: adaptations are separate programs (`thread@adaptation-protocol@adaptation-lifecycle`), built-ins included (`thread@adaptation-protocol@builtin-through-protocol`) |
-| `durable-handles` | its requirement settled by `thread@adaptation-protocol@executor-messages`: any instance reads a task's state, exit status included, from its handle; what a handle holds stays with the graph-engine and resume items |
+| `lsp-like-protocol` | settled by `thread@backend-protocol@transport-framing`: JSON-RPC over stdin and stdout with an `initialize` exchange, framed one message per line instead of LSP's header |
+| `version-negotiation` | settled by `thread@backend-protocol@version-exchange`: no negotiation, an exact version refused otherwise |
+| `command-description` | settled by `thread@backend-protocol@task-description` for a first shape, the run directory visible from every host; declared files stay with the cluster item |
+| `resource-vector` | settled by `thread@backend-protocol@task-description` and `thread@backend-protocol@parallel-launch`: a dictionary with `cores` required, and `processes` |
+| its survey thread, of the same name as this document's | ran: `thread@backend-protocol@prior-art-survey` |
+| `process-backends` | carried: backends are separate programs (`thread@backend-protocol@backend-lifecycle`), built-ins included (`thread@backend-protocol@builtin-through-protocol`) |
+| `durable-handles` | its requirement settled by `thread@backend-protocol@executor-messages`: any instance reads a task's state, exit status included, from its handle; what a handle holds stays with the graph-engine and resume items |
 | `unschedulable-modes`, its two unruled details | the first, oversubscription per resource declared by the executor: the protocol carries only the oversubscribable flag in the declared capacities, and its use stays with the scheduling item; the second, an oversized task runs alone on that resource, is untouched and stays with the scheduling item |
 | the split spec's premortem item 5, its remainder | a resource name the executor does not declare is reported at creation, under the outcome the scheduling item decides |
-| `policy-placement` | stays open with the cluster item: `thread@adaptation-protocol@executor-messages` lets an executor that schedules report tasks `queued` and decides nothing more |
+| `policy-placement` | stays open with the cluster item: `thread@backend-protocol@executor-messages` lets an executor that schedules report tasks `queued` and decides nothing more |
 
 ## Losing alternatives
 
 **Ruled-out threads.**
 
-- `thread@adaptation-protocol@reuse-argument-for-kinds` lost to
-  `thread@adaptation-protocol@kind-adaptation`, which kept its shape on another ground. The fact that
+- `thread@backend-protocol@reuse-argument-for-kinds` lost to
+  `thread@backend-protocol@comparator-role`, which kept its shape on another ground. The fact that
   decided it: the owner's round-2 word that reusing another project's comparator is that project's
   decision and does not bear on the design.
-- `thread@adaptation-protocol@kind-campaign-options` lost to
-  `thread@adaptation-protocol@adaptation-options` restricted to the project and executor roles. The
+- `thread@backend-protocol@kind-campaign-options` lost to
+  `thread@backend-protocol@backend-options` restricted to the project and executor roles. The
   fact that decided it: `goal@strict-verdicts` admits a looser comparison only where the project
   declared it for that result.
 
@@ -2104,48 +2205,54 @@ name and the version; the rest is built where this table says.
 
 | rival | lost to | the fact that decided it |
 | --- | --- | --- |
-| LSP's `Content-Length` framing | `thread@adaptation-protocol@transport-framing` | each author writes a header parser; LSP libraries would bring LSP's types |
-| gRPC, as go-plugin uses | `thread@adaptation-protocol@transport-framing` | code generation in every language fails `criterion@adaptation-protocol@no-sdk-needed` |
-| one process per call | `thread@adaptation-protocol@transport-framing` | only a process's parent receives its exit status, so every end of a task becomes a poll |
-| JSON-RPC batches | `thread@adaptation-protocol@transport-framing` | MCP removed JSON-RPC batching |
-| flags over versions, as DAP and LSP | `thread@adaptation-protocol@version-exchange` | old clients working is the goal `design@ventus@no-compatibility-before-release` rejects |
-| one program per role | `thread@adaptation-protocol@adaptation-roles` | a project's own kinds would need a second program |
-| an LSP-style `shutdown` request | `thread@adaptation-protocol@adaptation-lifecycle` | a stateless adaptation has no work to finish before it exits |
-| the stop by SIGTERM and SIGKILL only | `thread@adaptation-protocol@adaptation-lifecycle` | Windows is in scope and has no SIGTERM |
-| sessions with state | `thread@adaptation-protocol@stateless-adaptations` | every restart of ventus or of an adaptation becomes a protocol problem |
-| concurrent requests with cancellation and notifications | `thread@adaptation-protocol@one-request-at-a-time` | every author would write concurrent code |
-| the notification `executor/ended` | `thread@adaptation-protocol@executor-messages`, absorbed by `thread@adaptation-protocol@one-request-at-a-time` | adaptations send no notification; DRMAA2 lets notifications drop events |
-| reading the polling delay as outside `goal@campaign-ends-early` | `executor/wait` in `thread@adaptation-protocol@executor-messages` | a core idle until the next poll is a loss of placement; `executor/wait` removes the delay |
-| `prepare` and `finalize` run inside the adaptation | `thread@adaptation-protocol@heavy-work-as-tasks` | such work escapes the scheduler and the stop |
-| unsetting environment variables | `thread@adaptation-protocol@task-description` | a project wraps its command, for example in `env -i` |
-| refusing an unknown resource name at creation | `thread@adaptation-protocol@task-description` | the outcome is the scheduling item's to decide among those of `unschedulable-modes` |
-| the executor owns the launcher | `thread@adaptation-protocol@parallel-launch` | it fights a project that has its own launcher |
-| WebAssembly plug-ins | `thread@adaptation-protocol@kind-adaptation` | "any language" would mean only languages that compile to WebAssembly |
-| the comparison inside the kind adaptation's process | `thread@adaptation-protocol@comparison-as-task` | a comparison of large fields would escape the scheduler and the stop |
-| a viewer run when the report is viewed | `thread@adaptation-protocol@display-at-check` | a report opened from disk cannot fetch result files (an assumption, unmeasured) |
-| a kind's default comparator that calls itself exact | `thread@adaptation-protocol@identity-in-core` | `goal@strict-verdicts` lets results agree only when identical unless a looser comparison is declared |
-| a hand-written schema, or prose only | `thread@adaptation-protocol@protocol-source` | no fact was stated against them; the shape closed on the round-7 word |
-| design only, building nothing until the graph-engine item | `thread@adaptation-protocol@milestone-scope` | the Python test adaptation checks `criterion@adaptation-protocol@no-sdk-needed` against real code only if the crate is built |
-| built-ins in-process through a Rust trait | `thread@adaptation-protocol@builtin-through-protocol` | the built-ins would never exercise the protocol |
-| one installed program per built-in | `thread@adaptation-protocol@builtin-through-protocol` | the installation cost the owner raised |
-| flags on every invocation | `thread@adaptation-protocol@project-manifest` | fails the simple invocation the owner wants |
-| environment variables naming the adaptations | `thread@adaptation-protocol@project-manifest` | invisible in the project's files, lost from one shell to the next |
-| a manifest at one fixed path, the project root | `thread@adaptation-protocol@project-manifest` | fails the owner's scratch-directory case |
-| layered manifests, merged | `thread@adaptation-protocol@project-manifest` | tracing and a merge rule, while a complete scratch manifest serves the case; reopened by a real need |
-| a `ventus/` namespace for built-in kinds | `thread@adaptation-protocol@project-manifest` | upstreaming a kind would rename it and change every declaration that uses it |
-| reading a changed manifest at resume as "the project changed" | `thread@adaptation-protocol@project-manifest` | a resume never looks for a manifest, which removes the question |
-| option values sent with every request | `thread@adaptation-protocol@adaptation-options` | redundant, and two requests of one campaign could carry different values |
-| free arguments passed unparsed | `thread@adaptation-protocol@adaptation-options` | ventus could neither check, list nor record them by name |
-| the adaptation interprets the selection | `thread@adaptation-protocol@study-selection` | each project would invent its own syntax |
+| LSP's `Content-Length` framing | `thread@backend-protocol@transport-framing` | each author writes a header parser; LSP libraries would bring LSP's types |
+| gRPC, as go-plugin uses | `thread@backend-protocol@transport-framing` | code generation in every language fails `criterion@backend-protocol@no-sdk-needed` |
+| one process per call | `thread@backend-protocol@transport-framing` | only a process's parent receives its exit status, so every end of a task becomes a poll |
+| JSON-RPC batches | `thread@backend-protocol@transport-framing` | MCP removed JSON-RPC batching |
+| flags over versions, as DAP and LSP | `thread@backend-protocol@version-exchange` | old clients working is the goal `design@ventus@no-compatibility-before-release` rejects |
+| one program per role | `thread@backend-protocol@backend-roles` | a project's own kinds would need a second program |
+| an LSP-style `shutdown` request | `thread@backend-protocol@backend-lifecycle` | a stateless backend has no work to finish before it exits |
+| the stop by SIGTERM and SIGKILL only | `thread@backend-protocol@backend-lifecycle` | Windows is in scope and has no SIGTERM |
+| sessions with state | `thread@backend-protocol@stateless-backends` | every restart of ventus or of a backend becomes a protocol problem |
+| concurrent requests with cancellation and notifications | `thread@backend-protocol@one-request-at-a-time` | every author would write concurrent code |
+| the notification `executor/ended` | `thread@backend-protocol@executor-messages`, absorbed by `thread@backend-protocol@one-request-at-a-time` | backends send no notification; DRMAA2 lets notifications drop events |
+| reading the polling delay as outside `goal@campaign-ends-early` | `executor/wait` in `thread@backend-protocol@executor-messages` | a core idle until the next poll is a loss of placement; `executor/wait` removes the delay |
+| `prepare` and `finalize` run inside the backend | `thread@backend-protocol@heavy-work-as-tasks` | such work escapes the scheduler and the stop |
+| unsetting environment variables | `thread@backend-protocol@task-description` | a project wraps its command, for example in `env -i` |
+| refusing an unknown resource name at creation | `thread@backend-protocol@task-description` | the outcome is the scheduling item's to decide among those of `unschedulable-modes` |
+| the executor owns the launcher | `thread@backend-protocol@parallel-launch` | it fights a project that has its own launcher |
+| WebAssembly plug-ins | `thread@backend-protocol@comparator-role` | "any language" would mean only languages that compile to WebAssembly |
+| the comparison inside the comparator backend's process | `thread@backend-protocol@comparison-as-task` | a comparison of large fields would escape the scheduler and the stop |
+| a viewer run when the report is viewed | `thread@backend-protocol@display-at-check` | a report opened from disk cannot fetch result files (an assumption, unmeasured) |
+| a kind's default comparator that calls itself exact | `thread@backend-protocol@identity-in-core` | `goal@strict-verdicts` lets results agree only when identical unless a looser comparison is declared |
+| a hand-written schema, or prose only | `thread@backend-protocol@protocol-source` | no fact was stated against them; the shape closed on the round-7 word |
+| design only, building nothing until the graph-engine item | `thread@backend-protocol@milestone-scope` | the Python test backend checks `criterion@backend-protocol@no-sdk-needed` against real code only if the crate is built |
+| built-ins in-process through a Rust trait | `thread@backend-protocol@builtin-through-protocol` | the built-ins would never exercise the protocol |
+| one installed program per built-in | `thread@backend-protocol@builtin-through-protocol` | the installation cost the owner raised |
+| flags on every invocation | `thread@backend-protocol@project-manifest` | fails the simple invocation the owner wants |
+| environment variables naming the backends | `thread@backend-protocol@project-manifest` | invisible in the project's files, lost from one shell to the next |
+| a manifest at one fixed path, the project root | `thread@backend-protocol@project-manifest` | fails the owner's scratch-directory case |
+| layered manifests, merged | `thread@backend-protocol@project-manifest` | tracing and a merge rule, while a complete scratch manifest serves the case; reopened by a real need |
+| a `ventus/` namespace for built-in kinds | `thread@backend-protocol@project-manifest` | upstreaming a kind would rename it and change every declaration that uses it |
+| reading a changed manifest at resume as "the project changed" | `thread@backend-protocol@project-manifest` | a resume never looks for a manifest, which removes the question |
+| option values sent with every request | `thread@backend-protocol@backend-options` | redundant, and two requests of one campaign could carry different values |
+| free arguments passed unparsed | `thread@backend-protocol@backend-options` | ventus could neither check, list nor record them by name |
+| the backend interprets the selection | `thread@backend-protocol@study-selection` | each project would invent its own syntax |
+| "adaptation", the session's word for a program ventus talks to | `thread@backend-protocol@backend-term` | the owner's word of round 9, "backend" everywhere; the owner found "backend", the earlier tool's word, more explicit |
+| "adapter", the session's recommendation of round 8 | `thread@backend-protocol@backend-term` | the owner's word of round 9: no term a developer with an average background understands at a read |
+| "plugin" | `thread@backend-protocol@backend-term` | the owner's word of round 9, "backend" everywhere |
+| "kind backend", for the third role | `thread@backend-protocol@backend-term` | the owner's word of round 9 that it reads poorly |
+| "artifact backend", for the third role | `thread@backend-protocol@backend-term` | it reads as a program that produces artifacts, and the goals say "results" (the session's choice, D1) |
+| "artifact provider", for the third role | `thread@backend-protocol@backend-term` | in LSP a provider is a capability inside one server, not a separate program, and two words for one concept would follow (the session's choice, D1) |
 
 ## Readings
 
 The work implements JSON-RPC 2.0, as its specification at https://www.jsonrpc.org/specification
 states it: the request, the response, the notification, the error object, and the reserved error
 codes -32700, -32600, -32601, -32602 and -32603, with -32000 to -32099 left to implementation-defined
-server errors. Its departure from that specification: no batch is accepted, and an adaptation sends
-no notification and no request (`thread@adaptation-protocol@one-request-at-a-time`,
-`thread@adaptation-protocol@transport-framing`). The discussion did not decide whether ventus sends
+server errors. Its departure from that specification: no batch is accepted, and a backend sends
+no notification and no request (`thread@backend-protocol@one-request-at-a-time`,
+`thread@backend-protocol@transport-framing`). The discussion did not decide whether ventus sends
 notifications; no message of this design is one, and the serving loop ignores one it receives (the
 first table of "Mapping tables", row 4).
 
@@ -2163,98 +2270,98 @@ Causes 1 to 7 are from round 3, cause 8 from round 4, cause 9 from round 6.
 1. "**Byte identity becomes the reason projects declare loose comparisons everywhere.** Many results
    contain dates, so a project declares a loose comparator on most results and strictness is lost
    in practice. Stresses #identity-in-core. A cause for the harvest, to be judged as a tripwire."
-   Thread: `thread@adaptation-protocol@identity-in-core`. Verdict: named as a cause for the harvest
+   Thread: `thread@backend-protocol@identity-in-core`. Verdict: named as a cause for the harvest
    to judge as a tripwire, at the milestone's end, where its decision is written into the checks
    item.
 2. "**Statelessness is too costly for a large project.** TrioCFD's adaptation re-reads hundreds of
    studies on every request. Stresses #stateless-adaptations. A cause for the graph-engine item,
    which first measures a real adaptation." Thread:
-   `thread@adaptation-protocol@stateless-adaptations`. Verdict: a cause for the graph-engine item,
+   `thread@backend-protocol@stateless-backends`. Verdict: a cause for the graph-engine item,
    written into its issue entry at the milestone's end.
 3. "**Built-ins drift from the protocol,** through shortcuts into ventus's internals. Stresses
    #builtin-through-protocol. Becomes a check of the step that builds the first built-in: its crate
    depends on the protocol crate only, as `cargo tree` shows." Thread:
-   `thread@adaptation-protocol@builtin-through-protocol`. Verdict: a claim of the step that builds
+   `thread@backend-protocol@builtin-through-protocol`. Verdict: a claim of the step that builds
    the first built-in, in the graph-engine item; recorded in "Later consequences" and written into
    that item's issue entry at the milestone's end.
 4. "**The generated schema cannot be used outside Rust:** the way serde encodes enums is unreadable
    to a C++ or Python author. Stresses #protocol-source. Acceptance criterion A2 below." Thread:
-   `thread@adaptation-protocol@protocol-source`. Verdict: becomes the acceptance criterion
-   `acceptance@adaptation-protocol@a2-reference-document-alone`.
+   `thread@backend-protocol@protocol-source`. Verdict: becomes the acceptance criterion
+   `acceptance@backend-protocol@a2-reference-document-alone`.
 5. "**An adaptation prints to stdout by mistake,** a debug `print` for example, and the stream is
    corrupt. Stresses #transport-framing. This failure is loud, not silent: it becomes a claim of the
    step that builds the supervision, an error that names the adaptation and quotes the offending
-   line." Thread: `thread@adaptation-protocol@transport-framing`. Verdict: a claim of slice 2,
-   `spec@adaptation-protocol@adaptation-supervision`.
+   line." Thread: `thread@backend-protocol@transport-framing`. Verdict: a claim of slice 2,
+   `spec@backend-protocol@backend-supervision`.
 6. "**The stop does not work on Windows.** Stresses #adaptation-lifecycle. A cause for the
-   graph-engine item." Thread: `thread@adaptation-protocol@adaptation-lifecycle`. Verdict: a cause
+   graph-engine item." Thread: `thread@backend-protocol@backend-lifecycle`. Verdict: a cause
    for the graph-engine item, written into its issue entry at the milestone's end.
 7. "**Waiting dominates campaigns of many short tasks.** Stresses #executor-messages and
    #one-request-at-a-time. A cause for the graph-engine item, which can measure the delay between a
-   task's end and its dependent's start." Threads: `thread@adaptation-protocol@executor-messages`,
-   `thread@adaptation-protocol@one-request-at-a-time`. Verdict: a cause for the graph-engine item,
+   task's end and its dependent's start." Threads: `thread@backend-protocol@executor-messages`,
+   `thread@backend-protocol@one-request-at-a-time`. Verdict: a cause for the graph-engine item,
    written into its issue entry at the milestone's end.
 8. "**A stray `ventus.toml` in a parent directory is picked up.** It stresses #project-manifest. The
    failure is visible, since ventus prints the manifest's path before starting, so it is no
    tripwire. It is a claim of the step that builds the reader, in the graph-engine item." Thread:
-   `thread@adaptation-protocol@project-manifest`. Verdict: a claim of the step that builds the
+   `thread@backend-protocol@project-manifest`. Verdict: a claim of the step that builds the
    reader, in the graph-engine item, written into its issue entry at the milestone's end.
 9. "Premortem cause 9 follows: a project renames its studies and their history breaks. It stresses
    #study-selection, and is left for `issue@ventus@history-and-approval-server`." Thread:
-   `thread@adaptation-protocol@study-selection`. Verdict: a cause for the history item, written into
+   `thread@backend-protocol@study-selection`. Verdict: a cause for the history item, written into
    its issue entry at the milestone's end.
 
 ## Acceptance criteria
 
-Both are judged at slice 4, `spec@adaptation-protocol@python-test-adaptation`, and reported in the
+Both are judged at slice 4, `spec@backend-protocol@independent-test-backend`, and reported in the
 messages of the commits that land it.
 
-### A1: the Python test adaptation passes the handshake and the messages built in this milestone using only Python's standard library `##a1-standard-library-only`
+### A1: the Python test backend passes the handshake and the messages built in this milestone using only Python's standard library `##a1-standard-library-only`
 
-- Guards: `thread@adaptation-protocol@transport-framing` and
-  `thread@adaptation-protocol@one-request-at-a-time`, and through them
-  `criterion@adaptation-protocol@no-sdk-needed`.
+- Guards: `thread@backend-protocol@transport-framing` and
+  `thread@backend-protocol@one-request-at-a-time`, and through them
+  `criterion@backend-protocol@no-sdk-needed`.
 - Judged by: slice 4.
-- Fires when: the Python test adaptation needs anything beyond Python's standard library to pass the
+- Fires when: the Python test backend needs anything beyond Python's standard library to pass the
   handshake and the messages built: a module outside the standard library, a thread, or asynchronous
   I/O to read and answer its requests. It runs as `python3 -I -S`, which loads no site-packages, so a
   module outside the standard library fails its import.
 
-### A2: the Python test adaptation is written from the generated reference document alone, with no reading of the Rust source `##a2-reference-document-alone`
+### A2: the Python test backend is written from the generated reference document alone, with no reading of the Rust source `##a2-reference-document-alone`
 
-- Guards: `thread@adaptation-protocol@protocol-source`.
+- Guards: `thread@backend-protocol@protocol-source`.
 - Judged by: slice 4.
-- Fires when: the Python test adaptation cannot be written from the generated reference document
+- Fires when: the Python test backend cannot be written from the generated reference document
   alone, without reading the Rust source: its writer, an agent given only a copy of the generated
   reference files in a directory outside the repository, with no access to the repository, reports a
   fact it needed that the document does not state, such as the JSON shape of an enum, or the
-  adaptation fails a test for a reason the document does not state.
+  backend fails a test for a reason the document does not state.
 
 ## Implementation sequence
 
 Four slices, each one branch and one merge, in this order. Each slice's spec holds its steps, its
 claims and its harvest row.
 
-1. [Framing and handshake](framing-and-handshake.md), `spec@adaptation-protocol@framing-and-handshake`:
+1. [Framing and handshake](framing-and-handshake.md), `spec@backend-protocol@framing-and-handshake`:
    the Component `protocol` and its crate; the line framing; the JSON-RPC envelope and the error
    codes of the first mapping table; the types of the `initialize` exchange and the refusal of a
    version; nothing accepted before `initialize`; the serving loop. No role message: the mechanism
    lands empty, tested in-process over byte streams. Fails alone on: a message that does not survive
    a write and a read as one line, or an error code other than the table's.
-2. [Supervision of an adaptation](adaptation-supervision.md),
-   `spec@adaptation-protocol@adaptation-supervision`: the core's side: spawning from an argv in a
+2. [Supervision of a backend](backend-supervision.md),
+   `spec@backend-protocol@backend-supervision`: the core's side: spawning from an argv in a
    working directory, the handshake under a start timeout, one request in flight, stderr into a log
-   file, the stop sequence, a bounded restart, and an error naming the adaptation and quoting a line
+   file, the stop sequence, a bounded restart, and an error naming the backend and quoting a line
    that is not a message. Fails alone on: a process left running after the stop, or a misbehaviour
-   of the test adaptation not reported as the claim says.
+   of the test backend not reported as the claim says.
 3. [Role messages and the reference](role-messages-and-reference.md),
-   `spec@adaptation-protocol@role-messages-and-reference`: the types of every message of the three
+   `spec@backend-protocol@role-messages-and-reference`: the types of every message of the three
    roles, as drafts; the schema and the reference document generated from them and committed; the
    command `cargo x protocol-reference`; the test that fails when the committed files are stale.
    Fails alone on: a message whose JSON differs from what the reference document says, or a stale
    committed file that no test reports.
-4. [The Python test adaptation](python-test-adaptation.md),
-   `spec@adaptation-protocol@python-test-adaptation`: a Python adaptation using only the standard
+4. [The Python test backend](independent-test-backend.md),
+   `spec@backend-protocol@independent-test-backend`: a Python backend using only the standard
    library, written from the reference document alone, holding the three roles with fixed answers,
    driven through slice 2's supervision. It judges A1 and A2. Fails alone on: the acceptance
    criteria firing.
@@ -2262,17 +2369,23 @@ claims and its harvest row.
 ## Order rationale
 
 - Slice 1 before slice 2: the supervision speaks the framing and the handshake to a real process,
-  and its test adaptation serves through slice 1's serving loop, so a failure of slice 2 is then a
+  and its test backend serves through slice 1's serving loop, so a failure of slice 2 is then a
   failure of the process handling, not of the framing.
 - Slice 2 before slice 3: neither needs the other's machinery, and the mechanism the core runs on is
   proven against a process before the message vocabulary grows, as the first-step test of
   `skill@knowledge-architect-planning@cutting-steps-and-slices` asks.
-- Slice 3 before slice 4: the Python test adaptation is written from slice 3's reference document
+- Slice 3 before slice 4: the Python test backend is written from slice 3's reference document
   and driven through slice 2's supervision, so it consumes both and comes last.
 
 ## Defaults awaiting the owner
 
-None. Two questions on readings of `goal@strict-verdicts` were put to the owner after this
+- **D1: the third role is named "comparator backend"**, and the protocol's role `comparator`, with
+  the method `comparator/compare`. It is the session's choice among the options the owner gave in
+  round 9, "artefact backend", "comparator backend" and "artifact provider", on
+  `argument@backend-protocol@arg-123`. Thread: `thread@backend-protocol@backend-term`. Awaiting the
+  owner; the documents are written with it until the owner rules.
+
+No other default awaits the owner. Two questions on readings of `goal@strict-verdicts` were put to the owner after this
 document's review; no work of this milestone rests on them, so they are recorded for the checks
 item that needs them ("Later consequences").
 
@@ -2289,43 +2402,43 @@ end, in the commit that deletes this document or before it:
 - **The decisions whose behaviour no slice builds** go into the issue entries of the items that build
   them, as decided constraints, each stated with its argument in at most two sentences, so that the
   entry needs no plan document to be read, and each naming this document whole,
-  `milestone@plans@adaptation-protocol`, with the thread as #<id> beside it:
+  `milestone@plans@backend-protocol`, with the thread as #<id> beside it:
   - `issue@ventus@graph-engine-and-local-executor`: #project-manifest, and the manifest's format as
     an interface that earns a design head when its reader is built; #builtin-through-protocol's
-    shipping inside the binary and self-spawn; #adaptation-environment; the filtering of
-    #study-selection; the validation of #adaptation-options, `-o` and `ventus options`; premortem
+    shipping inside the binary and self-spawn; #backend-environment; the filtering of
+    #study-selection; the validation of #backend-options, `-o` and `ventus options`; premortem
     causes 2, 6 and 7 as causes; causes 3 and 8 as claims of the steps that build the first built-in
     and the reader; the survey's notes on CTest fixtures and on progress tied to the request that
     caused it, and its finding that a scheduler may start a task twice
-    (`argument@adaptation-protocol@arg-44`); how the local executor kills a task's process tree on
+    (`argument@backend-protocol@arg-44`); how the local executor kills a task's process tree on
     Windows.
   - `issue@ventus@checks-and-references`: #identity-in-core; #display-at-check; the verdict of a
-    skipped study (#adaptation-diagnostics), under the whole clause of `goal@strict-verdicts` on a
+    skipped study (#backend-diagnostics), under the whole clause of `goal@strict-verdicts` on a
     missing result; the result file's report of what a comparison read beyond its declaration
-    (#kind-adaptation); the rest of a kind's contract, which may change the kind messages; premortem
+    (#comparator-role); the rest of a kind's contract, which may change the comparator messages; premortem
     cause 1, judged first as a tripwire, per
     `skill@knowledge-architect-decision-recording@ruled-tripwires`.
   - `issue@ventus@campaign-report`: #display-at-check, with its unmeasured assumption on Chromium and
     `file://`, which that item checks; the display of a skipped study.
   - `issue@ventus@run-record-and-provenance`: the record keeps the resolved manifest, the resolved
-    options, the selection as given and resolved, and each adaptation's name and version; the
+    options, the selection as given and resolved, and each backend's name and version; the
     record's layout stays with it.
   - `issue@ventus@detach-stop-resume`: a resume compares the reported provenance with the recorded
-    one, and the adaptations' names and versions with the recorded ones, reuses the recorded
+    one, and the backends' names and versions with the recorded ones, reuses the recorded
     manifest and options, and runs the recorded resolved list of studies without resolving the
     selection again (#study-selection); what follows a difference.
   - `issue@ventus@scheduling-policy`: the use of the oversubscribable flag; the outcome for a
     resource name the executor does not declare; passing a task the ids of its instances.
   - `issue@ventus@cluster-executor`: file staging; `policy-placement`, which
     #executor-messages leaves open.
-  - `issue@ventus@history-and-approval-server`: `kind/compare` between two kept campaigns, outside a
+  - `issue@ventus@history-and-approval-server`: `comparator/compare` between two kept campaigns, outside a
     run; stable study identities; premortem cause 9 as a cause.
 - **The citations of this document** in issue entries and in `design@ventus@no-reader-for-earlier-tool-records`
   dangle when this document leaves, and are re-pointed by what they name: a citation that names a
   decision harvested as a head, to that head; one that names a decision whose behaviour no slice
   builds, to the issue entry that received it as a decided constraint, by the first bullet above.
   The sentence of `issue@ventus@goal-easy-adaptation` on the owner's statements about a project's own
-  kinds is re-pointed to the head of #kind-adaptation, which records the owner's expectation as a
+  kinds is re-pointed to the head of #comparator-role, which records the owner's expectation as a
   premise (slice 3's harvest).
 - **The losing alternatives** go to the `rejected` homes only where
   `skill@knowledge-architect-decision-recording@losing-alternatives` admits them, each cited by the
@@ -2343,26 +2456,26 @@ end, in the commit that deletes this document or before it:
   messages that the third mapping table gives it. The step that builds the first built-in has a claim that its crate depends on the
   protocol crate only, as `cargo tree` shows (premortem cause 3); the step that builds the reader has
   a claim that ventus prints the manifest's path before starting (cause 8). It measures a real
-  adaptation's cost of statelessness and the delay between a task's end and its dependent's start.
-- **The testing item** may move the test adaptation and the Python test adaptation into its shared
-  suite, and decides what the shared mock adaptation simulates; on the owner's word, fuzzing should
+  backend's cost of statelessness and the delay between a task's end and its dependent's start.
+- **The testing item** may move the test backend and the Python test backend into its shared
+  suite, and decides what the shared mock backend simulates; on the owner's word, fuzzing should
   probably wait until the protocol has converged somewhat.
 - **The checks item** answers two readings of `goal@strict-verdicts` put to the owner after this
   document's review, which `issue@ventus@checks-and-references` records with their defaults and
   rivals; the protocol's shape is the same under either:
-  - Q1: may a project adaptation derive a result's declared comparison from a campaign option set
-    with `-o`? The default: yes, since the project adaptation speaks for the project and its
+  - Q1: may a project backend derive a result's declared comparison from a campaign option set
+    with `-o`? The default: yes, since the project backend speaks for the project and its
     declaration per result is a declaration, both values recorded. The rival: a campaign option never
     changes a declared comparison.
-  - Q2: does a study the project adaptation skips count as part of the campaign, so that its declared
+  - Q2: does a study the project backend skips count as part of the campaign, so that its declared
     results are missing and fail the verdict unless declared optional? The default: yes, by the
     goal's words "one missing from the campaign fails the verdict, unless the project declared it
     optional". The rival: a skipped study is outside the campaign, shown with its reason.
 - **The run-record, checks, report, resume, scheduling, cluster and history items** build the
   behaviour the third mapping table gives them, and may change the messages as a first shape, under
   `instructions@no-compatibility`.
-- **The generic-study item** ships the generic project adaptation as a built-in speaking these
+- **The generic-study item** ships the generic project backend as a built-in speaking these
   messages.
-- **The adaptation-testing tool** may link the protocol crate.
+- **The backend-testing tool** may link the protocol crate.
 - **At the first release**, the protocol crate becomes an interface with the level of support the
   release announces (`issue@ventus@first-release-ends-no-compatibility`).

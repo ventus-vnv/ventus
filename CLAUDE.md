@@ -25,8 +25,8 @@ interface a roadmap item designs may be redesigned by a later one.
 
 ## Consumer projects `##consumer-projects`
 
-A project that adopts ventus, TrioCFD included, writes its own adaptation and migrates by itself:
+A project that adopts ventus, TrioCFD included, writes its own backend and migrates by itself:
 the work of ventus never includes writing or migrating one, and no issue or plan document of ventus
 plans it. This is the owner's ruling on the scope of ventus's work. A project holding outputs of
-vnv-pipeline, the tool ventus comes from, brings them through its own adaptation: nothing ventus
+vnv-pipeline, the tool ventus comes from, brings them through its own backend: nothing ventus
 ships reads them (`design@ventus@no-reader-for-earlier-tool-records`).

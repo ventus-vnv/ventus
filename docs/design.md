@@ -41,14 +41,14 @@ then the local command stays.
 
 Until the owner releases a first version of ventus, a change to ventus keeps nothing compatible with
 earlier states of it: not the records and references of campaigns, not the protocol between ventus
-and its adaptations, not its public interfaces. What a change owes under this decision is stated in
+and its backends, not its public interfaces. What a change owes under this decision is stated in
 the root CLAUDE.md, `instructions@no-compatibility`.
 
 The owner chose to support nothing built against ventus before its first release over supporting
 it, which would mean keeping compatibility for it; no goal ranks the two. Supporting nothing lets a
 shape be replaced as soon as a better one is found, so the shapes, the protocols and the interfaces
 converge sooner toward something more powerful and easier to use. No project is expected to use
-ventus before that release; one that builds on it anyway, such as another project's adaptation
+ventus before that release; one that builds on it anyway, such as another project's backend
 linking a crate of ventus, does so with no support, and `path@ventus@README.md` states it. The
 rival, keeping compatibility from the start, would pay for migrations, version negotiation and
 readers of old formats on shapes still expected to change.
@@ -67,15 +67,15 @@ record.
 
 No part of what ventus ships reads, imports or converts the records, references or outputs that
 vnv-pipeline, the tool ventus comes from, wrote. A project that holds such outputs brings them as a
-reference through its own adaptation, as a consumer project does any reference of its own
+reference through its own backend, as a consumer project does any reference of its own
 (`instructions@consumer-projects`). A measurement kept apart from what ventus ships, such as a
 replay of timings that tool recorded, reads them and is not concerned: on the owner's word, the
 decision is about what ventus ships.
 
 The argument is the owner's: a project that migrates from that tool can bring its old outputs
 through its own way of supplying references, so ventus needs no reader for them. It rests on a
-premise not yet built: that a project's adaptation can supply a reference, which
-`milestone@plans@adaptation-protocol` designs as #reference-supply and
+premise not yet built: that a project's backend can supply a reference, which
+`milestone@plans@backend-protocol` designs as #reference-supply and
 `issue@ventus@checks-and-references` builds; if no such route exists, this decision is argued
 again. In the session's reading, the rival, a reader of that tool's formats inside ventus, would
 also tie what ventus ships to one project's history, which
@@ -91,7 +91,7 @@ comes. Its record is source material instead, sorted into ventus's record
 
 The earlier code is Python, runs studies as one in-process unit with project backends imported as
 modules, and hard-codes one project in places; the owner plans ventus's core in Rust, around a graph
-of tasks and adaptations that run as separate programs (`goal@easy-adaptation`: an adaptation can be
+of tasks and backends that run as separate programs (`goal@easy-adaptation`: a backend can be
 written in any language, with no change to ventus). The rival, starting from a copy of the earlier
 code, would carry a shape the planned core replaces. The earlier tool stays available in the TrioCFD
 repository. The session proposed this as its default, and the owner approved it.

@@ -1,6 +1,6 @@
-# Slice 1 of the adaptation protocol: framing and handshake
+# Slice 1 of the backend protocol: framing and handshake
 
-The spec of slice 1 of `milestone@plans@adaptation-protocol`. Read the milestone document whole
+The spec of slice 1 of `milestone@plans@backend-protocol`. Read the milestone document whole
 before this spec, as `skill@knowledge-architect-planning@working-a-slice` says. The threads,
 arguments and decided design it cites are items and sections of the milestone document. This spec
 leaves when its slice lands.
@@ -24,25 +24,25 @@ leaves when its slice lands.
   `skill@knowledge-architect-setup@rust-project` requires of every library root of the workspace,
   `path@ventus@.cargo/config.toml` setting the variable. The slice commits the change of
   `path@ventus@Cargo.lock` that its dependencies make.
-- **The line framing** (`thread@adaptation-protocol@transport-framing`): reading one line as one
+- **The line framing** (`thread@backend-protocol@transport-framing`): reading one line as one
   JSON-RPC 2.0 message, and writing one message as one line of compact JSON ended by a newline; the
   judgement of each line read, in the order of the first table of the milestone document's "Mapping
   tables", every row but row 9, which is slice 3's.
 - **The JSON-RPC envelope and the error codes** of that table: request, response, error object, each
   error with the table's fixed `message`, -32001 carrying `supported` and `requested`.
-- **The types of the `initialize` exchange** (`thread@adaptation-protocol@version-exchange`,
-  `thread@adaptation-protocol@adaptation-roles`): the request with the protocol version; the reply
-  with the adaptation's name, its version, its roles and its capabilities, an object of named flags,
+- **The types of the `initialize` exchange** (`thread@backend-protocol@version-exchange`,
+  `thread@backend-protocol@backend-roles`): the request with the protocol version; the reply
+  with the backend's name, its version, its roles and its capabilities, an object of named flags,
   a flag absent meaning unsupported, empty at this slice; the refusal of a version. The protocol
   version is the string constant `PROTOCOL_VERSION`, "0.1" at this slice. The option declarations,
   keyed by role, in the reply, and the option values, in the request, are slice 3's, with the refusal
   of an option, -32003; so are the executor capacities and the kind declarations.
-- **The serving loop** (`thread@adaptation-protocol@one-request-at-a-time`,
-  `thread@adaptation-protocol@builtin-through-protocol`, `thread@adaptation-protocol@protocol-crate`):
-  a function of the crate's public API, `serve`, that takes a reader, a writer and the adaptation's
+- **The serving loop** (`thread@backend-protocol@one-request-at-a-time`,
+  `thread@backend-protocol@builtin-through-protocol`, `thread@backend-protocol@protocol-crate`):
+  a function of the crate's public API, `serve`, that takes a reader, a writer and the backend's
   handler; reads one line, answers it as the first mapping table says and flushes the answer, then
   reads the next; and returns when its input ends, or with an error when a write fails. A Rust
-  adaptation, a built-in included, serves the protocol through it alone.
+  backend, a built-in included, serves the protocol through it alone.
 
 **The shape of the public API**, an illustration of shape, not code to copy: the slice's audit may
 adjust the names and the signatures, and states what it changed. The names and their files are listed
@@ -53,7 +53,7 @@ under "New names, in one place" of the milestone document.
 pub const PROTOCOL_VERSION: &str = "0.1";
 
 // the module of the serving loop (New names)
-pub trait Adaptation {
+pub trait Backend {
     /// Called only once the loop has checked the protocol version (rows 7 and 8).
     /// Returns the reply's content; slice 3 adds the refusal of an option (row 9).
     fn initialize(&mut self, params: InitializeParams) -> InitializeResult;
@@ -68,14 +68,14 @@ pub enum HandlerError {
     Internal(String),      // -32603
 }
 
-pub fn serve(reader: impl BufRead, writer: impl Write, handler: &mut impl Adaptation)
+pub fn serve(reader: impl BufRead, writer: impl Write, handler: &mut impl Backend)
     -> Result<(), ServeError>;
 ```
 
 Slice 3 adds, on top of `handle`, a typed dispatch per role, whose names it chooses.
 
 No role message exists at this slice: the mechanism lands empty. Its tests run in-process, over
-byte streams, with a test-only `Adaptation` whose methods exist only in the tests.
+byte streams, with a test-only `Backend` whose methods exist only in the tests.
 
 ## Claims
 
@@ -107,14 +107,14 @@ Each claim's test is written first and shown to fail against a wrong implementat
    response object gets -32600; a second `initialize` gets -32600; an `initialize` whose params do
    not decode gets -32602, even when its version also differs; after `initialize`, an unknown method
    gets -32601, params of the wrong type -32602 and a handler's failure -32603, through a test-only
-   method of the test's `Adaptation` whose params are typed and which fails on demand. Each error
+   method of the test's `Backend` whose params are typed and which fails on demand. Each error
    carries the table's `message`. Test: one stream per row. Shown to fail: swap two codes, or judge
    the version before the params.
 7. **One request at a time.** The loop writes and flushes the answer to a request before it reads the
    next line. Test: a reader that, when asked for line n+1, checks that the writer already holds n
    flushed answers. Shown to fail: mutate the loop to read every line before answering.
-8. **The loop ends at end of input.** When its input ends, the loop returns without error, so an
-   adaptation exits when ventus closes its stdin. Test: a stream that ends after `initialize`. Shown
+8. **The loop ends at end of input.** When its input ends, the loop returns without error, so a
+   backend exits when ventus closes its stdin. Test: a stream that ends after `initialize`. Shown
    to fail: mutate the loop to wait for a further line.
 9. **A failed write ends the loop with an error.** Test: a writer that fails on its first write; the
    loop returns an error and reads no further line. Shown to fail: mutate the loop to ignore the
@@ -155,14 +155,14 @@ Each claim's test is written first and shown to fail against a wrong implementat
 At this slice's landing, under `skill@knowledge-architect-decision-recording`:
 
 - **The root design home**, `register@ventus@design`: the head that argues the Component
-  `protocol` exists, from `thread@adaptation-protocol@protocol-crate`.
+  `protocol` exists, from `thread@backend-protocol@protocol-crate`.
 - **The design home of the Component `protocol`**: heads for
-  `thread@adaptation-protocol@transport-framing`, `thread@adaptation-protocol@version-exchange`,
-  `thread@adaptation-protocol@adaptation-roles` and
-  `thread@adaptation-protocol@one-request-at-a-time` with the serving loop, each with its standing
+  `thread@backend-protocol@transport-framing`, `thread@backend-protocol@version-exchange`,
+  `thread@backend-protocol@backend-roles` and
+  `thread@backend-protocol@one-request-at-a-time` with the serving loop, each with its standing
   argument, and the readings of JSON-RPC 2.0 and RFC 8259 of the milestone document's "Readings".
-- **The root design home**: the part of `thread@adaptation-protocol@builtin-through-protocol` that
-  built-ins use the crate's public adaptation API only, a rule on how other Components depend on
+- **The root design home**: the part of `thread@backend-protocol@builtin-through-protocol` that
+  built-ins use the crate's public backend API only, a rule on how other Components depend on
   `protocol`.
 - **The losing alternatives of these threads**, from the milestone document's "Losing
   alternatives", judged under `skill@knowledge-architect-decision-recording@losing-alternatives`

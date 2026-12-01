@@ -1,14 +1,14 @@
-# Slice 4 of the adaptation protocol: the Python test adaptation
+# Slice 4 of the backend protocol: the Python test backend
 
-The spec of slice 4 of `milestone@plans@adaptation-protocol`. Read the milestone document whole
+The spec of slice 4 of `milestone@plans@backend-protocol`. Read the milestone document whole
 before this spec, as `skill@knowledge-architect-planning@working-a-slice` says. The threads,
 arguments, decided design and acceptance criteria it cites are items and sections of the milestone
 document. This spec leaves when its slice lands.
 
 ## Builds
 
-- **The Python test adaptation**, `planned@ventus@protocol/tests/python/test_adaptation.py`, using
-  only Python's standard library. It holds the `project`, `executor` and `kind` roles at the level the
+- **The Python test backend**, `planned@ventus@protocol/tests/python/test_backend.py`, using
+  only Python's standard library. It holds the `project`, `executor` and `comparator` roles at the level the
   drafts of slice 3 allow: it answers each message with a fixed valid answer.
 - **It is written from the generated reference document alone.** Its writer is an agent the
   implementing session dispatches with only a copy of the generated reference files,
@@ -22,40 +22,40 @@ document. This spec leaves when its slice lands.
   writes a raw `initialize` with another version to the Python process's stdin directly and reads
   its answer from its stdout.
 
-Where the Python test adaptation lives, a fixture of the protocol crate's tests, may be moved by
+Where the Python test backend lives, a fixture of the protocol crate's tests, may be moved by
 `issue@ventus@testing-architecture`.
 
 ## Claims
 
 1. **The handshake succeeds and names the three roles.** Test: the integration test's `initialize`
-   gets a reply with the adaptation's name, its version and the roles `project`, `executor` and
-   `kind`. Shown to fail: mutate the Python adaptation's reply to omit a role.
+   gets a reply with the backend's name, its version and the roles `project`, `executor` and
+   `comparator`. Shown to fail: mutate the Python backend's reply to omit a role.
 2. **One request of each role is answered with a value of its type.** Test: one request of
-   `project/studies`, of `executor/start` and of `kind/compare`, each answer parsed by the Rust types.
-   Shown to fail: mutate one answer's field name in the Python adaptation.
+   `project/studies`, of `executor/start` and of `comparator/compare`, each answer parsed by the Rust types.
+   Shown to fail: mutate one answer's field name in the Python backend.
 3. **A wrong version is refused with both versions.** Test: a raw `initialize` with another version,
    written to the Python process directly, bypassing slice 2's supervision, gets the error -32001
-   with `supported` and `requested`. Shown to fail: mutate the Python adaptation to
+   with `supported` and `requested`. Shown to fail: mutate the Python backend to
    accept any version.
 4. **The stop ends it at the first step.** Test: the stop sequence reports that closing stdin ended
-   the process. Shown to fail: mutate the Python adaptation to keep running at end of input.
+   the process. Shown to fail: mutate the Python backend to keep running at end of input.
 5. **It uses only the standard library.** Test: it runs as `python3 -I -S`, which loads no
    site-packages, and its imports are read against the list of Python's standard library modules at
    the slice's review.
 
-The acceptance criteria `acceptance@adaptation-protocol@a1-standard-library-only` and
-`acceptance@adaptation-protocol@a2-reference-document-alone` are judged at this slice, and reported
+The acceptance criteria `acceptance@backend-protocol@a1-standard-library-only` and
+`acceptance@backend-protocol@a2-reference-document-alone` are judged at this slice, and reported
 in the messages of the commits that land it, as
 `skill@knowledge-architect-planning@acceptance-criteria` says.
 
 ## Fixtures
 
-The Python test adaptation above, written in the vocabulary of the reference document that slice 3
+The Python test backend above, written in the vocabulary of the reference document that slice 3
 generates; it needs nothing the vocabulary cannot express, or A2 fires.
 
 ## Audit subjects
 
-- The milestone document's acceptance criteria A1 and A2, and `criterion@adaptation-protocol@no-sdk-needed`.
+- The milestone document's acceptance criteria A1 and A2, and `criterion@backend-protocol@no-sdk-needed`.
 - The generated reference document of slice 3, read whole.
 - `path@ventus@.github/workflows/ci.yml`, whose runner `ubuntu-latest` must provide `python3`; that
   it does is an assumption this slice checks at its audit.
@@ -63,8 +63,8 @@ generates; it needs nothing the vocabulary cannot express, or A2 fires.
 
 ## Fails alone on
 
-- `acceptance@adaptation-protocol@a1-standard-library-only` or
-  `acceptance@adaptation-protocol@a2-reference-document-alone` firing.
+- `acceptance@backend-protocol@a1-standard-library-only` or
+  `acceptance@backend-protocol@a2-reference-document-alone` firing.
 
 ## Premises that expire
 
@@ -75,7 +75,7 @@ generates; it needs nothing the vocabulary cannot express, or A2 fires.
 
 At this slice's landing:
 
-- The reports on `acceptance@adaptation-protocol@a1-standard-library-only` and
-  `acceptance@adaptation-protocol@a2-reference-document-alone`, in the landing commits.
-- The satisfaction of `criterion@adaptation-protocol@no-sdk-needed`, reported beside A1.
+- The reports on `acceptance@backend-protocol@a1-standard-library-only` and
+  `acceptance@backend-protocol@a2-reference-document-alone`, in the landing commits.
+- The satisfaction of `criterion@backend-protocol@no-sdk-needed`, reported beside A1.
 - No design head: this slice decides nothing the earlier slices' heads do not hold.

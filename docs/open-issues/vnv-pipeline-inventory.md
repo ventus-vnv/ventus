@@ -19,7 +19,7 @@ ventus carries over no code of the earlier Python tool (`design@ventus@no-code-f
 - its open issues, `path@elsewhere@tools/vnv-pipeline/open-issues/`: an issue of ventus where the gap survives the rewrite;
 - the split spec: its threads and its premortem feed the design discussions of the core.
 
-Which decisions still hold for a Rust core with separate adaptations is not established.
+Which decisions still hold for a Rust core with separate backends is not established.
 
 ### Why it matters
 

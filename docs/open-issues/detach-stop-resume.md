@@ -14,7 +14,7 @@ Design what survives the death of ventus's process: a campaign detached from the
 Until this item, a campaign runs in the foreground and ends with the terminal that started it. This item designs:
 
 - a campaign detached from the session that started it, with its status, its heartbeat and the detection of a campaign whose process died;
-- a stop in two stages that reaches every task of the campaign, running or queued, through the handles the adaptations of computing resources return;
+- a stop in two stages that reaches every task of the campaign, running or queued, through the handles the executor backends return;
 - the resume of an interrupted campaign, by a stop, a crash of ventus or a reboot of a host, keeping finished work, and rerunning the work a change of the project touches or refusing the resume;
 - per-task timeouts, so that a task that hangs, a preparation included, does not hold its study forever;
 - the exit status of a campaign and a guard on the free disk space.
@@ -25,7 +25,7 @@ These designs build on the handle and the record as they stand, and may change t
 
 Inputs from the earlier tool, located by `issue@ventus@vnv-pipeline-inventory`: `#detach-setsid`, with its measurement that a detached campaign ran to its end after the shell that launched it exited, `#orphan-detect`, `#orphan-watch`, `#pid-files`, `#abort`, `#exit-status`, `#disk-guard`, `#study-isolation`; its modules `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/runner/detach.py` and `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/runner/abort.py`; its two-staged stop (section 6 of its design document); and its open issues `resume-running-studies`, `per-task-timeouts` and `error-consistency`.
 
-It depends on `issue@ventus@graph-engine-and-local-executor` and `issue@ventus@run-record-and-provenance`, and its tests on the shared mock adaptation and fixtures of `issue@ventus@testing-architecture`, which this item extends with what its own tests need, such as simulated hangs, deaths and reboots.
+It depends on `issue@ventus@graph-engine-and-local-executor` and `issue@ventus@run-record-and-provenance`, and its tests on the shared mock backend and fixtures of `issue@ventus@testing-architecture`, which this item extends with what its own tests need, such as simulated hangs, deaths and reboots.
 
 ### Why it matters
 

@@ -18,7 +18,7 @@ The work that serves it:
 - `issue@ventus@run-record-and-provenance`
 - `issue@ventus@checks-and-references`
 - `issue@ventus@campaign-report`
-- `issue@ventus@generic-study-adaptation`
+- `issue@ventus@generic-study-backend`
 
 ### Why it matters
 

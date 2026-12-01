@@ -4,4 +4,4 @@
 
 | id | title |
 | --- | --- |
-| adaptation-protocol | [The protocol between ventus and its adaptations: framing, handshake, supervision, role messages and a Python test adaptation](adaptation-protocol/README.md) |
+| backend-protocol | [The protocol between ventus and its backends: framing, handshake, supervision, role messages and a Python test backend](backend-protocol/README.md) |

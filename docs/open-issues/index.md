@@ -5,12 +5,12 @@
 | kind | title |
 | --- | --- |
 | deferred | [The first release must end the decision to keep no compatibility](first-release-ends-no-compatibility.md) |
-| todo | [No tool yet lets a project test its adaptation of ventus](adaptation-testing-tool.md) |
+| todo | [No tool yet lets a project test its backend for ventus](backend-testing-tool.md) |
 | todo | [No campaign report exists yet](campaign-report.md) |
 | todo | [No checks, verdicts or references exist yet](checks-and-references.md) |
-| todo | [No adaptation yet runs a campaign's tasks on a cluster](cluster-executor.md) |
+| todo | [No backend yet runs a campaign's tasks on a cluster](cluster-executor.md) |
 | todo | [Campaigns cannot yet run detached, be stopped completely, or resume](detach-stop-resume.md) |
-| todo | [ventus ships no adaptation that lets a project describe its studies](generic-study-adaptation.md) |
+| todo | [ventus ships no backend that lets a project describe its studies](generic-study-backend.md) |
 | todo | [No scheduler yet orders and places a campaign's work](goal-campaign-ends-early.md) |
 | todo | [No history of a project's campaigns exists yet](goal-campaign-history.md) |
 | todo | [No stop yet reaches all of a campaign's work](goal-complete-stop.md) |

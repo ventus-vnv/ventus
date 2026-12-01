@@ -1,6 +1,6 @@
-# Slice 3 of the adaptation protocol: role messages and the reference
+# Slice 3 of the backend protocol: role messages and the reference
 
-The spec of slice 3 of `milestone@plans@adaptation-protocol`. Read the milestone document whole
+The spec of slice 3 of `milestone@plans@backend-protocol`. Read the milestone document whole
 before this spec, as `skill@knowledge-architect-planning@working-a-slice` says. The threads,
 arguments and decided design it cites are items and sections of the milestone document. This spec
 leaves when its slice lands.
@@ -9,39 +9,39 @@ leaves when its slice lands.
 
 - **The types of every message of the three roles**, as drafts, in the protocol crate, per the
   milestone document's "Decided design":
-  - project (`thread@adaptation-protocol@project-messages`,
-    `thread@adaptation-protocol@study-selection`, `thread@adaptation-protocol@reference-supply`):
+  - project (`thread@backend-protocol@project-messages`,
+    `thread@backend-protocol@study-selection`, `thread@backend-protocol@reference-supply`):
     `project/studies` with stable identities, labels and skip reasons; `project/prepare`;
     `project/tasks`; `project/results`; `project/provenance`; the optional `project/reference`, with
     the reference side's project version;
-  - executor (`thread@adaptation-protocol@executor-messages`): capacities with the oversubscribable
+  - executor (`thread@backend-protocol@executor-messages`): capacities with the oversubscribable
     flag and a polling interval in `initialize`; `executor/start` returning an opaque handle;
     `executor/status`, `executor/kill` and `executor/wait` on lists of handles; the named states;
-  - kind (`thread@adaptation-protocol@kind-adaptation`,
-    `thread@adaptation-protocol@comparison-as-task`): declared kinds and comparators with name,
-    version and options, no default comparator and no campaign options; `kind/compare` returning a
+  - comparator (`thread@backend-protocol@comparator-role`,
+    `thread@backend-protocol@comparison-as-task`): declared kinds and comparators with name,
+    version and options, no default comparator and no campaign options; `comparator/compare` returning a
     task description;
-  - the task description (`thread@adaptation-protocol@task-description`,
-    `thread@adaptation-protocol@parallel-launch`): argv, added environment, run-relative directory,
+  - the task description (`thread@backend-protocol@task-description`,
+    `thread@backend-protocol@parallel-launch`): argv, added environment, run-relative directory,
     stdout and stderr files, walltime, resources with `cores`, `processes` and cores per process;
   - the options of the project and executor roles
-    (`thread@adaptation-protocol@adaptation-options`): their declarations in the reply of
+    (`thread@backend-protocol@backend-options`): their declarations in the reply of
     `initialize`, keyed by role; their values in its request; and the refusal of a value by the
-    adaptation, the error -32003 with `option` and `reason`, row 9 of the milestone document's first
-    mapping table, which the serving loop gains here: `initialize` of slice 1's `Adaptation` returns
+    backend, the error -32003 with `option` and `reason`, row 9 of the milestone document's first
+    mapping table, which the serving loop gains here: `initialize` of slice 1's `Backend` returns
     the reply's content or that refusal;
   - the executor capacities and the kind declarations, also in the reply of `initialize`;
-  - warnings in answers (`thread@adaptation-protocol@adaptation-diagnostics`).
+  - warnings in answers (`thread@backend-protocol@backend-diagnostics`).
 - **The schema and the reference document**, generated from those types and committed:
   `planned@ventus@protocol/reference/protocol.schema.json` and
-  `planned@ventus@protocol/reference/protocol.md` (`thread@adaptation-protocol@protocol-source`).
+  `planned@ventus@protocol/reference/protocol.md` (`thread@backend-protocol@protocol-source`).
   The reference states each message's meaning as decided, including the rules no type can carry:
   statelessness; stable study identities; a handle readable by any instance, exit status included;
-  no task inherits the executor's stdin or stdout; a resume compares the provenance the adaptation
+  no task inherits the executor's stdin or stdout; a resume compares the provenance the backend
   reports; a comparison depends only on its comparator, its version and the options declared for the
-  result, and anything else a kind adaptation reads that can change it, an external tool's version
+  result, and anything else a comparator backend reads that can change it, an external tool's version
   for instance, is reported in the comparison's result file; the one-line framing and the first
-  mapping table, with its order and its fixed messages; the stop an adaptation must obey.
+  mapping table, with its order and its fixed messages; the stop a backend must obey.
 - **The guard on the protocol version.** The committed reference holds `PROTOCOL_VERSION` beside a
   hash of the generated schema, and a test fails when the schema's hash changed and the version did
   not, naming the rule of the milestone document's "Version exchange". The slice chooses the hash
@@ -83,7 +83,7 @@ table says. This slice builds types, their serialisation and their documentation
 6. **The JSON of an enum is readable without Rust.** Each enum of the messages is encoded in a shape
    the reference document states in plain JSON terms, such as an object with a named tag field, so
    that an author in Python or C++ can read it (premortem cause 4). Tested by
-   `acceptance@adaptation-protocol@a2-reference-document-alone` at slice 4, and by reading the
+   `acceptance@backend-protocol@a2-reference-document-alone` at slice 4, and by reading the
    document at this slice's review.
 
 ## Audit subjects
@@ -113,19 +113,19 @@ table says. This slice builds types, their serialisation and their documentation
 
 At this slice's landing, under `skill@knowledge-architect-decision-recording`, into the design home
 of the Component `protocol`, as interface decisions (test 1 of what earns a head, an interface others
-consume): `thread@adaptation-protocol@project-messages`,
-`thread@adaptation-protocol@reference-supply`, `thread@adaptation-protocol@executor-messages`,
-`thread@adaptation-protocol@task-description`, `thread@adaptation-protocol@parallel-launch`,
-`thread@adaptation-protocol@kind-adaptation`, `thread@adaptation-protocol@comparison-as-task`,
-`thread@adaptation-protocol@heavy-work-as-tasks`, `thread@adaptation-protocol@adaptation-options`,
-`thread@adaptation-protocol@study-selection`, `thread@adaptation-protocol@adaptation-diagnostics`;
-and `thread@adaptation-protocol@protocol-source`. The head of
-`thread@adaptation-protocol@kind-adaptation` records, as a premise attributed to the owner, the
+consume): `thread@backend-protocol@project-messages`,
+`thread@backend-protocol@reference-supply`, `thread@backend-protocol@executor-messages`,
+`thread@backend-protocol@task-description`, `thread@backend-protocol@parallel-launch`,
+`thread@backend-protocol@comparator-role`, `thread@backend-protocol@comparison-as-task`,
+`thread@backend-protocol@heavy-work-as-tasks`, `thread@backend-protocol@backend-options`,
+`thread@backend-protocol@study-selection`, `thread@backend-protocol@backend-diagnostics`;
+and `thread@backend-protocol@protocol-source`. The head of
+`thread@backend-protocol@comparator-role` records, as a premise attributed to the owner, the
 owner's expectation that a project's own kinds of results and comparisons are not very hard to
 support if they are planned for early on, and the rule that a comparison depends only on its
 comparator, its version and the options declared for the result. The losing alternatives of these threads, among
-them `thread@adaptation-protocol@kind-campaign-options` and
-`thread@adaptation-protocol@reuse-argument-for-kinds`, go to the Component's `rejected` home where
+them `thread@backend-protocol@kind-campaign-options` and
+`thread@backend-protocol@reuse-argument-for-kinds`, go to the Component's `rejected` home where
 `skill@knowledge-architect-decision-recording@losing-alternatives` admits them.
 
 Into the root design home, `register@ventus@design`: `design@ventus@maintenance-crate` gains the

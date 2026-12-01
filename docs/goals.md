@@ -18,7 +18,7 @@ The project's programs run without a person interacting with them, and produce t
 running. A project brings its studies, how to find, prepare and run them, and which results they
 produce. ventus assumes no language, build system, file layout, environment or vocabulary of the
 project. What ventus asks of a project is easy to provide: the project provides it by describing its
-studies or by writing an adaptation, without changing how its programs are written, built or run.
+studies or by writing a backend, without changing how its programs are written, built or run.
 
 ## Anyone can adapt ventus to their project, their computing resources and their results, in any language `##easy-adaptation`
 
@@ -30,7 +30,7 @@ Three things are adapted:
 - a kind of result: how it is compared with its reference and how it is shown, so that a project
   can declare kinds of results, comparisons and displays of its own.
 
-An adaptation needs no change to ventus, and can be written in any programming language.
+A backend needs no change to ventus, and can be written in any programming language.
 
 ## A verdict is never more lenient than the project declared `##strict-verdicts`
 
