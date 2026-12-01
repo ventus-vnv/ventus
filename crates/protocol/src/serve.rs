@@ -95,15 +95,15 @@ impl std::error::Error for ServeError {
 /// `initialize` with another protocol version than [`PROTOCOL_VERSION`] is refused and leaves the
 /// loop uninitialised. A line is split on the byte 0x0A alone, and one carriage return right before
 /// that byte is removed; a last line that ends with no newline keeps every byte, a carriage return
-/// included. A line has no bound on its length: the whole line is held in memory before it is
-/// judged. Nothing but answers is written to `writer`, so a backend writes its logs to its standard
-/// error.
+/// included (`design@protocol@transport-framing`). A line has no bound on its length: the whole
+/// line is held in memory before it is judged. Nothing but answers is written to `writer`, so a
+/// backend writes its logs to its standard error (`design@protocol@stdout-protocol-only`).
 ///
 /// # Errors
 ///
 /// Returns when its input ends, with `Ok`, so a backend exits when ventus closes its standard
-/// input. Returns [`ServeError::Write`] when an answer cannot be written, and reads no further
-/// line; [`ServeError::Read`] when reading fails.
+/// input (`design@protocol@long-lived-backend`). Returns [`ServeError::Write`] when an answer
+/// cannot be written, and reads no further line; [`ServeError::Read`] when reading fails.
 pub fn serve(
     mut reader: impl BufRead,
     mut writer: impl Write,
@@ -138,7 +138,7 @@ impl Session {
     /// first that matches applying.
     fn answer(&mut self, raw: &[u8], backend: &mut impl Backend) -> Option<Response> {
         let line = strip_ending(raw);
-        // Row 1: an empty line is skipped.
+        // Row 1: an empty line is skipped (`design@protocol@empty-line-skipped`).
         if line.is_empty() {
             return None;
         }
@@ -175,6 +175,8 @@ impl Session {
         backend: &mut impl Backend,
     ) -> Result<Value, ErrorObject> {
         if method == "initialize" {
+            // Row 6 before rows 7 and 8: a second `initialize` is judged before its params and
+            // its version (`design@protocol@initialize-refusal-order`).
             if self.initialized {
                 return Err(ErrorCode::AlreadyInitialized.error(None));
             }
@@ -188,14 +190,16 @@ impl Session {
             .map_err(HandlerError::into_error)
     }
 
-    /// Rows 7, 8 and 9: the params are decoded before the version is compared.
+    /// Rows 7, 8 and 9: the params are decoded before the version is compared
+    /// (`design@protocol@initialize-refusal-order`).
     fn initialize(
         &mut self,
         params: Option<Value>,
         backend: &mut impl Backend,
     ) -> Result<Value, ErrorObject> {
         // Params by name only: serde would also decode the struct from an array of its fields in
-        // order, params by position, whose meaning would change silently as fields are added.
+        // order, params by position, whose meaning would change silently as fields are added
+        // (`design@protocol@initialize-params-by-name`).
         let Some(params @ Value::Object(_)) = params else {
             return Err(ErrorCode::InvalidParams.error(None));
         };
@@ -215,8 +219,9 @@ impl Session {
 }
 
 /// Removes a line's ending: its newline, then one carriage return before it, since a writer in
-/// text mode on Windows, Python's for instance, ends a line with CRLF. A last line with no newline
-/// keeps its bytes, a carriage return included.
+/// text mode on Windows, Python's for instance, ends a line with CRLF
+/// (`design@protocol@transport-framing`). A last line with no newline keeps its bytes, a carriage
+/// return included.
 fn strip_ending(raw: &[u8]) -> &[u8] {
     match raw.strip_suffix(b"\n") {
         Some(line) => line.strip_suffix(b"\r").unwrap_or(line),

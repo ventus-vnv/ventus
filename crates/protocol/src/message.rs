@@ -28,9 +28,10 @@ impl Request {
     ///
     /// A request envelope is an object whose `jsonrpc` is exactly "2.0", whose `method` is a
     /// string, whose `params` is absent, an object or an array, and whose `id`, where present, is
-    /// a string, a number or null. Members beyond these are not judged. A `params` of null is no
-    /// envelope, since JSON-RPC 2.0 asks a structured value where `params` is present; an object
-    /// with no `jsonrpc`, JSON-RPC 1.0's, is none either.
+    /// a string, a number or null. Members beyond these are not judged
+    /// (`design@protocol@unknown-members-not-judged`). A `params` of null is no envelope, since
+    /// JSON-RPC 2.0 asks a structured value where `params` is present; an object with no
+    /// `jsonrpc`, JSON-RPC 1.0's, is none either (`design@protocol@request-envelope`).
     #[must_use]
     pub fn from_value(value: Value) -> Option<Request> {
         let Value::Object(mut object) = value else {
@@ -67,7 +68,8 @@ pub struct Response {
 
 impl Serialize for Response {
     /// Writes `jsonrpc`, `id`, then `result` or `error`. A result of null is written as the
-    /// member `result` with the value null, since JSON-RPC 2.0 requires `result` on success.
+    /// member `result` with the value null, since JSON-RPC 2.0 requires `result` on success
+    /// (`design@protocol@error-codes`).
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         let mut map = serializer.serialize_map(Some(3))?;
         map.serialize_entry("jsonrpc", JSONRPC_VERSION)?;
@@ -159,9 +161,9 @@ impl ErrorCode {
 ///
 /// The line holds no other newline: compact JSON puts no whitespace between tokens, and RFC 8259,
 /// section 7, has every control character inside a string escaped, so the byte 0x0A appears only
-/// at the end. This does not hold for a message that carries a raw JSON value, of serde_json's
-/// feature `raw_value`, which a build may enable through another crate: such a value is written as
-/// it is, and one that holds a newline breaks the line.
+/// at the end (`design@protocol@transport-framing`). This does not hold for a message that carries
+/// a raw JSON value, of serde_json's feature `raw_value`, which a build may enable through another
+/// crate: such a value is written as it is, and one that holds a newline breaks the line.
 ///
 /// # Errors
 ///

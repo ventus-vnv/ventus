@@ -2,8 +2,8 @@
 
 The crate `ventus-protocol`: the protocol between ventus and its backends, JSON-RPC 2.0 with one
 message per line over a backend's standard input and standard output. A backend written in Rust
-links it to serve the protocol, and every backend ventus ships is written against it
-(`design@ventus@builtin-through-protocol`).
+links it to serve the protocol, and every backend ventus ships is to be written against its
+public API alone (`design@ventus@builtin-through-protocol`).
 
 A project that links the crate does so with no support before the first release of ventus, as the
 section "Support before the first release" of `path@ventus@README.md` states. The crate is not

@@ -6,8 +6,9 @@ use serde::{Deserialize, Serialize};
 ///
 /// The serving loop refuses params given by position, as an array, before it decodes them. The
 /// type's own `Deserialize` accepts them: it decodes an array holding one element per field, in
-/// the order of the fields, so a caller that decodes it outside the loop checks the shape itself.
-/// Members beyond those this type declares are not judged: they are ignored when it decodes.
+/// the order of the fields, so a caller that decodes it outside the loop checks the shape itself
+/// (`design@protocol@initialize-params-by-name`). Members beyond those this type declares are not
+/// judged: they are ignored when it decodes (`design@protocol@unknown-members-not-judged`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct InitializeParams {
     /// The protocol version ventus speaks. The serving loop refuses the request when it differs
