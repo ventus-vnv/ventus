@@ -27,7 +27,7 @@ did not witness that discussion.
 It was assembled from one session's transcript, by an extraction of that transcript. The discussion
 begins at the owner's message "Start the design discussion for adaptation-protocol". Find the
 session by that message, never by a session identifier. It converged at the owner's word on the
-last checkpoint table, "agreed on this table". Nine later messages of the owner, rounds 8 to 16
+last checkpoint table, "agreed on this table". Eleven later messages of the owner, rounds 8 to 18
 below, came after this document was written. They are recorded from the owner's words, quoted
 verbatim, and from the session's answers as the session reported them, not from the transcript.
 
@@ -50,7 +50,7 @@ one as the discussion wrote it and the new one as this document defines it:
 | `adaptation-environment` | `thread@backend-protocol@backend-environment` |
 | `adaptation-diagnostics` | `thread@backend-protocol@backend-diagnostics` |
 
-This document numbers the rounds 1 to 16, one per message of the owner: a round is an owner message
+This document numbers the rounds 1 to 18, one per message of the owner: a round is an owner message
 and the session's replies to it.
 
 | round | the owner's message opens | the session's own label for its replies in the round |
@@ -71,6 +71,8 @@ and the session's replies to it.
 | 14 | "The prior art survey results should go into docs/grounding/ directory" | not recorded: see above |
 | 15 | "Q3: I would go for B." | not recorded: see above |
 | 16 | "I think the goals should use the backend term too." | not recorded: see above |
+| 17 | "The definitions can enter the goals." | not recorded: see above |
+| 18 | "yes to the las one too" | not recorded: see above |
 
 The session labelled its own replies "round 1", "round 2", "the survey's round", then "round 4" to
 "round 9": it counted its reply to the report of the prior-art survey as a round of its own, the
@@ -78,7 +80,7 @@ third, which it labelled "the survey's round" rather than "round 3". A quotation
 that names a round, such as "the criteria of round 5", uses the session's label; every other
 mention of a round uses the numbering of the first column.
 
-**Rounds 10 to 16, after the term "backend".**
+**Rounds 10 to 18, after the term "backend".**
 
 - **The discussion said "result" for what a project backend declares for checking; this document
   says "artifact"**, and names the message `project/artifacts`, on the owner's word of rounds 10 and
@@ -114,6 +116,14 @@ mention of a round uses the numbering of the first column.
   The two terms are design heads since the commit "Record the vocabulary of backends and artifacts
   as design heads": `design@ventus@backend-term`, `design@ventus@comparator-backend-term` and
   `design@ventus@artifact-term`.
+- The review of the goals before the merge found that the goals used "backend" without defining it,
+  that the head's "names ... the results it expects" and the "declared results" of
+  `goal@durable-record` read as two acts, and that `goal@campaign-history` reached every output
+  (`argument@backend-protocol@arg-141`). The session proposed three rewordings. In round 17 the
+  owner agreed that the definitions enter the goals, at the beginning of the file, outside any goal
+  (`argument@backend-protocol@arg-142`), and in round 18 approved the third rewording. The goals'
+  head defines a backend and says that the project declares the results it expects, and
+  `goal@campaign-history` shows the history of each study's declared results.
 
 ## How the work is done
 
@@ -956,14 +966,17 @@ section "Arguments".
   `argument@backend-protocol@arg-121`, `argument@backend-protocol@arg-122`,
   `argument@backend-protocol@arg-123`, `argument@backend-protocol@arg-127`,
   `argument@backend-protocol@arg-132`, `argument@backend-protocol@arg-139`,
-  `argument@backend-protocol@arg-140`.
+  `argument@backend-protocol@arg-140`, `argument@backend-protocol@arg-141`,
+  `argument@backend-protocol@arg-142`.
 - Shape: "Decided design", "The term backend".
 - Harvest: done for the term, by the commit "Record the vocabulary of backends and artifacts as
   design heads": `design@ventus@backend-term`, and, for the name of the third role, #backend-term →
   `design@ventus@comparator-backend-term`. Their rivals are judged as `rejected` entries at the
   harvest of the slice that builds the names they would rename, as the document's harvest says.
   The vocabulary of every head harvested from this milestone follows them, at each slice's harvest.
-  The goals home, `register@goal`, keeps "backend" on the owner's word of round 16.
+  The goals home, `register@goal`, keeps "backend" on the owner's word of round 16, and defines it
+  in its head, in its general meaning, on the owner's word of round 17; the owner's words of rounds
+  17 and 18 are in `thread@backend-protocol@artifact-term`.
 - The owner's words, round 8: "Also, this is a bit late, but where does the term "adapter" comes
   from ? I was using backend in the previous tool, it seemed a bit more explicit to me"; round 9:
   "Is the term "adapter" one that someone with average background in software dev understand at a
@@ -987,7 +1000,8 @@ section "Arguments".
   what a project checks, was put to the owner as Q3 after round 14 and ruled in rounds 15 and 16.
 - Arguments: `argument@backend-protocol@arg-126`, `argument@backend-protocol@arg-129`,
   `argument@backend-protocol@arg-133`, `argument@backend-protocol@arg-138`,
-  `argument@backend-protocol@arg-139`.
+  `argument@backend-protocol@arg-139`, `argument@backend-protocol@arg-141`,
+  `argument@backend-protocol@arg-142`.
 - Shape: section "Names", "an artifact"; "Decided design", "The term artifact".
 - Harvest: done for the term, by the commit "Record the vocabulary of backends and artifacts as
   design heads": `design@ventus@artifact-term`; its rival is judged as a `rejected` entry at slice
@@ -995,7 +1009,8 @@ section "Arguments".
   milestone follows it, at each slice's harvest; the issue entries of the later items were reworded
   by the commit that recorded this thread, where "result" meant what a project backend declares for
   checking. The goals home says "result" and
-  "checked result", as the owner ruled in rounds 15 and 16.
+  "checked result", as the owner ruled in rounds 15 and 16, and "declares" and "declared results",
+  as the owner ruled in rounds 17 and 18.
 - The owner's words, round 10: "So you also changed the "artifact" term to "result" ? Result is too
   wide. The whole point here is that a project backend does not compare every result, but a selected
   set of artifacts of specific kinds and using specific comparators.
@@ -1011,7 +1026,12 @@ section "Arguments".
   project declares which of them are checked; each declared result is checked: …".
   goal@strict-verdicts binds only declared results."; round 15: "Q3: I would go for B. Otherwise
   the goal is not clear enough I think"; round 16, answering the session's draft of the goals'
-  rewording: "Agreed on the vocabulary changes for results and backends."
+  rewording: "Agreed on the vocabulary changes for results and backends."; round 17, answering the
+  session's three rewordings of the goals, the definition of a backend and "declares" in the goals'
+  head, and "declared results" in `goal@campaign-history`: "The definitions can enter the goals. But
+  they should probably be given outside any specific goal, at the begining of the file, no ?"; round
+  18, after the session answered that both definitions go in the head's paragraph of shared words,
+  before any goal, and asked for the third rewording: "yes to the las one too"
 - Relations: it renames `project/results` to `project/artifacts`; its rival, "result" in the
   design, in "Losing alternatives".
 
@@ -1070,9 +1090,10 @@ verbatim; a label before them, such as "Rival:", is the extraction's. From
 `argument@backend-protocol@arg-119` on, the arguments of rounds 8 to 11 are grouped by thread, not
 in order of appearance: `argument@backend-protocol@arg-124` and `argument@backend-protocol@arg-125`,
 of round 8, follow the arguments of round 9 on the term, and `argument@backend-protocol@arg-140`, of
-round 8, follows those of round 16, since it was extracted after them. In those rounds the owner's
-key words are verbatim, and the session's are its answer as it reported it, not verbatim, since
-those rounds were recorded without the transcript.
+round 8, follows those of round 16, since it was extracted after them, and
+`argument@backend-protocol@arg-141`, of round 16, follows it for the same reason. In rounds 8 to 11
+the owner's key words are verbatim, and the session's are its answer as it reported it, not
+verbatim, since those rounds were recorded without the transcript.
 
 ### Compact JSON holds no raw newline, so one line can carry one message `##arg-1`
 
@@ -1919,6 +1940,18 @@ Key words: "I think the goals should use the backend term too. It is a term gene
 Round 8, the session. Threads: `thread@backend-protocol@backend-term`.
 
 Key words, as reported: "plugin" suggests code loaded inside ventus's process, which the design rejects.
+
+### The goals use "backend" without defining it, name the results a study is expected to produce apart from the declared results, and reach every output in the history `##arg-141`
+
+Round 16, the session, putting to the owner the findings of the review of the goals before the merge. Threads: `thread@backend-protocol@backend-term`, `thread@backend-protocol@artifact-term`.
+
+Key words, as reported: the design gives "backend" a meaning of its own, a program ventus talks to over its protocol, and the goals home defines neither meaning, so a reader of the goals could take the design's; "The project names, for each study, the results it expects" beside the "declared results" of `goal@durable-record` reads as two acts of the project; "the history of each study's results" reaches every output once a result is any output. The rewordings: the head defines "A **backend** is what adapts ventus to a project, to computing resources or to a kind of result, serving ventus behind an interface."; "names" becomes "declares"; `goal@campaign-history` says "each study's declared results".
+
+### Definitions the goals share are given at the beginning of the goals home, outside any goal `##arg-142`
+
+Round 17, the owner, answering the session's rewordings. Threads: `thread@backend-protocol@backend-term`, `thread@backend-protocol@artifact-term`.
+
+Key words: "The definitions can enter the goals. But they should probably be given outside any specific goal, at the begining of the file, no ?"
 
 ## New names, in one place
 

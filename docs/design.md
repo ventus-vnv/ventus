@@ -139,6 +139,43 @@ It derives from `goal@strict-verdicts`, which binds only the checked results: th
 those apart from the other outputs a study produces. On the owner's argument, "result" is too wide
 for the design, since a project checks a selected set of its outputs, each of a given kind with a
 given comparator, not every output. That argument rests on the goals' words: a result is any output
-of a study, and the project names which results are checked (`register@goal`, its head). The
+of a study, and the project declares which results are checked (`register@goal`, its head). The
 nearest rival, "result" in the design, would then name outputs that are not checked as well as
 those that are.
+
+## Checks and verdicts
+
+### The project selects its artifacts in what it declares for each study, and no campaign option removes one from the checks `##checks-selected-per-study`
+
+Which outputs of a study are artifacts, and so checked, is part of what the project declares for
+that study. A campaign checks every artifact the project declares for each of its studies, and no
+option given to a campaign removes an artifact from the checks. Whether a campaign option may change
+an artifact's declared comparison is another question, Q1 of `issue@ventus@checks-and-references`.
+
+It reads `goal@strict-verdicts`, which asks that a verdict is never more lenient than the project
+declared, with the goals' head, where the project declares, for each study, which of its results
+are checked (`register@goal`). The reading taken: the selection of the checked results is a
+declaration of the project for each study, which a campaign carries out. The rival reading: the
+selection is made for each campaign, by whoever starts it. Under the rival, a campaign could leave
+out a check that fails, and its verdict would pass where the project's declaration fails it, which
+the goal rules out. If the goals' head stopped saying that the project declares the checked results
+for each study, this decision would be argued again.
+
+### Where the reference checked an artifact that the campaign no longer checks, the campaign's selection decides, and the artifact is shown as no longer checked `##campaign-selection-decides`
+
+When the project's declaration for a study, as the campaign runs it, no longer makes an output an
+artifact, while the reference's declaration made it one, that output is not checked in the
+campaign, and its study's verdict does not depend on it. The campaign shows it as no longer checked;
+it is never dropped in silence.
+
+It reads `goal@strict-verdicts`, whose words leave open which declaration binds a check where the
+two sides of a campaign were produced by two versions of the project. The reading taken: the
+declaration of the version that produced the campaign. The rival reading: a declaration carried by
+either side, so that the output stays checked because the reference checked it. Under both
+readings no check is looser than one the project declared, so the goal ranks neither: the session
+chose the campaign's declaration over the reference's, which no goal ranks, and the owner approved
+it. An argument or a fact that ranks the two reopens the choice.
+
+That the output is shown stands on the goal's rule that a checked result missing on either side is
+shown, never passed over: here the check is missing on the campaign's side, and silence would pass
+over a check that the reference made.

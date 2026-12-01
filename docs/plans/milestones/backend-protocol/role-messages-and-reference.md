@@ -141,6 +141,15 @@ alternatives of these threads, among them `thread@backend-protocol@kind-campaign
 `thread@backend-protocol@reuse-argument-for-kinds`, go to the Component's `rejected` home where
 `skill@knowledge-architect-decision-recording@losing-alternatives` admits them.
 
+The rivals whose names this slice builds, from the milestone document's "Losing alternatives",
+are judged under `skill@knowledge-architect-decision-recording@losing-alternatives` and written
+into the root's `rejected` home, `register@ventus@rejected`, where it admits them, as the milestone
+document's harvest says: the rivals of `thread@backend-protocol@backend-term` for the name of the
+comparator role, "kind backend", "artifact backend" and "artifact provider", each cited by
+`design@ventus@comparator-backend-term`; and the rival of `thread@backend-protocol@artifact-term`,
+"result" in the design, which would rename `project/artifacts`, cited by
+`design@ventus@artifact-term`.
+
 `design@ventus@maintenance-crate` is unchanged: the command `cargo x protocol-reference` rests on
 `design@ventus@mechanical-tasks-as-commands`, and `path@xtask@README.md` lists it beside the
 others.

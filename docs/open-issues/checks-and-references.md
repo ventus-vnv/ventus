@@ -24,11 +24,7 @@ Two readings of `goal@strict-verdicts` that the verdict rule needs are put to th
 - Q1: may a project backend derive an artifact's declared comparison from a campaign option set with `-o`? The default: no, a campaign option set with `-o` never changes a declared comparison, since a campaign option set by `-o` is no declaration for an artifact, the argument by which `milestone@plans@backend-protocol` (#kind-campaign-options) rules out a comparator's campaign options. The rival: yes, since the project backend speaks for the project and its declaration per artifact is a declaration, with both the option's value and the declared comparison recorded.
 - Q2: does a study that the project backend skips count as part of the campaign, so that its declared artifacts are missing and fail the verdict unless declared optional? The default: yes, by the goal's words that a checked result missing from the campaign "fails the verdict, unless the project declared it optional". The rival: a skipped study is outside the campaign, and is shown with its reason.
 
-Three readings of the goals that this item builds on are decided: the session's readings, which the owner approved with the goal batch of the commit "Reword the goals to name the checked results among a study's results", where the goals' reviewer had asked about each:
-
-- The project selects its artifacts in what it declares for each study, not per campaign, and no campaign option removes an artifact from the checks. Ground: `goal@strict-verdicts` binds a verdict to what the project declared, and its title rules out a verdict more lenient than that; a selection made per campaign would let one run drop a failing check.
-- When the reference checked a result that the campaign no longer checks, the campaign's selection decides, and the result is shown as no longer checked, never dropped in silence. Ground: `goal@strict-verdicts` shows a missing checked result and never passes over one.
-- An artifact is always among the declared results that `goal@durable-record` keeps in the record, so that the record holds both sides of each check; where the record keeps them is `issue@ventus@run-record-and-provenance`'s.
+Two readings of `goal@strict-verdicts` that this item builds on are decided, as design heads of the root: `design@ventus@checks-selected-per-study` and `design@ventus@campaign-selection-decides`.
 
 The split spec has no thread on comparison. The main open questions are the ones above, and which kinds and comparisons ventus ships first.
 

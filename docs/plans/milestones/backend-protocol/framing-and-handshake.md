@@ -182,6 +182,12 @@ At this slice's landing, under `skill@knowledge-architect-decision-recording`:
   alternatives", judged under `skill@knowledge-architect-decision-recording@losing-alternatives`
   and written into the `rejected` home of the Component that holds the citing head, with the heads
   that cite them, in the same change.
+- **The rivals of `thread@backend-protocol@backend-term` whose names this slice builds**,
+  "adaptation", "adapter" and "plugin", which would rename the trait `Backend` and the roles, from
+  the milestone document's "Losing alternatives", judged under
+  `skill@knowledge-architect-decision-recording@losing-alternatives` and written into the root's
+  `rejected` home, `register@ventus@rejected`, each cited by `design@ventus@backend-term`, in the
+  same change, as the milestone document's harvest says.
 - In the commit that declares the Component `protocol`, every `planned` citation of this milestone's
   documents whose target lies under `protocol/` changes, since a reference names the deepest anchor
   that holds its target: one whose target this slice created becomes a `path` citation under the
