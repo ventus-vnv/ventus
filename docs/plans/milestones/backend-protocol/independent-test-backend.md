@@ -1,4 +1,4 @@
-# Slice 4 of the backend protocol: the Python test backend
+# Slice 4 of the backend protocol: the independent test backend
 
 The spec of slice 4 of `milestone@plans@backend-protocol`. Read the milestone document whole
 before this spec, as `skill@knowledge-architect-planning@working-a-slice` says. The threads,
@@ -7,41 +7,59 @@ document. This spec leaves when its slice lands.
 
 ## Builds
 
-- **The Python test backend**, `planned@ventus@protocol/tests/python/test_backend.py`, using
-  only Python's standard library. It holds the `project`, `executor` and `comparator` roles at the level the
-  drafts of slice 3 allow: it answers each message with a fixed valid answer.
+- **The independent test backend**, a Rust program in a package of its own, a member of the
+  workspace in `path@ventus@Cargo.toml`. The slice chooses the package's directory and its name,
+  with the prefix `ventus-` of the project's packages, and states both here when it chooses. The
+  package does not depend on `ventus-protocol`, nor on any other package of the workspace. Its one
+  dependency is `serde_json`, beside Rust's standard library: Rust's standard library has no JSON
+  parser, so A1 admits a general JSON library. It uses `serde_json::Value` only: no derive, and no
+  type that mirrors a type of ventus, so that it follows the JSON shapes the reference document
+  states and not serde's conventions (`argument@backend-protocol@arg-125`). It holds the `project`,
+  `executor` and `comparator` roles at the level the drafts of slice 3 allow: it answers each message
+  with a fixed valid answer. The slice commits the change of `path@ventus@Cargo.lock` that the
+  package makes.
 - **It is written from the generated reference document alone.** Its writer is an agent the
   implementing session dispatches with only a copy of the generated reference files,
   `planned@ventus@protocol/reference/protocol.md` and
   `planned@ventus@protocol/reference/protocol.schema.json`, placed in a directory outside the
-  repository, and Python's documentation; the agent works in that directory and has no access to
-  the repository. The writer reports every fact it needed that the document did not state.
-- **An integration test of the protocol crate** that runs it as `python3 -I -S` and drives it
-  through slice 2's supervision: the handshake; one request of each role; the stop. The refusal of a
-  wrong version is tested apart: slice 2's supervision sends only the crate's version, so that test
-  writes a raw `initialize` with another version to the Python process's stdin directly and reads
-  its answer from its stdout.
+  repository, and the documentation of Rust's standard library and of `serde_json`; the agent works
+  in that directory and has no access to the repository. The writer reports every fact it needed
+  that the document did not state. The implementing session then moves the program into the
+  package's directory, unchanged but for the package's manifest.
+- **An integration test of the protocol crate** that drives the independent test backend through
+  slice 2's supervision: the handshake; one request of each role; the stop. The protocol crate
+  cannot reach the binary through `CARGO_BIN_EXE_<name>`: the Cargo reference, section
+  "Environment variables", sets it for the binary targets built with the integration test, which
+  are the package's own, and that binary belongs to another package; the slice's audit confirms this
+  reading. The test builds the binary with cargo,
+  `cargo build -p` with the package's name, and runs it from the target directory; or the slice
+  makes another choice, which it states here. Whether a cargo run from inside `cargo test` waits on
+  the lock of the outer build's target directory is not established: the slice measures it, and a
+  target directory of the test's own avoids sharing that lock. The refusal of a wrong version is tested apart: slice
+  2's supervision sends only the crate's version, so that test writes a raw `initialize` with another
+  version to the process's stdin directly and reads its answer from its stdout.
 
-Where the Python test backend lives, a fixture of the protocol crate's tests, may be moved by
+Where the independent test backend lives, a fixture of this milestone's tests, may be moved by
 `issue@ventus@testing-architecture`.
 
 ## Claims
 
 1. **The handshake succeeds and names the three roles.** Test: the integration test's `initialize`
    gets a reply with the backend's name, its version and the roles `project`, `executor` and
-   `comparator`. Shown to fail: mutate the Python backend's reply to omit a role.
+   `comparator`. Shown to fail: mutate the independent test backend's reply to omit a role.
 2. **One request of each role is answered with a value of its type.** Test: one request of
-   `project/studies`, of `executor/start` and of `comparator/compare`, each answer parsed by the Rust types.
-   Shown to fail: mutate one answer's field name in the Python backend.
+   `project/studies`, of `executor/start` and of `comparator/compare`, each answer parsed by the Rust
+   types of the protocol crate. Shown to fail: mutate one answer's field name in the independent
+   test backend.
 3. **A wrong version is refused with both versions.** Test: a raw `initialize` with another version,
-   written to the Python process directly, bypassing slice 2's supervision, gets the error -32001
-   with `supported` and `requested`. Shown to fail: mutate the Python backend to
-   accept any version.
+   written to the process directly, bypassing slice 2's supervision, gets the error -32001 with
+   `supported` and `requested`. Shown to fail: mutate the independent test backend to accept any
+   version.
 4. **The stop ends it at the first step.** Test: the stop sequence reports that closing stdin ended
-   the process. Shown to fail: mutate the Python backend to keep running at end of input.
-5. **It uses only the standard library.** Test: it runs as `python3 -I -S`, which loads no
-   site-packages, and its imports are read against the list of Python's standard library modules at
-   the slice's review.
+   the process. Shown to fail: mutate the independent test backend to keep running at end of input.
+5. **It links no library of ventus and uses `serde_json` only through `Value`.** Test: `cargo tree`
+   on the package lists `serde_json` and its own dependencies, and no package of the workspace; and
+   its source is read at the slice's review for a derive or a type that mirrors a type of ventus.
 
 The acceptance criteria `acceptance@backend-protocol@a1-standard-library-only` and
 `acceptance@backend-protocol@a2-reference-document-alone` are judged at this slice, and reported
@@ -50,15 +68,19 @@ in the messages of the commits that land it, as
 
 ## Fixtures
 
-The Python test backend above, written in the vocabulary of the reference document that slice 3
+The independent test backend above, written in the vocabulary of the reference document that slice 3
 generates; it needs nothing the vocabulary cannot express, or A2 fires.
 
 ## Audit subjects
 
-- The milestone document's acceptance criteria A1 and A2, and `criterion@backend-protocol@no-sdk-needed`.
+- The milestone document's acceptance criteria A1 and A2, `criterion@backend-protocol@no-sdk-needed`,
+  and the thread `thread@backend-protocol@milestone-scope` with its arguments
+  `argument@backend-protocol@arg-124` and `argument@backend-protocol@arg-125`.
 - The generated reference document of slice 3, read whole.
-- `path@ventus@.github/workflows/ci.yml`, whose runner `ubuntu-latest` must provide `python3`; that
-  it does is an assumption this slice checks at its audit.
+- The Cargo reference, section "Environment variables", for `CARGO_BIN_EXE_<name>` and for what
+  lets the test find cargo and the target directory.
+- `skill@knowledge-architect-component-creation`, since the package is a new crate of the
+  workspace: whether it belongs to the Component `protocol`, to another Component, or to none.
 - `issue@ventus@testing-architecture`.
 
 ## Fails alone on
@@ -68,8 +90,8 @@ generates; it needs nothing the vocabulary cannot express, or A2 fires.
 
 ## Premises that expire
 
-- The test runs where `python3` is on the path. A gate environment without it fails the test loudly;
-  nothing silent depends on it.
+- The test builds a binary of another package with cargo. Where `issue@ventus@testing-architecture`
+  gives the workspace a shared way to reach fixture binaries, the test may use it.
 
 ## Harvest
 

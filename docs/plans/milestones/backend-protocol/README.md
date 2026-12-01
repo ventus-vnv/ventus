@@ -1,4 +1,4 @@
-# The protocol between ventus and its backends: framing, handshake, supervision, role messages and a Python test backend
+# The protocol between ventus and its backends: framing, handshake, supervision, role messages and an independent test backend
 
 ## Status and audience
 
@@ -116,8 +116,9 @@ before each slice. Additions this milestone's work needs:
   message, both generated from the Rust types of the protocol crate and committed, built by slice 3.
 - **the test backend**: the small Rust program of slice 2's tests, which a test tells to crash,
   hang, print a line that is not a message, or refuse the version.
-- **the Python test backend**: the Python program of slice 4, written with Python's standard
-  library alone, from the reference document alone.
+- **the independent test backend**: the Rust program of slice 4, in a package of its own that does
+  not depend on the protocol crate, using Rust's standard library and `serde_json` through
+  `serde_json::Value` only, written from the reference document alone.
 - **a built-in**: a backend that ventus itself ships, such as the local executor, a kind of
   result ventus supports, or the generic study backend. It speaks the protocol, ships inside the
   `ventus` binary and is started by **self-spawn**: ventus starts its own binary in a backend
@@ -160,8 +161,7 @@ What exists today at each site the work touches:
 - **The workspace.** `path@ventus@Cargo.toml` lists one member, `xtask`, and the manifest,
   `path@ventus@knowledge-architect.toml`, declares one Component, `xtask`. The only Rust code is
   `path@xtask@src/main.rs`, which serves the checker, the gates and the mutation tool
-  (`design@ventus@maintenance-crate`). The tree holds no protocol, no core, no backend and no
-  Python file.
+  (`design@ventus@maintenance-crate`). The tree holds no protocol, no core and no backend.
 - **The README.** `path@ventus@README.md` holds a section "Support before the first release", added
   by the branch's first commit, "Rest the pre-release policy on announced lack of support, not on no
   consumer".
@@ -183,9 +183,10 @@ What exists today at each site the work touches:
 What the work builds: the Component `protocol` and its crate; the line framing, the JSON-RPC
 envelope, the error codes and the `initialize` exchange, with the serving loop; the supervision of a
 backend process by the core; the types of every message of the three roles, with the schema and
-the reference document generated from them; and the Python test backend that checks the protocol
-can be served from another language with its standard library. Section "Implementation sequence"
-cuts it into four slices.
+the reference document generated from them; and the independent test backend, a Rust program that
+links no crate of ventus, which checks that the protocol can be served from the reference document
+alone with a language's standard library and a general JSON library. Section "Implementation
+sequence" cuts it into four slices.
 
 Outside the work, each with the work or the decision that owns it:
 
@@ -202,8 +203,8 @@ Outside the work, each with the work or the decision that owns it:
 - **The shared mock backend, the integrated test suite and fuzzing**: the testing item. On the
   owner's word recorded there, fuzzing should probably wait until a protocol has converged somewhat,
   so as not to fuzz an unfinished state. The test backend and
-  the Python test backend are fixtures of the protocol crate's own tests, which the testing item
-  may move.
+  the independent test backend are fixtures of this milestone's tests, which the testing item may
+  move.
 - **The backend-testing tool**: the testing tool item.
 - **Any consumer project's backend, TrioCFD's included**: never ventus's work
   (`instructions@consumer-projects`).
@@ -270,7 +271,7 @@ search did not grade it), and its outcome.
 | `issue@ventus@goal-strict-verdicts` | touches, respect; -; - | respected: `thread@backend-protocol@identity-in-core` |
 | `issue@ventus@goal-traceable-verdicts` | touches, respect; touches, none; touches, none | respected: names and versions of backends and comparisons, and `ventus/bytes`, are recorded |
 | `issue@ventus@readme-presentation` | touches, respect; -; - | respected: the README section on support was added; that entry stays open |
-| `issue@ventus@testing-architecture` | touches, respect; touches, respect; - | respected: the test backends are fixtures of the protocol crate's tests, which it may move; tests isolate themselves from a stray manifest with `--manifest` once the reader exists |
+| `issue@ventus@testing-architecture` | touches, respect; touches, respect; - | respected: the test backends are fixtures of this milestone's tests, which it may move; tests isolate themselves from a stray manifest with `--manifest` once the reader exists |
 | `goal@reuse-across-projects` | constrains, respect; constrains, respect; constrains, respect | met, section "Criteria" |
 | `goal@easy-adaptation` | constrains, respect; constrains, respect; constrains, respect | met, section "Criteria" |
 | `goal@strict-verdicts` | constrains, respect; -; conflicts, goal-setting | the conflict, a comparator backend's campaign option loosening a comparison, is removed by a change of shape, `thread@backend-protocol@kind-campaign-options`; no goal changes. Two readings that the protocol's shape does not depend on were put to the owner after this document's review, and are recorded for the checks item: whether a project backend may derive a declared comparison from a campaign option, and whether a skipped study's declared results are missing from the campaign ("Later consequences") |
@@ -351,8 +352,9 @@ closes every thread of that table, after all three record searches had run: each
 table's bucket `presumed-settled` closes `approved` on it; the three threads of the bucket "approved,
 your word" stay `approved`, each with its own words, which the item quotes; and the two rows of the
 bucket `ruled-out` close `ruled-out`. Below, "the round-7 word" names this closure. Rounds 8 and 9
-came after it: `thread@backend-protocol@backend-term` closed on the owner's word of round 9. Each item
-cites its arguments from section "Arguments".
+came after it: the owner's word of round 8 reopened `thread@backend-protocol@milestone-scope` and
+closed it again, and `thread@backend-protocol@backend-term` closed on the owner's word of round 9.
+Each item cites its arguments from section "Arguments".
 
 ### JSON-RPC 2.0, one message per line, over the backend's standard input and output; stderr for logs; no batches; no task inherits the executor's stdio `##transport-framing`
 
@@ -598,18 +600,29 @@ cites its arguments from section "Arguments".
   protocol serializer/deserializers and types)."; round 3: "obviously, no project starts using
   ventus before release."
 
-### This milestone builds the crate, the handshake and its refusal, the supervision, the schema and the reference document with every message specified there, and the Python test backend; the four round-5 threads and the manifest's reader are built by the items that first need them `##milestone-scope`
+### This milestone builds the crate, the handshake and its refusal, the supervision, the schema and the reference document with every message specified there, and an independent test backend in Rust that links no crate of ventus; the four round-5 threads and the manifest's reader are built by the items that first need them `##milestone-scope`
 
 - Proposed by the session, round 1.
-- Final state: `approved`, by the round-7 word. Its round-6 position added "(every message above
-  specified there)" and the sentence on the four round-5 threads and the reader.
-- Arguments: `argument@backend-protocol@arg-20`.
-- Shape: "Implementation sequence" and the slice specs.
+- Final state: `approved`. It closed by the round-7 word with a test backend in Python, using
+  Python's standard library alone; its round-6 position had added "(every message above specified
+  there)" and the sentence on the four round-5 threads and the reader. The owner's word of round 8
+  reopened it, and closed it again on the same word, with the test backend in Rust in a package that
+  does not depend on the protocol crate, using `serde_json::Value` only, and written by an agent
+  given only a copy of the generated reference outside the repository.
+- Arguments: `argument@backend-protocol@arg-20`, `argument@backend-protocol@arg-124`,
+  `argument@backend-protocol@arg-125`.
+- Shape: "Implementation sequence" and the slice specs, slice 4's
+  `spec@backend-protocol@independent-test-backend`; acceptance criteria A1 and A2.
 - Harvest: none: the scope of this milestone leaves with this document, and the history keeps it.
 - The owner's words, round 6: "agreed those four threads. They might not be in scope of what is
-  needed in the current milestone yet, I mostly wanted to make sure they were considered."
-- Relations: rival, design only and build nothing until the graph-engine item, in "Losing
-  alternatives".
+  needed in the current milestone yet, I mostly wanted to make sure they were considered."; round
+  8: "wait a second, why is there a test adapation in python ? Do you think writing a test
+  adaptation in another language is necessary ?
+  If possible, I'd keep the project full rust. But since we aim at being usable by other languages,
+  such a test can be warranted. However, having a rust adaptation that does not link the crates of
+  this project would achieve pretty much the same."
+- Relations: rivals, design only and build nothing until the graph-engine item, and the test
+  backend in Python, in "Losing alternatives".
 
 ### A survey of prior art ran on the owner's word before the task description and the executor messages settled `##prior-art-survey`
 
@@ -1589,6 +1602,18 @@ Round 9, the session. Threads: `thread@backend-protocol@backend-term`.
 
 Key words, as reported: "comparator backend" names what the program does: it declares kinds of results and their comparators, runs comparisons, and writes their displays. "artifact backend" reads as a program that produces artifacts, and the goals say "results". In LSP a provider is a capability inside one server (`completionProvider`), not a separate program, and two words for one concept would follow.
 
+### A Rust test backend that links no crate of ventus does nearly what a Python one does, and keeps the project in Rust `##arg-124`
+
+Round 8, the owner. Threads: `thread@backend-protocol@milestone-scope`.
+
+Key words: "If possible, I'd keep the project full rust. But since we aim at being usable by other languages, such a test can be warranted. However, having a rust adaptation that does not link the crates of this project would achieve pretty much the same."
+
+### A Rust test backend tests A1 and A2 almost as well, if it uses `serde_json::Value` only and is written from a copy of the reference outside the repository `##arg-125`
+
+Round 8, the session. Threads: `thread@backend-protocol@milestone-scope`, `criterion@backend-protocol@no-sdk-needed`.
+
+Key words, as reported: a Rust test backend that does not link ventus's crates tests A1 and A2 almost as well. A1 is reworded to "no library from ventus; the language's standard library plus a general JSON library where it has none", since the standard libraries of Rust and C++ have no JSON parser, so the earlier wording was too strict for two of the three languages the owner named. A2's risk: a Rust author using serde derives may reproduce serde's conventions without knowing it, so that a reference only a serde user understands would pass. Mitigation: the Rust test backend uses `serde_json::Value` only, with no derive and no type that mirrors a type of ventus, so that it follows the JSON shapes the document writes; and it is written by an agent given only a copy of the generated reference outside the repository. Gain: one toolchain, and no Python interpreter in the gates.
+
 ## New names, in one place
 
 The names the design fixes, with the file each goes in. A name of a Rust item that only one slice
@@ -1660,8 +1685,9 @@ generated files, slice 3
                               a subcommand in `path@xtask@src/main.rs`, running the
                               generator through cargo
 
-the Python test backend, slice 4
-  `planned@ventus@protocol/tests/python/test_backend.py`
+the independent test backend, slice 4
+  a package of the workspace, its directory and its name, with the prefix ventus-,
+                              chosen and stated by slice 4's spec
 
 decided here, built by later items
   ventus.toml                 the manifest; keys root, [backends], [options.<role>]
@@ -2226,7 +2252,8 @@ name and the version; the rest is built where this table says.
 | a viewer run when the report is viewed | `thread@backend-protocol@display-at-check` | a report opened from disk cannot fetch result files (an assumption, unmeasured) |
 | a kind's default comparator that calls itself exact | `thread@backend-protocol@identity-in-core` | `goal@strict-verdicts` lets results agree only when identical unless a looser comparison is declared |
 | a hand-written schema, or prose only | `thread@backend-protocol@protocol-source` | no fact was stated against them; the shape closed on the round-7 word |
-| design only, building nothing until the graph-engine item | `thread@backend-protocol@milestone-scope` | the Python test backend checks `criterion@backend-protocol@no-sdk-needed` against real code only if the crate is built |
+| design only, building nothing until the graph-engine item | `thread@backend-protocol@milestone-scope` | the independent test backend checks `criterion@backend-protocol@no-sdk-needed` against real code only if the crate is built |
+| a test backend in Python, using Python's standard library alone | `thread@backend-protocol@milestone-scope` | the owner's word of round 8: the project is kept in Rust, and a Rust backend that links no crate of ventus achieves nearly the same. On one point it discriminated better: a Python author knows no serde convention, so a reference that only a serde user understands could not pass A2 through its author's habits; the Rust backend's use of `serde_json::Value` only is the mitigation |
 | built-ins in-process through a Rust trait | `thread@backend-protocol@builtin-through-protocol` | the built-ins would never exercise the protocol |
 | one installed program per built-in | `thread@backend-protocol@builtin-through-protocol` | the installation cost the owner raised |
 | flags on every invocation | `thread@backend-protocol@project-manifest` | fails the simple invocation the owner wants |
@@ -2287,7 +2314,11 @@ Causes 1 to 7 are from round 3, cause 8 from round 4, cause 9 from round 6.
 4. "**The generated schema cannot be used outside Rust:** the way serde encodes enums is unreadable
    to a C++ or Python author. Stresses #protocol-source. Acceptance criterion A2 below." Thread:
    `thread@backend-protocol@protocol-source`. Verdict: becomes the acceptance criterion
-   `acceptance@backend-protocol@a2-reference-document-alone`.
+   `acceptance@backend-protocol@a2-reference-document-alone`. Since round 8, its author writes in
+   Rust, where a serde user could read serde's encoding of an enum out of habit: the independent test
+   backend uses `serde_json::Value` only, with no derive and no type that mirrors a type of ventus,
+   so that an encoding the reference document does not state fires A2 as it would for a C++ or
+   Python author (`argument@backend-protocol@arg-125`).
 5. "**An adaptation prints to stdout by mistake,** a debug `print` for example, and the stream is
    corrupt. Stresses #transport-framing. This failure is loud, not silent: it becomes a claim of the
    step that builds the supervision, an error that names the adaptation and quotes the offending
@@ -2316,26 +2347,30 @@ Causes 1 to 7 are from round 3, cause 8 from round 4, cause 9 from round 6.
 Both are judged at slice 4, `spec@backend-protocol@independent-test-backend`, and reported in the
 messages of the commits that land it.
 
-### A1: the Python test backend passes the handshake and the messages built in this milestone using only Python's standard library `##a1-standard-library-only`
+### A1: the independent test backend passes the handshake and the messages built in this milestone with no library from ventus, using only its language's standard library and a general JSON library where the standard library has none `##a1-standard-library-only`
 
 - Guards: `thread@backend-protocol@transport-framing` and
   `thread@backend-protocol@one-request-at-a-time`, and through them
   `criterion@backend-protocol@no-sdk-needed`.
 - Judged by: slice 4.
-- Fires when: the Python test backend needs anything beyond Python's standard library to pass the
-  handshake and the messages built: a module outside the standard library, a thread, or asynchronous
-  I/O to read and answer its requests. It runs as `python3 -I -S`, which loads no site-packages, so a
-  module outside the standard library fails its import.
+- Fires when: the independent test backend needs anything beyond Rust's standard library and
+  `serde_json` to pass the handshake and the messages built: a dependency on `ventus-protocol` or on
+  another package of the workspace, another crate, a thread, or asynchronous I/O to read and answer
+  its requests. Rust's standard library has no JSON parser, so `serde_json` is the general JSON
+  library A1 admits (`argument@backend-protocol@arg-125`). `cargo tree` on its package shows its
+  dependencies.
 
-### A2: the Python test backend is written from the generated reference document alone, with no reading of the Rust source `##a2-reference-document-alone`
+### A2: the independent test backend is written from the generated reference document alone, with no reading of the Rust source `##a2-reference-document-alone`
 
 - Guards: `thread@backend-protocol@protocol-source`.
 - Judged by: slice 4.
-- Fires when: the Python test backend cannot be written from the generated reference document
+- Fires when: the independent test backend cannot be written from the generated reference document
   alone, without reading the Rust source: its writer, an agent given only a copy of the generated
   reference files in a directory outside the repository, with no access to the repository, reports a
   fact it needed that the document does not state, such as the JSON shape of an enum, or the
-  backend fails a test for a reason the document does not state.
+  backend fails a test for a reason the document does not state. The writer uses
+  `serde_json::Value` only, with no derive and no type that mirrors a type of ventus, so that it
+  follows the JSON shapes the document states rather than serde's conventions.
 
 ## Implementation sequence
 
@@ -2360,11 +2395,12 @@ claims and its harvest row.
    command `cargo x protocol-reference`; the test that fails when the committed files are stale.
    Fails alone on: a message whose JSON differs from what the reference document says, or a stale
    committed file that no test reports.
-4. [The Python test backend](independent-test-backend.md),
-   `spec@backend-protocol@independent-test-backend`: a Python backend using only the standard
-   library, written from the reference document alone, holding the three roles with fixed answers,
-   driven through slice 2's supervision. It judges A1 and A2. Fails alone on: the acceptance
-   criteria firing.
+4. [The independent test backend](independent-test-backend.md),
+   `spec@backend-protocol@independent-test-backend`: a Rust backend in a package of its own that
+   does not depend on the protocol crate, using Rust's standard library and `serde_json::Value`
+   only, written from the reference document alone, holding the three roles with fixed answers,
+   driven through slice 2's supervision by an integration test of the protocol crate. It judges A1
+   and A2. Fails alone on: the acceptance criteria firing.
 
 ## Order rationale
 
@@ -2374,7 +2410,7 @@ claims and its harvest row.
 - Slice 2 before slice 3: neither needs the other's machinery, and the mechanism the core runs on is
   proven against a process before the message vocabulary grows, as the first-step test of
   `skill@knowledge-architect-planning@cutting-steps-and-slices` asks.
-- Slice 3 before slice 4: the Python test backend is written from slice 3's reference document
+- Slice 3 before slice 4: the independent test backend is written from slice 3's reference document
   and driven through slice 2's supervision, so it consumes both and comes last.
 
 ## Defaults awaiting the owner
@@ -2457,7 +2493,7 @@ end, in the commit that deletes this document or before it:
   protocol crate only, as `cargo tree` shows (premortem cause 3); the step that builds the reader has
   a claim that ventus prints the manifest's path before starting (cause 8). It measures a real
   backend's cost of statelessness and the delay between a task's end and its dependent's start.
-- **The testing item** may move the test backend and the Python test backend into its shared
+- **The testing item** may move the test backend and the independent test backend into its shared
   suite, and decides what the shared mock backend simulates; on the owner's word, fuzzing should
   probably wait until the protocol has converged somewhat.
 - **The checks item** answers two readings of `goal@strict-verdicts` put to the owner after this
