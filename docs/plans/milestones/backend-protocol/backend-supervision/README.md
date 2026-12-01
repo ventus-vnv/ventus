@@ -33,16 +33,25 @@ The core's side of the protocol, in the protocol crate
   response object whose `id` is the request's is the answer: a result reaches the caller, and an
   error reaches it with its code, its `message` and its data, so that every refusal of the first
   mapping table, -32001 with `supported` and `requested` included, tells the caller which condition
-  failed and why (`design@protocol@error-codes`). Members of a response beyond `jsonrpc`, `id`,
-  `result` and `error` are not judged, as the serving loop judges none beyond a request's
-  (`design@protocol@unknown-members-not-judged`). Any other line is claim 8's error, naming the
-  backend, quoting the line and saying why it is not the answer: a line that is not valid UTF-8 or
-  not one JSON value, a line the JSON library refuses at one of its limits, such as a result nested
-  128 levels deep or more (`design@protocol@points-left-open`), whose reason says so, a request or a
-  notification from the backend, which `design@protocol@one-request-at-a-time` says a backend never
-  sends, and a response with another `id`. The request in flight fails with it, and the instance is
-  stopped by the stop sequence, since a stream that carries one line that is no message cannot be
-  trusted for the next (`design@protocol@stdout-protocol-only`).
+  failed and why (`design@protocol@error-codes`); a refusal of the version reaches it with its two
+  versions alone, the other members of its error not. An error response whose `id` is null is the
+  answer too: JSON-RPC 2.0, section 5, has a server answer with a null `id` a request whose `id` it
+  could not read, and one request alone is in flight; a null `id` with a result is no answer.
+  Members of a response beyond `jsonrpc`, `id`, `result` and `error` are not judged, as the serving
+  loop judges none beyond a request's (`design@protocol@unknown-members-not-judged`); a response
+  object that also holds a string `method` is read as a request, below. Any other line is claim 8's
+  error, naming the backend, quoting the line and saying why it is not the answer: a line that is
+  not valid UTF-8 or not one JSON value, a line the JSON library refuses at one of its limits, such
+  as a result nested 128 levels deep or more (`design@protocol@points-left-open`), whose reason says
+  so, a request or a notification from the backend, which `design@protocol@one-request-at-a-time`
+  says a backend never sends, and a response with another `id`. The request in flight fails with it,
+  and the instance is stopped by the stop sequence, since a stream that carries one line that is no
+  message cannot be trusted for the next (`design@protocol@stdout-protocol-only`). A line the
+  backend wrote while no request was in flight is judged before the next request is written: an
+  empty line is skipped, and any other is claim 8's error for that request, which is not written. A
+  crash is seen when the backend's process ends as well as when its stdout ends, since a process the
+  backend started can hold that stdout open: the lines already written are read for a bounded time,
+  then the request fails as a crash, during the handshake as well.
 - **stderr captured line by line** into a log file the caller names, opened for appending, so that
   the lines of every instance of one backend, its restarts included, are kept in order, each as the
   backend wrote it; the supervision parses no line, since what the record keeps of a log is
@@ -68,11 +77,12 @@ The core's side of the protocol, in the protocol crate
   in flight, and when the supervision stops it for a line that is no answer: a backend that wrote
   such a line on every request would otherwise be restarted without end, which the bound exists to
   prevent. A start that fails counts as a failure too, whatever its cause, since a backend that
-  never answers would otherwise be started again on every request. The bound counts failures within a window of time, not in total, so that a backend that
-  fails now and then over a campaign of days is restarted without the user, as
-  `goal@unattended-campaigns` asks; a bound on the total would end such a campaign. Its default is
-  the prior art the discussion read, 5 failures in 180 seconds (`argument@backend-protocol@arg-39`),
-  and the start timeout's is 1 minute, from the same argument; the caller may set both.
+  never answers would otherwise be started again on every request. The bound counts failures
+  within a window of time, not in total, so that a backend that fails now and then over a campaign
+  of days is restarted without the user, as `goal@unattended-campaigns` asks; a bound on the total
+  would end such a campaign. Its default is the prior art the discussion read, 5 failures in 180
+  seconds (`argument@backend-protocol@arg-39`), and the start timeout's is 1 minute, from the same
+  argument; the caller may set both.
 - **An error naming the backend and quoting the offending line** when its stdout carries a line
   that is not a protocol message (premortem cause 5).
 
@@ -136,15 +146,25 @@ and the Windows code is reviewed against the second mapping table.
 ## Fixtures
 
 The test backend, a binary target of the protocol crate, `test-backend`, in
-`path@protocol@src/bin/test-backend.rs`. In every mode but the checking mode of claim 4,
-it serves the protocol through slice 1's serving loop; the checking mode reads stdin on a thread of
-its own and answers each line itself, since the serving loop reads the next line only after it has
-answered the last. It serves no message of a role, though its reply to `initialize` declares
-roles, for claim 1; it takes its mode from its argv: a normal mode; a silent mode
-that never answers `initialize`; a mode that refuses the version; a mode that crashes on its nth
-request; a mode that ignores the end of its input; a mode that also ignores SIGTERM; a mode that
-prints a line that is not a message; a mode that writes known lines to stderr; the checking mode of
-claim 4; and a mode that writes its working directory on its stderr. The tests find it through
+`path@protocol@src/bin/test-backend.rs`. The modes that serve the protocol do so through slice 1's
+serving loop. Six modes do not use it: the checking mode of claim 4 reads stdin on a thread of its
+own and answers each line itself, since the serving loop reads the next line only after it has
+answered the last; the mode that refuses the version, and the mode that answers `initialize` with a
+reply that is none, answer each request themselves, since the serving loop refuses only a version
+other than the crate's, which the test backend shares with the supervision; and the silent mode, the
+mode that sleeps and the mode that writes empty lines without end answer nothing. It serves no
+message of a role, though its reply to `initialize` declares roles, for claim 1; it takes its mode
+from its argv: a normal mode; a silent mode that never answers `initialize`; a mode that refuses the
+version; a mode that answers `initialize` with a reply that is none; a mode that crashes on its nth
+request; a mode that ignores the end of its input; a mode that also ignores SIGTERM; the checking
+mode of claim 4, which also refuses an `id` used twice; a mode that writes its working directory on
+its stderr; a mode, `holder`, that starts a child holding its stderr, and a mode, `stdout-holder`,
+that starts one holding its stdout, the child being the test backend in a mode, `sleep`, that sleeps
+30 seconds; a mode that writes lines on its stderr at the end of its input; and a mode, `flood`,
+that writes empty lines on its stdout without end. Every mode that runs the serving loop answers the
+methods `garbage`, which prints a line that is not a message before its answer, `log`, which writes
+known lines to stderr, `fail`, which answers an error with data, and `stray-after`, which writes a
+line that is not a message after its answer, besides `echo` and `pid`. The tests find it through
 `CARGO_BIN_EXE_test-backend`, which Cargo sets for integration tests. Ignoring SIGTERM needs a
 signal call the standard library does not offer; it uses the dependency that "Builds" adds for the
 stop sequence, `nix`, whose functions that install a signal handler, `signal` and `sigaction`, are
@@ -152,8 +172,8 @@ unsafe, which the crate forbids: the mode blocks SIGTERM instead, with the safe
 `nix::sys::signal::SigSet::thread_block`, on its one thread before it reads anything, so that
 SIGTERM stays pending and never ends it. The binary target is no package of its own, so
 `design@ventus@crates-directory`, whose rule places a package that serves only tests outside
-`crates/`, does not move it. Where `issue@ventus@testing-architecture` later puts the shared fixtures, it may move
-this one.
+`crates/`, does not move it. Where `issue@ventus@testing-architecture` later puts the shared
+fixtures, it may move this one.
 
 ## Audit subjects
 
