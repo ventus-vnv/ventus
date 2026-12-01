@@ -1348,8 +1348,10 @@ claims and its harvest row.
    before `initialize`; the serving loop. No role message: the mechanism lands empty, tested
    in-process over byte streams. Fails alone on: a message that does not survive a write and a read
    as one line, or an error code other than the table's.
-2. [Supervision of a backend](backend-supervision/README.md),
-   `spec@backend-protocol@backend-supervision`: the core's side: spawning from an argv in a
+2. [Supervision of a backend](harvested/backend-supervision/README.md),
+   `spec@backend-protocol@backend-supervision`, landed: its design is in `register@protocol@design`,
+   subject "Supervision of a backend", and its code in `path@protocol@src/supervision.rs`. The
+   core's side: spawning from an argv in a
    working directory, the handshake under a start timeout, one request in flight, stderr into a log
    file, the stop sequence, a bounded restart, and an error naming the backend and quoting a line
    that is not a message. Fails alone on: a process left running after the stop, or a misbehaviour
