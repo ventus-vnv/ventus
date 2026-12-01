@@ -37,6 +37,22 @@ workflow requires of every project, with no procedure of the project's own, is t
 automate. The part of a task's procedure that the workflow ships is not local once it ships; until
 then the local command stays.
 
+### Until the first release, no change keeps compatibility with what ventus wrote or spoke before `##no-compatibility-before-release`
+
+Until the owner releases a first version of ventus, a change to ventus keeps nothing compatible with
+earlier states of it: not the records and references of campaigns, not the protocol between ventus
+and its adaptations, not its public interfaces; nor does it keep compatibility with what the tool it
+comes from wrote. A project that holds outputs of that tool can bring them as a reference through
+its own adaptation.
+
+The argument is the owner's: while no version is released, no consumer depends on a shape, so a
+shape can be replaced as soon as a better one is found, and the shapes, the protocols and the
+interfaces converge sooner toward what serves `goal@easy-adaptation` and
+`goal@reuse-across-projects`. The rival, keeping compatibility from the start, would pay for
+migrations, version negotiation and readers of old formats on shapes that are still expected to
+change. The premise is that no version is released; the first release ends this decision, and when
+it happens is the owner's call.
+
 ## Origin of the project
 
 ### ventus carries over no code of the earlier Python tool `##no-code-from-vnv-pipeline`
