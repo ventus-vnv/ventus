@@ -87,7 +87,7 @@ fn started_backend_is_handshaken_in_its_working_directory() {
     let mut supervisor = Supervisor::new(command.clone(), config());
     let reply = supervisor.start().expect("the backend starts").clone();
     assert_eq!(reply.name, "test-backend");
-    assert_eq!(reply.version, "1.2.3");
+    assert!(reply.version.starts_with("1.2.3+"), "{}", reply.version);
     assert_eq!(reply.roles, vec![Role::Project, Role::Comparator]);
     assert_eq!(supervisor.initialize_result(), Some(&reply));
     assert_eq!(supervisor.stop(), Some(StopStep::EndOfInput));
@@ -245,7 +245,15 @@ fn crashed_backend_is_restarted_up_to_the_bound() {
     // A second instance serves the next request, then crashes: the second failure reaches the
     // bound.
     echo(&mut supervisor).expect("a new instance answers");
-    assert!(supervisor.initialize_result().is_some());
+    // The reply is the new instance's, not the first one's.
+    let started = started_pids(&command);
+    assert_eq!(started.len(), 2, "{started:?}");
+    assert_eq!(
+        supervisor
+            .initialize_result()
+            .map(|reply| reply.version.clone()),
+        Some(format!("1.2.3+{}", started[1]))
+    );
     let error = echo(&mut supervisor).expect_err("the second instance crashes");
     assert!(
         matches!(error.kind, SupervisionErrorKind::Crashed(_)),
@@ -339,16 +347,7 @@ fn stop_returns_while_a_child_holds_stderr() {
     let step = supervisor.stop();
     let elapsed = begun.elapsed();
     let lines = log_lines(&command);
-    let child: i32 = lines
-        .iter()
-        .find_map(|line| line.strip_prefix("child "))
-        .expect("the backend wrote its child's pid")
-        .parse()
-        .expect("a pid");
-    let _ = nix::sys::signal::kill(
-        nix::unistd::Pid::from_raw(child),
-        nix::sys::signal::Signal::SIGKILL,
-    );
+    kill_child(&command);
     assert_eq!(step, Some(StopStep::EndOfInput));
     assert!(
         elapsed < Duration::from_secs(5),

@@ -343,9 +343,11 @@ impl Supervisor {
             Ok(Ok(result)) => Ok(result),
             Ok(Err(error)) => Err(self.error(SupervisionErrorKind::ErrorAnswer(error))),
             Err(failure) => {
-                if let Some(mut running) = self.running.take() {
-                    running.instance.stop(&self.config);
-                }
+                let mut running = self
+                    .running
+                    .take()
+                    .expect("an instance runs: the exchange above used it");
+                running.instance.stop(&self.config);
                 let kind = failure.into_kind(self.config.start_timeout);
                 // A line that is no answer counts toward the bound as a crash does: a backend that
                 // wrote such a line on every request would otherwise be restarted without end
