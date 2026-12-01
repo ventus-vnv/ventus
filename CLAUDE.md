@@ -47,8 +47,8 @@ code on that subject. It lives in TrioCFD's repository
 `path@elsewhere@tools/vnv-pipeline/`, on the branch `next`, which always holds its current state.
 Read it from a fresh fetch of `next`, with `git show origin/next:<path>` or a worktree in your
 scratch directory. The leads that issue entries of ventus already record from it are a starting
-point, not a substitute. On the owner's report, a design that skipped this lost the earlier
-tool's settled vocabulary and concepts. This holds until TrioCFD drops vnv-pipeline and uses
+point, not a substitute. A design that read the earlier tool only in part carried a generic word
+of the goals into its own vocabulary, where the earlier tool had settled a precise one. This holds until TrioCFD drops vnv-pipeline and uses
 ventus: when `next` no longer holds that directory, tell the owner, who removes this section.
 
 ## Leads from design work `##design-leads`
