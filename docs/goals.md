@@ -7,12 +7,13 @@ time.
 The goals share these words. A **campaign** is one run of a selection of a project's studies. A
 **study** is a unit of validation work that the project defines, split into **tasks**, pieces of
 work of which some may need others to finish first. A study produces **results**, its outputs. The
-project names, for each study, the results it expects and which of them are **checked**: each
-checked result is compared with the matching result of a **reference**, such as an earlier
-campaign, or judged by a criterion the project declares, such as an error bound. A study's
-**verdict** says whether its checked results pass their checks. The **computing resources** of a
-campaign are the cores, memory and other resources it is given to run its tasks, on one host or on
-several.
+project declares, for each study, the results it expects and which of them are **checked**: each
+checked result is compared with the matching result of a **reference**, such as an earlier campaign,
+or judged by a criterion the project declares, such as an error bound. A study's **verdict** says
+whether its checked results pass their checks. The **computing resources** of a campaign are the
+cores, memory and other resources it is given to run its tasks, on one host or on several. A
+**backend** is what adapts ventus to a project, to computing resources or to a kind of result,
+serving ventus behind an interface.
 
 ## Any project whose validation runs executable programs and is made of campaigns, studies and tasks can use ventus, which asks of it only what is easy to provide `##reuse-across-projects`
 
@@ -90,8 +91,8 @@ record come first, whatever the time saved.
 ## ventus keeps the history of a project's campaigns `##campaign-history`
 
 Beyond one campaign, ventus keeps the records of the campaigns the people working on a project
-choose to keep, compares any two of them, and shows them the history of each study's results over
-time.
+choose to keep, compares any two of them, and shows them the history of each study's declared
+results over time.
 
 ## ventus collects people's approval of results, and keeps it over time `##human-approval`
 
