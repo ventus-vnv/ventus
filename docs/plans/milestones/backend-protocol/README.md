@@ -2333,7 +2333,7 @@ Thread `thread@backend-protocol@identity-in-core`. An artifact whose project dec
 comparator is compared by ventus itself, as byte identity, recorded as `ventus/bytes` at ventus's
 version. A comparator backend's comparators are used only when the project's declaration names one.
 
-- Argument: `goal@strict-verdicts` says a result agrees with its reference only when identical,
+- Argument: `goal@strict-verdicts` says a checked result agrees with its reference only when identical,
   unless the project declared a looser comparison for that result. Identity in a kind's own terms
   would let two artifacts with different bytes agree with no looser comparison declared, which the
   goal's sentence rules out; so no reading of the goal is taken. Byte identity is no kind: it is the
@@ -2522,7 +2522,7 @@ owner's word of round 16. Recorded as `design@ventus@backend-term` and, for the 
 Thread `thread@backend-protocol@artifact-term`. What a project backend declares for checking is an
 artifact: an output of a study, with its kind and its comparator. The design, the protocol, this
 document and the issue entries of ventus say "artifact", and the message is `project/artifacts`. The
-goals keep the general words: a study produces results, its outputs, and the project names which of
+goals keep the general words: a study produces results, its outputs, and the project declares which of
 them are checked; an artifact is a checked result as the project backend declares it. Outputs the
 project backend does not declare for checking are not checked. Recorded as
 `design@ventus@artifact-term`.
@@ -2691,7 +2691,7 @@ name and the version; the rest is built where this table says.
 | an artifact not produced left out of the answer | `thread@backend-protocol@artifacts-after-failure` | nothing would tell an artifact that failed from one the study has none of |
 | the comparison inside the comparator backend's process | `thread@backend-protocol@comparison-as-task` | a comparison of large fields would escape the scheduler and the stop |
 | a viewer run when the report is viewed | `thread@backend-protocol@display-at-check` | a report opened from disk cannot fetch result files (an assumption, unmeasured) |
-| a kind's default comparator that calls itself exact | `thread@backend-protocol@identity-in-core` | `goal@strict-verdicts` lets results agree only when identical unless a looser comparison is declared |
+| a kind's default comparator that calls itself exact | `thread@backend-protocol@identity-in-core` | `goal@strict-verdicts` lets checked results agree only when identical unless a looser comparison is declared |
 | a hand-written schema, or prose only | `thread@backend-protocol@protocol-source` | no fact was stated against them; the shape closed on the round-7 word |
 | design only, building nothing until the graph-engine item | `thread@backend-protocol@milestone-scope` | the independent test backend checks `criterion@backend-protocol@no-sdk-needed` against real code only if the crate is built |
 | a test backend in Python, using Python's standard library alone | `thread@backend-protocol@milestone-scope` | the owner's word of round 8: the project is kept in Rust, and a Rust backend that links no crate of ventus achieves nearly the same. On one point it discriminated better: a Python author knows no serde convention, so a reference that only a serde user understands could not pass A2 through its author's habits; the Rust backend's use of `serde_json::Value` only is the mitigation |
