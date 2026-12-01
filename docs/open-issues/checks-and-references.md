@@ -26,9 +26,9 @@ Two readings of `goal@strict-verdicts` that the verdict rule needs are put to th
 
 Three readings of the goals that this item builds on are decided: the session's readings, which the owner approved with the goal batch of the commit "Reword the goals to name the checked results among a study's results", where the goals' reviewer had asked about each:
 
-- The project selects its checked results in what it declares for each study, not per campaign, and no campaign option removes a result from the checks. Ground: `goal@strict-verdicts` binds a verdict to what the project declared, and its title rules out a verdict more lenient than that; a selection made per campaign would let one run drop a failing check.
+- The project selects its artifacts in what it declares for each study, not per campaign, and no campaign option removes an artifact from the checks. Ground: `goal@strict-verdicts` binds a verdict to what the project declared, and its title rules out a verdict more lenient than that; a selection made per campaign would let one run drop a failing check.
 - When the reference checked a result that the campaign no longer checks, the campaign's selection decides, and the result is shown as no longer checked, never dropped in silence. Ground: `goal@strict-verdicts` shows a missing checked result and never passes over one.
-- A checked result is always among the declared results that `goal@durable-record` keeps in the record, so that the record holds both sides of each check; where the record keeps them is `issue@ventus@run-record-and-provenance`'s.
+- An artifact is always among the declared results that `goal@durable-record` keeps in the record, so that the record holds both sides of each check; where the record keeps them is `issue@ventus@run-record-and-provenance`'s.
 
 The split spec has no thread on comparison. The main open questions are the ones above, and which kinds and comparisons ventus ships first.
 

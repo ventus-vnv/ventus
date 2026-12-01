@@ -955,13 +955,15 @@ section "Arguments".
 - Arguments: `argument@backend-protocol@arg-119`, `argument@backend-protocol@arg-120`,
   `argument@backend-protocol@arg-121`, `argument@backend-protocol@arg-122`,
   `argument@backend-protocol@arg-123`, `argument@backend-protocol@arg-127`,
-  `argument@backend-protocol@arg-132`, `argument@backend-protocol@arg-139`.
+  `argument@backend-protocol@arg-132`, `argument@backend-protocol@arg-139`,
+  `argument@backend-protocol@arg-140`.
 - Shape: "Decided design", "The term backend".
 - Harvest: done for the term, by the commit "Record the vocabulary of backends and artifacts as
   design heads": `design@ventus@backend-term`, and, for the name of the third role, #backend-term →
-  `design@ventus@comparator-backend-term`, with their rivals in `register@ventus@rejected`. The vocabulary of every head harvested from this milestone
-  follows them, at each slice's harvest. The goals home, `register@goal`, keeps "backend" on the
-  owner's word of round 16.
+  `design@ventus@comparator-backend-term`. Their rivals are judged as `rejected` entries at the
+  harvest of the slice that builds the names they would rename, as the document's harvest says.
+  The vocabulary of every head harvested from this milestone follows them, at each slice's harvest.
+  The goals home, `register@goal`, keeps "backend" on the owner's word of round 16.
 - The owner's words, round 8: "Also, this is a bit late, but where does the term "adapter" comes
   from ? I was using backend in the previous tool, it seemed a bit more explicit to me"; round 9:
   "Is the term "adapter" one that someone with average background in software dev understand at a
@@ -988,10 +990,11 @@ section "Arguments".
   `argument@backend-protocol@arg-139`.
 - Shape: section "Names", "an artifact"; "Decided design", "The term artifact".
 - Harvest: done for the term, by the commit "Record the vocabulary of backends and artifacts as
-  design heads": `design@ventus@artifact-term`, with its rival in `register@ventus@rejected`. The
-  vocabulary of every head harvested from this milestone follows it, at each slice's harvest; the
-  issue entries of the later items were reworded by the commit that recorded this thread, where
-  "result" meant what a project backend declares for checking. The goals home says "result" and
+  design heads": `design@ventus@artifact-term`; its rival is judged as a `rejected` entry at slice
+  3's harvest, as the document's harvest says. The vocabulary of every head harvested from this
+  milestone follows it, at each slice's harvest; the issue entries of the later items were reworded
+  by the commit that recorded this thread, where "result" meant what a project backend declares for
+  checking. The goals home says "result" and
   "checked result", as the owner ruled in rounds 15 and 16.
 - The owner's words, round 10: "So you also changed the "artifact" term to "result" ? Result is too
   wide. The whole point here is that a project backend does not compare every result, but a selected
@@ -1066,9 +1069,10 @@ Each argument as given. Its round follows the numbering of "Status and audience"
 verbatim; a label before them, such as "Rival:", is the extraction's. From
 `argument@backend-protocol@arg-119` on, the arguments of rounds 8 to 11 are grouped by thread, not
 in order of appearance: `argument@backend-protocol@arg-124` and `argument@backend-protocol@arg-125`,
-of round 8, follow the arguments of round 9 on the term. In those rounds the owner's key words are
-verbatim, and the session's are its answer as it reported it, not verbatim, since those rounds were
-recorded without the transcript.
+of round 8, follow the arguments of round 9 on the term, and `argument@backend-protocol@arg-140`, of
+round 8, follows those of round 16, since it was extracted after them. In those rounds the owner's
+key words are verbatim, and the session's are its answer as it reported it, not verbatim, since
+those rounds were recorded without the transcript.
 
 ### Compact JSON holds no raw newline, so one line can carry one message `##arg-1`
 
@@ -1910,6 +1914,12 @@ Round 16, the owner, answering the session's draft of the goals' rewording. Thre
 
 Key words: "I think the goals should use the backend term too. It is a term generic enough that it has a definition without this project existing, which is sufficient justification to use it here IMO." / "Agreed on the vocabulary changes for results and backends."
 
+### "plugin" suggests code loaded inside ventus's process, which the design rejects `##arg-140`
+
+Round 8, the session. Threads: `thread@backend-protocol@backend-term`.
+
+Key words, as reported: "plugin" suggests code loaded inside ventus's process, which the design rejects.
+
 ## New names, in one place
 
 The names the design fixes, with the file each goes in. A name of a Rust item that only one slice
@@ -2660,13 +2670,13 @@ name and the version; the rest is built where this table says.
 | option values sent with every request | `thread@backend-protocol@backend-options` | redundant, and two requests of one campaign could carry different values |
 | free arguments passed unparsed | `thread@backend-protocol@backend-options` | ventus could neither check, list nor record them by name |
 | the backend interprets the selection | `thread@backend-protocol@study-selection` | each project would invent its own syntax |
-| "adaptation", the session's word for a program ventus talks to | `thread@backend-protocol@backend-term` | the owner's word of round 9, "backend" everywhere; the owner found "backend", the earlier tool's word, more explicit; recorded as `rejected@ventus@adaptation-term` |
-| "adapter", the session's recommendation of round 8 | `thread@backend-protocol@backend-term` | the owner's word of round 9: no term a developer with an average background understands at a read; recorded as `rejected@ventus@adapter-term` |
-| "plugin" | `thread@backend-protocol@backend-term` | the owner's word of round 9, "backend" everywhere; recorded as `rejected@ventus@plugin-term` |
-| "kind backend", for the third role | `thread@backend-protocol@backend-term` | the owner's word of round 9 that it reads poorly; recorded as `rejected@ventus@kind-backend-term` |
-| "artifact backend", for the third role | `thread@backend-protocol@backend-term` | it reads as a program that produces artifacts, while the backend declares only comparators (the session's choice, D1, approved by the owner in round 11); recorded as `rejected@ventus@artifact-backend-term` |
-| "artifact provider", for the third role | `thread@backend-protocol@backend-term` | in LSP a provider is a capability inside one server, not a backend of its own, and two words for one concept would follow (the session's choice, D1, approved by the owner in round 11); recorded as `rejected@ventus@artifact-provider-term` |
-| "result", the goals' word, for what a project backend declares for checking | `thread@backend-protocol@artifact-term` | the owner's word of rounds 10 and 11: a project backend checks a selected set of artifacts, not every result; recorded as `rejected@ventus@result-term-in-design` |
+| "adaptation", the session's word for a program ventus talks to | `thread@backend-protocol@backend-term` | the owner's word of round 9, "backend" everywhere; the owner found "backend", the earlier tool's word, more explicit; judged as a `rejected` entry at slice 1's harvest |
+| "adapter", the session's recommendation of round 8 | `thread@backend-protocol@backend-term` | the owner's word of round 9: no term a developer with an average background understands at a read; judged as a `rejected` entry at slice 1's harvest |
+| "plugin" | `thread@backend-protocol@backend-term` | it suggests code loaded inside ventus's process, which the design rejects (`argument@backend-protocol@arg-140`); the owner's word of round 9, "backend" everywhere; judged as a `rejected` entry at slice 1's harvest |
+| "kind backend", for the third role | `thread@backend-protocol@backend-term` | the owner's word of round 9 that it reads poorly; judged as a `rejected` entry at slice 3's harvest |
+| "artifact backend", for the third role | `thread@backend-protocol@backend-term` | it reads as a program that produces artifacts, while the backend declares only comparators (the session's choice, D1, approved by the owner in round 11); judged as a `rejected` entry at slice 3's harvest |
+| "artifact provider", for the third role | `thread@backend-protocol@backend-term` | in LSP a provider is a capability inside one server, not a backend of its own, and two words for one concept would follow (the session's choice, D1, approved by the owner in round 11); judged as a `rejected` entry at slice 3's harvest |
+| "result", the goals' word, for what a project backend declares for checking | `thread@backend-protocol@artifact-term` | the owner's word of rounds 10 and 11: a project backend checks a selected set of artifacts, not every result; judged as a `rejected` entry at slice 3's harvest |
 
 ## Readings
 
@@ -2897,8 +2907,9 @@ last landing, in the commit that deletes this document or before it:
     executor does not declare; passing a task the ids of its instances;
   - the cluster item: file staging; `policy-placement`, which #executor-messages leaves open;
   - the history item: premortem cause 9 as a cause.
-- **The citations of this document** in issue entries, in `design@ventus@no-reader-for-earlier-tool-records`
-  and in `design@ventus@comparator-backend-term` dangle when this document leaves, and are re-pointed by what they name: a citation that names a
+- **The citations of this document** in issue entries, in
+  `design@ventus@no-reader-for-earlier-tool-records` and in `design@ventus@comparator-backend-term`
+  dangle when this document leaves, and are re-pointed by what they name: a citation that names a
   decision harvested as a head, by a slice or by the first bullet above, to that head. A citation
   that names this document whole as work an entry depends on, as "It depends on
   `milestone@plans@backend-protocol`", is re-pointed to the design home of the Component `protocol`,
@@ -2907,7 +2918,13 @@ last landing, in the commit that deletes this document or before it:
   which records the owner's expectation as a premise (slice 3's harvest).
 - **The losing alternatives** go to the `rejected` homes only where
   `skill@knowledge-architect-decision-recording@losing-alternatives` admits them, each cited by the
-  head whose argument covers it.
+  head whose argument covers it. The rivals of #backend-term and #artifact-term are judged at the
+  harvest of the slice that builds the names they would rename, each cited by
+  `design@ventus@backend-term`, `design@ventus@comparator-backend-term` or
+  `design@ventus@artifact-term`: "adaptation", "adapter" and "plugin" at slice 1's, which builds the
+  trait `Backend` and the roles; "kind backend", "artifact backend", "artifact provider" and
+  "result" at slice 3's, which builds the comparator role and `project/artifacts`; and, for the
+  manifest key `[backends]`, at the milestone's last landing.
 - **The premortem's causes** are judged as
   `skill@knowledge-architect-decision-recording@ruled-tripwires` says, against the head that holds
   the decision each stresses, at the harvest that records that head: cause 1 is judged first as a
