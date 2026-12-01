@@ -14,11 +14,13 @@ use crate::PROTOCOL_VERSION;
 /// What a backend implements to be served by [`serve`].
 ///
 /// The loop calls one method at a time and waits for its return before it reads the next line, so
-/// an implementation needs no concurrency.
+/// an implementation needs no concurrency. Neither method ever receives a notification, a request
+/// with no `id`: the loop ignores one.
 pub trait Backend {
-    /// Answers `initialize`, called only once the loop has decoded the params and checked that
-    /// their protocol version equals [`PROTOCOL_VERSION`]. Its result is written as the reply, and
-    /// the loop then accepts other requests.
+    /// Answers `initialize`. It is called at most once per [`serve`], since a second `initialize`
+    /// is refused before the backend sees it, and only once the loop has decoded the params and
+    /// checked that their protocol version equals [`PROTOCOL_VERSION`]. Its result is written as
+    /// the reply, and the loop then accepts other requests.
     fn initialize(&mut self, params: InitializeParams) -> InitializeResult;
 
     /// Answers every request other than `initialize`, after a successful `initialize`.
@@ -88,8 +90,9 @@ impl std::error::Error for ServeError {
 /// It reads one line, writes its answer, if it has one, as one line and flushes it, then reads the
 /// next line: at most one request is in flight. Before a successful `initialize`, every other
 /// request is refused; `initialize` with another protocol version than [`PROTOCOL_VERSION`] is
-/// refused and leaves the loop uninitialised. A line is split on the byte 0x0A alone, and a
-/// carriage return before it is removed. Nothing but answers is written to `writer`, so a backend
+/// refused and leaves the loop uninitialised. A line is split on the byte 0x0A alone, and one
+/// carriage return right before that byte is removed; a last line that ends with no newline keeps
+/// every byte, a carriage return included. Nothing but answers is written to `writer`, so a backend
 /// writes its logs to its standard error.
 ///
 /// # Errors
@@ -188,32 +191,32 @@ impl Session {
         params: Option<Value>,
         backend: &mut impl Backend,
     ) -> Result<Value, ErrorObject> {
-        // serde decodes a struct from an object, and also from an array of its fields in order,
-        // which JSON-RPC 2.0 calls params by position; both are accepted.
-        let Ok(params) = serde_json::from_value::<InitializeParams>(params.unwrap_or(Value::Null))
-        else {
+        // Params by name only: serde would also decode the struct from an array of its fields in
+        // order, params by position, whose meaning would change silently as fields are added.
+        let Some(params @ Value::Object(_)) = params else {
+            return Err(ErrorCode::InvalidParams.error(None));
+        };
+        let Ok(params) = serde_json::from_value::<InitializeParams>(params) else {
             return Err(ErrorCode::InvalidParams.error(None));
         };
         if params.protocol != PROTOCOL_VERSION {
             let data = version_refusal_data(PROTOCOL_VERSION, &params.protocol);
             return Err(ErrorCode::ProtocolVersionRefused.error(Some(data)));
         }
-        let result = backend.initialize(params);
+        let result: InitializeResult = backend.initialize(params);
         self.initialized = true;
-        Ok(to_value(&result))
+        // The reply's types hold only strings, a list of unit variants and a struct with no field,
+        // all of which serde_json writes without failing.
+        Ok(serde_json::to_value(result).expect("an InitializeResult always serialises"))
     }
-}
-
-/// Serialises the reply to `initialize`. Its types hold only strings, a list of unit variants and
-/// a struct with no field, all of which serde_json writes without failing.
-fn to_value(result: &InitializeResult) -> Value {
-    serde_json::to_value(result).expect("an InitializeResult always serialises")
 }
 
 /// Removes a line's ending: its newline, then one carriage return before it, since a writer in
 /// text mode on Windows, Python's for instance, ends a line with CRLF. A last line with no newline
-/// keeps its bytes.
+/// keeps its bytes, a carriage return included.
 fn strip_ending(raw: &[u8]) -> &[u8] {
-    let line = raw.strip_suffix(b"\n").unwrap_or(raw);
-    line.strip_suffix(b"\r").unwrap_or(line)
+    match raw.strip_suffix(b"\n") {
+        Some(line) => line.strip_suffix(b"\r").unwrap_or(line),
+        None => raw,
+    }
 }

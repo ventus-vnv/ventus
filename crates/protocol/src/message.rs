@@ -169,11 +169,14 @@ pub fn version_refusal_data(supported: &str, requested: &str) -> Value {
 ///
 /// The line holds no other newline: compact JSON puts no whitespace between tokens, and RFC 8259,
 /// section 7, has every control character inside a string escaped, so the byte 0x0A appears only
-/// at the end.
+/// at the end. This does not hold for a message that carries a raw JSON value, of serde_json's
+/// feature `raw_value`, which a build may enable through another crate: such a value is written as
+/// it is, and one that holds a newline breaks the line.
 ///
 /// # Errors
 ///
-/// Returns the writer's error when a write or the flush fails.
+/// Returns the writer's error when a write or the flush fails, and an error of kind
+/// [`io::ErrorKind::Other`] when the message cannot be serialised.
 pub fn write_message(writer: &mut impl Write, message: &impl Serialize) -> io::Result<()> {
     let mut line = serde_json::to_vec(message).map_err(io::Error::other)?;
     line.push(b'\n');

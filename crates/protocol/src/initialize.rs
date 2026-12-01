@@ -2,9 +2,10 @@
 
 use serde::{Deserialize, Serialize};
 
-/// The params of the request `initialize`.
+/// The params of the request `initialize`, given by name, as an object.
 ///
-/// Members beyond those this type declares are not judged: they are ignored when it decodes.
+/// The serving loop refuses params given by position, as an array. Members beyond those this type
+/// declares are not judged: they are ignored when it decodes.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct InitializeParams {
     /// The protocol version ventus speaks. The serving loop refuses the request when it differs

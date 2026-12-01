@@ -11,7 +11,10 @@ published to a registry: a project names the repository of ventus as its source.
 ```toml
 [dependencies]
 ventus-protocol = { git = "<the repository of ventus>" }
+serde_json = "1"
 ```
+
+`serde_json` is the backend's own dependency: the trait `Backend` takes and returns its `Value`.
 
 ## Writing a backend in Rust
 
@@ -37,9 +40,9 @@ impl Backend for MyBackend {
         }
     }
 
-    fn handle(&mut self, method: &str, params: Value) -> Result<Value, HandlerError> {
+    fn handle(&mut self, method: &str, _params: Value) -> Result<Value, HandlerError> {
         match method {
-            // answer the methods of the roles the backend holds here
+            // answer the methods of the roles the backend holds here, from their params
             _ => Err(HandlerError::MethodNotFound),
         }
     }

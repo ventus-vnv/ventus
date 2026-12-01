@@ -14,14 +14,17 @@ use ventus_protocol::{
     ServeError, PROTOCOL_VERSION,
 };
 
-/// A backend whose methods exist only in these tests. It records every method its handler sees.
+/// A backend whose methods exist only in these tests. It records every method its handler sees,
+/// and how many times `initialize` was called.
 #[derive(Default)]
 struct TestBackend {
     handled: Vec<String>,
+    initialize_calls: usize,
 }
 
 impl Backend for TestBackend {
     fn initialize(&mut self, _params: InitializeParams) -> InitializeResult {
+        self.initialize_calls += 1;
         InitializeResult {
             name: "test-backend".to_owned(),
             version: "1.2.3".to_owned(),
@@ -307,6 +310,92 @@ fn row_3_value_that_is_no_request_envelope_is_an_invalid_request() {
 }
 
 #[test]
+fn row_2_carriage_return_is_removed_only_before_a_newline() {
+    let mut input = b"x\r\r\n".to_vec();
+    input.extend_from_slice(format!("{INIT}\nabc\r").as_bytes());
+    assert_eq!(
+        answers(&input),
+        vec![
+            error_with_data(Value::Null, -32700, "Parse error", json!("x\r")),
+            init_reply(json!(0)),
+            error_with_data(Value::Null, -32700, "Parse error", json!("abc\r")),
+        ]
+    );
+}
+
+#[test]
+fn row_2_lone_carriage_return_at_end_of_input_is_a_parse_error() {
+    let input = format!("{INIT}\n\r");
+    assert_eq!(
+        answers(input.as_bytes()),
+        vec![
+            init_reply(json!(0)),
+            error_with_data(Value::Null, -32700, "Parse error", json!("\r")),
+        ]
+    );
+}
+
+#[test]
+fn row_3_id_of_another_type_is_an_invalid_request() {
+    for id in ["true", "[1]"] {
+        let line = format!(
+            r#"{{"jsonrpc":"2.0","id":{id},"method":"initialize","params":{{"protocol":"0.1"}}}}"#
+        );
+        let input = lines(&[&line, INIT]);
+        assert_eq!(
+            answers(&input),
+            vec![
+                error(Value::Null, -32600, "Invalid Request"),
+                init_reply(json!(0))
+            ],
+            "id {id}"
+        );
+    }
+}
+
+#[test]
+fn row_3_params_of_another_type_is_an_invalid_request() {
+    for params in [r#""0.1""#, "1", "true"] {
+        let line = format!(r#"{{"jsonrpc":"2.0","id":1,"method":"initialize","params":{params}}}"#);
+        let input = lines(&[&line, INIT]);
+        assert_eq!(
+            answers(&input),
+            vec![
+                error(Value::Null, -32600, "Invalid Request"),
+                init_reply(json!(0))
+            ],
+            "params {params}"
+        );
+    }
+}
+
+#[test]
+fn row_4_notification_is_never_dispatched() {
+    let input = lines(&[
+        r#"{"jsonrpc":"2.0","method":"initialize","params":{"protocol":"0.1"}}"#,
+        r#"{"jsonrpc":"2.0","id":1,"method":"echo","params":{}}"#,
+        INIT,
+        r#"{"jsonrpc":"2.0","method":"echo","params":{}}"#,
+    ]);
+    let mut backend = TestBackend::default();
+    assert_eq!(
+        answers_with(&input, &mut backend),
+        vec![
+            error(json!(1), -32002, "Not initialized"),
+            init_reply(json!(0))
+        ]
+    );
+    assert_eq!(
+        backend.initialize_calls, 1,
+        "the notification initialize was not dispatched"
+    );
+    assert!(
+        backend.handled.is_empty(),
+        "the notification echo was not dispatched"
+    );
+}
+
+#[test]
 fn row_4_notification_gets_no_answer() {
     let input = lines(&[
         r#"{"jsonrpc":"2.0","method":"echo","params":{}}"#,
@@ -334,6 +423,60 @@ fn row_6_second_initialize_is_already_initialized() {
             error(json!(0), -32004, "Already initialized")
         ]
     );
+}
+
+#[test]
+fn row_6_second_initialize_is_refused_before_its_params_and_version_are_judged() {
+    let input = lines(&[
+        INIT,
+        r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocol":9}}"#,
+        r#"{"jsonrpc":"2.0","id":2,"method":"initialize","params":{"protocol":"9.9"}}"#,
+    ]);
+    let mut backend = TestBackend::default();
+    assert_eq!(
+        answers_with(&input, &mut backend),
+        vec![
+            init_reply(json!(0)),
+            error(json!(1), -32004, "Already initialized"),
+            error(json!(2), -32004, "Already initialized"),
+        ]
+    );
+    assert_eq!(backend.initialize_calls, 1);
+}
+
+#[test]
+fn row_7_initialize_params_by_position_are_invalid_params() {
+    let input = lines(&[
+        r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":["0.1"]}"#,
+        INIT,
+    ]);
+    assert_eq!(
+        answers(&input),
+        vec![
+            error(json!(1), -32602, "Invalid params"),
+            init_reply(json!(0))
+        ]
+    );
+}
+
+#[test]
+fn row_8_version_must_equal_exactly() {
+    for other in ["", "0."] {
+        let line =
+            json!({"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocol":other}})
+                .to_string();
+        let input = lines(&[&line]);
+        assert_eq!(
+            answers(&input),
+            vec![error_with_data(
+                json!(0),
+                -32001,
+                "Protocol version refused",
+                json!({"supported": PROTOCOL_VERSION, "requested": other})
+            )],
+            "version {other:?}"
+        );
+    }
 }
 
 #[test]
@@ -416,6 +559,18 @@ fn row_14_handler_result_is_answered() {
         vec![
             init_reply(json!(0)),
             json!({"jsonrpc":"2.0","id":1,"result":{"value":3}})
+        ]
+    );
+}
+
+#[test]
+fn handler_receives_null_when_the_request_has_no_params() {
+    let input = lines(&[INIT, r#"{"jsonrpc":"2.0","id":1,"method":"echo"}"#]);
+    assert_eq!(
+        answers(&input),
+        vec![
+            init_reply(json!(0)),
+            json!({"jsonrpc":"2.0","id":1,"result":null})
         ]
     );
 }
@@ -574,4 +729,30 @@ fn failed_write_ends_the_loop_with_an_error() {
         "{outcome:?}"
     );
     assert_eq!(reader.started, 1, "no line is read after the failed write");
+}
+
+struct FailingReader;
+
+impl Read for FailingReader {
+    fn read(&mut self, _buf: &mut [u8]) -> io::Result<usize> {
+        Err(io::Error::other("the input failed"))
+    }
+}
+
+impl BufRead for FailingReader {
+    fn fill_buf(&mut self) -> io::Result<&[u8]> {
+        Err(io::Error::other("the input failed"))
+    }
+
+    fn consume(&mut self, _amount: usize) {}
+}
+
+// Claim 9's counterpart on the input side: a failed read ends the loop with an error.
+#[test]
+fn failed_read_ends_the_loop_with_an_error() {
+    let outcome = serve(FailingReader, Vec::new(), &mut TestBackend::default());
+    assert!(
+        matches!(&outcome, Err(ServeError::Read(error)) if error.kind() == io::ErrorKind::Other),
+        "{outcome:?}"
+    );
 }
