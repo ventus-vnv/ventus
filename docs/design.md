@@ -38,8 +38,10 @@ only the project's tests, lives outside `crates/`. How a package under `crates/`
 The argument is the owner's: the later items plan several crates beside the protocol crate, and with
 one directory per crate at the root, the root would list each of them beside the project's own
 files. Which crates go under `crates/` is the owner's choice: the owner chose the crates the project
-publishes or means to publish over every crate but `xtask`, which no goal ranks, as the owner's
-usual practice. An argument or a fact that ranks the two reopens the choice. The rival that keeps
+publishes over every crate but `xtask`, which no goal ranks, as the owner's usual practice. An
+argument or a fact that ranks the two reopens the choice. The words "or means to publish" are the
+session's, which the owner approved: they place under `crates/` the protocol crate, which is built
+for other projects to link while its publication waits for the owner's word. The rival that keeps
 every crate at the root loses to the argument above.
 
 ### A package under `crates/` is named `ventus-` followed by its directory's name `##package-prefix`
@@ -179,9 +181,9 @@ describing a project's studies or by writing a backend.
 
 It derives from `goal@easy-adaptation`: anyone adapts ventus, so the name of what they write is one
 a developer reads at once. On the owner's argument, "backend" is such a word, and it is the word the
-earlier tool used for the same programs. The nearest rival, "adapter", is no general term for these
-programs, on the owner's report of never meeting it in that sense (`rejected@ventus@adapter-term`).
-"adaptation", the session's earlier word, lost with "adapter" when the owner chose "backend" for
+earlier tool used for the same programs. The nearest rival, "adapter", the owner judged no general
+term for these programs, on the owner's report of never meeting it in that sense
+(`rejected@ventus@adapter-term`). "adaptation", the session's earlier word, lost with "adapter" when the owner chose "backend" for
 every text, and it names the act of adapting ventus rather than the program that does it
 (`rejected@ventus@adaptation-term`). "plugin" suggests code loaded inside ventus's process, which
 the design rejects: a backend is a separate program that ventus talks to over its protocol

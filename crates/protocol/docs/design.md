@@ -22,9 +22,9 @@ written with only its standard library and a JSON library (`rejected@protocol@gr
 
 Requests travel on a backend's standard input and answers on its standard output. Each message is
 written as compact JSON, with no whitespace between tokens, and ended by a newline. A reader splits
-lines on the byte 0x0A alone and removes one carriage return before it, since Windows is in scope
-(`issue@ventus@goal-reuse-across-projects`) and a writer in text mode there, Python's for instance,
-ends a line with CRLF.
+lines on the byte 0x0A alone and removes one carriage return before it, since a writer in text mode
+on Windows, Python's for instance, ends a line with CRLF, and Windows is not out of scope, on the
+owner's word (recorded in `issue@ventus@goal-reuse-across-projects`).
 
 The framing rests on two readings of RFC 8259, the JSON specification. Section 7 requires the
 control characters U+0000 to U+001F inside a string to be escaped, so a string holds no raw
@@ -55,14 +55,21 @@ reader that skips the lines that are no message, does not repair the stream: a w
 writer that does not end with a newline joins the line of the message written after it, and that
 message is lost.
 
+The rival for the logs, logs sent to ventus as protocol messages, as LSP's `window/logMessage`
+does, would make a backend send a notification, which `design@protocol@one-request-at-a-time` rules
+out: a backend sends no request and no notification.
+
 ### A backend is one long-lived process that answers requests until its standard input ends `##long-lived-backend`
 
 One process of a backend answers request after request (`design@protocol@one-request-at-a-time`),
 and ends when its standard input ends. In the crate, the function `serve` returns when its input
 ends, so that a Rust backend exits when ventus closes its standard input.
 
-A process that outlives a call can learn of the end of a task it started. The nearest rival, one
-process per call, makes every end of a task a poll (`rejected@protocol@process-per-call`).
+A process that outlives a call can receive the exit status of a task it started, as the task's
+parent. The nearest rival, one process per call, loses that status: a backend started for one call
+ends before the tasks it started, POSIX gives a task's exit status to its parent alone, and the Linux
+mechanisms that let another process learn of an exit are not portable
+(`rejected@protocol@process-per-call`).
 
 ### A batch is refused: a JSON array is answered by one error -32600, never by an array of responses `##no-batches`
 
@@ -79,25 +86,19 @@ section 6 asks, is `rejected@protocol@jsonrpc-batches`.
 
 ## Handshake
 
-### ventus sends its exact protocol version in `initialize`, and a backend refuses any other version and serves no request before a successful `initialize` `##version-exchange`
+### The protocol version is exchanged in `initialize` and must match exactly, and a backend serves no request before a successful `initialize` `##version-exchange`
 
 The first request to a backend is `initialize`, whose params carry the protocol version, the string
 constant `PROTOCOL_VERSION` of the crate. A backend accepts the request only when that version
 equals its own exactly. Otherwise it refuses it with the error -32001, whose data carries the
 version it supports and the one requested, and it stays uninitialised. Before a successful
 `initialize`, every other request with an `id` is refused with -32002, and no request reaches the
-backend's handler. The codes and their data are `design@protocol@error-codes`. ventus offers one
-version and the backend offers none back: no negotiation exists.
+backend's handler. The codes and their data are `design@protocol@error-codes`. The request carries
+one version and the reply offers none back: no negotiation exists.
 
 Every change to the shape of a message moves `PROTOCOL_VERSION` in the same change, so that a
 backend built against the earlier shape is refused at `initialize`. No test checks that a change of
 shape moved the version: the rule is applied by hand.
-
-The reply carries the backend's capabilities, an object of named flags, a flag absent meaning that
-the feature is unsupported. A capability exists only for a feature a backend may lack by its
-nature, such as supplying a reference, so that ventus knows at the handshake, before any work, what
-a backend lacks; never to accept an earlier version. No flag exists in this version of the
-protocol.
 
 It applies `design@ventus@no-compatibility-before-release`, which `instructions@no-compatibility`
 states for a change: where a version is exchanged, a mismatch is refused, and nothing negotiates to
@@ -110,6 +111,20 @@ shape of MCP's (`path@ventus@docs/grounding/mcp.md`), so that the user learns wh
 The nearest rival, capability flags in place of a version, as DAP and LSP chose, keeps older
 clients working, the goal that `design@ventus@no-compatibility-before-release` rejects before the
 first release (`rejected@protocol@version-flags`).
+
+### A backend declares in its reply to `initialize` the features it may lack by its nature, as named flags, and never one that serves to accept an earlier version `##backend-capabilities`
+
+The reply to `initialize` carries the backend's capabilities, an object of named flags, a flag
+absent meaning that the feature is unsupported. A capability exists only for a feature a backend
+may lack by its nature, such as supplying a reference; never to accept an earlier version of the
+protocol. No flag exists in this version of the protocol.
+
+A capability is declared at the handshake so that ventus can know what a backend lacks before any
+work, and refuse a campaign that needs it when the campaign is created, not days into it
+(#arg-7 of `milestone@plans@backend-protocol`). The nearest rival, no declaration, with a request
+for a missing feature refused when it arrives, lets a campaign fail after hours of work. A flag
+that keeps an earlier version working is the rival that `design@protocol@version-exchange` defeats
+(`rejected@protocol@version-flags`): a version mismatch is refused, whatever the flags.
 
 ### A backend gives its own name and version in its reply to `initialize` `##backend-name-and-version`
 
@@ -145,19 +160,16 @@ change with every field a later version of the protocol adds
 (`rejected@protocol@initialize-params-by-position`). The JSON library the crate uses decodes a
 structure from an array of its fields in order, so the refusal is a rule of the serving loop.
 
-### An `initialize` is judged first as a repeat, then by its params, then by its version `##initialize-refusal-order`
+### An `initialize` after a successful one is refused before its params and its version are judged `##initialize-refusal-order`
 
-An `initialize` after a successful one is refused with -32004 whatever its params. An `initialize`
-whose params do not decode is refused with -32602 before its version is compared. Only then is the
-version compared, and refused with -32001 when it differs. An `initialize` that fails several of
-these conditions gets the code of the first: rows 6, 7 and 8 of `design@protocol@error-codes`.
-
-The version is one of the params, so it is compared only once the params decode: a version read
-from params that do not decode would be read from a value the protocol does not define. A second
-`initialize` is judged before its params and its version since its answer must tell ventus that the
-handshake already succeeded: the rival, which judges the params and the version first, would answer
-a second `initialize` carrying another version with -32001, whose answer says that the loop stays
+An `initialize` after a successful one is refused with -32004 whatever its params and its version:
+row 6 of `design@protocol@error-codes`, before rows 7 and 8. Its answer must tell ventus that the
+handshake already succeeded. The rival, which judges the params and the version first, would answer
+a second `initialize` carrying another version with -32001, whose row says that the loop stays
 uninitialised, while the loop stays initialised by the first.
+
+That the params are judged before the version, row 7 before row 8, is no choice of its own: the
+version is one of the params, so it is compared only once the params decode.
 
 ## The serving loop
 
@@ -168,9 +180,9 @@ request and no notification. The protocol has no message that cancels a request:
 longer wanted ends with the backend's process, and parallel work takes several processes of a
 backend.
 
-No message of the protocol is a notification. The serving loop neither answers a notification, as
-JSON-RPC 2.0, section 4.1, asks: "The Server MUST NOT reply to a Notification", nor passes one to
-the backend. The second half is the protocol's own restriction, not a reading of section 4.1, which
+No message this version of the protocol defines is a notification. The serving loop neither
+answers a notification, as JSON-RPC 2.0, section 4.1, asks: "The Server MUST NOT reply to a
+Notification", nor passes one to the backend. The second half is the protocol's own restriction, not a reading of section 4.1, which
 forbids only the reply and still calls a notification a Request object: the protocol defines no
 notification for a backend to act on.
 

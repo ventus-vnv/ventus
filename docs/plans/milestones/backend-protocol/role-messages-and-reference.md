@@ -183,6 +183,10 @@ The heads of `protocol` that this slice's work changes, rewritten in the same ch
   `design@ventus@builtin-through-protocol` gains the mitigation of its cost that the milestone
   document's "Decided design" gives: a built-in kind's comparison is a task anyway, so it gets a
   process of its own either way.
+- The sentence of `design@protocol@one-request-at-a-time` on its cost, that an executor backend is
+  polled for the end of its tasks, gains that `executor/wait` answers it, citing the head this
+  slice writes for `thread@backend-protocol@executor-messages`, as the milestone document's
+  "Decided design", "One request at a time", says.
 
 `design@ventus@maintenance-crate` is unchanged: the command `cargo x protocol-reference` rests on
 `design@ventus@mechanical-tasks-as-commands`, and `path@xtask@README.md` lists it beside the

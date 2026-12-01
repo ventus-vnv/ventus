@@ -2760,11 +2760,12 @@ server errors. Its departure from that specification: no batch is accepted; a ba
 empty is answered by one error -32600, where section 6 asks for an array of responses
 (`thread@backend-protocol@transport-framing`). Beside it, a restriction on a point the
 specification leaves open: a backend sends no notification and no request
-(`thread@backend-protocol@one-request-at-a-time`). No message of this design is a notification. The
-serving loop neither answers one, as section 4.1 asks: "The Server MUST NOT reply to a
-Notification", nor passes one to the backend (the first table of "Mapping tables", row 4): the
-second half is the protocol's own restriction, since section 4.1 forbids only the reply, and the
-protocol defines no notification for a backend to act on. The code -32603 is read as an internal error of the server, which a backend is:
+(`thread@backend-protocol@one-request-at-a-time`). The discussion did not decide whether ventus
+sends notifications; no message of this design is one. The serving loop neither answers one, as
+section 4.1 asks: "The Server MUST NOT reply to a Notification", nor passes one to the backend (the
+first table of "Mapping tables", row 4): the second half is the protocol's own restriction, since
+section 4.1 forbids only the reply, and the protocol defines no notification for a backend to act
+on. The code -32603 is read as an internal error of the server, which a backend is:
 section 5.1 calls it "Internal JSON-RPC error", words that admit an error inside the JSON-RPC server
 as well as one of its JSON-RPC layer alone; the serving loop answers it when the backend's handler
 fails (row 13). A second `initialize` is a valid Request object, so it is answered by a code of the
@@ -2971,7 +2972,7 @@ last landing, in the commit that deletes this document or before it:
   - #version-exchange: a capability a campaign needs and a backend lacks is refused when the
     campaign is created (`argument@backend-protocol@arg-7`); the graph-engine item, which creates
     the first campaign. The capabilities' place in the reply is slice 1's harvest,
-    `design@protocol@version-exchange`;
+    `design@protocol@backend-capabilities`;
   - the resume rules: a resume uses the recorded manifest, the recorded options and the recorded
     resolved list of studies, without resolving the selection again, and compares the provenance and
     the backends' names and versions that the backends report with the recorded ones

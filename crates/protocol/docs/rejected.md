@@ -18,12 +18,12 @@ of every message.
 
 `live`. POSIX gives a process's exit status to its parent, through `waitpid`, and to no other
 process. An executor backend started for one call ends before the tasks it started, so it could not
-learn that one had ended with its exit status: it would need a wrapper around every task writing the status to
-a file, and every end of a task would become a poll. The Linux mechanisms that let another process
-learn of an exit, a subreaper set with `PR_SET_CHILD_SUBREAPER` and a descriptor from
-`pidfd_open`, are not portable, and Windows is in scope (`issue@ventus@goal-reuse-across-projects`);
-a `pidfd_open` descriptor also gives no exit status to a process that is not the parent. It would
-change how ventus starts and talks to a backend.
+learn that one had ended with its exit status: it would need a wrapper around every task writing
+the status to a file, and every end of a task would become a poll. The Linux mechanisms that let
+another process learn of an exit, a subreaper set with `PR_SET_CHILD_SUBREAPER` and a descriptor
+from `pidfd_open`, are not portable, and Windows is not out of scope, on the owner's word (recorded
+in `issue@ventus@goal-reuse-across-projects`); a `pidfd_open` descriptor also gives no exit status
+to a process that is not the parent. It would change how ventus starts and talks to a backend.
 
 ### JSON-RPC 2.0 batches, answered by an array of responses `##jsonrpc-batches`
 
