@@ -19,4 +19,4 @@ After a release, sessions that still load `instructions@no-compatibility` would 
 
 ### Trigger
 
-The owner decides to release a first version of ventus. The work of preparing that release removes `design@ventus@no-compatibility-before-release` and `instructions@no-compatibility`, or replaces them with the compatibility policy the release adopts. `design@ventus@no-reader-for-earlier-tool-records` stays: it does not end at the release.
+The owner decides to release a first version of ventus. The work of preparing that release removes `design@ventus@no-compatibility-before-release` and `instructions@no-compatibility`, or replaces them with the compatibility policy the release adopts, and replaces the README's section on support before the first release with the level of support the release announces. `design@ventus@no-reader-for-earlier-tool-records` stays: it does not end at the release.
