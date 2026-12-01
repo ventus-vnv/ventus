@@ -73,7 +73,7 @@ events".
   working directory: PSI/J and DRMAA2 default to adding to the environment. DRMAA2's placeholders
   show that a directory relative to a location the executor resolves (ventus: the run directory) is
   a known shape.
-- The survey's implication: where stdout and stderr go. All three job APIs name them. ventus needs
+- The survey's implication: where stdout and stderr go. PSI/J and DRMAA2 name them; the survey did not read Flux's fields. ventus needs
   them in the record (`goal@durable-record`), so the task description should name the two files,
   relative to the run directory, and the executor must write them there (inference).
 - The survey's implication: a shared filesystem assumption, stated. Nextflow grid executors require

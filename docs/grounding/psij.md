@@ -92,7 +92,7 @@ curl -s https://raw.githubusercontent.com/ExaWorks/psij-python/main/src/psij/exe
   and the request alone (inference from PSI/J and DRMAA2).
 - The survey's implication: it confirms argv, an environment added to the inherited one, and a
   working directory: PSI/J and DRMAA2 default to adding to the environment.
-- The survey's implication: where stdout and stderr go. All three job APIs name them. ventus needs
+- The survey's implication: where stdout and stderr go. PSI/J and DRMAA2 name them; the survey did not read Flux's fields. ventus needs
   them in the record (`goal@durable-record`), so the task description should name the two files,
   relative to the run directory, and the executor must write them there (inference).
 - The survey's implication: walltime. PSI/J notes that "specifying a walltime is often necessary to
