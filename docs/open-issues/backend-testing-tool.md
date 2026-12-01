@@ -63,7 +63,13 @@ A milestone document that schedules this work. Adding that document closes this 
   another backend's. Source: `milestone@plans@backend-protocol` #comparator-role. The tool can
   report such a collision to an author before a campaign starts and refuses it.
 - ventus does not judge a member of a response, or of its error object, beyond those the protocol
-  declares (`design@protocol@unknown-members-not-judged`), so a member a backend misspells or adds
-  by mistake reaches its author through no error of ventus: the tool is where such a member can be
-  reported. Source: the record search of the decision on the members of a response, at the slice
+  declares (`design@protocol@response-members-not-judged`), so a member a backend adds by mistake,
+  or misspells beside a well-formed `result` or `error`, reaches its author through no error of
+  ventus: the tool is where such a member can be reported. Source: the record search of the decision on the members of a response, at the slice
   #backend-supervision of `milestone@plans@backend-protocol`.
+- A backend that echoes the integer `id` of a request as a number with a fraction, `7.0` for `7`, or
+  writes an error `code` so, has its answer read as no answer, and its process stopped
+  (`design@protocol@stray-line-stops-the-process`): JSON-RPC 2.0, section 5, asks the same value,
+  and neither it nor RFC 8259 says whether the two numbers are one. No JSON library known to write
+  them so was measured; the tool is where such a backend learns why. Source: the review of the
+  slice #backend-supervision of `milestone@plans@backend-protocol`, its spec-first axis.

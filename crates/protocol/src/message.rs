@@ -91,7 +91,7 @@ impl Response {
     /// string, a number or null, and which holds exactly one of `result` and `error`, the `error`
     /// an object with an integer `code`, a string `message` and, optionally, `data`, as JSON-RPC
     /// 2.0, section 5, describes a Response object. Members beyond these, in the response and in
-    /// its error object, are not judged (`design@protocol@unknown-members-not-judged`).
+    /// its error object, are not judged (`design@protocol@response-members-not-judged`).
     #[must_use]
     pub fn from_value(value: Value) -> Option<Response> {
         let Value::Object(mut object) = value else {

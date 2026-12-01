@@ -69,3 +69,10 @@ On the owner's word, this item is discussed here and implemented as part of the 
   fixtures live and whether the mock backend is a crate of its own: such a package, the mock
   backend's included, lives outside `crates/`. Source: the review before the merge of the branch
   that built slice #framing-and-handshake of `milestone@plans@backend-protocol`.
+- No test runs the stop of a backend on Windows: the continuous integration runs on Linux alone, and
+  the tests of the stop that end at its later steps run on Unix only, so step 5 on Windows,
+  `TerminateProcess`, is reached by no test (`design@protocol@stop-sequence`). Premortem cause 6 of
+  `milestone@plans@backend-protocol`, the stop not working on Windows, is therefore silent; a check
+  computes it, a Windows host running the stop's tests, with a test that ends a backend at step 5
+  there. This item decides which tests run in the gates and on which hosts. Source: the review
+  before the merge of the slice #backend-supervision of `milestone@plans@backend-protocol`.

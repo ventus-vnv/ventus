@@ -1419,7 +1419,7 @@ last landing, in the commit that deletes this document or before it:
   lead of that entry that states the decision is rewritten in place as that citation. The
   decisions, each with the entries that cite it:
   - #project-manifest: the manifest `ventus.toml`, its search, the path ventus prints, `--manifest`,
-    its optional root, `builtin:<name>`, the refusal of two comparators with the same kind and name,
+    its optional root, in which each backend runs, `builtin:<name>`, the refusal of two comparators with the same kind and name,
     and its resolved copy in the record; the graph-engine item, which builds its reader;
   - #builtin-through-protocol: the built-ins ship inside the `ventus` binary and are started by
     self-spawn; the graph-engine, checks and generic-study items;

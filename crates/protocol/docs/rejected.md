@@ -74,13 +74,14 @@ message ventus sends. It would change which lines a backend answers -32600.
 ### A `shutdown` request before a backend exits, as LSP has `##shutdown-request`
 
 `live`. It helps only a backend with work to finish before it exits, and a backend keeps no state
-ventus relies on between requests, so it has none; closing the standard input asks a backend to
+ventus relies on between requests (`design@protocol@stateless-backends`), so it has none; closing the standard input asks a backend to
 exit in any language and on every platform. It would add a message to the protocol, which every
 backend answers.
 
 ### A stop of a backend by signals alone, SIGTERM then SIGKILL `##signals-only-stop`
 
-`live`. Windows has no SIGTERM, and Windows is not out of scope, so a stop by signals alone would
+`live`. Windows has no SIGTERM, and Windows is not out of scope, on the owner's word (recorded in
+`issue@ventus@goal-reuse-across-projects`), so a stop by signals alone would
 end no backend there but by force; closing the standard input works on both. It would change what
 a backend must handle to be stopped.
 
@@ -89,3 +90,21 @@ a backend must handle to be stopped.
 `live`. Every restart of ventus or of a backend, a resumed campaign, a request cancelled by ending a
 process and several processes of one backend serving parallel work would each need a message of the
 protocol to rebuild or share the state. It would change what each request carries.
+
+### A signal to the backend's process group at its stop `##process-group-signal`
+
+`live`. The end of an executor backend leaves its tasks running for a resumed campaign, and a
+signal to the group would reach a task the backend started in its group. It would change which
+processes the stop of a backend ends.
+
+### Skipping a line of a backend's standard output that is no answer, and reading on `##stray-lines-skipped`
+
+`live`. A write that does not end with a newline joins the line written after it, so the stream
+cannot be trusted after one line that is no message: reading on can take a corrupted line for an
+answer, or lose one. It would change which lines a backend may write without being stopped.
+
+### Refusing a member of a response beyond those the protocol declares `##response-members-refused`
+
+`live`. A backend whose JSON library or framework adds a member to its responses would be stopped
+at each answer and counted as failed, a demand on how a backend writes JSON that no other part of
+the protocol makes. It would change which responses a backend may write.

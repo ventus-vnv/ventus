@@ -38,20 +38,25 @@ The core's side of the protocol, in the protocol crate
   answer too: JSON-RPC 2.0, section 5, has a server answer with a null `id` a request whose `id` it
   could not read, and one request alone is in flight; a null `id` with a result is no answer.
   Members of a response beyond `jsonrpc`, `id`, `result` and `error` are not judged, as the serving
-  loop judges none beyond a request's (`design@protocol@unknown-members-not-judged`); a response
-  object that also holds a string `method` is read as a request, below. Any other line is claim 8's
+  loop judges none beyond a request's (`design@protocol@response-members-not-judged`); a JSON
+  object that holds a string `method` is a request or a notification, below, whatever its other
+  members. Any other line is claim 8's
   error, naming the backend, quoting the line and saying why it is not the answer: a line that is
   not valid UTF-8 or not one JSON value, a line the JSON library refuses at one of its limits, such
   as a result nested 128 levels deep or more (`design@protocol@points-left-open`), whose reason says
-  so, a request or a notification from the backend, which `design@protocol@one-request-at-a-time`
-  says a backend never sends, and a response with another `id`. The request in flight fails with it,
+  so, an object holding a string `method`, a request or a notification from the backend, which
+  `design@protocol@one-request-at-a-time` says a backend never sends, a value that is no JSON-RPC
+  2.0 response, and a response with another `id`. The request in flight fails with it,
   and the instance is stopped by the stop sequence, since a stream that carries one line that is no
   message cannot be trusted for the next (`design@protocol@stdout-protocol-only`). A line the
-  backend wrote while no request was in flight is judged before the next request is written: an
-  empty line is skipped, and any other is claim 8's error for that request, which is not written. A
+  backend wrote while no request was in flight, once read, is judged before the next request is
+  written: an empty line is skipped, and any other is claim 8's error for that request, which is not
+  written; one still in the pipe when the request is written is judged after it. A
   crash is seen when the backend's process ends as well as when its stdout ends, since a process the
   backend started can hold that stdout open: the lines already written are read for a bounded time,
-  then the request fails as a crash, during the handshake as well.
+  then the request fails as a crash, during the handshake as well, even where that read ends after
+  the start timeout. The request is written to the backend's stdin from a thread of its own, so that
+  a write a held stdin blocks does not keep the process's end from being seen.
 - **stderr captured line by line** into a log file the caller names, opened for appending, so that
   the lines of every instance of one backend, its restarts included, are kept in order, each as the
   backend wrote it; the supervision parses no line, since what the record keeps of a log is
@@ -135,9 +140,19 @@ implementation with `cargo x mutate`.
    request, with a bound the test sets. Shown to fail: mutate the bound check off by one.
 8. **A line on stdout that is not a message is reported naming the backend and quoting the line**
    (premortem cause 5, `thread@backend-protocol@transport-framing`). Test: the test backend in
-   its garbage mode prints a line of text before its answer; the error holds the backend's name
+   its normal mode answers its method `garbage` by printing a line of text before its answer; the error holds the backend's name
    and the line verbatim, and the next request is served by a new instance. Shown to fail: mutate
    the error to drop the line.
+
+The work added claims 9 to 21 and further unit claims to these eight, each with its test and its
+recorded mutation in the message of the commit that added it, the test naming its claim: every failed
+start counts toward the bound; the stop returns while a process the backend started holds its stderr;
+a dropped supervision stops its process; failures spaced past the window do not fail the backend; a
+process that fails during a request is stopped; the stderr written at the end of input is in the
+log after the stop; an error answer reaches the caller with its data and counts nothing; an invalid
+reply to `initialize` fails the start; request ids are distinct; a crash is seen while a process the
+backend started holds its stdout; the handshake is bounded under a flood of empty lines; a line
+written between two requests fails the next one, unwritten; and a duration too large bounds nothing.
 
 The Windows steps of the stop sequence have no test in the gates, which run on Linux
 (`path@ventus@.github/workflows/ci.yml` runs `ubuntu-latest`): the slice states this in its commit,
@@ -220,22 +235,22 @@ The heads this slice's harvest touches, from the heads that cite the decisions t
 and a search of the design homes for the supervision, stderr, the restart and the stop:
 `design@ventus@protocol-crate`, which the harvest extends; `design@protocol@one-request-at-a-time`,
 which then cites the head of statelessness; and `design@protocol@stdout-protocol-only`, whose
-sentence on the capture of standard error cites #backend-lifecycle of this milestone. The design
-audit's design-record auditor found each non-conformant, so a step brings each to the rules before
-the harvest:
+sentence on the capture of standard error cited #backend-lifecycle of this milestone. The design
+audit's design-record auditor found each non-conformant as it stood at the audit, so a step brought
+each to the rules before the harvest:
 
-- `design@protocol@stdout-protocol-only` holds two decisions, standard output for messages only and
+- `design@protocol@stdout-protocol-only` held two decisions, standard output for messages only and
   the logs on standard error, each with a rival of its own: the second becomes a head of its own,
   `design@protocol@logs-on-stderr`, which names `goal@easy-adaptation`, the goal its argument already reads as
   `design@protocol@transport-framing` reads it; the reference to the logs in
   `path@protocol@src/serve.rs` follows it.
-- `design@protocol@one-request-at-a-time` holds a second decision, that the serving loop neither
+- `design@protocol@one-request-at-a-time` held a second decision, that the serving loop neither
   answers a notification nor passes one to the backend, with rivals and a reading of JSON-RPC 2.0
   section 4.1 of its own: it becomes a head of its own, `design@protocol@notification-not-served`, which row 4 of
   `design@protocol@error-codes` then cites; and the clause on what `serve` does when an answer
   cannot be written, a choice of that function with no argument in the head, leaves the head, since
   the doc comment of `serve` states it.
-- `design@ventus@protocol-crate` argues the Component's existence without reasoning over each
+- `design@ventus@protocol-crate` argued the Component's existence without reasoning over each
   default criterion of a Component and the signals against a split, as
   `skill@knowledge-architect-decision-recording@head-shape` asks. The argument it lacks is written
   under `skill@knowledge-architect-design`, its in-change path, since it adds an argument, and it

@@ -61,9 +61,11 @@ comes from, and any other project that publishes to the registry may take that w
 The Component `protocol`, the crate `ventus-protocol`, is the one home of the protocol between
 ventus and its backends, on both its sides. It holds the protocol's messages, their framing, the
 `initialize` handshake, the serving loop a Rust backend runs and the supervision of a backend
-process that ventus's core runs. Its users are ventus's core, the backends ventus ships, such as
-its local executor, which are to be written against it (`design@ventus@builtin-through-protocol`),
-the shared mock backend and the tool that tests a backend; and a Rust backend of another project links
+process that ventus's core is to run. It is written for ventus's core and for the backends ventus
+ships, such as its local executor, which are to be written against it
+(`design@ventus@builtin-through-protocol`), none of which exists yet; the shared mock backend and
+the tool that tests a backend may use it, as `issue@ventus@testing-architecture` and
+`issue@ventus@backend-testing-tool` decide; and a Rust backend of another project links
 it, on the terms of `design@ventus@no-compatibility-before-release`. How the crate is built is its
 own design home, `register@protocol@design`; where it lives is `design@ventus@crates-directory`, and
 how its package is named is `design@ventus@package-prefix`.
@@ -78,12 +80,16 @@ and a change to it follows `design@ventus@no-compatibility-before-release` like 
 of ventus.
 
 It meets each default criterion of a Component. Its one purpose is the protocol between ventus and
-its backends, on both its sides. Its interface changes on its own: a new message, a new refusal of
+its backends, on both its sides, which pays because a reader of the crate meets every rule a line
+between the two sides obeys in one place, and a Rust backend links that and nothing of the core.
+Its interface changes on its own: a new message, a new refusal of
 the serving loop, or a change of how a backend process is started, handshaken or stopped touches
 the crate, while a change of how the core orders and places tasks touches none of its items. It
 has its own tests, in `path@protocol@tests/`, which drive the serving loop over byte streams and
-the supervision against a backend that the serving loop serves. Its decisions about that one domain
-are its own design home. Of the signals against a split: it depends on no crate of ventus, so it
+the supervision against test backends, most of them served by the serving loop, so that each side
+is tested against the other with no core built. Its decisions about that one domain are its own
+design home, `register@protocol@design`, which a change of the protocol reads whole, and which no
+decision about the core's tasks or record enters. Of the signals against a split: it depends on no crate of ventus, so it
 makes no cycle, and each of its users adds one dependency, on it. A change of a message crosses the
 boundary between the crate and its users, since a user builds the request or acts on the answer;
 that does not prevail, since a Rust backend of another project links the protocol without ventus's

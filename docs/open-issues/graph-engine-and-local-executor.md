@@ -70,7 +70,7 @@ A milestone document that schedules this work. Adding that document closes this 
   exit file, are this item's.
 - Premortem cause 2 of `milestone@plans@backend-protocol`: statelessness is too costly for a large
   project, a project backend reading hundreds of studies again on every request. Source:
-  `milestone@plans@backend-protocol`, section "Premortem", cause 2, on #stateless-backends. The
+  `milestone@plans@backend-protocol`, section "Premortem", cause 2, on #stateless-backends, now `design@protocol@stateless-backends`. The
   milestone leaves to this item a measurement of a real backend's cost of statelessness.
 - Premortem cause 7 of `milestone@plans@backend-protocol`: waiting dominates campaigns of many short
   tasks. With a polling interval of about one second and tasks of minutes the delay is small; with
@@ -79,7 +79,9 @@ A milestone document that schedules this work. Adding that document closes this 
   milestone leaves to
   this item a measurement of the delay between a task's end and its dependent's start.
 - Premortem cause 6 of `milestone@plans@backend-protocol`: the stop does not work on Windows.
-  Source: `milestone@plans@backend-protocol`, section "Premortem", cause 6, on #backend-lifecycle.
+  Source: `milestone@plans@backend-protocol`, section "Premortem", cause 6, on #backend-lifecycle, now
+  `design@protocol@stop-sequence`; no test runs the stop on Windows, a check that
+  `issue@ventus@testing-architecture` holds as a lead.
   The stop sequence on Windows skips the request to terminate and goes from closing stdin to
   `TerminateProcess`; the milestone also leaves to this item how the local executor kills a task's
   process tree on Windows (`milestone@plans@backend-protocol`, section "Harvest"). This adds to the
@@ -153,7 +155,9 @@ A milestone document that schedules this work. Adding that document closes this 
   open after the backend ends: the stop of the backend then waits for it at most one second, and
   the process's later lines go on into the backend's log, mixed with those of the backend's next
   process; one that inherits its standard output delays the detection of the backend's crash by the
-  same second. `design@protocol@stdout-protocol-only` already keeps a task off the backend's standard
+  same second; one that inherits its standard input keeps blocked, until it ends, the write of a
+  request larger than the pipe's buffer, which the supervision makes on a thread of its own so that
+  the crash is still seen. `design@protocol@stdout-protocol-only` already keeps a task off the backend's standard
   output; this item decides whether the local executor also gives each task a standard error of its
   own, which the task description's stderr file suggests. Source: the review of the supervision of a
   backend, slice #backend-supervision of `milestone@plans@backend-protocol`; the constant
