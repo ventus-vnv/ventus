@@ -13,27 +13,75 @@ The core's side of the protocol, in the protocol crate
 
 - **Spawning** a backend from an argv with a working directory, its stdin and stdout piped for
   the protocol and its stderr piped for the log. The backend inherits ventus's environment
-  (`thread@backend-protocol@backend-environment`).
+  (`thread@backend-protocol@backend-environment`). The caller gives the backend a name, which every
+  error of the supervision carries: a start timeout names the backend before any reply has given
+  its own name.
 - **The handshake** under a start timeout: ventus sends `initialize` with the crate's protocol
-  version and reads the reply, or the refusal of slice 1, before the timeout ends.
+  version, its params an object of named fields (`design@protocol@initialize-params-by-name`), and
+  reads the reply, or the refusal of slice 1, before the timeout ends. The reply's name, version,
+  roles and capabilities reach the caller unchanged; after a restart, the caller reads the reply of
+  the instance now running, never the first one's.
 - **At most one request in flight per process**
   (`thread@backend-protocol@one-request-at-a-time`): the call that sends a request returns its
-  answer, and takes the supervised process exclusively while it runs.
-- **stderr captured line by line** into a log file the caller names.
+  answer, and takes the supervised process exclusively while it runs. Each request is one JSON-RPC
+  2.0 request object on one line, `jsonrpc` "2.0", an integer `id`, and `params` an object or
+  absent, never null (`design@protocol@request-envelope`); no batch is sent. No timeout bounds the
+  answer to a request other than `initialize`: how long ventus waits for each answer is
+  `issue@ventus@graph-engine-and-local-executor`'s.
+- **What the core does with each line of the backend's stdout** while a request is in flight. An
+  empty line is skipped, as the serving loop skips one (`design@protocol@empty-line-skipped`). A
+  response object whose `id` is the request's is the answer: a result reaches the caller, and an
+  error reaches it with its code, its `message` and its data, so that every refusal of the first
+  mapping table, -32001 with `supported` and `requested` included, tells the caller which condition
+  failed and why (`design@protocol@error-codes`). Members of a response beyond `jsonrpc`, `id`,
+  `result` and `error` are not judged, as the serving loop judges none beyond a request's
+  (`design@protocol@unknown-members-not-judged`). Any other line is claim 8's error, naming the
+  backend, quoting the line and saying why it is not the answer: a line that is not valid UTF-8 or
+  not one JSON value, a line the JSON library refuses at one of its limits, such as a result nested
+  128 levels deep or more (`design@protocol@points-left-open`), whose reason says so, a request or a
+  notification from the backend, which `design@protocol@one-request-at-a-time` says a backend never
+  sends, and a response with another `id`. The request in flight fails with it, and the instance is
+  stopped by the stop sequence, since a stream that carries one line that is no message cannot be
+  trusted for the next (`design@protocol@stdout-protocol-only`).
+- **stderr captured line by line** into a log file the caller names, opened for appending, so that
+  the lines of every instance of one backend, its restarts included, are kept in order, each as the
+  backend wrote it; the supervision parses no line, since what the record keeps of a log is
+  `issue@ventus@run-record-and-provenance`'s.
 - **The stop sequence** of the milestone document's second mapping table, on Unix and on Windows.
   The two waits are durations this slice chooses and states in a comment at the code, with their
-  basis. Step 3 sends SIGTERM from the crate's own code, which the standard library cannot do:
-  `std::process::Child::kill` sends SIGKILL on Unix, and the call that sends another signal is
-  unstable. The slice adds a dependency for it, its choice, such as `libc` or `nix`, names it here
-  when it chooses, and commits the matching change of `path@ventus@Cargo.lock`. The same dependency
-  serves the test backend's mode that ignores SIGTERM.
-- **A bounded restart** of a crashed backend: its request in flight fails, and a new instance is
-  started and handshaken for the next request, up to a bound on crashes this slice chooses and
-  states, with its basis; past the bound, the supervision reports the backend as failed. The prior
-  art the discussion read, a start timeout of 1 minute by default and a stop after 5 crashes in 180
-  seconds (`argument@backend-protocol@arg-39`), is the basis offered.
+  basis, and the caller may set them, so that a test of the last step does not wait for the
+  defaults. Step 1 drops the backend's stdin. Steps 3 and 5 signal the backend's process alone,
+  never its process group, since the death of an executor backend leaves its tasks running
+  ("Lifecycle of a backend process") and a task in the backend's group would end with it, where
+  `goal@resumable-campaigns` keeps it for a resume; the earlier tool signals a study's group, a
+  study being the process tree it runs. Step 3 sends SIGTERM from the crate's own code, which the
+  standard library cannot do: `std::process::Child::kill` sends SIGKILL on Unix, and the call that
+  sends another signal is unstable. The dependency is `nix`, with its feature `signal`, on Unix
+  only: the crate forbids unsafe code (`unsafe_code = "forbid"` in `path@protocol@Cargo.toml`),
+  every call of `libc` is unsafe, and `nix::sys::signal::kill` is a safe function. The change of
+  `path@ventus@Cargo.lock` is committed with it. Step 5 is `std::process::Child::kill`, SIGKILL on
+  Unix and `TerminateProcess` on Windows.
+- **A bounded restart** of a backend whose instance failed: its request in flight fails, and a new
+  instance is started and handshaken for the next request, up to a bound this slice states, with its
+  basis; past the bound, the supervision reports the backend as failed, and starts no other. An
+  instance fails when it crashes, its stdout ending or its stdin refusing a write while a request is
+  in flight, and when the supervision stops it for a line that is no answer: a backend that wrote
+  such a line on every request would otherwise be restarted without end, which the bound exists to
+  prevent. The bound counts failures within a window of time, not in total, so that a backend that
+  fails now and then over a campaign of days is restarted without the user, as
+  `goal@unattended-campaigns` asks; a bound on the total would end such a campaign. Its default is
+  the prior art the discussion read, 5 failures in 180 seconds (`argument@backend-protocol@arg-39`),
+  and the start timeout's is 1 minute, from the same argument; the caller may set both.
 - **An error naming the backend and quoting the offending line** when its stdout carries a line
   that is not a protocol message (premortem cause 5).
+
+The code is a module of its own in the protocol crate, `supervision`, the one owner of the backend
+process, an external effect; its tests are a test file of their own,
+`planned@protocol@tests/supervision.rs`, since the module doc of `path@protocol@tests/serve.rs`
+limits that file to the serving loop. The rule by which a line's ending is removed, private to the
+serving loop in `path@protocol@src/serve.rs` (the function `strip_ending`), is read by the
+supervision too: it moves into `path@protocol@src/message.rs`, beside `write_message`, the writing
+side of the same framing, in a commit of its own before the supervision is written.
 
 The manifest's reader is not built here (`thread@backend-protocol@project-manifest`): it is built
 with ventus's first command line, in `issue@ventus@graph-engine-and-local-executor`. The tests pass
@@ -46,7 +94,8 @@ implementation with `cargo x mutate`.
 
 1. **A started backend is handshaken.** Spawned from an argv in a working directory, the test
    backend receives `initialize` and its reply's name, version and roles reach the caller; it ran
-   in the directory given. Test: the test backend writes its working directory on its stderr, and
+   in the directory given. The test backend's reply declares roles, so that a supervision that
+   dropped them would fail the test. Test: the test backend writes its working directory on its stderr, and
    the test reads it from the captured log file; the reply carries no field for it. Shown to fail:
    mutate the spawn to ignore the working directory.
 2. **A start that does not answer in time fails, and leaves no process.** A backend that never
@@ -72,11 +121,12 @@ implementation with `cargo x mutate`.
 7. **A crashed backend is restarted, up to the bound.** Its request in flight fails with an error
    naming it; the next request is served by a new instance; past the bound, the supervision reports
    the backend failed and starts no other. Test: the test backend told to crash on its nth
-   request. Shown to fail: mutate the bound check off by one.
+   request, with a bound the test sets. Shown to fail: mutate the bound check off by one.
 8. **A line on stdout that is not a message is reported naming the backend and quoting the line**
    (premortem cause 5, `thread@backend-protocol@transport-framing`). Test: the test backend in
    its garbage mode prints a line of text before its answer; the error holds the backend's name
-   and the line verbatim. Shown to fail: mutate the error to drop the line.
+   and the line verbatim, and the next request is served by a new instance. Shown to fail: mutate
+   the error to drop the line.
 
 The Windows steps of the stop sequence have no test in the gates, which run on Linux
 (`path@ventus@.github/workflows/ci.yml` runs `ubuntu-latest`): the slice states this in its commit,
@@ -88,14 +138,20 @@ The test backend, a binary target of the protocol crate, `test-backend`, in
 `planned@protocol@src/bin/test-backend.rs`. In every mode but the checking mode of claim 4,
 it serves the protocol through slice 1's serving loop; the checking mode reads stdin on a thread of
 its own and answers each line itself, since the serving loop reads the next line only after it has
-answered the last. It holds no role, and takes its mode from its argv: a normal mode; a silent mode
+answered the last. It serves no message of a role, though its reply to `initialize` declares
+roles, for claim 1; it takes its mode from its argv: a normal mode; a silent mode
 that never answers `initialize`; a mode that refuses the version; a mode that crashes on its nth
 request; a mode that ignores the end of its input; a mode that also ignores SIGTERM; a mode that
 prints a line that is not a message; a mode that writes known lines to stderr; the checking mode of
 claim 4; and a mode that writes its working directory on its stderr. The tests find it through
 `CARGO_BIN_EXE_test-backend`, which Cargo sets for integration tests. Ignoring SIGTERM needs a
 signal call the standard library does not offer; it uses the dependency that "Builds" adds for the
-stop sequence. Where `issue@ventus@testing-architecture` later puts the shared fixtures, it may move
+stop sequence, `nix`, whose functions that install a signal handler, `signal` and `sigaction`, are
+unsafe, which the crate forbids: the mode blocks SIGTERM instead, with the safe
+`nix::sys::signal::SigSet::thread_block`, on its one thread before it reads anything, so that
+SIGTERM stays pending and never ends it. The binary target is no package of its own, so
+`design@ventus@crates-directory`, whose rule places a package that serves only tests outside
+`crates/`, does not move it. Where `issue@ventus@testing-architecture` later puts the shared fixtures, it may move
 this one.
 
 ## Audit subjects
@@ -137,6 +193,35 @@ this one.
 - The test backend is a fixture of this crate until `issue@ventus@testing-architecture` decides
   where shared fixtures live.
 
+## What is already decided
+
+The heads this slice's harvest touches, from the heads that cite the decisions the harvest records
+and a search of the design homes for the supervision, stderr, the restart and the stop:
+`design@ventus@protocol-crate`, which the harvest extends; `design@protocol@one-request-at-a-time`,
+which then cites the head of statelessness; and `design@protocol@stdout-protocol-only`, whose
+sentence on the capture of standard error cites #backend-lifecycle of this milestone. The design
+audit's design-record auditor found each non-conformant, so a step brings each to the rules before
+the harvest:
+
+- `design@protocol@stdout-protocol-only` holds two decisions, standard output for messages only and
+  the logs on standard error, each with a rival of its own: the second becomes a head of its own,
+  `logs-on-stderr`, which names `goal@easy-adaptation`, the goal its argument already reads as
+  `design@protocol@transport-framing` reads it; the reference to the logs in
+  `path@protocol@src/serve.rs` follows it.
+- `design@protocol@one-request-at-a-time` holds a second decision, that the serving loop neither
+  answers a notification nor passes one to the backend, with rivals and a reading of JSON-RPC 2.0
+  section 4.1 of its own: it becomes a head of its own, `notification-not-served`, which row 4 of
+  `design@protocol@error-codes` then cites; and the clause on what `serve` does when an answer
+  cannot be written, a choice of that function with no argument in the head, leaves the head, since
+  the doc comment of `serve` states it.
+- `design@ventus@protocol-crate` argues the Component's existence without reasoning over each
+  default criterion of a Component and the signals against a split, as
+  `skill@knowledge-architect-decision-recording@head-shape` asks. The argument it lacks is written
+  under `skill@knowledge-architect-design`, its in-change path, since it adds an argument, and it
+  reasons over the core's side that this slice adds to the crate: the code-split scout of the audit
+  reported that side as a second reason to change of the Component, which
+  `thread@backend-protocol@protocol-crate` decided against by putting the supervision in the crate.
+
 ## Harvest
 
 At this slice's landing, under `skill@knowledge-architect-decision-recording`:
@@ -157,3 +242,10 @@ At this slice's landing, under `skill@knowledge-architect-decision-recording`:
   and written into the Component's `rejected` home, with the heads that cite them, in the same
   change.
 - Premortem cause 5 is reported as this slice's claim 8, with its test.
+- **Premortem causes 6 and 2** are judged as
+  `skill@knowledge-architect-decision-recording@ruled-tripwires` says, against the heads this
+  harvest records, as the milestone document's harvest row asks of a cause at the harvest that
+  records the head it stresses: cause 6, the stop does not work on Windows, against the head of
+  `thread@backend-protocol@backend-lifecycle`; cause 2, statelessness too costly for a large
+  project, against the head of `thread@backend-protocol@stateless-backends`. A cause not admitted
+  stays a lead in `issue@ventus@graph-engine-and-local-executor`, where it already is.
