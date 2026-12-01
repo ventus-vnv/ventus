@@ -11,12 +11,19 @@ A campaign's record must stay complete when moved or archived, and its report op
 
 ### What
 
-The goal asks that the record of a campaign, its declared results, verdicts, ventus's own logs and those the project declares, and its report, stays complete and readable when moved, copied or archived, and that its report opens in a web browser with no server running and without the project's environment. The owner sketched a central server as the main place to view results, as undecided design (`issue@ventus@goal-campaign-history`); the owner stated that a campaign keeps its full record locally beside it. The earlier tool and its split spec are located in `issue@ventus@vnv-pipeline-inventory`.
+The goal `goal@durable-record` states that the record of a campaign stays complete and readable when moved, copied or archived, and its report opens in a web browser with no server running and without the project's environment.
+
+The work that serves it:
+
+- `issue@ventus@run-record-and-provenance`
+- `issue@ventus@checks-and-references`
+- `issue@ventus@campaign-report`
+- `issue@ventus@history-and-approval-server`
 
 ### Why it matters
 
-`goal@durable-record` is unmet until this work exists, and no plan document schedules it.
+`goal@durable-record` is unmet until the work listed above lands.
 
 ### What would close it
 
-A campaign's record, moved to another directory and another machine without the project's environment, opens in a web browser and shows every result and verdict.
+The goal is met once the work listed above has landed and meets it.

@@ -11,12 +11,18 @@ Verdicts must name what was compared, the project version of each side, and the 
 
 ### What
 
-The goal asks that every verdict names enough to reproduce its check: what was compared with what, the version of the project that produced each side, and the comparison or criterion used, with its version and options. Nothing of this exists. The earlier tool and its split spec are located in `issue@ventus@vnv-pipeline-inventory`.
+The goal `goal@traceable-verdicts` states that every verdict names what was compared with what, the version of the project behind each side, and the comparison or criterion used with its version and options, so that the check can be reproduced.
+
+The work that serves it:
+
+- `issue@ventus@run-record-and-provenance`
+- `issue@ventus@checks-and-references`
+- `issue@ventus@campaign-report`
 
 ### Why it matters
 
-`goal@traceable-verdicts` is unmet until this work exists, and no plan document schedules it.
+`goal@traceable-verdicts` is unmet until the work listed above lands.
 
 ### What would close it
 
-A campaign's record names, for each check, both sides, the project version of each, and the comparison or criterion with its version and options.
+The goal is met once the work listed above has landed and meets it.

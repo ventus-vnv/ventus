@@ -11,12 +11,21 @@ Checks of results are missing: exact comparison by default, looser ones only whe
 
 ### What
 
-The goal asks that no check is looser than declared, that a result missing from the campaign fails its verdict unless declared optional, and that one missing from the reference is shown as new. The owner described a kind of result holding pairs of a criterion and a boolean outcome, which passes when true and is still compared with earlier campaigns, since a study can exist, for instance, to show a missing or failing capability until it is fixed. The earlier tool and its split spec are located in `issue@ventus@vnv-pipeline-inventory`.
+The goal `goal@strict-verdicts` states that no check is looser than the project declared, that a result agrees with its reference only when identical unless a looser comparison is declared, and that a result missing on either side is shown, failing the verdict when it is missing from the campaign and not declared optional.
+
+The work that serves it:
+
+- `issue@ventus@checks-and-references`
+- `issue@ventus@campaign-report`
 
 ### Why it matters
 
-`goal@strict-verdicts` is unmet until this work exists, and no plan document schedules it.
+`goal@strict-verdicts` is unmet until the work listed above lands.
 
 ### What would close it
 
-ventus checks results with comparisons that are exact unless the project declared otherwise, and a test shows each case the goal names: a declared tolerance, a missing result on each side, an optional result.
+The goal is met once the work listed above has landed and meets it.
+
+### The owner's kind of result with criteria
+
+The owner described a kind of result holding pairs of a criterion and a boolean outcome, which passes when true and is still compared with earlier campaigns, since a study can exist, for instance, to show a missing or failing capability until it is fixed.

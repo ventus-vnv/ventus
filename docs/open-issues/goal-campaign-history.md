@@ -11,7 +11,21 @@ ventus must keep the campaigns a project chooses to keep, compare any two, and s
 
 ### What
 
-The goal asks that ventus keeps the results of the campaigns the people working on a project choose to keep, compares any two of them, and shows them the history of each study's results over time. Nothing of this exists.
+The goal `goal@campaign-history` states that ventus keeps the results of the campaigns the people working on a project choose to keep, compares any two of them, and shows them the history of each study's results over time.
+
+The work that serves it:
+
+- `issue@ventus@history-and-approval-server`
+
+### Why it matters
+
+`goal@campaign-history` is unmet until the work listed above lands.
+
+### What would close it
+
+The goal is met once the work listed above has landed and meets it.
+
+### The owner's sketch of a server
 
 The owner sketched an architecture for it, as design not yet decided, and said they were not sure how it holds up overall:
 
@@ -22,12 +36,4 @@ The owner sketched an architecture for it, as design not yet decided, and said t
 
 The last two items are examples of what the architecture allows, not decided. The server becomes the main place to view results, gathering reporting, display, archiving, and the manual approval of results by maintainers (`goal@human-approval`).
 
-Prior art the owner named as working the same way: conbench, Argos and Visual Regression Tracker. On the owner's report from an earlier survey of similar tools, as far as the owner knows, most appear shaped for images or for performance, and none offers the flexibility on kinds of results the owner wants; not established by a survey of this project. The earlier tool and its split spec are located in `issue@ventus@vnv-pipeline-inventory`.
-
-### Why it matters
-
-`goal@campaign-history` is unmet until this work exists, and no plan document schedules it.
-
-### What would close it
-
-People of a project read, on a shared service, the history of a study across the campaigns they kept, and compare two campaigns.
+Prior art the owner named as working the same way: conbench, Argos and Visual Regression Tracker. On the owner's report from an earlier survey of similar tools, as far as the owner knows, most appear shaped for images or for performance, and none offers the flexibility on kinds of results the owner wants; not established by a survey of this project.

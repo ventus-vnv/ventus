@@ -11,12 +11,17 @@ A campaign of days must run to its end after the user logs out.
 
 ### What
 
-The goal asks that a campaign taking days runs to its end without the user's session staying open. The earlier tool detached its runner from the session; nothing of ventus exists yet. The earlier tool and its split spec are located in `issue@ventus@vnv-pipeline-inventory`.
+The goal `goal@unattended-campaigns` states that a campaign that takes days runs to its end without the user's session staying open.
+
+The work that serves it:
+
+- `issue@ventus@testing-architecture`
+- `issue@ventus@detach-stop-resume`
 
 ### Why it matters
 
-`goal@unattended-campaigns` is unmet until this work exists, and no plan document schedules it.
+`goal@unattended-campaigns` is unmet until the work listed above lands.
 
 ### What would close it
 
-A campaign started over a session that then closes runs to its end, shown by a test that closes the starting session.
+The goal is met once the work listed above has landed and meets it.

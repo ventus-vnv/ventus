@@ -11,12 +11,16 @@ People must be able to approve a study's results, as a whole or one result at a 
 
 ### What
 
-The goal asks that the people working on a project can approve a study's results, as a whole or one result at a time, and that the approval states of each study are kept and shown over time in the history, a campaign's record carrying at most a copy of them. The owner's server sketch, in `issue@ventus@goal-campaign-history`, includes approval by maintainers. The earlier tool and its split spec are located in `issue@ventus@vnv-pipeline-inventory`.
+The goal `goal@human-approval` states that the people working on a project can approve a study's results, as a whole or one result at a time, and the approval states are kept and shown over time in the history.
+
+The work that serves it:
+
+- `issue@ventus@history-and-approval-server`
 
 ### Why it matters
 
-`goal@human-approval` is unmet until this work exists, and no plan document schedules it.
+`goal@human-approval` is unmet until the work listed above lands.
 
 ### What would close it
 
-People approve results of a kept campaign, and the history of a study shows its approval states.
+The goal is met once the work listed above has landed and meets it.
