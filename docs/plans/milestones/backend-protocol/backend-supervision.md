@@ -114,7 +114,7 @@ this one.
   this slice adds or extends; the removal of a line's ending is private to the serving loop, in
   `path@protocol@src/serve.rs`, while the core reads the backend's stdout by the same rule; and the
   JSON library refuses to read a value nested 128 levels deep or more, while a backend may write a
-  result at any depth (the milestone document's paragraph before its first mapping table).
+  result at any depth (`design@protocol@points-left-open`).
 - Prior art for the wait between SIGTERM and SIGKILL: the earlier tool waits 10 seconds,
   `TERMINATE_GRACE_S = 10.0`, before it sends SIGKILL to a study's process group
   (`path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/base.py`, lines 55 and 56, and its
@@ -146,6 +146,10 @@ At this slice's landing, under `skill@knowledge-architect-decision-recording`:
   the restart relies on it, the head that `design@protocol@one-request-at-a-time` then cites for
   the premise it states in words, that a kill loses only the request in flight; and the part of `thread@backend-protocol@backend-environment` this
   slice builds: the supervision spawns a backend with ventus's environment.
+- **The root design home**: `design@ventus@protocol-crate` is extended with the core's side that
+  the crate then holds, the supervision the core runs, and with its users, the core, the local
+  executor, the shared mock backend and the backend-testing tool, as
+  `thread@backend-protocol@protocol-crate` decides.
 - **The losing alternatives of these threads**, from the milestone document's "Losing
   alternatives", judged under `skill@knowledge-architect-decision-recording@losing-alternatives`
   and written into the Component's `rejected` home, with the heads that cite them, in the same

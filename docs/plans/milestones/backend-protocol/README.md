@@ -241,13 +241,12 @@ before each slice. Additions this milestone's work needs:
 
 What exists today at each site the work touches:
 
-- **The workspace.** `path@ventus@Cargo.toml` lists one member, `xtask`, and the manifest,
-  `path@ventus@knowledge-architect.toml`, declares one Component, `xtask`. The only Rust code is
-  `path@xtask@src/main.rs`, which serves the checker, the gates and the mutation tool
-  (`design@ventus@maintenance-crate`). The tree holds no protocol, no core and no backend. That
-  was the tree before slice 1; slice 1 adds the Component `protocol` at `path@ventus@crates/protocol/`,
-  a second member of the workspace and a second Component of the manifest, holding the framing, the
-  handshake and the serving loop.
+- **The workspace.** `path@ventus@Cargo.toml` lists two members, `path@ventus@xtask/` and
+  `path@ventus@crates/protocol/`, and the manifest, `path@ventus@knowledge-architect.toml`, declares
+  them as two Components, `xtask` and `protocol`. `path@xtask@src/main.rs` serves the checker, the gates and the mutation tool
+  (`design@ventus@maintenance-crate`). The Component `protocol`, at `path@ventus@crates/protocol/`,
+  holds the framing, the handshake and the serving loop, which slice 1 built. The tree holds no core
+  and no backend but the one that the tests of `protocol` define.
 - **The README.** `path@ventus@README.md` holds a section "Support before the first release", added
   by the branch's first commit, "Rest the pre-release policy on announced lack of support, not on no
   consumer".
@@ -2620,7 +2619,7 @@ it sends:
 | 1 | empty | none: the line is skipped | - | - | - |
 | 2 | not valid UTF-8, or not one JSON value | error, null `id` | -32700 | `Parse error` | the line without its ending, as a string, decoded with U+FFFD replacing each invalid sequence |
 | 3 | a JSON array, a batch; or a value that is no request envelope, a response object included | error, null `id` | -32600 | `Invalid Request` | none |
-| 4 | a notification, a request with no `id` | none: ignored, since ventus never sends one | - | - | - |
+| 4 | a notification, a request with no `id` | none: neither answered nor passed to the backend, since no message of the protocol is a notification | - | - | - |
 | 5 | before a successful `initialize`, any method but `initialize`, an unknown one included | error | -32002 | `Not initialized` | none |
 | 6 | `initialize` after a successful one | error | -32004 | `Already initialized` | none |
 | 7 | `initialize` whose params do not decode, judged before any comparison of versions | error | -32602 | `Invalid params` | none |
@@ -2761,10 +2760,11 @@ server errors. Its departure from that specification: no batch is accepted; a ba
 empty is answered by one error -32600, where section 6 asks for an array of responses
 (`thread@backend-protocol@transport-framing`). Beside it, a restriction on a point the
 specification leaves open: a backend sends no notification and no request
-(`thread@backend-protocol@one-request-at-a-time`). The discussion did not decide whether ventus
-sends notifications; no message of this design is one, and the serving loop ignores one it receives
-(the first table of "Mapping tables", row 4), as section 4.1 asks: "The Server MUST NOT reply to a
-Notification". The code -32603 is read as an internal error of the server, which a backend is:
+(`thread@backend-protocol@one-request-at-a-time`). No message of this design is a notification. The
+serving loop neither answers one, as section 4.1 asks: "The Server MUST NOT reply to a
+Notification", nor passes one to the backend (the first table of "Mapping tables", row 4): the
+second half is the protocol's own restriction, since section 4.1 forbids only the reply, and the
+protocol defines no notification for a backend to act on. The code -32603 is read as an internal error of the server, which a backend is:
 section 5.1 calls it "Internal JSON-RPC error", words that admit an error inside the JSON-RPC server
 as well as one of its JSON-RPC layer alone; the serving loop answers it when the backend's handler
 fails (row 13). A second `initialize` is a valid Request object, so it is answered by a code of the
@@ -2965,6 +2965,9 @@ last landing, in the commit that deletes this document or before it:
     no default comparator is slice 3's harvest, since the declaration types carry none;
   - #artifacts-after-failure: ventus asks `project/artifacts` also after a study's task failed; the
     graph-engine item. The field "not produced" is slice 3's harvest;
+  - #transport-framing: an executor backend never lets a task inherit its standard input or its
+    standard output (`argument@backend-protocol@arg-34`); the graph-engine item, which builds the
+    local executor;
   - #version-exchange: a capability a campaign needs and a backend lacks is refused when the
     campaign is created (`argument@backend-protocol@arg-7`); the graph-engine item, which creates
     the first campaign. The capabilities' place in the reply is slice 1's harvest,

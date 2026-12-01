@@ -117,6 +117,14 @@ table says. This slice builds types, their serialisation and their documentation
   a JSON string may hold raw, as Python's `str.splitlines` does, would cut a message: an
   observation of the specification reading at slice 1's design audit, from Python's documentation,
   not measured.
+- The `expect` in the method `initialize` of `Session`, in `path@protocol@src/serve.rs`, rests on
+  the reply of `initialize` serialising whatever its fields hold; the option declarations, the
+  executor capacities and the comparator declarations this slice adds to the reply are read against
+  that premise, so that the `expect` stays unreachable. Found by the review of slice 1.
+- The typed dispatch per role refuses params given by position, as the serving loop does for
+  `initialize` (`design@protocol@initialize-params-by-name`): the JSON library decodes a structure
+  from an array of its fields in order, so a role message accepts params by position unless its
+  dispatch refuses them. Found by the review of slice 1.
 
 ## Fails alone on
 
@@ -160,6 +168,21 @@ comparator role, "kind backend", "artifact backend" and "artifact provider", eac
 `design@ventus@comparator-backend-term`; and the rival of `thread@backend-protocol@artifact-term`,
 "result" in the design, which would rename `project/artifacts`, cited by
 `design@ventus@artifact-term`.
+
+The heads of `protocol` that this slice's work changes, rewritten in the same change:
+
+- `design@protocol@error-codes` gains the row of the refusal of an option value, -32003 with
+  `option` and `reason`, after row 8, and the rows after it are renumbered; its sentence on the codes
+  the session chose names -32003 beside -32001 and -32004. The comments that cite a row of the table
+  by its number, in `path@protocol@src/serve.rs` and `path@protocol@tests/serve.rs`, and the names
+  of the tests that carry a row number from 9 on, follow the new numbering.
+- When the guard on the protocol version lands, the paragraph of `design@protocol@version-exchange`
+  that says no test checks that a change of shape moved the version, and the bullet of
+  `path@protocol@CLAUDE.md` that says the same, are rewritten to cite the guard's test.
+- When `thread@backend-protocol@comparison-as-task` is harvested,
+  `design@ventus@builtin-through-protocol` gains the mitigation of its cost that the milestone
+  document's "Decided design" gives: a built-in kind's comparison is a task anyway, so it gets a
+  process of its own either way.
 
 `design@ventus@maintenance-crate` is unchanged: the command `cargo x protocol-reference` rests on
 `design@ventus@mechanical-tasks-as-commands`, and `path@xtask@README.md` lists it beside the
