@@ -2,11 +2,13 @@
 
 This directory holds what other projects do on questions ventus faces, as a prior-art survey
 established it. It holds one file per investigated project. A later survey of the same project
-updates its file in place.
+rewrites its file in place.
 
 Each file names its sources and the date they were read. Each file keeps what the sources state
 apart from the survey's own implications for ventus, which are labelled as the survey's. A
-conclusion the survey drew and no source states is marked "(inference)".
+conclusion the survey drew and no source states is marked "(inference)". A measurement of a
+project's behaviour, with the command that takes it again, is kept in that project's file, its one
+home, which a decision resting on it cites.
 
 The files use ventus's current term "backend", for a program ventus talks to, where the survey
 wrote "adaptation". Where an implication speaks of "the proposal", it means the protocol ventus

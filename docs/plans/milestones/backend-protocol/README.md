@@ -2,11 +2,11 @@
 
 ## Status and audience
 
-This milestone document plans the first work on the protocol between ventus and the separate
-programs that adapt it: a project, the computing resources that run its tasks, and a kind of
-artifact. It also records the whole design of that protocol as the design discussion decided it,
-including the parts whose behaviour later items build. It is written for a session that did not
-witness that discussion.
+This milestone document plans the first work on the protocol between ventus and the programs, each
+run in a process of its own, that adapt it: a project, the computing resources that run its tasks,
+and a kind of artifact. It also records the whole design of that protocol as the design discussion
+decided it, including the parts whose behaviour later items build. It is written for a session that
+did not witness that discussion.
 
 - It leaves the repository, its directory whole, in a commit of its own, once its last slice has
   landed and its own harvest row is carried out, per
@@ -17,8 +17,11 @@ witness that discussion.
   disagreement is a defect of this document.
 - Every name it uses is defined in it, under Names or under New names, or exists in the tree.
 - Where the owner's word is awaited, `skill@knowledge-architect-planning@working-a-slice` says what
-  waits. No default awaits the owner: D1 was ruled in round 11 (section "Defaults awaiting the
-  owner").
+  waits. D1 was ruled in round 11 (section "Defaults awaiting the owner"). Two questions await the
+  owner's word, Q1 and Q2 of `issue@ventus@checks-and-references`, and no work of this milestone
+  rests on them. The wording of the goals that the fourth record search graded `conflicts` awaits
+  the owner's ruling under `skill@knowledge-architect-goal-setting` (section "What is already
+  decided").
 
 It was assembled from one session's transcript, by an extraction of that transcript. The discussion
 begins at the owner's message "Start the design discussion for adaptation-protocol". Find the
@@ -91,7 +94,8 @@ mention of a round uses the numbering of the first column.
   on TrioCFD's next branch", which added `instructions@earlier-tool`. And every finding of the
   investigations of this design recorded as a lead in the open issue entry of each later item it
   bears on, under a subsection "Leads from the design of the backend protocol": done, in 16 entries
-  (section "Later consequences").
+  (section "Later consequences"); the rule stands for later design work as
+  `instructions@design-leads`.
 - Round 14 gave the prior-art survey's findings their home: `path@ventus@docs/grounding/`, one
   file per project (`thread@backend-protocol@prior-art-survey`).
 
@@ -126,8 +130,9 @@ before each slice. Additions this milestone's work needs:
 - **ventus, the core**: the Rust program of this project that runs campaigns and starts the
   backends. It does not exist yet. In this milestone, the core's side of the protocol is the
   supervision of slice 2, in the protocol crate.
-- **a backend**: a separate program that speaks the protocol with ventus over its standard input
-  and output. It holds one or more roles.
+- **a backend**: a program that speaks the protocol with ventus over its standard input and output,
+  run in a process of its own. It holds one or more roles. A built-in is no program of its own: it
+  is the `ventus` binary, self-spawned in a backend mode.
 - **a role**: what a backend adapts, one of three: `project` (a project's studies, how they are
   prepared and run, and what they produce), `executor` (the computing resources that run tasks), and
   `comparator` (comparators for kinds of artifacts: how an artifact is compared and shown). The three
@@ -163,10 +168,13 @@ before each slice. Additions this milestone's work needs:
   agent in round 2. Its findings are kept in `path@ventus@docs/grounding/`, one file per project
   it read, and the arguments `argument@backend-protocol@arg-33` to
   `argument@backend-protocol@arg-47` relay them, each naming its grounding files.
-- **the record search**: each of the three searches of the whole record the discussion ran against a
-  draft of this design, under `skill@knowledge-architect-design@discussion-loop`: the first over the
-  threads of rounds 1 to 3, the second over `thread@backend-protocol@project-manifest`, the third
-  over the four threads of round 5.
+- **the record search**: each of the four searches of the whole record run against a draft of this
+  design, under `skill@knowledge-architect-design@discussion-loop`: the first over the threads of
+  rounds 1 to 3, the second over `thread@backend-protocol@project-manifest`, the third over the four
+  threads of round 5, and the fourth, after rounds 9 to 11, over the six threads they added or
+  reopened: `thread@backend-protocol@backend-term`, `thread@backend-protocol@artifact-term`,
+  `thread@backend-protocol@comparator-role`, `thread@backend-protocol@study-attachments`,
+  `thread@backend-protocol@artifacts-after-failure` and `thread@backend-protocol@one-sided-check`.
 - **the four round-5 threads**: `thread@backend-protocol@backend-options`,
   `thread@backend-protocol@backend-environment`,
   `thread@backend-protocol@study-selection` and
@@ -196,7 +204,10 @@ before each slice. Additions this milestone's work needs:
   earlier tool's backend boundary with this design, concept by concept. Its findings that a goal
   requires are the threads `thread@backend-protocol@study-attachments`,
   `thread@backend-protocol@artifacts-after-failure` and `thread@backend-protocol@one-sided-check`;
-  the others are leads in the issue entries of the later items ("Later consequences").
+  the others are leads in the issue entries of the later items ("Later consequences"). Its report
+  was a scratch file of the session and is not kept: each argument that rests on it quotes the
+  earlier tool's text it read, with the file and the lines on the branch `next`, and
+  `instructions@earlier-tool` sends a later design to the earlier tool's current source.
 
 ## What the work is
 
@@ -209,14 +220,14 @@ What exists today at each site the work touches:
 - **The README.** `path@ventus@README.md` holds a section "Support before the first release", added
   by the branch's first commit, "Rest the pre-release policy on announced lack of support, not on no
   consumer".
-- **The issue this document closes.** The issue entry of the same name as this milestone asked to design the
-  message format and the transport, how ventus starts and stops a backend and what happens when
-  one dies, the exchange of protocol version and capabilities, the description of a task, drafts of
-  the messages of a project backend and of an executor backend, how a kind of
-  artifact is adapted, and whether a project backend supplies a reference. It recorded that the
-  owner expects a project's own kinds of artifacts and comparisons not to be very hard to support if
-  they are planned for early on. The commit that adds this document closes it; the designs it asked
-  for are the threads below.
+- **The issue this document closes.** The issue entry `adaptation-protocol`, named as this milestone
+  was before its rename, asked to design the message format and the transport, how ventus starts and
+  stops a backend and what happens when one dies, the exchange of protocol version and capabilities,
+  the description of a task, drafts of the messages of a project backend and of an executor backend,
+  how a kind of artifact is adapted, and whether a project backend supplies a reference. It recorded
+  that the owner expects a project's own kinds of artifacts and comparisons not to be very hard to
+  support if they are planned for early on. The commit that adds this document closes it; the
+  designs it asked for are the threads below.
 - **The earlier tool**, source material and never copied (`design@ventus@no-code-from-vnv-pipeline`):
   the method list of its `Backend` protocol in
   `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/base.py`, as the inventory of what a
@@ -283,52 +294,54 @@ lists as referencing the head, at that commit, and what judged or updated each:
 | the issue entry this document closes, its "Why it matters" | removed with the entry by this document's commit |
 
 **The verdicts of the record search.** Every entry a search graded with a verdict other than
-`unrelated`, with its verdict and its action per search (first, second, third; a dash where that
-search did not grade it), and its outcome.
+`unrelated`, with its verdict and its action per search (first, second, third, fourth; a dash where
+that search did not grade it), and its outcome. The fourth search's outcome is stated where it adds
+to the first three's.
 
 | entry | verdicts and actions | outcome |
 | --- | --- | --- |
-| `design@ventus@maintenance-crate` | constrains, none; constrains, none; - | respected: the protocol crate joins the workspace beside `xtask`, and `xtask` gains no dependency on it; slice 3 adds the command `cargo x protocol-reference`, which runs the generator through cargo, and its harvest adds that command to the head's list of commands |
-| `design@ventus@mechanical-tasks-as-commands` | constrains, respect; -; - | respected: regenerating the schema and the reference document is a command of xtask (slice 3) |
-| `design@ventus@no-compatibility-before-release` | conflicts, check-reversal; constrains, respect; constrains, respect | rewritten, as above; `thread@backend-protocol@version-exchange` refuses a mismatch, and the manifest has no version field |
-| `design@ventus@no-reader-for-earlier-tool-records` | constrains, respect; constrains, none; constrains, none | respected: `thread@backend-protocol@reference-supply` builds the route its premise needs, and nothing this milestone writes reads the earlier tool's formats; this document's commit re-points its citation of the closed issue to this document |
-| `design@ventus@no-code-from-vnv-pipeline` | constrains, respect; constrains, respect; constrains, respect | respected: backends run as separate processes, built-ins too, each self-spawned from the `ventus` binary in a backend mode rather than installed as a program of its own; the test backends are written from no code of the earlier tool |
-| `design@xtask@one-gates-verdict` | constrains, respect; -; - | respected: the check that the generated files are current is a test of the protocol crate, inside the gate `test` (slice 3) |
-| the issue entry this document closes | closes, close-with-the-work; touches, respect; closes, close-with-the-work | closed by the commit that adds this document |
-| `issue@ventus@first-release-ends-no-compatibility` | touches, respect; constrains, none; constrains, none | respected: the README announces only that a level of support will be stated at the first release (`argument@backend-protocol@arg-70`) |
-| `issue@ventus@run-record-and-provenance` | touches, respect; touches, respect; touches, respect | its part on the selection of studies is rewritten by this document's commit, since `thread@backend-protocol@study-selection` decides it; the record's layout stays with it |
-| `issue@ventus@graph-engine-and-local-executor` | touches, respect; touches, respect; touches, none | respected: what the handle holds and who supervises tasks when the core dies stay with it; this document's harvest row writes into it the decisions it builds |
-| `issue@ventus@checks-and-references` | touches, respect; touches, respect; touches, respect | respected: byte identity, the result file and the reference copy are fixed only as protocol messages, a first shape (`argument@backend-protocol@arg-76`); the verdict of a skipped study stays with it |
-| `issue@ventus@scheduling-policy` | touches, respect; touches, respect; - | respected: the oversubscribable flag travels in the declared capacities, and its use and the outcome for an unknown resource name stay with it; options in the manifest are no pluggable policy (`argument@backend-protocol@arg-95`) |
-| `issue@ventus@vnv-pipeline-inventory` | touches, respect; -; touches, respect | answered by the fourth table of "Mapping tables": where each thread of the split spec now stands |
-| `issue@ventus@backend-testing-tool` | touches, respect; -; - | respected: the design settles none of its open questions; the tool may link the protocol crate |
-| `issue@ventus@campaign-report` | touches, respect; -; - | respected: `thread@backend-protocol@display-at-check` answers how a kind's display reaches the report, which that item builds on |
-| `issue@ventus@cluster-executor` | touches, respect; -; - | respected: `policy-placement` stays open (`argument@backend-protocol@arg-77`), and file staging stays with it |
-| `issue@ventus@detach-stop-resume` | touches, respect; touches, respect; touches, respect | respected: what a handle holds stays with it; what follows a difference found at resume stays with it |
-| `issue@ventus@generic-study-backend` | touches, respect; touches, none; - | respected: it ships as a built-in under `thread@backend-protocol@builtin-through-protocol`; its description format stays with it |
-| `issue@ventus@goal-campaign-ends-early` | touches, respect; -; - | respected: `executor/wait` removes the polling delay rather than reading it out of the goal (`argument@backend-protocol@arg-72`) |
-| `issue@ventus@goal-complete-stop` | touches, respect; -; - | respected: `executor/kill` takes lists of handles and reaches queued tasks |
-| `issue@ventus@goal-durable-record` | touches, respect; touches, none; - | respected: displays are static files in the record, and a reference is copied into the run |
-| `issue@ventus@goal-easy-adaptation` | touches, respect; touches, respect; touches, none | respected: it stays open, since no campaign runs at the end of this milestone; this document's commit re-points its citations of the closed issue |
-| `issue@ventus@goal-resumable-campaigns` | touches, none; touches, respect; touches, none | respected: a resume uses the recorded manifest, the recorded options and the recorded resolved list of studies, and compares the reported provenance |
-| `issue@ventus@goal-reuse-across-projects` | touches, respect; touches, respect; touches, none | the stop sequence is restated for Windows (`argument@backend-protocol@arg-73`); the manifest's search and argv must work there; this document's commit re-points its citation of the closed issue |
-| `issue@ventus@goal-strict-verdicts` | touches, respect; -; - | respected: `thread@backend-protocol@identity-in-core` |
-| `issue@ventus@goal-traceable-verdicts` | touches, respect; touches, none; touches, none | respected: names and versions of backends and comparisons, and `ventus/bytes`, are recorded |
-| `issue@ventus@readme-presentation` | touches, respect; -; - | respected: the README section on support was added; that entry stays open |
-| `issue@ventus@testing-architecture` | touches, respect; touches, respect; - | respected: the test backends are fixtures of this milestone's tests, which it may move; tests isolate themselves from a stray manifest with `--manifest` once the reader exists |
-| `goal@reuse-across-projects` | constrains, respect; constrains, respect; constrains, respect | met, section "Criteria" |
-| `goal@easy-adaptation` | constrains, respect; constrains, respect; constrains, respect | met, section "Criteria" |
-| `goal@strict-verdicts` | constrains, respect; -; conflicts, goal-setting | the conflict, a comparator backend's campaign option loosening a comparison, is removed by a change of shape, `thread@backend-protocol@kind-campaign-options`; no goal changes. Two readings that the protocol's shape does not depend on were put to the owner after this document's review, and are recorded for the checks item: whether a project backend may derive a declared comparison from a campaign option, and whether a skipped study's declared artifacts are missing from the campaign ("Later consequences") |
-| `goal@traceable-verdicts` | constrains, respect; constrains, respect; constrains, respect | met; the gap on the reference side's project version is repaired (`argument@backend-protocol@arg-59`); what a comparator backend reads that can change a comparison, beyond the comparator, its version and its options, is reported in the comparison's result file (section "Messages of the comparator role") |
-| `goal@durable-record` | constrains, respect; constrains, respect; constrains, respect | met, section "Criteria" |
-| `goal@unattended-campaigns` | constrains, respect; -; - | met, section "Criteria" |
-| `goal@complete-stop` | constrains, respect; -; - | met, section "Criteria" |
-| `goal@resumable-campaigns` | constrains, respect; constrains, respect; constrains, respect | met; also through the recorded manifest, the recorded options, the recorded resolved list of studies, which a resume runs without resolving the selection again, and the comparison of provenance |
-| `goal@campaign-ends-early` | constrains, respect; -; - | met through `executor/wait`; the reading that the polling delay is outside the goal is not taken |
-| `goal@early-results` | constrains, respect; -; - | respected: a study's checks can run as soon as its artifacts exist (`argument@backend-protocol@arg-63`) |
-| `goal@trust-before-time` | constrains, respect; -; - | respected: no shape trades a verdict's trust or the record for time |
-| `goal@campaign-history` | constrains, respect; -; constrains, respect | respected: `comparator/compare` works outside a run, and study identities are stable across campaigns |
-| `goal@human-approval` | -; -; constrains, respect | respected: study identities are stable across campaigns |
+| `design@ventus@maintenance-crate` | constrains, none; constrains, none; -; - | respected, and unchanged: the protocol crate joins the workspace beside `xtask`, and `xtask` gains no dependency on it; the command `cargo x protocol-reference` that slice 3 adds rests on `design@ventus@mechanical-tasks-as-commands`, not on this head, whose argument is the pin of the checker; `path@xtask@README.md` lists the command |
+| `design@ventus@mechanical-tasks-as-commands` | constrains, respect; -; -; - | respected: regenerating the schema and the reference document is a command of xtask (slice 3) |
+| `design@ventus@no-compatibility-before-release` | conflicts, check-reversal; constrains, respect; constrains, respect; constrains, respect | rewritten, as above; `thread@backend-protocol@version-exchange` refuses a mismatch, and the manifest has no version field; the fourth search: the renames keep no alias, and slice 3 moves the protocol version |
+| `design@ventus@no-reader-for-earlier-tool-records` | constrains, respect; constrains, none; constrains, none; constrains, none | respected: `thread@backend-protocol@reference-supply` builds the route its premise needs, and nothing this milestone writes reads the earlier tool's formats; this document's commit re-points its citation of the closed issue to this document |
+| `design@ventus@no-code-from-vnv-pipeline` | constrains, respect; constrains, respect; constrains, respect; constrains, respect | respected: backends run as separate processes, built-ins too, each self-spawned from the `ventus` binary in a backend mode rather than installed as a program of its own; the test backends are written from no code of the earlier tool; the fourth search: the threads from the comparison with the earlier tool take its concepts as source material, and slice 3 writes the types from "Decided design" |
+| `design@xtask@one-gates-verdict` | constrains, respect; -; -; - | respected: the check that the generated files are current is a test of the protocol crate, inside the gate `test` (slice 3) |
+| the issue entry this document closes | closes, close-with-the-work; touches, respect; closes, close-with-the-work; - | closed by the commit that adds this document |
+| `issue@ventus@first-release-ends-no-compatibility` | touches, respect; constrains, none; constrains, none; constrains, none | respected: the README announces only that a level of support will be stated at the first release (`argument@backend-protocol@arg-70`) |
+| `issue@ventus@run-record-and-provenance` | touches, respect; touches, respect; touches, respect; touches, respect | its part on the selection of studies is rewritten by this document's commit, since `thread@backend-protocol@study-selection` decides it; the record's layout stays with it; the fourth search: the threads fix only the fields of `project/artifacts` that the record keeps; where the record keeps them stays with it |
+| `issue@ventus@graph-engine-and-local-executor` | touches, respect; touches, respect; touches, none; touches, respect | respected: what the handle holds and who supervises tasks when the core dies stay with it; its entry cites the heads this document's harvest row records for the decisions it builds; the fourth search: when ventus asks `project/artifacts` is decided here, its scheduling stays with it |
+| `issue@ventus@checks-and-references` | touches, respect; touches, respect; touches, respect; touches, respect | respected: byte identity, the result file and the reference copy are fixed only as protocol messages, a first shape (`argument@backend-protocol@arg-76`); the verdict of a skipped study stays with it; the fourth search: the verdict rule, a one-sided verdict and the status of an artifact not produced stay with it |
+| `issue@ventus@scheduling-policy` | touches, respect; touches, respect; -; - | respected: the oversubscribable flag travels in the declared capacities, and its use and the outcome for an unknown resource name stay with it; options in the manifest are no pluggable policy (`argument@backend-protocol@arg-95`) |
+| `issue@ventus@vnv-pipeline-inventory` | touches, respect; -; touches, respect; touches, respect | answered by the fourth table of "Mapping tables": where each thread of the split spec now stands; the fourth search: the destinations its lead lists for the earlier tool's concepts stay proposed until the harvest re-points its citation |
+| `issue@ventus@backend-testing-tool` | touches, respect; -; -; touches, none | respected: the design settles none of its open questions; the tool may link the protocol crate |
+| `issue@ventus@campaign-report` | touches, respect; -; -; touches, respect | respected: `thread@backend-protocol@display-at-check` answers how a kind's display reaches the report, which that item builds on; the fourth search: what the report shows of attachments, of a failed study and of an absent side stays with it |
+| `issue@ventus@cluster-executor` | touches, respect; -; -; - | respected: `policy-placement` stays open (`argument@backend-protocol@arg-77`), and file staging stays with it |
+| `issue@ventus@detach-stop-resume` | touches, respect; touches, respect; touches, respect; - | respected: what a handle holds stays with it; what follows a difference found at resume stays with it |
+| `issue@ventus@generic-study-backend` | touches, respect; touches, none; -; touches, none | respected: it ships as a built-in under `thread@backend-protocol@builtin-through-protocol`; its description format stays with it |
+| `issue@ventus@goal-campaign-ends-early` | touches, respect; -; -; - | respected: `executor/wait` removes the polling delay rather than reading it out of the goal (`argument@backend-protocol@arg-72`) |
+| `issue@ventus@goal-complete-stop` | touches, respect; -; -; - | respected: `executor/kill` takes lists of handles and reaches queued tasks |
+| `issue@ventus@goal-durable-record` | touches, respect; touches, none; -; touches, none | respected: displays are static files in the record, and a reference is copied into the run |
+| `issue@ventus@goal-easy-adaptation` | touches, respect; touches, respect; touches, none; touches, respect | respected: it stays open, since no campaign runs at the end of this milestone; this document's commit re-points its citations of the closed issue; the fourth search: its sentence on a project's own kinds is re-pointed to the head of `thread@backend-protocol@comparator-role` at slice 3's harvest |
+| `issue@ventus@goal-resumable-campaigns` | touches, none; touches, respect; touches, none; - | respected: a resume uses the recorded manifest, the recorded options and the recorded resolved list of studies, and compares the reported provenance |
+| `issue@ventus@goal-reuse-across-projects` | touches, respect; touches, respect; touches, none; - | the stop sequence is restated for Windows (`argument@backend-protocol@arg-73`); the manifest's search and argv must work there; this document's commit re-points its citation of the closed issue |
+| `issue@ventus@goal-strict-verdicts` | touches, respect; -; -; touches, respect | respected: `thread@backend-protocol@identity-in-core` |
+| `issue@ventus@goal-traceable-verdicts` | touches, respect; touches, none; touches, none; touches, respect | respected: names and versions of backends and comparisons, and `ventus/bytes`, are recorded |
+| `issue@ventus@readme-presentation` | touches, respect; -; -; - | respected: the README section on support was added; that entry stays open |
+| `issue@ventus@testing-architecture` | touches, respect; touches, respect; -; touches, none | respected: the test backends are fixtures of this milestone's tests, which it may move; tests isolate themselves from a stray manifest with `--manifest` once the reader exists |
+| `issue@ventus@history-and-approval-server` | -; -; -; touches, respect | respected: `comparator/compare` carries no status of an artifact added or removed, which its lead keeps with the comparison layer between campaigns, and attachments enter no comparison between campaigns |
+| `goal@reuse-across-projects` | constrains, respect; constrains, respect; constrains, respect; conflicts, goal-setting | met, section "Criteria"; the fourth search's conflict, the noun "backend" in the goal since the commit "Rename the programs ventus talks to from adaptations to backends", is put to the owner under `skill@knowledge-architect-goal-setting`, with the wording of the goals' vocabulary |
+| `goal@easy-adaptation` | constrains, respect; constrains, respect; constrains, respect; conflicts, goal-setting | met, section "Criteria"; the fourth search's conflict, the noun "backend" in the goal, is put to the owner under `skill@knowledge-architect-goal-setting`, with the wording of the goals' vocabulary |
+| `goal@strict-verdicts` | constrains, respect; -; conflicts, goal-setting; conflicts, goal-setting | the conflict, a comparator backend's campaign option loosening a comparison, is removed by a change of shape, `thread@backend-protocol@kind-campaign-options`; no goal changes. Two readings that the protocol's shape does not depend on were put to the owner after this document's review: Q1 and Q2 of `issue@ventus@checks-and-references`, their one home. The fourth search's conflict, the goals' "result", each checked, beside this design's artifacts, the outputs a project backend declares for checking, is put to the owner under `skill@knowledge-architect-goal-setting`, with the wording of the goals' vocabulary |
+| `goal@traceable-verdicts` | constrains, respect; constrains, respect; constrains, respect; constrains, respect | met; the gap on the reference side's project version is repaired (`argument@backend-protocol@arg-59`); a fact a comparison depends on and its comparator cannot choose, such as an external tool's version, is reported in the comparison's result file (section "Messages of the comparator role") |
+| `goal@durable-record` | constrains, respect; constrains, respect; constrains, respect; constrains, respect | met, section "Criteria" |
+| `goal@unattended-campaigns` | constrains, respect; -; -; - | met, section "Criteria" |
+| `goal@complete-stop` | constrains, respect; -; -; - | met, section "Criteria" |
+| `goal@resumable-campaigns` | constrains, respect; constrains, respect; constrains, respect; - | met; also through the recorded manifest, the recorded options, the recorded resolved list of studies, which a resume runs without resolving the selection again, and the comparison of provenance |
+| `goal@campaign-ends-early` | constrains, respect; -; -; - | met through `executor/wait`; the reading that the polling delay is outside the goal is not taken |
+| `goal@early-results` | constrains, respect; -; -; - | respected: a study's checks can run as soon as its artifacts exist (`argument@backend-protocol@arg-63`) |
+| `goal@trust-before-time` | constrains, respect; -; -; - | respected: no shape trades a verdict's trust or the record for time |
+| `goal@campaign-history` | constrains, respect; -; constrains, respect; constrains, respect | respected: `comparator/compare` works outside a run, and study identities are stable across campaigns |
+| `goal@human-approval` | -; -; constrains, respect; - | respected: study identities are stable across campaigns |
 
 ## Criteria
 
@@ -627,8 +640,8 @@ section "Arguments".
 - Final state: `approved`, by the round-7 word; presumed settled from round 2.
 - Arguments: `argument@backend-protocol@arg-18`.
 - Shape: "Decided design", "Display at check time".
-- Harvest: the issue entries of the checks item and of the report item, as a decided constraint, at
-  the milestone's end (this document's harvest row).
+- Harvest: the root design home, at the milestone's last landing (this document's harvest row);
+  the issue entries of the checks item and of the report item cite the head.
 - **Assumption**: its argument rests on the claim that Chromium refuses `fetch` of `file://` URLs by
   default, which the session labelled "an assumption from the browser's documented behaviour, not
   measured here", and which no one measured later in the discussion. The report item checks it.
@@ -644,7 +657,10 @@ section "Arguments".
   `argument@backend-protocol@arg-71`, `argument@backend-protocol@arg-74`,
   `argument@backend-protocol@arg-76`.
 - Shape: "Decided design", "Byte identity in ventus".
-- Harvest: the issue entry of the checks item, as a decided constraint, at the milestone's end.
+- Harvest: that a kind has no default comparator, at slice 3's harvest, in the head of
+  `thread@backend-protocol@comparator-role`, since the declaration types carry none; the byte
+  identity in ventus, recorded as `ventus/bytes`, in the root design home at the milestone's last
+  landing (this document's harvest row), which the checks item's issue entry cites.
 - Relations: it stays in ventus under `thread@backend-protocol@builtin-through-protocol`; premortem
   cause 1 stresses it.
 
@@ -726,8 +742,8 @@ section "Arguments".
 - Shape: "Decided design", "Built-ins through the protocol".
 - Harvest: at slice 1's harvest, the part that the crate's public backend API is what built-ins
   use, in the root design home, since it is a rule on how other Components depend on `protocol`;
-  at the milestone's end, the shipping in the binary and the self-spawn into the graph-engine item's
-  issue entry.
+  at the milestone's last landing, the shipping in the binary and the self-spawn, in the root design
+  home (this document's harvest row), which the graph-engine item's issue entry cites.
 - The owner's words, round 3: "The main idea behind this is that upstreaming a kind or comparator
   stays as simple as possible. A project might choose to add such comparators and kind for generic
   objects that are not yet built-in. If built-ins speak the same protocol,two advantages:" / "any
@@ -785,9 +801,9 @@ section "Arguments".
 - Arguments: `argument@backend-protocol@arg-79` to `argument@backend-protocol@arg-95`,
   `argument@backend-protocol@arg-97` and `argument@backend-protocol@arg-131`.
 - Shape: "Decided design", "The project manifest".
-- Harvest: the graph-engine item's issue entry, as decided constraints, at the milestone's end; the
-  manifest's format earns a design head when its reader is built
-  (`argument@backend-protocol@arg-86`).
+- Harvest: the root design home, at the milestone's last landing (this document's harvest row),
+  which the graph-engine item's issue entry cites; the manifest's format is an interface consumers
+  write (`argument@backend-protocol@arg-86`).
 - The owner's words, round 4: "There's one thing which I'm not sure has been decided, or maybe I
   missed it in the discussion. How does a consumer project declares which adapters to use to ventus
   ?
@@ -809,16 +825,17 @@ section "Arguments".
   restricting options to the project and executor roles
   (`thread@backend-protocol@kind-campaign-options`). The owner was not asked the reading the
   search raised during the discussion; after this document's review, it was put to the owner for the
-  checks item, whether a project backend may derive a declared comparison from a campaign option
-  ("Later consequences").
+  checks item, whether a project backend may derive a declared comparison from a campaign option:
+  Q1 of `issue@ventus@checks-and-references`.
 - Arguments: `argument@backend-protocol@arg-98` to `argument@backend-protocol@arg-104`,
   `argument@backend-protocol@arg-108`, `argument@backend-protocol@arg-110`,
   `argument@backend-protocol@arg-112`, `argument@backend-protocol@arg-114`,
   `argument@backend-protocol@arg-116`.
 - Shape: "Decided design", "Options a backend declares".
 - Harvest: the design home of the Component `protocol`, at slice 3's harvest, for the declaration
-  and the passing in `initialize`; the graph-engine item's issue entry, at the milestone's end, for
-  the validation, `-o` and `ventus options`; the resume item's, for the reuse at resume.
+  and the passing in `initialize`; the root design home, at the milestone's last landing (this
+  document's harvest row), for the validation, `-o`, `ventus options`, the recording and the reuse
+  at resume, which the issue entries of the graph-engine item and of the resume item cite.
 - The owner's words, round 5: "I think there's a few other items we did not discuss, which need to
   enter the protocol.
   in particular, a project should be able to define its own runtime options that the adapter would
@@ -836,8 +853,12 @@ section "Arguments".
 - Arguments: `argument@backend-protocol@arg-105`, `argument@backend-protocol@arg-109`,
   `argument@backend-protocol@arg-112`, `argument@backend-protocol@arg-116`.
 - Shape: "Decided design", "The environment of a backend".
-- Harvest: the graph-engine item's issue entry, at the milestone's end; the comparison at resume, the
-  resume item's.
+- Harvest: the design home of the Component `protocol`, at slice 2's harvest, for the inheritance:
+  the supervision spawns a backend with ventus's environment. The root design home, at the
+  milestone's last landing (this document's harvest row), for the rest: the environment is not
+  recorded, the backend reports what it used, and a resume compares that provenance, which the
+  issue entries of the graph-engine item and of the resume item cite. What follows a difference
+  stays with the resume item.
 - The owner's words, round 6: "agreed those four threads. They might not be in scope of what is
   needed in the current milestone yet, I mostly wanted to make sure they were considered." In round 6
   the session wrote "I've recorded the four threads as agreed", while its round-6 checkpoint listed
@@ -854,8 +875,10 @@ section "Arguments".
   `argument@backend-protocol@arg-118`.
 - Shape: "Decided design", "Selection of studies".
 - Harvest: the design home of the Component `protocol`, at slice 3's harvest, for the answer of
-  `project/studies`; at the milestone's end, the filtering into the graph-engine item's issue entry,
-  the stable identities into the history item's. This document's commit rewrites the part of
+  `project/studies`, stable identities included, which the history item's issue entry cites; the
+  root design home, at the milestone's last landing (this document's harvest row), for the filtering
+  by patterns and the recording of the selection, which the issue entries of the graph-engine item
+  and of the run-record item cite. This document's commit rewrites the part of
   `issue@ventus@run-record-and-provenance` that this thread decides.
 - The owner's words, round 6: as for `thread@backend-protocol@backend-environment`.
 - Relations: premortem cause 9 stresses it.
@@ -868,8 +891,9 @@ section "Arguments".
 - Arguments: `argument@backend-protocol@arg-107`, `argument@backend-protocol@arg-111`,
   `argument@backend-protocol@arg-115`.
 - Shape: "Decided design", "Diagnostics in answers".
-- Harvest: the design home of the Component `protocol`, at slice 3's harvest; the verdict of a
-  skipped study into the checks item's issue entry, at the milestone's end.
+- Harvest: the design home of the Component `protocol`, at slice 3's harvest. The verdict of a
+  skipped study is no decision of this milestone: it stays with the checks item, whose issue entry
+  holds it as Q2.
 - The owner's words, round 6: as for `thread@backend-protocol@backend-environment`.
 
 ### The argument from reuse for the comparator role, that a kind must be adaptable apart from a project so that other projects can reuse it, is ruled out `##reuse-argument-for-kinds`
@@ -958,14 +982,14 @@ section "Arguments".
 
 ### `project/artifacts` also lists attachments: files the record keeps and the report links, which no comparator checks, each a run-relative path or an error saying why it was not produced `##study-attachments`
 
-- Proposed by the session, round 11, from the comparison with the earlier tool (its gap G1, rows 15,
-  16 and 45).
+- Proposed by the session, round 11, from the comparison with the earlier tool.
 - Final state: `argued`, closed by the argument below.
 - Arguments: `argument@backend-protocol@arg-134`.
 - Shape: "Decided design", "Messages of the project role"; slice 3's message drafts.
 - Harvest: the design home of the Component `protocol`, at slice 3's harvest, as part of the
-  interface of `project/artifacts`; the keeping of attachments into the run-record item's issue
-  entry, and their links into the report item's, at the milestone's end.
+  interface of `project/artifacts`; the keeping of attachments in the record, in the root design
+  home at the milestone's last landing (this document's harvest row), which the run-record item's
+  issue entry cites. How the report links them stays with the report item, a lead in its entry.
 - The argument that closed it: `goal@durable-record` says "The record holds ventus's own logs and
   those the project declares", and the protocol had no field to declare a file kept but never
   checked; declared as an artifact, a file whose bytes change on every run, such as an archive,
@@ -973,29 +997,28 @@ section "Arguments".
 
 ### `project/artifacts` is asked also after a study's task failed, and each declared artifact may carry "not produced", with its reason `##artifacts-after-failure`
 
-- Proposed by the session, round 11, from the comparison with the earlier tool (its gap G3, rows 20
-  and 28).
+- Proposed by the session, round 11, from the comparison with the earlier tool.
 - Final state: `argued`, closed by the argument below.
 - Arguments: `argument@backend-protocol@arg-135`.
 - Shape: "Decided design", "Messages of the project role"; slice 3's message drafts.
-- Harvest: the design home of the Component `protocol`, at slice 3's harvest; when ventus asks
-  `project/artifacts`, into the graph-engine item's issue entry, and the status of an artifact not
-  produced, into the checks item's, at the milestone's end.
+- Harvest: the design home of the Component `protocol`, at slice 3's harvest; that ventus asks
+  `project/artifacts` after a failed task too, in the root design home at the milestone's last
+  landing (this document's harvest row), which the graph-engine item's issue entry cites. How an
+  artifact not produced enters the verdict stays with the checks item, a lead in its entry.
 - The argument that closed it: `goal@strict-verdicts` says "A result missing on either side is
   shown, never passed over". A study whose task failed still has artifacts to show, and an artifact
   missing for a reason the project backend knows must say so.
 
 ### `comparator/compare` takes the campaign side and the reference side, either one absent; a comparator declares whether it needs a reference or judges one side alone; every comparator accepts an absent side and still writes its display `##one-sided-check`
 
-- Proposed by the session, round 11, from the comparison with the earlier tool (its gap G2, rows 35,
-  36 and 37).
+- Proposed by the session, round 11, from the comparison with the earlier tool.
 - Final state: `argued`, closed by the argument below.
 - Arguments: `argument@backend-protocol@arg-136`.
 - Shape: "Decided design", "Messages of the comparator role"; slice 3's message drafts.
 - Harvest: the design home of the Component `protocol`, at slice 3's harvest, as part of the
-  interface of `comparator/compare` and of a comparator's declaration; the verdict of a one-sided
-  check into the checks item's issue entry, and the display of a side absent into the report item's,
-  at the milestone's end.
+  interface of `comparator/compare` and of a comparator's declaration. The verdict of a one-sided
+  check stays with the checks item, and the display of a side absent with the report item, each a
+  lead in its entry.
 - The argument that closed it: the goals' head says each result is checked, compared with the
   matching result of a reference "or judged by a criterion the project declares, such as an error
   bound", and
@@ -1007,11 +1030,13 @@ section "Arguments".
 
 ## Arguments
 
-Each argument as given, in order of appearance. Its round follows the numbering of "Status and
-audience". The key words are verbatim; a label before them, such as "Rival:", is the extraction's.
-From `argument@backend-protocol@arg-119` on, the arguments of rounds 8 and 9, the owner's key words
-are verbatim, and the session's are its answer as it reported it, not verbatim, since those rounds
-were recorded without the transcript.
+Each argument as given. Its round follows the numbering of "Status and audience". The key words are
+verbatim; a label before them, such as "Rival:", is the extraction's. From
+`argument@backend-protocol@arg-119` on, the arguments of rounds 8 to 11 are grouped by thread, not
+in order of appearance: `argument@backend-protocol@arg-124` and `argument@backend-protocol@arg-125`,
+of round 8, follow the arguments of round 9 on the term. In those rounds the owner's key words are
+verbatim, and the session's are its answer as it reported it, not verbatim, since those rounds were
+recorded without the transcript.
 
 ### Compact JSON holds no raw newline, so one line can carry one message `##arg-1`
 
@@ -1301,12 +1326,9 @@ Round 2, the session, a measurement on the sources the survey downloaded. Thread
 
 Key words: "**PSI/J:** after a reattach, its local executor reports exit code 0 for every job (`psij-local.py:212` and `:380`)." / "**go-plugin:** it refuses any plugin whose version is not an exact match (`goplugin-client.go:1051`)."
 
-The corpus: `psij-local.py` is `path@elsewhere@src/psij/executors/local.py` of https://github.com/ExaWorks/psij-python, and `goplugin-client.go` is `client.go` of https://github.com/hashicorp/go-plugin, both read on 2026-12-01, on their main branch: the survey's report names that branch for go-plugin, and for PSI/J it is an assumption. In that copy, `local.py` states at line 212 that, in Linux, attached jobs "always appear to complete with a zero exit code", and at lines 380 to 381 that "a zero exit code will always be returned for jobs attached"; `client.go` skips, at line 1045, every version that differs from the plugin's, and returns the error "incompatible API version with plugin" at line 1051. Commands that show each again, whose line numbers follow the main branch as it is when they run:
-
-```sh
-curl -s https://raw.githubusercontent.com/ExaWorks/psij-python/main/src/psij/executors/local.py | grep -n 'zero exit code'
-curl -s https://raw.githubusercontent.com/hashicorp/go-plugin/main/client.go | grep -n 'serverVersion != version\|incompatible API version'
-```
+The corpus, what each file states at the lines cited, and the command that shows each again are in
+the section "A measurement of the design session" of `path@ventus@docs/grounding/psij.md` and of
+`path@ventus@docs/grounding/go-plugin.md`, their one home.
 
 ### One request at a time makes a backend a read-work-write loop with no concurrency `##arg-49`
 
@@ -1704,7 +1726,7 @@ Round 6, the session. Threads: `thread@backend-protocol@backend-options`, `threa
 
 Key words: "A change of shape removes the need for either: **the kind role declares no campaign options.**" Cost: "a kind adaptation cannot take a global setting through options. It takes it from the environment instead". Rival: "It would need you to rule on a reading of the goal, and it would let one `-o` loosen every check of a kind at once."
 
-The cost as the decided design bounds it: a setting a comparator backend reads from the environment, or from anywhere else, that can change a comparison is reported in the comparison's result file and recorded with the check (section "Messages of the comparator role"); the environment is no route to change a comparison unrecorded.
+The cost as the decided design bounds it: a comparator backend takes no setting that can loosen a comparison from anywhere but the options declared for the artifact, the environment included; a fact a comparison depends on and its comparator cannot choose is reported in the comparison's result file and recorded with the check (section "Messages of the comparator role").
 
 ### No reading of the goal on strict verdicts is taken on skipped studies, since the protocol is the same either way `##arg-115`
 
@@ -1822,33 +1844,36 @@ Key words: "agreed on these changes. The terminology I had in mind got lost when
 
 ### The record holds the logs and files a project declares, and an archive whose bytes change on every run cannot be a checked artifact `##arg-134`
 
-Round 11, the session, from the comparison with the earlier tool (its gap G1, rows 15, 16 and 45). Threads: `thread@backend-protocol@study-attachments`.
+Round 11, the session, from the comparison with the earlier tool. Threads: `thread@backend-protocol@study-attachments`.
 
 Key words, as reported: `goal@durable-record` says "The record holds ventus's own logs and those the project declares", and `project/results`, as drafted, declared only results that are checked, with byte identity where no comparison is declared. Byte identity would fail a file whose bytes change on every run, such as an archive. The earlier tool kept such files as attachments, linked and never compared: its archive "is an attachment, not an artifact" since "its bytes differ on every run" (`#archive-attached`, `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 234 to 244 on branch `next`). It declared a missing attachment with its error, since otherwise "a study whose archive is missing would read as one that has none to make" (`#attachment-failure`, the same file, lines 209 to 220 on `next`).
 
 ### A missing result is shown, never passed over, so a study whose task failed is still asked its artifacts, and a declared artifact not produced says why `##arg-135`
 
-Round 11, the session, from the comparison with the earlier tool (its gap G3, rows 20 and 28). Threads: `thread@backend-protocol@artifacts-after-failure`.
+Round 11, the session, from the comparison with the earlier tool. Threads: `thread@backend-protocol@artifacts-after-failure`.
 
 Key words, as reported: `goal@strict-verdicts` says "A result missing on either side is shown, never passed over". The draft asked `project/results` "after the study's tasks" and did not say whether it was asked when a task failed, and no field carried "not produced, because". The earlier tool viewed a failed study with its artifacts, "what explains the failure" (`#failed-viewed`, `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 1041 to 1043 on `next`), and declared an artifact not produced with its reason (`#generation-failure`, the same file, line 364 on `next`).
 
 ### A check may judge one side by a criterion, and an artifact missing from the reference is shown as new, so a comparison accepts an absent side `##arg-136`
 
-Round 11, the session, from the comparison with the earlier tool (its gap G2, rows 35, 36 and 37). Threads: `thread@backend-protocol@one-sided-check`.
+Round 11, the session, from the comparison with the earlier tool. Threads: `thread@backend-protocol@one-sided-check`.
 
 Key words, as reported: the goals' head says each result is "compared with the matching result of a reference, such as an earlier campaign, or judged by a criterion the project declares, such as an error bound", and `goal@strict-verdicts` says a result "missing from the reference is shown as new". The draft's `comparator/compare` took two paths, so it could neither judge one artifact by a criterion nor show one with no reference side. In the earlier tool every comparator's `compare` and `render` accept `None` for one side, and a run without a reference shows every artifact against an empty side (`#missing-side` and `#view-dir`, `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 1278 to 1308 and 343 to 349 on `next`); its open issue on comparators lists "the criteria and verdicts of the study methodology" (`path@elsewhere@tools/vnv-pipeline/open-issues/comparators-beyond-pixels.md`, lines 22 and 23 on `next`).
 
 ### The comparison's other gaps rest on no goal: they become leads for the later items, not decisions `##arg-137`
 
-Round 11, the session, from the comparison with the earlier tool (its rows 14, 30, 42, 47, 48, 50 and 53). Threads: none: they go to the later items ("Later consequences").
+Round 11, the session, from the comparison with the earlier tool. Threads: none: they go to the later items ("Later consequences").
 
-Key words, as reported: rows 14, 30, 42, 47, 48, 50 and 53 of the comparison have no place in the protocol, and no goal establishes a need for them, so this milestone decides none of them; each becomes a lead in the issue entry of each item the comparison names for it.
+Key words, as reported: seven needs the comparison found have no place in the protocol, and no goal establishes a need for them, so this milestone decides none of them; each becomes a lead in the issue entry of each item the comparison names for it.
 
 ## New names, in one place
 
 The names the design fixes, with the file each goes in. A name of a Rust item that only one slice
 uses is that slice's to choose, and its spec names where. Field names that the discussion did not
-fix are slice 3's to choose, and the reference document names them.
+fix are slice 3's to choose, and the reference document names them. So are the types and the units
+that the discussion did not fix, which the reference document states: those of the walltime, of the
+polling interval and of the capacities' values, and how the state `ended` carries an exit code or a
+signal. Slice 3 also chooses the value it moves `PROTOCOL_VERSION` to, any string other than "0.1".
 
 ```
 the Component and its crate
@@ -1860,7 +1885,7 @@ the Component and its crate
                               `planned@ventus@protocol/docs/rejected.md`,
                               `planned@ventus@protocol/docs/tripwires.md`,
                               `planned@ventus@protocol/docs/open-issues/README.md`
-  test-backend             binary target of the package, slice 2's fixture,
+  test-backend                binary target of the package, slice 2's fixture,
                               `planned@ventus@protocol/src/bin/test-backend.rs`
 
 the public API of slice 1, an illustration of shape its audit may adjust (slice 1's spec)
@@ -1868,7 +1893,7 @@ the public API of slice 1, an illustration of shape its audit may adjust (slice 
                               `planned@ventus@protocol/src/lib.rs`
   serve                       the serving loop: serve(reader, writer, handler),
                               `planned@ventus@protocol/src/serve.rs`
-  Backend                  the trait a backend implements: initialize, handle,
+  Backend                     the trait a backend implements: initialize, handle,
                               `planned@ventus@protocol/src/serve.rs`
   HandlerError                what handle returns on failure: MethodNotFound,
                               InvalidParams, Internal, `planned@ventus@protocol/src/serve.rs`
@@ -2164,10 +2189,11 @@ campaign's artifact and the path of the reference's, either one absent, and an o
 not a run, and returns the description of a task that compares the two, or judges the one present,
 and writes a result file: a verdict, a summary and a display. Every comparator accepts an absent
 side and still writes its display, showing the present side against an empty one. A comparison
-depends only on the comparator, its version and the options declared for the artifact. Anything
-else a comparator backend
-reads that can change a comparison, an external tool's version for instance, is reported in the
-comparison's result file, and recorded with the check.
+depends only on the comparator, its version and the options declared for the artifact: a comparator
+backend takes no setting that can loosen a comparison from anywhere else, its environment and its
+own files included. A fact a comparison depends on and the comparator cannot choose, an external
+tool's version for instance, is reported in the comparison's result file, and recorded with the
+check.
 
 - Argument: ventus's own kinds have no project to belong to, and they use the same protocol as
   external ones (`thread@backend-protocol@builtin-through-protocol`); a project ships its own
@@ -2180,13 +2206,16 @@ comparison's result file, and recorded with the check.
   task. Taking paths, not a run, lets a comparison run between two kept campaigns
   (`goal@campaign-history`). This milestone fixes these only as protocol messages, a first shape:
   the verdict rule, the roles of artifacts and the rest of a kind's contract stay with the checks
-  item, which may change the messages (`argument@backend-protocol@arg-76`). What a comparison
-  reads beyond its declaration is reported, since `goal@traceable-verdicts` asks that the check name
-  the comparison, its version and its options so that it can be reproduced, and the comparator role has no
-  `project/provenance` to report it.
-- Cost: a comparator backend takes no campaign option, so a global setting it needs comes from the
-  environment or from its own files, and is reported in the result file when it can change a
-  comparison.
+  item, which may change the messages (`argument@backend-protocol@arg-76`). `goal@strict-verdicts`
+  admits a looser check only where the project declared it, so no setting from outside the
+  artifact's declaration may loosen one. A fact the comparison depends on and cannot choose is
+  reported, since `goal@traceable-verdicts` asks that the check name the comparison, its version and
+  its options so that it can be reproduced, and the comparator role has no `project/provenance` to
+  report it.
+- Cost: a comparator backend takes no campaign option and no setting from its environment or its
+  own files that can loosen a comparison, so a setting a comparison needs is declared as an option
+  for each artifact it applies to; a fact the comparator cannot choose, such as an external tool's
+  version, is only reported in the result file.
 - Nearest rival: WebAssembly plug-ins run inside ventus. Defeated: "any language" would then mean
   only languages that compile to WebAssembly, which fails `goal@easy-adaptation` for Python. A
   comparison inside the comparator backend's process is defeated by the scheduler and the stop.
@@ -2294,8 +2323,9 @@ never looks for a manifest: it uses the recorded copy, and compares the names an
 backends give in `initialize` with the recorded ones. Built-in comparators are always present. Two
 comparators with the same kind and the same name, whether two backends or a backend and a built-in
 declare them, are refused at start, both named; a project may add a comparator to an existing kind,
-a built-in's or another backend's. The format has no version field. Its reader is built with ventus's first command
-line, in the graph-engine item; the format earns a design head then.
+a built-in's or another backend's. The format has no version field. Its reader is built with
+ventus's first command line, in the graph-engine item; the format earns a design head at this
+milestone's last landing (section "Harvest").
 
 - Argument: each invocation stays one short command inside the project, as with Cargo or git; a
   scratch directory holds a small complete manifest; paths read from the manifest's directory give
@@ -2335,8 +2365,9 @@ Thread `thread@backend-protocol@backend-environment`. A backend inherits ventus'
 environment. The environment is not recorded, since it may hold secrets. The backend reports what
 it used through `project/provenance`, and a resume compares the provenance the backend reports,
 including a resolved binary's path and sha256, with the recorded one. What follows a difference, a
-rerun or a refusal, stays with the resume item. A comparator backend reports what it read that can
-change a comparison in the comparison's result file instead (section "Messages of the comparator role").
+rerun or a refusal, stays with the resume item. A comparator backend takes no setting from its
+environment that can loosen a comparison, and reports a fact a comparison depends on and cannot
+choose in the comparison's result file instead (section "Messages of the comparator role").
 
 - Argument: TrioCFD's backend needs the variables TRUST sets, and a secret travels this way.
   ventus cannot force a project backend to use a binary it resolved earlier, but it can refuse to
@@ -2361,14 +2392,16 @@ resolved list. A resume runs the recorded resolved list, and never resolves the 
 
 ### Diagnostics in answers
 
-Thread `thread@backend-protocol@backend-diagnostics`. What a backend tells the user that is
-not a failure travels in its answers: a skipped study's reason in `project/studies`, a `warnings`
-list beside an artifact. stderr stays the log, kept in the record. A skipped study is shown in the
-record and the report with its reason; whether "skipped" is a verdict of its own or a failure is the
-checks item's verdict rule, which must respect the whole clause of `goal@strict-verdicts`: a result
-missing on either side is "shown, never passed over: one missing from the campaign fails the
-verdict, unless the project declared it optional". Whether a skipped study's declared artifacts count
-as missing from the campaign is put to the owner for that item ("Later consequences").
+Thread `thread@backend-protocol@backend-diagnostics`. What a backend tells the user that is not a
+failure travels in its answers: a skipped study's reason in `project/studies`, a `warnings` list
+beside an artifact in `project/artifacts`. These two are the only sites the discussion decided; a
+warning about a study as a whole is a lead for the report item ("Later consequences"). stderr stays
+the log, kept in the record. A skipped study is shown in the record and the report with its reason;
+whether "skipped" is a verdict of its own or a failure is the checks item's verdict rule, which must
+respect the whole clause of `goal@strict-verdicts`: a result missing on either side is "shown, never
+passed over: one missing from the campaign fails the verdict, unless the project declared it
+optional". Whether a skipped study's declared artifacts count as missing from the campaign is Q2 of
+`issue@ventus@checks-and-references`, put to the owner.
 
 - Argument: without this, a warning that matters is lost among the debug lines.
 - Nearest rival: diagnostics on stderr only, which the argument defeats.
@@ -2410,10 +2443,9 @@ checked.
 
 ### Prior art
 
-Thread `thread@backend-protocol@prior-art-survey`. The survey read LSP, DAP, BSP, go-plugin,
-PSI/J, DRMAA2, the executor interfaces of Snakemake, Nextflow and Parsl, CTest's resource
-specification, and MCP, which it added as the closest prior art to the framing. Its findings are
-in `path@ventus@docs/grounding/`, one file per project, and the arguments
+Thread `thread@backend-protocol@prior-art-survey`. The projects the survey read are listed in
+`path@ventus@docs/grounding/README.md`; it added MCP as the closest prior art to the framing. Its
+findings are in `path@ventus@docs/grounding/`, one file per project, and the arguments
 `argument@backend-protocol@arg-33` to `argument@backend-protocol@arg-47` relay them. Its notes
 for later items: CTest fixtures as prior art for setup and cleanup tasks, for the graph-engine item;
 passing a task the ids of the instances it was given, such as GPUs, for the scheduling item;
@@ -2441,6 +2473,17 @@ review, both within the range -32000 to -32099 that JSON-RPC 2.0 leaves to imple
 server errors; the discussion fixed only the data of -32001. Each `message` is the fixed phrase of
 the table. An error answers with the request's `id`, or with a null `id` where the line yields none.
 
+A line is empty when nothing is left once its ending is removed; a line of whitespace only is not
+one JSON value, since RFC 8259 reads a JSON text as one value between optional whitespace, and
+falls under row 2. A last line that ends at the end of the input with no newline is judged like
+any other. A request envelope is a JSON object that JSON-RPC 2.0 reads as a Request object: the
+member `jsonrpc` exactly "2.0", `method` a string, `params` absent, an object or an array, and `id`,
+where present, a string, a number or null; a value that misses any of these is no request envelope
+(row 3). An `id` of null makes a request, not a notification, since the specification calls a
+notification a Request object with no `id` member. Members beyond these are not judged, the
+session's choice. The data of rows 12 and 13 is a string saying why, the text of the handler's
+`HandlerError` (slice 1's spec), so that ventus records why a backend refused or failed.
+
 | order | the line | answer | code | `message` | data |
 | --- | --- | --- | --- | --- | --- |
 | 1 | empty | none: the line is skipped | - | - | - |
@@ -2454,8 +2497,8 @@ the table. An error answers with the request's `id`, or with a null `id` where t
 | 9 | `initialize` with an option value the backend refuses (slice 3) | error, and the loop stays uninitialised | -32003 | `Option refused` | `option`, `reason` |
 | 10 | `initialize` otherwise | the backend's reply | - | - | - |
 | 11 | any other method, which the loop passes to the backend's handler: a method it does not serve | error | -32601 | `Method not found` | none |
-| 12 | the same: params that do not match the method's type | error | -32602 | `Invalid params` | none |
-| 13 | the same: the handler failed while answering | error | -32603 | `Internal error` | none |
+| 12 | the same: params that do not match the method's type | error | -32602 | `Invalid params` | a string saying why |
+| 13 | the same: the handler failed while answering | error | -32603 | `Internal error` | a string saying why |
 | 14 | the same: the handler answered | the result | - | - | - |
 
 A write that fails, a broken pipe for instance, ends the loop, which returns an error; nothing is
@@ -2506,7 +2549,7 @@ name and the version; the rest is built where this table says.
 | `command-description` | settled by `thread@backend-protocol@task-description` for a first shape, the run directory visible from every host; declared files stay with the cluster item |
 | `resource-vector` | settled by `thread@backend-protocol@task-description` and `thread@backend-protocol@parallel-launch`: a dictionary with `cores` required, and `processes` |
 | its survey thread, of the same name as this document's | ran: `thread@backend-protocol@prior-art-survey` |
-| `process-backends` | carried: backends are separate programs (`thread@backend-protocol@backend-lifecycle`), built-ins included (`thread@backend-protocol@builtin-through-protocol`) |
+| `process-backends` | carried: backends run as separate processes (`thread@backend-protocol@backend-lifecycle`), built-ins included (`thread@backend-protocol@builtin-through-protocol`) |
 | `durable-handles` | its requirement settled by `thread@backend-protocol@executor-messages`: any instance reads a task's state, exit status included, from its handle; what a handle holds stays with the graph-engine and resume items |
 | `unschedulable-modes`, its two unruled details | the first, oversubscription per resource declared by the executor: the protocol carries only the oversubscribable flag in the declared capacities, and its use stays with the scheduling item; the second, an oversized task runs alone on that resource, is untouched and stays with the scheduling item |
 | the split spec's premortem item 5, its remainder | a resource name the executor does not declare is reported at creation, under the outcome the scheduling item decides |
@@ -2539,6 +2582,8 @@ name and the version; the rest is built where this table says.
 | the stop by SIGTERM and SIGKILL only | `thread@backend-protocol@backend-lifecycle` | Windows is in scope and has no SIGTERM |
 | sessions with state | `thread@backend-protocol@stateless-backends` | every restart of ventus or of a backend becomes a protocol problem |
 | concurrent requests with cancellation and notifications | `thread@backend-protocol@one-request-at-a-time` | every author would write concurrent code |
+| a local executor whose handle keeps only a PID | `thread@backend-protocol@executor-messages` | after a reattach it loses the exit code: PSI/J's local executor, which keeps only a PID, reports exit code 0 for every reattached job (`argument@backend-protocol@arg-43`, measured by `argument@backend-protocol@arg-48`) |
+| `executor/status` and `executor/kill` taking one handle each | `thread@backend-protocol@executor-messages` | PSI/J, Parsl, Snakemake and Nextflow all batch their status and cancel calls, to spare the scheduler (`argument@backend-protocol@arg-42`) |
 | the notification `executor/ended` | `thread@backend-protocol@executor-messages`, absorbed by `thread@backend-protocol@one-request-at-a-time` | backends send no notification; DRMAA2 lets notifications drop events |
 | reading the polling delay as outside `goal@campaign-ends-early` | `executor/wait` in `thread@backend-protocol@executor-messages` | a core idle until the next poll is a loss of placement; `executor/wait` removes the delay |
 | `prepare` and `finalize` run inside the backend | `thread@backend-protocol@heavy-work-as-tasks` | such work escapes the scheduler and the stop |
@@ -2602,19 +2647,19 @@ Causes 1 to 7 are from round 3, cause 8 from round 4, cause 9 from round 6.
    contain dates, so a project declares a loose comparator on most results and strictness is lost
    in practice. Stresses #identity-in-core. A cause for the harvest, to be judged as a tripwire."
    Thread: `thread@backend-protocol@identity-in-core`. Verdict: named as a cause for the harvest
-   to judge as a tripwire, at the milestone's end, where its decision is written into the checks
-   item.
+   to judge as a tripwire on the head of #identity-in-core, at the milestone's last landing, where
+   that head is recorded; a lead in the checks item's issue entry meanwhile.
 2. "**Statelessness is too costly for a large project.** TrioCFD's adaptation re-reads hundreds of
    studies on every request. Stresses #stateless-adaptations. A cause for the graph-engine item,
    which first measures a real adaptation." Thread:
    `thread@backend-protocol@stateless-backends`. Verdict: a cause for the graph-engine item,
-   written into its issue entry at the milestone's end.
+   a lead in its issue entry.
 3. "**Built-ins drift from the protocol,** through shortcuts into ventus's internals. Stresses
    #builtin-through-protocol. Becomes a check of the step that builds the first built-in: its crate
    depends on the protocol crate only, as `cargo tree` shows." Thread:
    `thread@backend-protocol@builtin-through-protocol`. Verdict: a claim of the step that builds
-   the first built-in, in the graph-engine item; recorded in "Later consequences" and written into
-   that item's issue entry at the milestone's end.
+   the first built-in, in the graph-engine item; recorded in "Later consequences" and a lead in
+   that item's issue entry.
 4. "**The generated schema cannot be used outside Rust:** the way serde encodes enums is unreadable
    to a C++ or Python author. Stresses #protocol-source. Acceptance criterion A2 below." Thread:
    `thread@backend-protocol@protocol-source`. Verdict: becomes the acceptance criterion
@@ -2630,21 +2675,21 @@ Causes 1 to 7 are from round 3, cause 8 from round 4, cause 9 from round 6.
    `spec@backend-protocol@backend-supervision`.
 6. "**The stop does not work on Windows.** Stresses #adaptation-lifecycle. A cause for the
    graph-engine item." Thread: `thread@backend-protocol@backend-lifecycle`. Verdict: a cause
-   for the graph-engine item, written into its issue entry at the milestone's end.
+   for the graph-engine item, a lead in its issue entry.
 7. "**Waiting dominates campaigns of many short tasks.** Stresses #executor-messages and
    #one-request-at-a-time. A cause for the graph-engine item, which can measure the delay between a
    task's end and its dependent's start." Threads: `thread@backend-protocol@executor-messages`,
    `thread@backend-protocol@one-request-at-a-time`. Verdict: a cause for the graph-engine item,
-   written into its issue entry at the milestone's end.
+   a lead in its issue entry.
 8. "**A stray `ventus.toml` in a parent directory is picked up.** It stresses #project-manifest. The
    failure is visible, since ventus prints the manifest's path before starting, so it is no
    tripwire. It is a claim of the step that builds the reader, in the graph-engine item." Thread:
    `thread@backend-protocol@project-manifest`. Verdict: a claim of the step that builds the
-   reader, in the graph-engine item, written into its issue entry at the milestone's end.
+   reader, in the graph-engine item, a lead in its issue entry.
 9. "Premortem cause 9 follows: a project renames its studies and their history breaks. It stresses
    #study-selection, and is left for `issue@ventus@history-and-approval-server`." Thread:
-   `thread@backend-protocol@study-selection`. Verdict: a cause for the history item, written into
-   its issue entry at the milestone's end.
+   `thread@backend-protocol@study-selection`. Verdict: a cause for the history item, a lead in
+   its issue entry.
 
 ## Acceptance criteria
 
@@ -2727,9 +2772,11 @@ claims and its harvest row.
   of round 10 that kept "comparator backend" once a backend declares only comparators
   (`argument@backend-protocol@arg-132`).
 
-No default awaits the owner. Two questions on readings of `goal@strict-verdicts` were put to the owner after this
-document's review; no work of this milestone rests on them, so they are recorded for the checks
-item that needs them ("Later consequences").
+Two questions on readings of `goal@strict-verdicts` were put to the owner after this document's
+review, and await the owner's word: Q1 and Q2 of `issue@ventus@checks-and-references`, their one
+home. No work of this milestone rests on them. The wording of the goals' vocabulary awaits the
+owner's ruling under `skill@knowledge-architect-goal-setting` (section "What is already
+decided").
 
 The owner's hedge of round 6, on the four round-5 threads: "They might not be in scope of what
 is needed in the current milestone yet, I mostly wanted to make sure they were considered." This
@@ -2739,64 +2786,82 @@ their behaviour is built by the items the third mapping table names.
 ## Harvest
 
 Each slice's row is in its spec. The row of this document itself, carried out at the milestone's
-end, in the commit that deletes this document or before it:
+last landing, in the commit that deletes this document or before it:
 
-- **The decisions whose behaviour no slice builds** go into the issue entries of the items that build
-  them, as decided constraints, each stated with its argument in at most two sentences, so that the
-  entry needs no plan document to be read, and each naming this document whole,
-  `milestone@plans@backend-protocol`, with the thread as #<id> beside it. The premortem causes and
-  the survey's notes below are already leads in those entries, under "Leads from the design of the
-  backend protocol": the harvest rewrites each such lead in place as a decided constraint or a cause,
-  rather than writing it a second time:
-  - `issue@ventus@graph-engine-and-local-executor`: #project-manifest, and the manifest's format as
-    an interface that earns a design head when its reader is built; #builtin-through-protocol's
-    shipping inside the binary and self-spawn; #backend-environment; the filtering of
-    #study-selection; the validation of #backend-options, `-o` and `ventus options`; premortem
-    causes 2, 6 and 7 as causes; causes 3 and 8 as claims of the steps that build the first built-in
-    and the reader; the survey's notes on CTest fixtures and on progress tied to the request that
-    caused it, and its finding that a scheduler may start a task twice
-    (`argument@backend-protocol@arg-44`); how the local executor kills a task's process tree on
-    Windows; `project/artifacts` asked after a failed task too (#artifacts-after-failure).
-  - `issue@ventus@checks-and-references`: #identity-in-core; #display-at-check; the verdict of a
-    skipped study (#backend-diagnostics), under the whole clause of `goal@strict-verdicts` on a
-    missing result; the result file's report of what a comparison read beyond its declaration
-    (#comparator-role); comparators declared under kind names, and the collision on a kind and a
-    name (#comparator-role); the status of an artifact not produced (#artifacts-after-failure); a
-    check with one side absent, and a comparator that judges one side alone (#one-sided-check);
-    attachments, which no comparator checks (#study-attachments); the rest of a kind's contract,
-    which may change the comparator messages; premortem
-    cause 1, judged first as a tripwire, per
-    `skill@knowledge-architect-decision-recording@ruled-tripwires`.
-  - `issue@ventus@campaign-report`: #display-at-check, with its unmeasured assumption on Chromium and
-    `file://`, which that item checks; the display of a skipped study; the attachments it links
-    (#study-attachments); the display of an artifact with one side absent (#one-sided-check).
-  - `issue@ventus@run-record-and-provenance`: the record keeps the resolved manifest, the resolved
-    options, the selection as given and resolved, each backend's name and version, the declared
-    artifacts with those not produced and their reasons, and the attachments with their errors
-    (#study-attachments, #artifacts-after-failure); the record's layout stays with it.
-  - `issue@ventus@detach-stop-resume`: a resume compares the reported provenance with the recorded
-    one, and the backends' names and versions with the recorded ones, reuses the recorded
-    manifest and options, and runs the recorded resolved list of studies without resolving the
-    selection again (#study-selection); what follows a difference.
-  - `issue@ventus@scheduling-policy`: the use of the oversubscribable flag; the outcome for a
-    resource name the executor does not declare; passing a task the ids of its instances.
-  - `issue@ventus@cluster-executor`: file staging; `policy-placement`, which
-    #executor-messages leaves open.
-  - `issue@ventus@history-and-approval-server`: `comparator/compare` between two kept campaigns, outside a
-    run; stable study identities; premortem cause 9 as a cause.
+- **The decisions whose behaviour no slice builds** are recorded as design heads, under
+  `skill@knowledge-architect-decision-recording`, in the design home of the Component that owns
+  each: the root design home, `register@ventus@design`, unless a slice built that Component. From
+  that landing on they are part of no spec, and no work implements them, so a design home is their
+  home (`primer@intent-and-claims`). Each head carries its standing argument from this document. The
+  issue entry of the item that will build it cites the head instead of carrying the decision, and a
+  lead of that entry that states the decision is rewritten in place as that citation. The
+  decisions, each with the entries that cite it:
+  - #project-manifest: the manifest `ventus.toml`, its search, the path ventus prints, `--manifest`,
+    its optional root, `builtin:<name>`, the refusal of two comparators with the same kind and name,
+    and its resolved copy in the record; the graph-engine item, which builds its reader;
+  - #builtin-through-protocol: the built-ins ship inside the `ventus` binary and are started by
+    self-spawn; the graph-engine, checks and generic-study items;
+  - #backend-environment: the environment is not recorded, and the backend reports what it used
+    through `project/provenance`; the graph-engine item. The inheritance is slice 2's harvest;
+  - #study-selection: ventus filters the studies by patterns, and records the selection as given
+    and the resolved list; the graph-engine item. The answer of `project/studies` is slice 3's
+    harvest;
+  - #backend-options: values from the manifest, overridden by `-o`; ventus checks them, then the
+    backend; `ventus options` lists them; they are recorded, and provenance reports what they
+    resolved to; the graph-engine item. The declaration and the passing in `initialize` are slice
+    3's harvest;
+  - #display-at-check, with its unmeasured assumption on Chromium and `file://`; the checks and
+    report items;
+  - #identity-in-core: an artifact whose project declared no comparator is compared by ventus as
+    byte identity, recorded as `ventus/bytes` at ventus's version; the checks item. That a kind has
+    no default comparator is slice 3's harvest, since the declaration types carry none;
+  - #artifacts-after-failure: ventus asks `project/artifacts` also after a study's task failed; the
+    graph-engine item. The field "not produced" is slice 3's harvest;
+  - the resume rules: a resume uses the recorded manifest, the recorded options and the recorded
+    resolved list of studies, without resolving the selection again, and compares the provenance and
+    the backends' names and versions that the backends report with the recorded ones
+    (#project-manifest, #backend-options, #study-selection, #backend-environment); the resume item;
+  - what the run's record keeps: the resolved manifest, the resolved options, the selection as given
+    and resolved, each backend's name and version, the declared artifacts with those not produced
+    and their reasons, and the attachments with their errors (#project-manifest, #backend-options,
+    #study-selection, #version-exchange, #artifacts-after-failure, #study-attachments); the
+    run-record item, whose record's layout stays its own.
+- **What this milestone leaves open** stays a lead in the issue entry of the item that decides it,
+  under "Leads from the design of the backend protocol", where it already is; no harvest writes it
+  again:
+  - the graph-engine item: premortem causes 2, 6 and 7 as causes, and causes 3 and 8 as claims of
+    the steps that build the first built-in and the reader; the survey's notes on CTest fixtures and
+    on progress tied to the request that caused it, and its finding that a scheduler may start a
+    task twice (`argument@backend-protocol@arg-44`); how the local executor kills a task's process
+    tree on Windows;
+  - the checks item: the verdict of a skipped study, under the whole clause of
+    `goal@strict-verdicts` on a missing result, with Q1 and Q2 of its entry; how an artifact not
+    produced enters the verdict; the verdict of a one-sided check; the rest of a kind's contract,
+    which may change the comparator messages; premortem cause 1;
+  - the report item: the display of a skipped study, of an artifact with one side absent and of the
+    attachments' links; the check of the assumption of #display-at-check;
+  - the run-record item: the record's layout;
+  - the resume item: what follows a difference found at resume;
+  - the scheduling item: the use of the oversubscribable flag; the outcome for a resource name the
+    executor does not declare; passing a task the ids of its instances;
+  - the cluster item: file staging; `policy-placement`, which #executor-messages leaves open;
+  - the history item: premortem cause 9 as a cause.
 - **The citations of this document** in issue entries and in `design@ventus@no-reader-for-earlier-tool-records`
   dangle when this document leaves, and are re-pointed by what they name: a citation that names a
-  decision harvested as a head, to that head; one that names a decision whose behaviour no slice
-  builds, to the issue entry that received it as a decided constraint, by the first bullet above.
-  The sentence of `issue@ventus@goal-easy-adaptation` on the owner's statements about a project's own
-  kinds is re-pointed to the head of #comparator-role, which records the owner's expectation as a
-  premise (slice 3's harvest).
+  decision harvested as a head, by a slice or by the first bullet above, to that head. A citation
+  that names this document whole as work an entry depends on, as "It depends on
+  `milestone@plans@backend-protocol`", is re-pointed to the design home of the Component `protocol`,
+  which holds the protocol that work built. The sentence of `issue@ventus@goal-easy-adaptation` on
+  the owner's statements about a project's own kinds is re-pointed to the head of #comparator-role,
+  which records the owner's expectation as a premise (slice 3's harvest).
 - **The losing alternatives** go to the `rejected` homes only where
   `skill@knowledge-architect-decision-recording@losing-alternatives` admits them, each cited by the
   head whose argument covers it.
 - **The premortem's causes** are judged as
-  `skill@knowledge-architect-decision-recording@ruled-tripwires` says; those whose decision lives in
-  a later item's issue entry are written there as causes for that item.
+  `skill@knowledge-architect-decision-recording@ruled-tripwires` says, against the head that holds
+  the decision each stresses, at the harvest that records that head: cause 1 is judged first as a
+  tripwire on the head of #identity-in-core. A cause not admitted as a tripwire stays a lead in the
+  issue entry of its later item, as a cause.
 - **The acceptance criteria** are reported once more, as
   `skill@knowledge-architect-planning@acceptance-criteria` says.
 
@@ -2805,15 +2870,9 @@ end, in the commit that deletes this document or before it:
 - **Every finding of this design's investigations** that bears on a later item is a lead in that
   item's issue entry, under "Leads from the design of the backend protocol": the survey, the
   comparison with the earlier tool, the record searches, the reviews of this document and the
-  premortem causes left to later items. The entries that carry them:
-  `issue@ventus@graph-engine-and-local-executor`, `issue@ventus@run-record-and-provenance`,
-  `issue@ventus@checks-and-references`, `issue@ventus@campaign-report`,
-  `issue@ventus@generic-study-backend`, `issue@ventus@backend-testing-tool`,
-  `issue@ventus@detach-stop-resume`, `issue@ventus@scheduling-policy`,
-  `issue@ventus@cluster-executor`, `issue@ventus@history-and-approval-server`,
-  `issue@ventus@testing-architecture`, `issue@ventus@vnv-pipeline-inventory`,
-  `issue@ventus@goal-durable-record`, `issue@ventus@goal-resumable-campaigns`,
-  `issue@ventus@goal-complete-stop` and `issue@ventus@first-release-ends-no-compatibility`.
+  premortem causes left to later items. Each entry that carries them holds a subsection of that
+  title, and `cargo klarch show milestone@plans@backend-protocol` lists every entry that cites this
+  document.
 - **The graph-engine item** reads the manifest, builds ventus's first command line, ships the local
   executor as a built-in started by self-spawn, and builds the behaviour of the project and executor
   messages that the third mapping table gives it. The step that builds the first built-in has a claim that its crate depends on the
@@ -2824,16 +2883,8 @@ end, in the commit that deletes this document or before it:
   suite, and decides what the shared mock backend simulates; on the owner's word, fuzzing should
   probably wait until the protocol has converged somewhat.
 - **The checks item** answers two readings of `goal@strict-verdicts` put to the owner after this
-  document's review, which `issue@ventus@checks-and-references` records with their defaults and
-  rivals; the protocol's shape is the same under either:
-  - Q1: may a project backend derive an artifact's declared comparison from a campaign option set
-    with `-o`? The default: yes, since the project backend speaks for the project and its
-    declaration per artifact is a declaration, both values recorded. The rival: a campaign option never
-    changes a declared comparison.
-  - Q2: does a study the project backend skips count as part of the campaign, so that its declared
-    artifacts are missing and fail the verdict unless declared optional? The default: yes, by the
-    goal's words "one missing from the campaign fails the verdict, unless the project declared it
-    optional". The rival: a skipped study is outside the campaign, shown with its reason.
+  document's review, Q1 and Q2 of `issue@ventus@checks-and-references`, their one home; the
+  protocol's shape is the same under either.
 - **The run-record, checks, report, resume, scheduling, cluster and history items** build the
   behaviour the third mapping table gives them, and may change the messages as a first shape, under
   `instructions@no-compatibility`.
@@ -2844,7 +2895,7 @@ end, in the commit that deletes this document or before it:
   - facts a comparator gives the report beyond its verdict, such as a timing ratio: report;
   - reference entries that match no current study, and ambiguous ones: checks, report, history;
   - a task whose failure is a problem of the study, not its failure: run-record, checks, report;
-  - a cleanup after the checks of a fully successful study: graph-engine, resume, run-record;
+  - a cleanup after the checks of a fully successful study: graph-engine, resume;
   - an executor saying that its scheduler accepts no work, so that the queue pauses: graph-engine,
     resume, cluster, scheduling;
   - a warning about a study as a whole in `project/studies`: report.

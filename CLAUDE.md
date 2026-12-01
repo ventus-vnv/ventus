@@ -11,7 +11,7 @@ The project's own skills, agents and saved workflows under `path@ventus@.claude/
 
 | the statement is about | home | it leaves when |
 | --- | --- | --- |
-| what another project does on a question ventus faces, as a prior-art survey established it | `path@ventus@docs/grounding/`, one file per project | a later survey of the same project updates that file in place |
+| what another project does on a question ventus faces, as a prior-art survey established it, with its sources and what was not read; the implications the survey drew for ventus, labelled as the survey's; and a measurement of that project's behaviour, with the command that takes it again | `path@ventus@docs/grounding/`, one file per project | a later survey of the same project rewrites its file in place; the file does not leave otherwise |
 
 ## No compatibility before the first release `##no-compatibility`
 
@@ -46,8 +46,14 @@ code on that subject. It lives in TrioCFD's repository
 (`git@gitlab.com:cea-trust-platform/triocfd/triocfd-code.git`), under
 `path@elsewhere@tools/vnv-pipeline/`, on the branch `next`, which always holds its current state.
 Read it from a fresh fetch of `next`, with `git show origin/next:<path>` or a worktree in your
-scratch directory, never by switching a checkout of TrioCFD. The leads that issue entries of ventus
-already record from it are a starting point, not a substitute. On the owner's report, a design that
-skipped this lost the earlier tool's settled vocabulary and concepts. This holds until TrioCFD drops
-vnv-pipeline and uses ventus: when `next` no longer holds that directory, tell the owner, who
-removes this section.
+scratch directory. The leads that issue entries of ventus already record from it are a starting
+point, not a substitute. On the owner's report, a design that skipped this lost the earlier
+tool's settled vocabulary and concepts. This holds until TrioCFD drops vnv-pipeline and uses
+ventus: when `next` no longer holds that directory, tell the owner, who removes this section.
+
+## Leads from design work `##design-leads`
+
+Everything the investigations of a design work surface (a prior-art survey, a comparison with the
+earlier tool, a record search, a review) that bears on later work is recorded, with its source, as
+a lead in the issue entry of each later item it bears on, in the commit that closes that design
+work. On the owner's report, a later design would otherwise run the same analysis again.

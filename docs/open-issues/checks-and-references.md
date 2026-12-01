@@ -13,7 +13,7 @@ Design how each artifact is checked against its reference or a criterion, how a 
 
 Each artifact a study declares, an output its project backend declares for checking, has a kind. Its check compares it with the matching artifact of a reference, or judges it by a criterion the project declares; the comparison is exact unless the project declared a looser one; the record names what was compared, the comparison, its version and its options. A study's verdict follows from its checks. This item designs:
 
-- the contract of a kind of artifact: its comparisons, their defaults and options, and how a kind reaches the report's display, which `issue@ventus@campaign-report` uses; how a kind is adapted, as the third role of the protocol, is decided in `milestone@plans@backend-protocol` (#comparator-role), and this item builds on that answer;
+- the contract of a kind of artifact beyond its name, which is all a kind carries and gives it no default comparator: what the comparators declared under it hold to, their options, and how a kind reaches the report's display, which `issue@ventus@campaign-report` uses; how a kind is adapted, as the third role of the protocol, is decided in `milestone@plans@backend-protocol` (#comparator-role), and this item builds on that answer;
 - the verdict rule, including an artifact missing on either side, and roles such as the earlier tool's decisive and context artifacts;
 - optional artifacts, whose absence from a campaign does not fail its verdict;
 - the kind of artifact with criteria that the owner described in `issue@ventus@goal-strict-verdicts`;
@@ -21,7 +21,7 @@ Each artifact a study declares, an output its project backend declares for check
 
 Two readings of `goal@strict-verdicts` that the verdict rule needs are put to the owner, and await the owner's word. They were raised by the review of `milestone@plans@backend-protocol`, whose protocol has the same shape under either reading:
 
-- Q1: may a project backend derive an artifact's declared comparison from a campaign option set with `-o`? The default: yes, since the project backend speaks for the project and its declaration per artifact is a declaration, with both the option's value and the declared comparison recorded. The rival: a campaign option never changes a declared comparison.
+- Q1: may a project backend derive an artifact's declared comparison from a campaign option set with `-o`? The default: no, a campaign option set with `-o` never changes a declared comparison, since a campaign option set by `-o` is no declaration for an artifact, the argument by which `milestone@plans@backend-protocol` (#kind-campaign-options) rules out a comparator's campaign options. The rival: yes, since the project backend speaks for the project and its declaration per artifact is a declaration, with both the option's value and the declared comparison recorded.
 - Q2: does a study that the project backend skips count as part of the campaign, so that its declared artifacts are missing and fail the verdict unless declared optional? The default: yes, by the goal's words that a result missing from the campaign "fails the verdict, unless the project declared it optional". The rival: a skipped study is outside the campaign, and is shown with its reason.
 
 The split spec has no thread on comparison. The main open questions are the ones above, and which kinds and comparisons ventus ships first.

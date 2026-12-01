@@ -11,7 +11,8 @@ The core's side of the protocol, in the protocol crate
 (`thread@backend-protocol@backend-lifecycle`, `thread@backend-protocol@stateless-backends`):
 
 - **Spawning** a backend from an argv with a working directory, its stdin and stdout piped for
-  the protocol and its stderr piped for the log.
+  the protocol and its stderr piped for the log. The backend inherits ventus's environment
+  (`thread@backend-protocol@backend-environment`).
 - **The handshake** under a start timeout: ventus sends `initialize` with the crate's protocol
   version and reads the reply, or the refusal of slice 1, before the timeout ends.
 - **At most one request in flight per process**
@@ -83,16 +84,18 @@ and the Windows code is reviewed against the second mapping table.
 ## Fixtures
 
 The test backend, a binary target of the protocol crate, `test-backend`, in
-`planned@ventus@protocol/src/bin/test-backend.rs`. It serves the protocol through slice 1's
-serving loop, holds no role, and takes its mode from its argv: a normal mode; a silent mode that
-never answers `initialize`; a mode that refuses the version; a mode that crashes on its nth request;
-a mode that ignores the end of its input; a mode that also ignores SIGTERM; a mode that prints a line
-that is not a message; a mode that writes known lines to stderr; the checking mode of claim 4; and a
-mode that writes its working directory on its stderr. The tests find it through
+`planned@ventus@protocol/src/bin/test-backend.rs`. In every mode but the checking mode of claim 4,
+it serves the protocol through slice 1's serving loop; the checking mode reads stdin on a thread of
+its own and answers each line itself, since the serving loop reads the next line only after it has
+answered the last. It holds no role, and takes its mode from its argv: a normal mode; a silent mode
+that never answers `initialize`; a mode that refuses the version; a mode that crashes on its nth
+request; a mode that ignores the end of its input; a mode that also ignores SIGTERM; a mode that
+prints a line that is not a message; a mode that writes known lines to stderr; the checking mode of
+claim 4; and a mode that writes its working directory on its stderr. The tests find it through
 `CARGO_BIN_EXE_test-backend`, which Cargo sets for integration tests. Ignoring SIGTERM needs a
 signal call the standard library does not offer; it uses the dependency that "Builds" adds for the
-stop sequence. Where `issue@ventus@testing-architecture`
-later puts the shared fixtures, it may move this one.
+stop sequence. Where `issue@ventus@testing-architecture` later puts the shared fixtures, it may move
+this one.
 
 ## Audit subjects
 
@@ -115,8 +118,9 @@ later puts the shared fixtures, it may move this one.
 ## Premises that expire
 
 - The tests pass an argv directly. When the graph-engine item builds the manifest's reader, the argv
-  comes from the manifest; the README harvest row of the milestone document writes
-  `thread@backend-protocol@project-manifest` into that item's issue entry, which watches it.
+  comes from the manifest; the milestone document's harvest row records
+  `thread@backend-protocol@project-manifest` as a head of the root design home, which that item's
+  issue entry cites.
 - The test backend is a fixture of this crate until `issue@ventus@testing-architecture` decides
   where shared fixtures live.
 
@@ -126,8 +130,9 @@ At this slice's landing, under `skill@knowledge-architect-decision-recording`:
 
 - **The design home of the Component `protocol`**: a head for
   `thread@backend-protocol@backend-lifecycle`, with the stop sequence per platform, the start
-  timeout and the bounded restart; and `thread@backend-protocol@stateless-backends`, as far as
-  the restart relies on it.
+  timeout and the bounded restart; `thread@backend-protocol@stateless-backends`, as far as
+  the restart relies on it; and the part of `thread@backend-protocol@backend-environment` this
+  slice builds: the supervision spawns a backend with ventus's environment.
 - **The losing alternatives of these threads**, from the milestone document's "Losing
   alternatives", judged under `skill@knowledge-architect-decision-recording@losing-alternatives`
   and written into the Component's `rejected` home, with the heads that cite them, in the same

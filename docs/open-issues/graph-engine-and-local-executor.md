@@ -5,7 +5,7 @@ kind: todo
 
 ## Summary
 
-Build the core's graph of tasks, run in the foreground, and the first executor backend: a local executor, as a separate program, that starts tasks, returns a handle per task and kills them.
+Build the core's graph of tasks, run in the foreground, and the first executor backend: a local executor, run in a process of its own, that starts tasks, returns a handle per task and kills them.
 
 ## Details
 
@@ -13,7 +13,7 @@ Build the core's graph of tasks, run in the foreground, and the first executor b
 
 ventus runs a campaign as a graph of tasks: a task may need others to finish first, a study groups its tasks, and a study's preparation is a task that adds that study's tasks to the graph, once. The engine tracks each task's state and the set of tasks ready to run. This item builds that engine, running a campaign in the foreground, with:
 
-- a local executor, the first executor backend, as a separate program speaking the protocol of `milestone@plans@backend-protocol`: it declares its capacities, starts a task, returns an opaque handle for it, reports its end, and kills it;
+- a local executor, the first executor backend, run in a process of its own and speaking the protocol of `milestone@plans@backend-protocol`: it declares its capacities, starts a task, returns an opaque handle for it, reports its end, and kills it;
 - a first placement rule, such as starting the first ready task that fits in the free cores, preparations first, which `issue@ventus@scheduling-policy` replaces;
 - the default of `unschedulable-modes`, refusing a campaign whose task asks for more than the executor provides; its two other outcomes, skipping the study and running the task anyway, come in `issue@ventus@scheduling-policy`;
 - a stop from the terminal that kills every task through the executor.

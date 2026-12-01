@@ -23,7 +23,10 @@ leaves when its slice lands.
   `const _: Option<&str> = option_env!("VENTUS_CHECKOUT");`, which
   `skill@knowledge-architect-setup@rust-project` requires of every library root of the workspace,
   `path@ventus@.cargo/config.toml` setting the variable. The slice commits the change of
-  `path@ventus@Cargo.lock` that its dependencies make.
+  `path@ventus@Cargo.lock` that its dependencies make. `planned@ventus@protocol/Cargo.toml` sets
+  `publish = false`, as `path@xtask@Cargo.toml` does: a publication to a registry cannot be undone,
+  so it waits for the owner's word, and a project that links the crate before then names the
+  repository as its source.
 - **The line framing** (`thread@backend-protocol@transport-framing`): reading one line as one
   JSON-RPC 2.0 message, and writing one message as one line of compact JSON ended by a newline; the
   judgement of each line read, in the order of the first table of the milestone document's "Mapping
@@ -36,7 +39,7 @@ leaves when its slice lands.
   a flag absent meaning unsupported, empty at this slice; the refusal of a version. The protocol
   version is the string constant `PROTOCOL_VERSION`, "0.1" at this slice. The option declarations,
   keyed by role, in the reply, and the option values, in the request, are slice 3's, with the refusal
-  of an option, -32003; so are the executor capacities and the kind declarations.
+  of an option, -32003; so are the executor capacities and the comparator declarations.
 - **The serving loop** (`thread@backend-protocol@one-request-at-a-time`,
   `thread@backend-protocol@builtin-through-protocol`, `thread@backend-protocol@protocol-crate`):
   a function of the crate's public API, `serve`, that takes a reader, a writer and the backend's
@@ -71,6 +74,9 @@ pub enum HandlerError {
 pub fn serve(reader: impl BufRead, writer: impl Write, handler: &mut impl Backend)
     -> Result<(), ServeError>;
 ```
+
+The string that `InvalidParams` and `Internal` carry is the data of the error the loop answers,
+rows 12 and 13 of the first mapping table; the `message` stays the table's fixed phrase.
 
 Slice 3 adds, on top of `handle`, a typed dispatch per role, whose names it chooses.
 
@@ -107,9 +113,12 @@ Each claim's test is written first and shown to fail against a wrong implementat
    response object gets -32600; a second `initialize` gets -32600; an `initialize` whose params do
    not decode gets -32602, even when its version also differs; after `initialize`, an unknown method
    gets -32601, params of the wrong type -32602 and a handler's failure -32603, through a test-only
-   method of the test's `Backend` whose params are typed and which fails on demand. Each error
-   carries the table's `message`. Test: one stream per row. Shown to fail: swap two codes, or judge
-   the version before the params.
+   method of the test's `Backend` whose params are typed and which fails on demand, each carrying
+   the handler's string as its data. A line of spaces only gets -32700; a request whose `id` is null
+   is answered, not ignored; a value that is no request envelope, such as one whose `jsonrpc` is not
+   "2.0", gets -32600; a last line with no newline before the end of the input is answered. Each
+   error carries the table's `message`. Test: one stream per row. Shown to fail: swap two codes, or
+   judge the version before the params.
 7. **One request at a time.** The loop writes and flushes the answer to a request before it reads the
    next line. Test: a reader that, when asked for line n+1, checks that the writer already holds n
    flushed answers. Shown to fail: mutate the loop to read every line before answering.
@@ -136,6 +145,9 @@ Each claim's test is written first and shown to fail against a wrong implementat
   `path@ventus@CLAUDE.md`, `register@ventus@design`, `register@ventus@rejected`,
   `path@xtask@CLAUDE.md`, `register@xtask@design` and `register@xtask@rejected`.
 - `skill@knowledge-architect-setup@rust-project`, for the tie of the library root to its checkout.
+- The earlier tool, as `instructions@earlier-tool` says: the method list of its `Backend` protocol,
+  `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/base.py`, and what it does on
+  framing and on the handshake.
 - `issue@ventus@testing-architecture`, which may move the tests' fixtures.
 
 ## Fails alone on
@@ -161,6 +173,8 @@ At this slice's landing, under `skill@knowledge-architect-decision-recording`:
   `thread@backend-protocol@backend-roles` and
   `thread@backend-protocol@one-request-at-a-time` with the serving loop, each with its standing
   argument, and the readings of JSON-RPC 2.0 and RFC 8259 of the milestone document's "Readings".
+  The head of `thread@backend-protocol@version-exchange` cites the measurement of go-plugin's
+  refusal in its one home, `path@ventus@docs/grounding/go-plugin.md`.
 - **The root design home**: the part of `thread@backend-protocol@builtin-through-protocol` that
   built-ins use the crate's public backend API only, a rule on how other Components depend on
   `protocol`.
@@ -168,5 +182,9 @@ At this slice's landing, under `skill@knowledge-architect-decision-recording`:
   alternatives", judged under `skill@knowledge-architect-decision-recording@losing-alternatives`
   and written into the `rejected` home of the Component that holds the citing head, with the heads
   that cite them, in the same change.
-- Each `planned` citation of this milestone's documents whose target this slice created is converted
-  to a `path` citation in the same change.
+- In the commit that declares the Component `protocol`, every `planned` citation of this milestone's
+  documents whose target lies under `protocol/` changes, since a reference names the deepest anchor
+  that holds its target: one whose target this slice created becomes a `path` citation under the
+  anchor `protocol`, and one whose target a later slice creates is anchored at `protocol` as a
+  `planned` citation. `cargo klarch check` names each of them, as a citation of a path that now
+  exists or one that reaches inside the anchor `protocol`.

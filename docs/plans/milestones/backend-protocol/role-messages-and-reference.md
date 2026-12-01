@@ -24,7 +24,8 @@ leaves when its slice lands.
     `thread@backend-protocol@comparison-as-task`, `thread@backend-protocol@one-sided-check`):
     declared comparators, each under a kind name, with name, version, options and whether it needs a
     reference side, no default comparator and no campaign options; `comparator/compare` taking the
-    campaign side and the reference side, either one absent, and returning a task description;
+    campaign side and the reference side, either one absent, and an output directory, and returning
+    a task description;
   - the task description (`thread@backend-protocol@task-description`,
     `thread@backend-protocol@parallel-launch`): argv, added environment, run-relative directory,
     stdout and stderr files, walltime, resources with `cores`, `processes` and cores per process;
@@ -38,15 +39,17 @@ leaves when its slice lands.
   - warnings in answers (`thread@backend-protocol@backend-diagnostics`).
 - **The schema and the reference document**, generated from those types and committed:
   `planned@ventus@protocol/reference/protocol.schema.json` and
-  `planned@ventus@protocol/reference/protocol.md` (`thread@backend-protocol@protocol-source`).
-  The reference states each message's meaning as decided, including the rules no type can carry:
+  `planned@ventus@protocol/reference/protocol.md` (`thread@backend-protocol@protocol-source`). The
+  reference states each message's meaning as decided, including the rules no type can carry:
   statelessness; stable study identities; a handle readable by any instance, exit status included;
   no task inherits the executor's stdin or stdout; a resume compares the provenance the backend
   reports; `project/artifacts` is asked after a failed task too; an attachment is never checked;
-  every comparator accepts an absent side and still writes its display; a comparison depends only
-  on its comparator, its version and the options declared for the artifact, and anything else a comparator backend reads that can change it, an external tool's version
-  for instance, is reported in the comparison's result file; the one-line framing and the first
-  mapping table, with its order and its fixed messages; the stop a backend must obey.
+  every comparator accepts an absent side and still writes its display; a comparison depends only on
+  its comparator, its version and the options declared for the artifact, and a comparator backend
+  takes no setting that can loosen it from anywhere else, its environment and its own files
+  included; a fact a comparison depends on and the comparator cannot choose, an external tool's
+  version for instance, is reported in the comparison's result file; the one-line framing and the
+  first mapping table, with its order and its fixed messages; the stop a backend must obey.
 - **The guard on the protocol version.** The committed reference holds `PROTOCOL_VERSION` beside a
   hash of the generated schema, and a test fails when the schema's hash changed and the version did
   not, naming the rule of the milestone document's "Version exchange". The slice chooses the hash
@@ -57,7 +60,8 @@ leaves when its slice lands.
   depend on the protocol crate: the command runs the generator through cargo, either as a test of
   the protocol crate that rewrites the committed files when an environment variable is set, or as a
   binary of the crate run by `cargo run -p ventus-protocol`. The slice chooses one and states it in
-  the command's doc comment.
+  the command's doc comment. `path@xtask@README.md` lists the command beside the others; the command
+  is no member of `design@ventus@maintenance-crate`, whose argument is the pin of the checker.
 - **The lock file**: the change of `path@ventus@Cargo.lock` that the slice's dependencies make, such
   as the JSON Schema generator, committed with them.
 - **A test of the protocol crate** that fails when the committed files differ from what the types
@@ -96,8 +100,8 @@ table says. This slice builds types, their serialisation and their documentation
 - The milestone document's "Decided design", every subsection of a message, and the third table of
   "Mapping tables".
 - `design@ventus@mechanical-tasks-as-commands` and `design@xtask@one-gates-verdict`.
-- `path@xtask@src/main.rs`, where the subcommand goes, `path@xtask@README.md`, which lists the
-  commands of `xtask`, and `design@ventus@maintenance-crate`, whose list of commands gains this one.
+- `path@xtask@src/main.rs`, where the subcommand goes, and `path@xtask@README.md`, which lists the
+  commands of `xtask` and gains this one.
 - `issue@ventus@checks-and-references`, `issue@ventus@run-record-and-provenance` and
   `issue@ventus@scheduling-policy`, whose items may change the messages as a first shape.
 - The crates the slice chooses for generating a JSON Schema from Rust types, read for how they encode
@@ -117,23 +121,26 @@ table says. This slice builds types, their serialisation and their documentation
 ## Harvest
 
 At this slice's landing, under `skill@knowledge-architect-decision-recording`, into the design home
-of the Component `protocol`, as interface decisions (test 1 of what earns a head, an interface others
-consume): `thread@backend-protocol@project-messages`,
+of the Component `protocol`, as interface decisions (test 1 of what earns a head, an interface
+others consume): `thread@backend-protocol@project-messages`,
 `thread@backend-protocol@reference-supply`, `thread@backend-protocol@executor-messages`,
 `thread@backend-protocol@task-description`, `thread@backend-protocol@parallel-launch`,
 `thread@backend-protocol@comparator-role`, `thread@backend-protocol@comparison-as-task`,
 `thread@backend-protocol@heavy-work-as-tasks`, `thread@backend-protocol@backend-options`,
 `thread@backend-protocol@study-selection`, `thread@backend-protocol@backend-diagnostics`,
 `thread@backend-protocol@study-attachments`, `thread@backend-protocol@artifacts-after-failure`,
-`thread@backend-protocol@one-sided-check`; and `thread@backend-protocol@protocol-source`. The head of
-`thread@backend-protocol@comparator-role` records, as a premise attributed to the owner, the
+`thread@backend-protocol@one-sided-check`; and `thread@backend-protocol@protocol-source`. The head
+of `thread@backend-protocol@comparator-role` records, as a premise attributed to the owner, the
 owner's expectation that a project's own kinds of artifacts and comparisons are not very hard to
-support if they are planned for early on, and the rule that a comparison depends only on its
-comparator, its version and the options declared for the artifact. The losing alternatives of these threads, among
-them `thread@backend-protocol@kind-campaign-options` and
+support if they are planned for early on; the rule that a comparison depends only on its comparator,
+its version and the options declared for the artifact; and that a kind has no default comparator,
+the part of `thread@backend-protocol@identity-in-core` this slice builds, since the declaration
+types carry none. The head of `thread@backend-protocol@executor-messages` cites the measurement of
+PSI/J's reattached jobs in its one home, `path@ventus@docs/grounding/psij.md`. The losing
+alternatives of these threads, among them `thread@backend-protocol@kind-campaign-options` and
 `thread@backend-protocol@reuse-argument-for-kinds`, go to the Component's `rejected` home where
 `skill@knowledge-architect-decision-recording@losing-alternatives` admits them.
 
-Into the root design home, `register@ventus@design`: `design@ventus@maintenance-crate` gains the
-command `cargo x protocol-reference` in its list of what `xtask` serves; and `path@xtask@README.md`
-lists the command beside the others.
+`design@ventus@maintenance-crate` is unchanged: the command `cargo x protocol-reference` rests on
+`design@ventus@mechanical-tasks-as-commands`, and `path@xtask@README.md` lists it beside the
+others.

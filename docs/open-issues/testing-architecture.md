@@ -11,7 +11,7 @@ Decide, for the whole project, how ventus is tested across its parts: beside uni
 
 ### What
 
-ventus is made of parts that interact over several kinds of interfaces: a protocol between the core and backends that are separate programs, a run record on disk that the report reads, and later a server that campaigns report to. The owner stated that such a project needs its testing decided once for all of its parts, taking every part into account, rather than unit tests written in each part along its development, each with its own copies of fixtures, mocks and logic to run things. Beside the unit tests local to each part, the owner expects at least two kinds of testing above them:
+ventus is made of parts that interact over several kinds of interfaces: a protocol between the core and backends that run as separate processes, a run record on disk that the report reads, and later a server that campaigns report to. The owner stated that such a project needs its testing decided once for all of its parts, taking every part into account, rather than unit tests written in each part along its development, each with its own copies of fixtures, mocks and logic to run things. Beside the unit tests local to each part, the owner expects at least two kinds of testing above them:
 
 - fuzz testing of the protocols and of the servers;
 - one integrated test suite that holds the fixtures needed to centralise testing, such as a mock backend, which might be a crate of its own, and whatever else integrated tests need to run.

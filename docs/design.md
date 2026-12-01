@@ -47,9 +47,9 @@ the root CLAUDE.md, `instructions@no-compatibility`.
 The owner chose to support nothing built against ventus before its first release over supporting
 it, which would mean keeping compatibility for it; no goal ranks the two. Supporting nothing lets a
 shape be replaced as soon as a better one is found, so the shapes, the protocols and the interfaces
-converge sooner toward something more powerful and easier to use. No project is expected to use
-ventus before that release; one that builds on it anyway, such as another project's backend
-linking a crate of ventus, does so with no support, and `path@ventus@README.md` states it. The
+converge sooner toward something more powerful and easier to use. A project that builds on ventus
+before that release, such as another project's backend linking a crate of ventus, does so with no
+support, and `path@ventus@README.md` states it. The
 rival, keeping compatibility from the start, would pay for migrations, version negotiation and
 readers of old formats on shapes still expected to change.
 
@@ -91,7 +91,7 @@ comes. Its record is source material instead, sorted into ventus's record
 
 The earlier code is Python, runs studies as one in-process unit with project backends imported as
 modules, and hard-codes one project in places; the owner plans ventus's core in Rust, around a graph
-of tasks and backends that run as separate programs (`goal@easy-adaptation`: a backend can be
+of tasks and backends that run as separate processes (`goal@easy-adaptation`: a backend can be
 written in any language, with no change to ventus). The rival, starting from a copy of the earlier
 code, would carry a shape the planned core replaces. The earlier tool stays available in the TrioCFD
 repository. The session proposed this as its default, and the owner approved it.
