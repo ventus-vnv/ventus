@@ -15,7 +15,11 @@ leaves when its slice lands.
   `planned@ventus@protocol/docs/design.md`, `planned@ventus@protocol/docs/rejected.md`,
   `planned@ventus@protocol/docs/tripwires.md` and `planned@ventus@protocol/docs/open-issues/README.md`,
   with its generated `index.md` written by `cargo klarch check --fix`. The homes start with no entry,
-  as `register@xtask@rejected` does.
+  as `register@xtask@rejected` does. The Component's README says that a backend links the crate with
+  no support before the first release by a pointer to the section "Support before the first release"
+  of `path@ventus@README.md`, never by a restatement of it: that section is one of the three texts
+  `issue@ventus@first-release-ends-no-compatibility` names for the release to remove or replace, and
+  a restatement would be a fourth.
 - **The crate**, package `ventus-protocol`, `planned@ventus@protocol/Cargo.toml`, a library. Its
   package name takes the prefix `ventus-`, chosen here for the project's packages;
   `instructions@own-files` sets the same word as the prefix of the project's own skills, agents and
@@ -110,15 +114,17 @@ Each claim's test is written first and shown to fail against a wrong implementat
    fail: mutate the comparison to accept a prefix match.
 6. **Each other row of the table has its answer, in the table's order.** An empty line and a
    notification get no answer; a line ended by CRLF is read as the same message as with LF; a
-   response object gets -32600; a second `initialize` gets -32600; an `initialize` whose params do
+   response object gets -32600; a second `initialize` gets -32004; an `initialize` whose params do
    not decode gets -32602, even when its version also differs; after `initialize`, an unknown method
    gets -32601, params of the wrong type -32602 and a handler's failure -32603, through a test-only
    method of the test's `Backend` whose params are typed and which fails on demand, each carrying
-   the handler's string as its data. A line of spaces only gets -32700; a request whose `id` is null
-   is answered, not ignored; a value that is no request envelope, such as one whose `jsonrpc` is not
-   "2.0", gets -32600; a last line with no newline before the end of the input is answered. Each
-   error carries the table's `message`. Test: one stream per row. Shown to fail: swap two codes, or
-   judge the version before the params.
+   the handler's string as its data. A line of spaces only gets -32700, and so does a line that
+   begins with a byte order mark; a request whose `id` is null is answered, not ignored; a value
+   that is no request envelope, such as one whose `jsonrpc` is not "2.0", one with no `jsonrpc`, or
+   one whose `params` is null, gets -32600; a handler's result of null is written as `"result":null`;
+   a last line with no newline before the end of the input is answered. Each error carries the
+   table's `message`. Test: one stream per row. Shown to fail: swap two codes, judge the version
+   before the params, read a `params` of null as absent, or leave out a null `result`.
 7. **One request at a time.** The loop writes and flushes the answer to a request before it reads the
    next line. Test: a reader that, when asked for line n+1, checks that the writer already holds n
    flushed answers. Shown to fail: mutate the loop to read every line before answering.

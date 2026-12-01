@@ -29,3 +29,8 @@ The owner decides to release a first version of ventus. The work of preparing th
   `milestone@plans@backend-protocol`, section "Later consequences", and #protocol-crate,
   #project-manifest. The work this entry's trigger starts states the support of these interfaces
   too, beside the three texts the entry names.
+- The package `ventus-protocol` is built with `publish = false`, so a project that links it before
+  the release names the repository as its source; a publication to a registry cannot be undone, so
+  it waits for the owner's word. The work this entry's trigger starts decides whether the release
+  publishes the crate. Source: the record search of the design audit of the slice
+  #framing-and-handshake of `milestone@plans@backend-protocol`, its verdict on this entry.

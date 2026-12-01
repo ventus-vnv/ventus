@@ -106,6 +106,17 @@ table says. This slice builds types, their serialisation and their documentation
   `issue@ventus@scheduling-policy`, whose items may change the messages as a first shape.
 - The crates the slice chooses for generating a JSON Schema from Rust types, read for how they encode
   enums.
+- The earlier tool's binding criterion `core-agnostic`, "kinds, comparators and viewers belong to
+  `vnv`; a backend only declares artifacts" (`path@elsewhere@tools/vnv-pipeline/docs/design.md`,
+  line 1684 on `next`), which `thread@backend-protocol@comparator-role` departs from: the head this
+  slice's harvest writes for that thread names it as a rival, with the owner's ground of round 2
+  that a project ships comparisons for its own formats. Found by the comparison with the earlier
+  tool at slice 1's design audit.
+- The reference document states that a line is split on the byte 0x0A alone (section "Readings" of
+  the milestone document). A splitting function that also splits on U+0085, U+2028 or U+2029, which
+  a JSON string may hold raw, as Python's `str.splitlines` does, would cut a message: an
+  observation of the specification reading at slice 1's design audit, from Python's documentation,
+  not measured.
 
 ## Fails alone on
 

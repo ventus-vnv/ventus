@@ -2022,7 +2022,7 @@ fields and values fixed by the discussion
   builtin:<name>              a built-in, in the manifest
 
 error codes (first table of "Mapping tables")
-  -32700 -32600 -32601 -32602 -32603 -32002 -32001, slice 1; -32003, slice 3
+  -32700 -32600 -32601 -32602 -32603 -32002 -32001 -32004, slice 1; -32003, slice 3
 
 generated files, slice 3
   `planned@ventus@protocol/reference/protocol.schema.json`   the schema
@@ -2558,13 +2558,17 @@ already decided".
 **What the serving loop does with each line it reads.** A total function over every line a
 backend can receive, judged in the order of the rows: the first row that matches applies. Before
 the rows, the line's ending is removed: its newline, then one carriage return before it, since
-Windows is in scope and Python's text mode there writes CRLF. Codes -32700 to -32603 are the ones
-JSON-RPC 2.0 reserves, with the `message` that its specification names. -32002 is LSP's
-ServerNotInitialized, as the survey reported (`argument@backend-protocol@arg-36`). -32001 is the
-session's choice at assembly, and -32003 the session's choice at the repair of this document's
-review, both within the range -32000 to -32099 that JSON-RPC 2.0 leaves to implementation-defined
-server errors; the discussion fixed only the data of -32001. Each `message` is the fixed phrase of
-the table. An error answers with the request's `id`, or with a null `id` where the line yields none.
+Windows is in scope and Python's text mode there writes CRLF. Codes -32700 and -32600 to -32603 are
+the ones JSON-RPC 2.0 defines, with the `message` that its specification names, and each is used in
+the meaning the specification gives it: -32600 for a value that is no valid Request object, and
+-32603, "Internal JSON-RPC error", for an internal error of the server, the backend (section
+"Readings"). -32002 is LSP's ServerNotInitialized, as the survey reported
+(`argument@backend-protocol@arg-36`). -32001 is the session's choice at assembly, -32003 the
+session's choice at the repair of this document's review, and -32004 the session's choice at slice
+1's design audit, all within the range -32000 to -32099 that JSON-RPC 2.0 leaves to
+implementation-defined server errors; the discussion fixed only the data of -32001. Each `message`
+is the fixed phrase of the table. An error answers with the request's `id`, or with a null `id`
+where the line yields none.
 
 A line is empty when nothing is left once its ending is removed; a line of whitespace only is not
 one JSON value, since RFC 8259 reads a JSON text as one value between optional whitespace, and
@@ -2574,8 +2578,28 @@ member `jsonrpc` exactly "2.0", `method` a string, `params` absent, an object or
 where present, a string, a number or null; a value that misses any of these is no request envelope
 (row 3). An `id` of null makes a request, not a notification, since the specification calls a
 notification a Request object with no `id` member. Members beyond these are not judged, the
-session's choice. The data of rows 12 and 13 is a string saying why, the text of the handler's
+session's choice, and neither are members of the params of `initialize` beyond those its type
+declares. The data of rows 12 and 13 is a string saying why, the text of the handler's
 `HandlerError` (slice 1's spec), so that ventus records why a backend refused or failed.
+
+Points the specifications leave open, each the session's choice at slice 1's design audit, since
+ventus is the one client and none of them arises from what it sends:
+
+- `params` of null is no request envelope (row 3): the specification asks a structured value where
+  `params` is present, and null is none.
+- An `id` is answered with the JSON value the loop read. ventus sends integer ids, which are echoed
+  exactly; a number the JSON library reads with a loss of precision is echoed as read.
+- A member named twice in one object takes its last value, as the JSON library reads it; RFC 8259
+  leaves the behaviour open.
+- A byte order mark before a line, and a string holding an escaped lone surrogate, are refused as row
+  2: RFC 8259 forbids a sender to add the first and lets a parser refuse the second, and ventus
+  sends neither.
+- An object of JSON-RPC 1.0, with no member `jsonrpc`, is no request envelope (row 3), as
+  `instructions@no-compatibility` asks of an earlier shape.
+- A method whose name begins with `rpc.` is judged like any other method.
+- A line has no bound on its length; row 2 quotes it whole.
+- A handler's result of null is written as the member `result` with the value null: the
+  specification requires `result` on success, and `id` in every response.
 
 | order | the line | answer | code | `message` | data |
 | --- | --- | --- | --- | --- | --- |
@@ -2584,7 +2608,7 @@ session's choice. The data of rows 12 and 13 is a string saying why, the text of
 | 3 | a JSON array, a batch; or a value that is no request envelope, a response object included | error, null `id` | -32600 | `Invalid Request` | none |
 | 4 | a notification, a request with no `id` | none: ignored, since ventus never sends one | - | - | - |
 | 5 | before a successful `initialize`, any method but `initialize`, an unknown one included | error | -32002 | `Not initialized` | none |
-| 6 | `initialize` after a successful one | error | -32600 | `Invalid Request` | none |
+| 6 | `initialize` after a successful one | error | -32004 | `Already initialized` | none |
 | 7 | `initialize` whose params do not decode, judged before any comparison of versions | error | -32602 | `Invalid params` | none |
 | 8 | `initialize` with a protocol version other than the crate's | error, and the loop stays uninitialised | -32001 | `Protocol version refused` | `supported`, `requested` |
 | 9 | `initialize` with an option value the backend refuses (slice 3) | error, and the loop stays uninitialised | -32003 | `Option refused` | `option`, `reason` |
@@ -2719,14 +2743,25 @@ name and the version; the rest is built where this table says.
 The work implements JSON-RPC 2.0, as its specification at https://www.jsonrpc.org/specification
 states it: the request, the response, the notification, the error object, and the reserved error
 codes -32700, -32600, -32601, -32602 and -32603, with -32000 to -32099 left to implementation-defined
-server errors. Its departure from that specification: no batch is accepted, and a backend sends
-no notification and no request (`thread@backend-protocol@one-request-at-a-time`,
-`thread@backend-protocol@transport-framing`). The discussion did not decide whether ventus sends
-notifications; no message of this design is one, and the serving loop ignores one it receives (the
-first table of "Mapping tables", row 4).
+server errors. Its departure from that specification: no batch is accepted; a batch that is not
+empty is answered by one error -32600, where section 6 asks for an array of responses
+(`thread@backend-protocol@transport-framing`). Beside it, a restriction on a point the
+specification leaves open: a backend sends no notification and no request
+(`thread@backend-protocol@one-request-at-a-time`). The discussion did not decide whether ventus
+sends notifications; no message of this design is one, and the serving loop ignores one it receives
+(the first table of "Mapping tables", row 4), as section 4.1 asks: "The Server MUST NOT reply to a
+Notification". The code -32603 is read as an internal error of the server, which a backend is:
+section 5.1 calls it "Internal JSON-RPC error", words that admit an error inside the JSON-RPC server
+as well as one of its JSON-RPC layer alone; the serving loop answers it when the backend's handler
+fails (row 13). A second `initialize` is a valid Request object, so it is answered by a code of the
+implementation-defined range, -32004, not by -32600, which section 5.1 defines as "The JSON sent is
+not a valid Request object." (row 6).
 
-RFC 8259, section 7: the control characters U+0000 to U+001F inside a string must be escaped, so
-compact JSON holds no raw newline. The line framing rests on this reading.
+RFC 8259, section 7: the control characters U+0000 to U+001F inside a string must be escaped, so a
+string holds no raw newline; and section 2 lets a writer put no whitespace between tokens. A message
+written with no insignificant whitespace, compact JSON, therefore holds no raw newline, and in
+UTF-8 the byte 0x0A encodes only U+000A. The line framing rests on these two readings together: a
+line is split on the byte 0x0A alone.
 
 Each reading is recorded in the design home of the Component `protocol` at the harvest of the slice
 that builds it: both at slice 1's.

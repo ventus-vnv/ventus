@@ -102,3 +102,14 @@ A milestone document that schedules this work. Adding that document closes this 
   as free text or one JSON object per line, and names no field of such an object; the survey
   proposed a level and a message. This item decides whether the record keeps a level, which lets the
   report sort a backend's log.
+- The error answers of a backend carry free text: the data of -32602 and -32603 is the handler's
+  string saying why (`milestone@plans@backend-protocol`, the first table of "Mapping tables"), and
+  ventus records it. The earlier tool rewrote a path of the run in the free text it recorded as
+  `<run>/...` ("Free text names a path of the run as `<run>/...`.",
+  `path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 380 on `next`), and its open issue
+  `error-consistency` found error text written in three formats and asks for "one function that
+  formats an exception for a record or a message"
+  (`path@elsewhere@tools/vnv-pipeline/open-issues/error-consistency.md`, lines 5 to 9 and 53 to 58
+  on `next`). This item decides whether the record keeps a backend's error text as given, and in
+  which form. Source: the comparison with the earlier tool at the design audit of the slice
+  #framing-and-handshake of `milestone@plans@backend-protocol`.
