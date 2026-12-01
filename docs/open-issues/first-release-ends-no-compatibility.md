@@ -5,7 +5,7 @@ kind: deferred
 
 ## Summary
 
-`design@ventus@no-compatibility-before-release`, `design@ventus@no-reader-for-earlier-tool-records` and the directives that deliver them hold only while no version of ventus is released; the release that ends them must remove or replace them.
+`design@ventus@no-compatibility-before-release` and `instructions@no-compatibility` hold only while no version of ventus is released; the release that ends them must remove or replace both.
 
 ## Details
 
@@ -19,4 +19,4 @@ After a release, sessions that still load `instructions@no-compatibility` would 
 
 ### Trigger
 
-The owner decides to release a first version of ventus. The work of preparing that release removes `design@ventus@no-compatibility-before-release`, `design@ventus@no-reader-for-earlier-tool-records`, `instructions@no-compatibility` and the sentence of `instructions@consumer-projects` on the earlier tool's outputs, or replaces them with the compatibility policy the release adopts.
+The owner decides to release a first version of ventus. The work of preparing that release removes `design@ventus@no-compatibility-before-release` and `instructions@no-compatibility`, or replaces them with the compatibility policy the release adopts. `design@ventus@no-reader-for-earlier-tool-records` stays: it does not end at the release.
