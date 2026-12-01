@@ -13,7 +13,10 @@
 //! - `ignore-term`: blocks SIGTERM on Unix, then behaves as `ignore-eof`;
 //! - `checking`: reads its input on a thread of its own; after reading a request it waits 100 ms
 //!   and answers with the error -32603 if another request arrived meanwhile, otherwise as
-//!   `normal` would.
+//!   `normal` would;
+//! - `holder`: starts a child, this binary in the mode `sleep`, which inherits its standard error
+//!   alone, writes `child <pid>` on its standard error, then serves as `normal`;
+//! - `sleep`: sleeps 30 seconds, then exits.
 //!
 //! Outside the checking mode, the methods served are `echo`, which answers its params;
 //! `pid`, which answers the process's id; `log`, which writes each string of its param `lines`
@@ -21,6 +24,7 @@
 //! `this is not a message` on standard output before it answers null.
 
 use std::io::{self, BufRead, Write};
+use std::process::{Command, Stdio};
 use std::sync::mpsc::{self, TryRecvError};
 use std::thread;
 use std::time::Duration;
@@ -88,6 +92,21 @@ fn main() {
     let mode = args.first().map_or("normal", String::as_str);
     eprintln!("started {}", std::process::id());
     match mode {
+        "holder" => {
+            // The child is meant to outlive this process, holding its standard error open, so
+            // it is never waited for.
+            #[expect(clippy::zombie_processes, reason = "the child outlives the backend")]
+            let child = Command::new(std::env::current_exe().expect("the binary's path"))
+                .arg("sleep")
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::inherit())
+                .spawn()
+                .expect("spawning the child");
+            eprintln!("child {}", child.id());
+            run_serve(None);
+        }
+        "sleep" => thread::sleep(Duration::from_secs(30)),
         "silent" => {
             // Reads to the end of the input, answering nothing.
             io::copy(&mut io::stdin().lock(), &mut io::sink()).expect("reading stdin");

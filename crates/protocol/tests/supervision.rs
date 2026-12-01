@@ -287,3 +287,72 @@ fn line_not_a_message_is_reported_with_the_line() {
         .expect("a new instance answers");
     assert_ne!(first, second, "a new instance serves the next request");
 }
+
+// Claim 9: a start that fails counts toward the restart bound, so a backend that never answers
+// `initialize` is started at most as many times as the bound allows.
+#[test]
+fn failed_starts_reach_the_restart_bound() {
+    let command = command("failed-starts", &["silent"]);
+    let mut supervisor = Supervisor::new(
+        command.clone(),
+        SupervisionConfig {
+            start_timeout: Duration::from_millis(300),
+            restart_bound: RestartBound {
+                failures: 2,
+                window: Duration::from_secs(180),
+            },
+            ..config()
+        },
+    );
+    for _ in 0..2 {
+        let error = supervisor
+            .request("echo", None)
+            .expect_err("the start times out");
+        assert!(
+            matches!(error.kind, SupervisionErrorKind::StartTimeout(_)),
+            "{error}"
+        );
+    }
+    assert!(supervisor.is_failed());
+    let error = supervisor
+        .request("echo", None)
+        .expect_err("no instance is started past the bound");
+    assert_eq!(error.backend, "backend-failed-starts");
+    assert!(
+        matches!(error.kind, SupervisionErrorKind::Failed(_)),
+        "{error}"
+    );
+    assert_eq!(started_pids(&command).len(), 2, "two instances started");
+}
+
+// Claim 10: the stop returns even when a process the backend started holds its standard error
+// open, and the log holds the backend's own lines.
+#[cfg(unix)]
+#[test]
+fn stop_returns_while_a_child_holds_stderr() {
+    let command = command("stderr-holder", &["holder"]);
+    let mut supervisor = Supervisor::new(command.clone(), config());
+    supervisor
+        .request("log", params(json!({ "lines": ["own line"] })))
+        .expect("the backend answers");
+    let begun = std::time::Instant::now();
+    let step = supervisor.stop();
+    let elapsed = begun.elapsed();
+    let lines = log_lines(&command);
+    let child: i32 = lines
+        .iter()
+        .find_map(|line| line.strip_prefix("child "))
+        .expect("the backend wrote its child's pid")
+        .parse()
+        .expect("a pid");
+    let _ = nix::sys::signal::kill(
+        nix::unistd::Pid::from_raw(child),
+        nix::sys::signal::Signal::SIGKILL,
+    );
+    assert_eq!(step, Some(StopStep::EndOfInput));
+    assert!(
+        elapsed < Duration::from_secs(5),
+        "the stop took {elapsed:?}"
+    );
+    assert!(lines.iter().any(|line| line == "own line"), "{lines:?}");
+}

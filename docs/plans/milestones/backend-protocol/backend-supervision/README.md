@@ -67,7 +67,8 @@ The core's side of the protocol, in the protocol crate
   instance fails when it crashes, its stdout ending or its stdin refusing a write while a request is
   in flight, and when the supervision stops it for a line that is no answer: a backend that wrote
   such a line on every request would otherwise be restarted without end, which the bound exists to
-  prevent. The bound counts failures within a window of time, not in total, so that a backend that
+  prevent. A start that fails counts as a failure too, whatever its cause, since a backend that
+  never answers would otherwise be started again on every request. The bound counts failures within a window of time, not in total, so that a backend that
   fails now and then over a campaign of days is restarted without the user, as
   `goal@unattended-campaigns` asks; a bound on the total would end such a campaign. Its default is
   the prior art the discussion read, 5 failures in 180 seconds (`argument@backend-protocol@arg-39`),

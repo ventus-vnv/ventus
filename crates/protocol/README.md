@@ -125,10 +125,13 @@ What the supervision does:
   with the line, and the end of its output or a refused write while a request is in flight,
   `SupervisionErrorKind::Crashed`, fail the request and stop the instance; each counts as a
   failure, and the next request starts a new instance, until the failures within the window of the
-  restart bound reach the bound: the backend is then failed, and no instance is started again;
+  restart bound reach the bound: the backend is then failed, and no instance is started again. A
+  start that fails, whatever its cause, leaves no process and counts as a failure too;
 - `stop`, and dropping the supervisor, end the instance by the stop sequence: close its standard
   input and wait; on Unix, send SIGTERM to its process alone and wait; then kill it. `stop` returns
-  the step that ended it, as a `StopStep`, once the log holds every line the instance wrote.
+  the step that ended it, as a `StopStep`, once the log holds every line the instance wrote. Where
+  a process the backend started still holds its standard error open, `stop` waits at most one
+  second for the log, and that process's later lines are still appended to it.
 
 Every error is a `SupervisionError`, which carries the backend's name. The defaults of
 `SupervisionConfig` are a start timeout of 60 seconds, 10 seconds for each wait of the stop
