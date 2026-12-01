@@ -1,6 +1,6 @@
 ---
 name: knowledge-architect-setup
-description: MUST use when a project adopts the knowledge-architect workflow, after the first install has run, and when a project moves its pin of the checker to another version. Covers how the checker is pinned and run, the declared command, the manifest, its Components and the registers it declares, the documents and register homes each Component carries, the primer's import line, the project's rows of the knowledge table, the project's skill prefix, the gates convention, what happens to the documentation the project already has, and, in a Rust project, the maintenance crate, its aliases, its gates and its continuous integration.
+description: MUST use when a project adopts the knowledge-architect workflow, after the first install has run, and when a project moves its pin of the checker to another version. Covers how the checker is pinned and run, the declared command, the manifest, its Components and the registers it declares, the documents and register homes each Component carries, the primer's import line, the project's rows of the knowledge table, the project's skill prefix, what knowledge-architect asks of a project and how each ask is verified, the gates convention, what happens to the documentation the project already has, and, in a Rust project, the maintenance crate, its aliases, its gates and its continuous integration.
 ---
 
 # Setting up
@@ -40,9 +40,6 @@ After the first install, `cargo klarch check` lists what the project still owes,
 repair. That list is this skill's work list. A run reports the first phase that finds anything and
 judges no later phase, so the check runs again after each repair until it passes.
 
-The checker needs `git` 2.36 or newer, and a project inside a git repository. Building it needs a
-Rust toolchain, whatever the project's own language.
-
 **Setting up is done with the owner.** Every step that writes a durable statement on the owner's
 behalf is shown to the owner first: the Components, the goals, the place of each existing document
 that no row of the knowledge table settles,
@@ -50,6 +47,37 @@ and each choice below that changes the project's build or a file it already has.
 the owner, such as a trial, makes those choices itself, except the goals, which only the owner
 states: such a run writes no goal, and leaves the root's goals home with no entry, awaiting the
 owner's.
+
+## What knowledge-architect asks of a project `##asks-of-a-project`
+
+Each of these is either a condition knowledge-architect sets on the projects it serves, or a
+property an installed instruction or a tool of knowledge-architect relies on with no other mode
+shipped. knowledge-architect is built for a project that follows every one, and guarantees nothing
+where one is not followed.
+
+- The project is a git repository, which git finds from the project's directory. Its machines run
+  `git` 2.36 or newer: that floor is a means of this ask, which a version of knowledge-architect
+  may raise, its changelog saying so.
+- Its agents run under the `claude` harness.
+- It installs the workflow, and its tree passes `cargo klarch check` at the version it pins. Every
+  rule of the checker, such as the one that keeps the project's own skills out of the installer's
+  prefix, `knowledge-architect-`, is a means of this ask, which a version of knowledge-architect may
+  add or change.
+- It carries the maintenance crate of `skill@knowledge-architect-setup@rust-project`, whose commands
+  run as `cargo x <command>`, the hand mutation `cargo x mutate` among them.
+- It has one gates command, whose exit code says whether every gate the project owes passes, as
+  `skill@knowledge-architect-setup@setup-gates` says.
+- A crate it publishes warns on `missing_docs`, `clippy::missing_errors_doc` and
+  `clippy::missing_panics_doc`, as `skill@knowledge-architect-setup@rust-project` says, and the
+  gates command runs clippy with warnings denied, which turns them into failures.
+- Every crate forbids `unsafe` code, or denies it and warns on `undocumented_unsafe_blocks`, which
+  the gates command's clippy gate denying warnings turns into a failure, as
+  `skill@knowledge-architect-setup@rust-project` says.
+
+**Before the setup finishes, verify by reading each ask the check does not judge**: the version of
+`git`, the harness, the maintenance crate with its `cargo x mutate`, the gates command with its
+clippy gate denying warnings, and the lints. The check judges the rest. An ask the project does not follow yet is a change of its build or of its files, shown to
+the owner first.
 
 ## Pin the checker, and decide how it runs `##pin-the-checker`
 
@@ -63,17 +91,11 @@ them.
   `"<version>"` accepts every later version below the next breaking one. `Cargo.lock` records the
   exact version, and `--locked` turns any change to it into a failure. A dependency alone builds
   no executable for the project: `cargo run -p` runs only the project's own packages, which is why
-  the crate serves the checker's commands itself. **Every Rust project has the maintenance crate**:
-  knowledge-architect asks it of every target project, so that its commands run as
-  `cargo x <command>` in each of them. A Rust project that is one package with no workspace gains
+  the crate serves the checker's commands itself. **Every Rust project has the maintenance crate**,
+  as `skill@knowledge-architect-setup@asks-of-a-project` says. A Rust project that is one package with no workspace gains
   one, through a `[workspace]` table in its `Cargo.toml` whose `members` names the maintenance
   crate. A Rust project that runs the checker from a local install adds the crate, and drops the
   install once `cargo klarch` runs.
-- **A project with no Rust** installs the binary into a
-  directory of its own, ignored by git:
-  `cargo install --locked --root <dir> knowledge-architect --version =<version>`. The binary is
-  `<dir>/bin/klarch`. A plain `cargo install` is machine-wide, and two projects on one machine
-  would then share one version.
 - **A project with an extension** runs its own binary, which registers the extension, through a
   cargo alias. It does not install that binary under the plain name `klarch`: with two binaries of
   that name on the path, the first one found runs.
@@ -98,7 +120,7 @@ messages, in the header of every generated listing and in every installed file:
 
 ```toml
 [project]
-command = "<the command, for instance cargo klarch or tools/bin/klarch>"
+command = "<the command, for instance cargo klarch>"
 ```
 
 When the key is absent, the command is `klarch`. After declaring it, run the install again, so the
@@ -243,10 +265,11 @@ chaining on a piped verdict stays, for every other shell and for `;`.
 
 ## The gates `##setup-gates`
 
-Recommend one command that runs every check the project owes before a merge (formatting, the
+The project has one command that runs every check it owes before a merge (formatting, the
 document check, the commit messages, the linters, the tests), runs them all even when one fails,
-and exits non-zero when any fails. A verdict is then one exit code, and nothing is read from output
-filtered through a pipe. In a Rust project, the shape is the maintenance crate of
+and exits non-zero when any fails: `skill@knowledge-architect-development` runs it before each
+commit. A verdict is then one exit code, and nothing is read from output filtered through a pipe.
+Recommend its shape: in a Rust project, the shape is the maintenance crate of
 `skill@knowledge-architect-setup@rust-project` below, run through the cargo alias `cargo x gates`, whose gates command hands the project's gate
 list to the published library knowledge-architect-gates.
 
@@ -273,6 +296,8 @@ head, argued like any decision, under `skill@knowledge-architect-decision-record
 - `cargo klarch check --fix` until it passes: it writes the installed files, then, once the first
   three phases of the check find nothing, the generated `index.md` files the check would report,
   then runs every check.
+- Verify by reading each ask the check does not judge, as
+  `skill@knowledge-architect-setup@asks-of-a-project` says.
 - Commit the manifest, the documents, the installed files, the root `CLAUDE.md` and, for the
   `claude` harness, the harness settings of `.claude` together,
   ordered on the branch as `primer@branch-commits` says, read whole.
@@ -318,24 +343,25 @@ Setting up stops at a conformant structure, the goals, and that issue.
 To move to another version:
 
 1. Edit the pin: the three versions in the maintenance crate's `Cargo.toml`, the checker's, the
-   gates library's and the mutation library's, which move together, or, in a project with no Rust,
-   the version of the local install; and `[project] checker-version` in the manifest, which moves
-   with them. Nothing compares the two libraries' versions, so they are edited in the same change.
+   gates library's and the mutation library's, which move together, and `[project]
+   checker-version` in the manifest, which moves with them. Nothing compares the two libraries'
+   versions, so they are edited in the same change.
 2. Read the changelog of every version crossed. Any version but a patch may make a check
    stricter, a version may make one looser, and either changes what a test that pins findings
-   sees; a major version may ask for a change to the project's layout. Each published crate ships its
-   CHANGELOG.md. Fetch the new version first, with `cargo fetch` after editing the pin in a Rust
-   project, or by the install; then read the file in the source cargo downloaded, under its
-   registry directory: `$CARGO_HOME/registry/src/<index>/knowledge-architect-<version>/CHANGELOG.md`.
-   Its Migration entries name what a project must change in its own files when its pin crosses
-   that version. List each Migration entry that cites an axis's section of
-   `skill@knowledge-architect-project-audit`, or the review of the whole goal set,
-   `skill@knowledge-architect-goal-setting@whole-set-review`, for step 5.
+   sees; a major version may ask for a change to the project's layout. Each published crate ships
+   its CHANGELOG.md. Fetch the new version first, with `cargo fetch` after editing the pin. Then
+   run `cargo klarch changelog knowledge-architect --from <old pin>` and read what it prints: the
+   entries of every version above the old pin, from the changelog of every crate the project
+   depends on from the checker's repository, the gates and mutation libraries among them, read in
+   the sources cargo fetched, each version's Migration entries under one heading. The Migration
+   entries name what a project must change in its own files when its pin crosses that version.
+   List each Migration entry that names, by its title, an axis's section of
+   `skill@knowledge-architect-project-audit`, such as "The tripwire axis", or the section
+   "Reviewing the whole goal set" of `skill@knowledge-architect-goal-setting`, for step 5.
 3. Run `cargo klarch install-agent-skills`, then follow
    `skill@knowledge-architect-agent-configuration` for what an upgrade owes the project's own
    configuration.
-4. Run the project's gates command of `skill@knowledge-architect-setup@setup-gates`, or, where it has none, `cargo klarch check` and the
-   project's tests, and commit the pin, the installed files and the repairs together, ordered on
+4. Run the project's gates command of `skill@knowledge-architect-setup@setup-gates`, and commit the pin, the installed files and the repairs together, ordered on
    the branch as `primer@branch-commits` says. A new version can change what a command prints,
    which only the tests see.
 5. For each axis that step 2 listed, run it under `skill@knowledge-architect-project-audit`, and
@@ -388,12 +414,12 @@ unsafe_code = "forbid"
 ```
 
 **The aliases**, in `<workspace-root>/.cargo/config.toml`: `cargo x` runs the crate's own commands, and
-`cargo klarch` runs the checker it pins, in release mode. Declare `cargo klarch` as the project's
+`cargo klarch` runs the checker it pins, both in release mode. Declare `cargo klarch` as the project's
 command (`skill@knowledge-architect-setup@declare-the-command`).
 
 ```toml
 [alias]
-x = "run -q -p xtask --"
+x = "run -q --release -p xtask --"
 klarch = "run -q --release -p xtask -- klarch"
 
 [env]
@@ -426,7 +452,9 @@ checkout. The refusal in the main below stays, and detects a binary built before
 **Its main**: a `gates` command over the recommended list of the gates library, a `klarch`
 command carrying the checker's own commands, and a `mutate` command carrying the mutation library's
 two modes, which apply one mutation, run a command against it and restore the file, as
-`cargo x mutate`. **Every binary that dispatches a command of the
+`cargo x mutate`. The `mutate` command is asked, whatever shape the rest of the main takes:
+`skill@knowledge-architect-development` and `agent@knowledge-architect-adversarial-reviewer` run
+each mutation with `cargo x mutate run`. **Every binary that dispatches a command of the
 checker calls `cli::refuse_another_version` before it dispatches any command but `init`**, which
 it hands to `cli::init` before it locates a project, as the `klarch` arm below does;
 without the call, that binary enforces no pin. Where the `cargo klarch` alias runs an extension's
@@ -518,24 +546,29 @@ fn main() -> ExitCode {
 ```
 
 **The gates.** `rust_project` gives, in cost order: `rebased` behind `--require-rebased`, `fmt`,
-`check`, `commits` over the branch's own commits, `clippy` with warnings denied, and `test`. Add
+`check`, `commits` over the branch's own commits, `clippy` with warnings denied, `doc`, the
+documentation build with rustdoc's warnings denied, and `test`. Add
 a gate the project owes by pushing a `Gate` to that list, with the distiller that shows its failure;
-remove one only on the owner's word. Pass the main branch as git names it, such as `origin/main`.
+remove one only on the owner's word, and never `clippy`, which the documentation lints and `undocumented_unsafe_blocks` need. Pass the main branch as git names it, such as `origin/main`.
 The tool writes every gate's complete output under `target/gates/`, refuses to write its report
 into a pipe outside GitHub Actions, and exits non-zero when any gate fails: read a run in the terminal, or redirect it to
 a file.
 
 **A crate the project publishes warns on three lints**, which the clippy gate, denying warnings,
-turns into failures: `missing_docs` in its `Cargo.toml`'s `[lints.rust]` table, and
-`missing_errors_doc` and `missing_panics_doc` in its `[lints.clippy]` table, each at `"warn"`. They
-apply to every target of the crate: a binary, an example or an integration test then needs its own
-crate-level documentation too.
+turns into failures: `missing_docs` in the `rust` table of the lints the crate takes, and
+`missing_errors_doc` and `missing_panics_doc` in its `clippy` table, each at `"warn"`. A crate that
+takes the workspace's lints, with `[lints] workspace = true`, takes them from the workspace's
+`[workspace.lints.rust]` and `[workspace.lints.clippy]`, since cargo refuses a crate's own lint keys
+beside that line, and the lints then reach every crate that takes the table; any other crate
+declares them in its own `[lints.rust]` and `[lints.clippy]`. They apply to every target of the
+crate: a binary, an example or an integration test then needs its own crate-level documentation too.
 
-**Every crate of the project forbids `unsafe` code**, with `unsafe_code = "forbid"` in its
-`[lints.rust]` table, so the clippy gate refuses it. A crate that needs `unsafe` sets the lint to
-`"deny"` instead, allows it at each site with a `// SAFETY:` comment stating why the block is
-sound, and warns on `undocumented_unsafe_blocks` in its `[lints.clippy]` table, which refuses a
-block with no such comment.
+**Every crate of the project forbids `unsafe` code**, with `unsafe_code = "forbid"` in the `rust`
+table of the lints it takes, so the clippy gate refuses it. A crate that needs `unsafe` sets the
+lint to `"deny"` instead, in lint tables of its own, since a crate that takes the workspace's
+cannot change one of its lints, allows it at each site with a `// SAFETY:` comment stating why the
+block is sound, and warns on `undocumented_unsafe_blocks` in its `[lints.clippy]` table, which
+refuses a block with no such comment.
 
 **A project with an extension** depends on the crate that holds its extension instead of the
 checker alone, and its `klarch` command registers the extension, as that crate's documentation
@@ -585,5 +618,8 @@ references the checker resolves, and gets a separate, short `CRATES-IO.md` as it
 named by `readme = "CRATES-IO.md"` in its `Cargo.toml`; cargo packages that file even when
 `include` does not name it. Propose this to the owner. The page says what the crate is and how to
 install or use it, and links, as absolute URLs, to the README in the repository and to docs.rs. It
-restates no contract, so the two texts cannot drift, and it holds no backticked reference: a
-reference that resolves passes `cargo klarch check`, and crates.io renders it as dead code.
+restates no contract, so the two texts cannot drift, and it holds no backticked reference, which
+crates.io renders as dead code. Propose with it the declaration that has the check refuse one: a
+glob matching each page under `all` in the manifest's `[walk.citation-free]`, such as
+`all = ["crates/*/CRATES-IO.md"]`, under which every reference in the page is a finding, whether
+or not it resolves.

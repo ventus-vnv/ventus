@@ -44,22 +44,24 @@ rather than a diff (`skill@knowledge-architect-project-audit`).
 | standing state | `agent@knowledge-architect-standing-state-reviewer` | at the review before a merge, since it is the standing re-entry point of every tripwire and every deferred trigger |
 | cold implementer | `agent@knowledge-architect-cold-implementer-reviewer`: can a session that did not see the discussion act on the plan document | a spec or a milestone was written under `skill@knowledge-architect-planning`, or a decided shape in one revised; that skill names the moment |
 | code claims | `agent@knowledge-architect-code-claims-reviewer`: is every statement the plan document, or the diff, makes about existing code true of the tree, and does the documentation of each public item a changed public interface adds or changes state what a caller must respect | the same moment; and at the review before a merge, where the diff writes a statement about code or changes a public interface others consume |
-| code shape | `agent@knowledge-architect-code-shape-reviewer`: does each unit of code the diff writes or edits keep the default shape, and does each test it adds name its claim and carry the evidence its kind owes | at the review before a merge, where the diff writes or edits code |
+| code shape | `agent@knowledge-architect-code-shape-reviewer`: does each unit of code the diff writes or edits keep the default shape and the module guidelines, does each test it adds name its claim and carry the evidence its kind owes, and does a module it edits meet a signal for a split over code the diff does not write | at the review before a merge, where the diff writes or edits code |
 | design conformance | `agent@knowledge-architect-design-conformance-reviewer`: does the plan document fit the project's goals, design heads and rejected designs, and answer the verdicts of its record search | the same moment; and at the review before the merge of a branch whose commit message carries the generated lines of a design grounding's record search with a verdict other than `constrains` and `unrelated`, an in-change deliberation's or bounded work's, on that message and the branch's diff |
 | transcript | `agent@knowledge-architect-transcript-reviewer`: has everything the work's sessions established that must outlive them a durable outcome, and is no ruling of the owner misstated | the transcripts of the sessions that produced the work are available; at the review before a merge, alone and last (below), not also with the other axes; at an earlier review of the branch, only where the work is a plan document assembled from a transcript, in the batch |
 
 **A review owes every axis of this table whose condition holds, and every axis that the skill of an
 activity whose work it reviews adds, where that axis's condition holds.** The review before a merge is the last review of a branch, after
 which only its own repairs land: a commit that lands after it on the owner's answer to an item it
-raised, or to meet a gate before the merge, is one of them, and so is the commit that deletes a plan
-document the review read, as `skill@knowledge-architect-planning@plan-document-leaves` says. This holds whichever activity's skill dispatched it, such as the review of a
+raised, or to meet a gate before the merge, is one of them, and so is the commit
+that deletes a plan document the review read or moves a slice's spec under its milestone's
+`harvested/`, as `skill@knowledge-architect-planning@plan-document-leaves` says. This holds whichever activity's skill dispatched it, such as the review of a
 plan document on a branch of its own; the work it reviews is the whole branch. **An axis named by
 an agent is dispatched as that agent. An axis with no agent is dispatched as a fresh
 general-purpose subagent**, briefed with the axis's question as this table states it, the commit range, and the files that carry the standard. **An axis that applies and was not run is said,
-with the reason, in the commit that records the review.**
+with the reason, in the record of the review.**
 
 **Last, at the review before a merge, the transcript reviewer runs alone**:
-after every other axis has run, its repairs are committed and every item of their reports has its
+after every other axis has run, the re-review that each repair adding, removing or reversing a
+design head owes included, their repairs are committed and every item of their reports has its
 outcome under `skill@knowledge-architect-review@what-review-leaves`, since an answer of the owner
 given after its extraction reads to it as missing. Its range is the whole branch,
 `<main branch>..<head>`, and its brief names the transcripts of every session that worked on the
@@ -160,9 +162,9 @@ was refused, the dispatcher writes the report it returned as text into the file 
 before acting on any of its items.
 
 **A repair that adds, removes or reverses a design head, a split of a head included, is reviewed by
-the decision-record axis**, and by any other axis whose condition it meets, whichever axis's finding it answers. A repair made before the last
-transcript review is reviewed before it, and that transcript review then runs as `skill@knowledge-architect-review@review-axes` says; a repair of the last transcript review
-is reviewed after it, and the review ends with the repairs of that decision-record review. Any other repair, a rewording
+the decision-record axis**, and by any other axis whose condition it meets, whichever axis's finding it answers. A repair of the last transcript review
+is reviewed after it, and the review ends with the repairs of that decision-record review;
+`skill@knowledge-architect-review@review-axes` says when one made before it is reviewed. Any other repair, a rewording
 or an argument, a mention or a reference added inside an existing head included, and a title
 brought to what its head's body already argues, is reviewed by no axis again; one made before the
 last transcript review is still read by it.
@@ -201,11 +203,11 @@ the reviewer finds misstated is the owner's, and is put to the owner.
   correction written into a later commit's message is not a repair: the mistaken message still
   reads as it did. A message is judged against its own commit: a plan it states that a later commit
   of the branch changes is no mistake when the later commit's message names the change.
-- **A paragraph in the commit message** records the review: the message of the last repair
-  commit, or, where no repair commit is left, the message of the branch's last commit, reworded
-  with no uncommitted work in the tree. Where the last transcript review has repairs, the record of
-  its items is the message of its last repair commit, and the record of the earlier axes stays in
-  the commit that held it when the transcript reviewer read it. A record carried by a message rides on a commit that
+- **A paragraph in the commit message** records each round of the review, the axes dispatched
+  together and the repairs of their findings: the message of that round's last repair commit, or,
+  where the round leaves no repair commit, the message of the branch's last commit, reworded with
+  no uncommitted work in the tree. A record stays in the commit that holds it: a later round's
+  record names, by subject, each commit that holds an earlier round's record. A record carried by a message rides on a commit that
   changes a file: a commit of its own changes none, and the rebase merge drops it. Where no
   commit of the branch changes a file, the record is the report to the owner.
 

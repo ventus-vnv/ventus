@@ -17,17 +17,18 @@ Not covered here:
   the analysis file owes meanwhile is `skill@knowledge-architect-retrospective-intake@after-the-ruling`.
 
 **The session decides each finding's outcome as `primer@question-authority` routes it**: it
-establishes the facts, argues the action, and decides what the goals, the record, the code and the
-sources settle. The owner rules on the rest: most often a goal the finding would change, which goes
-to `skill@knowledge-architect-goal-setting`; a fact only the owner holds, such as what a session
-would have lacked without an addition about how an agent behaves; two fixes that both survive with
-nothing ranking them; and a publication, as the outcome "sent upstream" says.
+decides what the goals, the record, the code and the sources settle. The owner rules on the rest:
+most often a goal the finding would change, which goes to
+`skill@knowledge-architect-goal-setting`; a fact only the owner holds, such as what a session would
+have lacked without an addition about how an agent behaves; two fixes that both survive with nothing
+ranking them; and a publication, as the outcome "sent upstream" says.
 
 ## What it takes `##what-it-takes`
 
 - **In scope: the project's file of a retrospective**, `<YYYY-MM-DD>-<project>-<subject>.md`, any
-  number of them at once. It holds the findings on the project's own instructions (P) and the
-  project's side of an interaction finding. What each of the retrospective's two files holds is
+  number of them at once. It holds the findings on the project's own instructions (P), the
+  project's side of an interaction finding, and the lines of the answer on caught slips that name
+  its own instructions. What each of the retrospective's two files holds is
   `skill@knowledge-architect-retrospective-intake@report-format`.
 - **For grounding only: the workflow file of the same retrospective**,
   `<YYYY-MM-DD>-<project>-<subject>-klarch-workflow.md`, when it is present. An interaction finding
@@ -44,8 +45,8 @@ Each finding goes to the file of the project whose text or code must change:
 
 | file | holds |
 | --- | --- |
-| `<YYYY-MM-DD>-<project>-<subject>.md` | what the session did and the version it used, the findings on the project's own instructions, and the project's side of an interaction |
-| `<YYYY-MM-DD>-<project>-<subject>-klarch-workflow.md` | what the session did and the version it used, the findings on the installed files and on the checker, the workflow's side of an interaction, and the answers to the standing questions |
+| `<YYYY-MM-DD>-<project>-<subject>.md` | what the session did and the version it used, the findings on the project's own instructions, the project's side of an interaction, and the lines of the answer on caught slips that name its own instructions |
+| `<YYYY-MM-DD>-<project>-<subject>-klarch-workflow.md` | what the session did and the version it used, the findings on the installed files and on the checker, the workflow's side of an interaction, and the answers to the standing questions except the lines of the answer on caught slips that name the project's own instructions |
 
 `<subject>` names the session's work in a few words, in lowercase joined by hyphens, such as
 `pin-move`. An interaction finding whose fix may fall on either side goes in both files, each
@@ -75,10 +76,12 @@ text leaves that room on purpose, per `primer@room-to-judge`.
    finding recurs across sessions is evidence: say how many times. Give each cluster, and each
    finding left alone, an id in the grammar of an entry id: the search's subjects.
 4. **Search the whole record with the received files as the work.** One search covers every file
-   received together. Dispatch it as the description of `agent@knowledge-architect-record-searcher`
-   says, with each received file as a `--work`, each id of point 3 as a `--subject`, and as the
-   seeds the design heads and goals the findings name, or none. A proposed fix on a subject the
-   files did not raise sends the search again, with the fix as its `--work`, before its outcome is
+   received together. Run it, the saved workflow
+   `knowledge-architect-record-search`, as the description of
+   `agent@knowledge-architect-record-searcher` says, with each received file in its `work`, each id
+   of point 3 in its `subjects`, and as its `seeds` the design heads and goals the findings name, or
+   none. A proposed fix on a subject the
+   files did not raise runs the search again, with the fix as its `work`, before its outcome is
    decided or put to the owner.
 
    Read the verdict files the search's check writes, one per subject, as that description says,
@@ -158,7 +161,8 @@ The order is a suggestion; the content is not.
   - a text edit of the project's own agent configuration whose design is settled:
     `skill@knowledge-architect-agent-configuration`;
   - a decision, or one whose design is not settled: `skill@knowledge-architect-design`;
-  - a change to the project's code: the project's own development procedure;
+  - a change to the project's code: `skill@knowledge-architect-development` for its Rust code, and
+    the project's own development procedure for any other code;
   - an issue only, when the work needs a branch of its own;
   - a fix in the installed text or in the checker: sent upstream;
   - nothing.
@@ -314,13 +318,14 @@ not a decision.
 
 ## Subagents `##intake-subagents`
 
-The checks a to c read text, and fresh subagents may run them, one per file or per cluster. Brief
-each with the findings, the files to read, the entries the search of
-`skill@knowledge-architect-retrospective-intake@ground-before-judging` returned, and a scratch
-directory of its own, never shared. The agent checks c against those entries, and does not
-search the registers again. Each returns, per finding: the quotation,
-its file and line, and its verdict. The session itself establishes d to h, and re-checks every
-verdict a proposal rests on. No subagent replays the reported session or builds a scenario of agent
+Agents may establish any of the items a to h, the work divided as `primer@dispatching-work` says.
+Brief each with the findings, the files to read, this skill and each skill of the project that adds
+to it, to load whole, the verdict files that the search of
+`skill@knowledge-architect-retrospective-intake@ground-before-judging` wrote for those findings, and
+a scratch directory of its own, never shared. An agent checks item c against those verdicts, and does
+not search the registers again for it; the search for a proposed fix on a subject the files did not
+raise is the session's. The session itself reads the goal each finding serves or threatens, whichever
+agent establishes e. No subagent replays the reported session or builds a scenario of agent
 behaviour.
 
 ## The analysis file and who holds each outcome `##analysis-and-ruling`
@@ -346,6 +351,13 @@ Write the analysis in docs/retrospective-reports/ at the project's root, as `<st
 
   A section that points to a cluster analysed in another file has neither line: the outcome is
   given where the cluster is analysed, once, so that it cannot be given twice and differ.
+- **The project file's lines on caught slips take one section, with one `Default` and one
+  `Outcome` line for all of them and no analysis per line**: each line, verified against its file,
+  is added with the file's stem and its main commit as a row of one issue entry of the project that
+  tallies them by instruction, which the intake opens with its first row, and an instruction whose rows come from two project files or more,
+  each no older than the last change of where that instruction is delivered, recurs under the lapse
+  rule of `skill@knowledge-architect-retrospective-intake@admission-rules`, so the intake opens an
+  issue on its delivery and moves its rows there.
 - **A span the checker would refuse is quoted in words**, and an entry an outcome removes, renames
   or creates is named as `primer@where-knowledge-goes` says. A finding about a refused form tempts a
   quotation of that form, and the analysis then fails the check it reports on. The project's paths

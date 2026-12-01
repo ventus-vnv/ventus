@@ -1,6 +1,6 @@
 ---
 name: knowledge-architect-project-audit
-description: MUST use when the owner asks to audit one aspect of the whole project rather than the work of one branch; when a pin move crosses a version whose changelog has a Migration entry citing an axis of this skill; and when an adopting project's existing documents have been moved into the workflow's homes. Covers what a project audit is, its method (an axis's saved workflow, whose one run per pass delivers a report the session verifies; then one list for the owner, the application, the re-check, the review), the outcome of each kind of finding, where the record of an audit goes, and one section per axis: the design-record axis, which re-applies the rules on design heads and rejected designs to every entry, the agentic-workflow axis, which reads every instruction the harness delivers as one whole for instructions a session cannot follow and statements no act needs, and the tripwire axis, which brings every tripwire to the standard on what earns one and gives each a horizon.
+description: MUST use when the owner asks to audit one aspect of the whole project rather than the work of one branch; when a pin move crosses a version whose changelog has a Migration entry naming an axis's section of this skill by its title; and when an adopting project's existing documents have been moved into the workflow's homes. Covers what a project audit is, its method (an axis's saved workflow, whose one run per pass delivers a report the session verifies; then one list for the owner, the application, the re-check, the review), the outcome of each kind of finding, where the record of an audit goes, and one section per axis: the design-record axis, which re-applies the rules on design heads and rejected designs to every entry, the agentic-workflow axis, which reads every instruction the harness delivers as one whole for instructions a session cannot follow and statements no act needs, and the tripwire axis, which brings every tripwire to the standard on what earns one and gives each a horizon.
 ---
 
 # Auditing a project
@@ -40,11 +40,12 @@ project, not a verdict on one branch.
 ## When an audit runs `##when-an-audit-runs`
 
 - **The owner asks for one**, naming the axis.
-- **A pin move crosses a version whose changelog has a Migration entry citing an axis's section of
-  this skill.** The axis runs in a branch of its own started from the main branch once the pin
-  move has merged into it, as `skill@knowledge-architect-setup@moving-the-pin` says. A version
-  that changes the rules an axis applies names the axis in its Migration entry, so a project
-  brings its existing record to the new rules.
+- **A pin move crosses a version whose changelog has a Migration entry naming an axis's section of
+  this skill by its title**, such as "The design-record axis". The axis runs in a branch of its own
+  started from the main branch once the pin move has merged into it, as
+  `skill@knowledge-architect-setup@moving-the-pin` says. A version that changes the rules an axis
+  applies names the axis's section in its Migration entry, so a project brings its existing record
+  to the new rules.
 - **An adopting project's existing documents have moved** into the workflow's homes, as
   `skill@knowledge-architect-setup@existing-documentation` says: the move's work ends by
   running the design-record axis over its whole corpus.
@@ -210,8 +211,8 @@ uncommitted work in the tree.
 
 | outcome | the findings |
 | --- | --- |
-| applied in the branch | a rewording; the tense; a missing or wrong reference; an approval cited as a head's ground, removed when the head stands on its argument, or recorded as the session's choice at a fork; the owner's pick at a fork cited as a ground, recorded in the weak form; a split that touches no word of the owner; a rejected design repaired in place, its reason made checkable or its marker set; a tripwire or an issue made stale by an edit of the audit, repaired in place |
-| put to the owner, on the owner list | a change that relaxes what the owner's words approved, or turns it from its direction, such as a title moved from the members the owner named to a rule that admits others; the removal of a head that fails every entry test; the removal of a rejected design that fails every recording test; an intent of the owner cited as a ground, drafted as a goal where it states a purpose, a scope or a ranking; a head in the wrong Component |
+| applied in the branch | a rewording; the tense; a missing or wrong reference; an approval or an argument attributed in a head, removed; a fork's choice recorded with the provenance of its ranking; the owner's pick at a fork cited as a ground, recorded in the weak form; a split that touches no word of the owner; a rejected design repaired in place, its reason made checkable or its marker set; a tripwire or an issue made stale by an edit of the audit, repaired in place |
+| put to the owner, on the owner list | a change that relaxes or turns a ranking or a report the head attributes to the owner, such as a title moved from the members the owner named to a rule that admits others; the removal of a head that fails every entry test; the removal of a rejected design that fails every recording test; an intent of the owner cited as a ground, drafted as a goal where it states a purpose, a scope or a ranking; a head in the wrong Component |
 | an issue entry | a head false of the code, kind `defect`; a split or a move the owner approved that is too large for the branch, kind `design` |
 
 A tripwire or an issue is edited only where an edit of the audit makes it stale. An issue whose

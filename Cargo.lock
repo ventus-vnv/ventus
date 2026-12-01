@@ -130,6 +130,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 
 [[package]]
+name = "errno"
+version = "0.3.15"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
+dependencies = [
+ "libc",
+ "windows-sys",
+]
+
+[[package]]
 name = "find-msvc-tools"
 version = "0.1.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -140,6 +150,16 @@ name = "foldhash"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
+
+[[package]]
+name = "gethostname"
+version = "1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1bd49230192a3797a9a4d6abe9b3eed6f7fa4c8a8a4947977c6f80025f92cbd8"
+dependencies = [
+ "rustix",
+ "windows-link",
+]
 
 [[package]]
 name = "hashbrown"
@@ -177,12 +197,13 @@ checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
 name = "knowledge-architect"
-version = "0.10.0"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ffefd2d623860f446170959ca0118e3756162e92b920bcbeec63721327925d24"
+checksum = "f555e07b739377120693e1ba2c711882e1f8541015bce158d1a66c1d6ec4db62"
 dependencies = [
  "clap",
  "knowledge-architect-agent-skills",
+ "knowledge-architect-cargo-reader",
  "knowledge-architect-check",
  "knowledge-architect-create",
  "knowledge-architect-git",
@@ -193,17 +214,29 @@ dependencies = [
 
 [[package]]
 name = "knowledge-architect-agent-skills"
-version = "0.10.0"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8a44f355b4dcb1281681107dcb9280d38766869680e111f82e5a2f527ac6820f"
+checksum = "51e9a083b4e3af6714711765bfd262c62a7f246d6c2eaad124e90e4672742ec6"
+
+[[package]]
+name = "knowledge-architect-cargo-reader"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "698c9eb9fea2f8e97054b98d9830043503badf98b1b7e2270eee8a48a3d3de65"
+dependencies = [
+ "serde",
+ "serde_json",
+ "toml",
+]
 
 [[package]]
 name = "knowledge-architect-check"
-version = "0.10.0"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e356715df05ab0e252154d117c6902d01ae329371f0b9cf80e6198c7e004fbb0"
+checksum = "c94883a7de205e369ac7475444ba986256d595c094d0f6017e56d42b6cde4eb7"
 dependencies = [
  "knowledge-architect-agent-skills",
+ "knowledge-architect-cargo-reader",
  "knowledge-architect-git",
  "knowledge-architect-model",
  "serde",
@@ -212,9 +245,9 @@ dependencies = [
 
 [[package]]
 name = "knowledge-architect-create"
-version = "0.10.0"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2a003f3f179368696049c92854f44edd644bcacc81633a97cfadc2b196bd95a5"
+checksum = "88ac581ba313742907c8b657a4ba36a356ebed3959dd0d925ec547626502c0e3"
 dependencies = [
  "knowledge-architect-agent-skills",
  "knowledge-architect-check",
@@ -226,25 +259,26 @@ dependencies = [
 
 [[package]]
 name = "knowledge-architect-gates"
-version = "0.10.0"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8dfd2e69668360b714fd9a3cd30c1db4eda4581e4d30ad04382f8daa394c25cf"
+checksum = "b221809c4a731c8e2ba60e419dde27d0e9b50d18d324e454a35f2e6d0f7b4893"
 dependencies = [
  "clap",
 ]
 
 [[package]]
 name = "knowledge-architect-git"
-version = "0.10.0"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "52e3136d43ebc8eb75d1be8ed0c9fba2087ca7a85e3f58b9368c287ca001a16a"
+checksum = "7a917f7f951d805a5180d898e97321c444e0ebdd950406a566f7d312fe71b350"
 
 [[package]]
 name = "knowledge-architect-model"
-version = "0.10.0"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "04c3c820e0858333ed189cce4bc1e5bb4bb0ab8e6bb8e6366a9962b4ecaed48a"
+checksum = "200f9669931cd1c99d8afd0d37194ccdbd6cd060fa969243159dcdf1e669365f"
 dependencies = [
+ "knowledge-architect-cargo-reader",
  "knowledge-architect-git",
  "pulldown-cmark",
  "regex",
@@ -256,33 +290,48 @@ dependencies = [
 
 [[package]]
 name = "knowledge-architect-mutate"
-version = "0.10.0"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0c2ae07612052e673a1e9fd634c1b288b758712af7bf73bec74e4da83eda2983"
+checksum = "76ba92a2f1aab19e930d90d4203d940a716a5d9f5aa59279fcd1debc4d151710"
 dependencies = [
  "clap",
 ]
 
 [[package]]
 name = "knowledge-architect-query"
-version = "0.10.0"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d80ace13060ebf382ed34f105ac3a54338d8f21a9c0c6770f5796374cad3f9ac"
+checksum = "3c2c9799ec04bee079f1553a9f7b013b82181d2b5a640e7c9cfe2e8f7d5db94b"
 dependencies = [
+ "knowledge-architect-cargo-reader",
  "knowledge-architect-git",
  "knowledge-architect-model",
 ]
 
 [[package]]
 name = "knowledge-architect-transcript"
-version = "0.10.0"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5a3deb0a07426fb025885b99c2f28b29194b980bda0db24107e5b2cf39315a1e"
+checksum = "e4993dc85cb5bfdb70eb99866818a965d2ae22fd49135743cf450b854bce2545"
 dependencies = [
+ "gethostname",
  "knowledge-architect-git",
  "regex",
  "serde_json",
+ "toml",
 ]
+
+[[package]]
+name = "libc"
+version = "0.2.191"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
+
+[[package]]
+name = "linux-raw-sys"
+version = "0.12.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 
 [[package]]
 name = "memchr"
@@ -353,6 +402,19 @@ name = "regex-syntax"
 version = "0.8.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
+
+[[package]]
+name = "rustix"
+version = "1.1.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa"
+dependencies = [
+ "bitflags",
+ "errno",
+ "libc",
+ "linux-raw-sys",
+ "windows-sys",
+]
 
 [[package]]
 name = "serde"

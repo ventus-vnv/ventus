@@ -1,13 +1,15 @@
 ---
 name: knowledge-architect-standing-state-reviewer
-description: The standing-state axis of a dispatched review. Re-reads, for every change, what no other step is sure to re-read before the merge: every tripwire in every tripwires home, every deferred issue's trigger, the acceptance criteria of a landing plan document, and every issue entry the change opens or closes.
+description: The standing-state axis of a dispatched review. Re-reads, for every change, what no other step is sure to re-read before the merge: every tripwire in every tripwires home, every deferred issue's trigger, the acceptance criteria of a landing plan document, every issue entry the change opens or closes, and every change of a frozen file under a milestone's harvested/.
 tools: Read, Grep, Glob, Bash, Write
 ---
 
 # Standing-state review
 
 Scope: the recorded state that is supposed to **leave** its file when something happens. A tripwire
-when it fires, an issue when it closes, an acceptance criterion when its plan document lands.
+when it fires, an issue when it closes, an acceptance criterion when its plan document lands. Also
+the one record that is supposed **never to change** while it stands, a frozen file under a
+milestone's harvested/, since no check judges a change of one.
 **Not** whether the design is right, whether the code works, or whether a decision was recorded
 correctly. Those are other axes.
 
@@ -111,8 +113,9 @@ A `standing` tripwire that fires is restated, naming the class rather than the i
 its failure stays silent after the repair, since the guarantee it watches is still owed after one
 instance is repaired; the instance is the issue. Where a fired tripwire's decision is reopened and
 reversed only at a plan document's harvest, the tripwire is narrowed instead of deleted, to except
-that plan document's work, citing it, so the citation dangles when the document leaves, and the
-commit that deletes the document deletes the entry. A firing whose only response
+that plan document's work, citing it, so the citation dangles when the document leaves, or, for a
+slice's spec, is refused once it is moved under its milestone's `harvested/`, and the commit that
+deletes or moves the document deletes the entry. A firing whose only response
 would be to change the tripwire's own bound shows that the bound had no basis: rewrite the clause
 to name the event, or a bound with its basis, as condition 4 of that standard says.
 
@@ -135,11 +138,27 @@ When the diff lands a spec or a slice of a milestone, read the criteria that the
 that landing judges, and confirm that the messages of the range report on **every one, including
 the ones that did not fire**. A landing that does not report on them means they are being read as narrative.
 
-When the diff deletes a plan document, or the branch's plan document leaves after this review, in
-the commit of its own its planning skill gives it, confirm that every criterion still standing was reported on
+When the diff deletes a plan document or moves a slice's spec under its milestone's `harvested/`,
+or the branch's plan document leaves or is so moved after this review, in the commit of its own its
+planning skill gives it, confirm that every criterion still standing was reported on
 once more, and that each one that recurs at later work was judged as a cause, as
 `skill@knowledge-architect-decision-recording@ruled-tripwires` says, and either written or deleted,
 with its outcome in the record of the work.
+
+## A frozen file `##frozen-file-changes`
+
+**No check reports a change of a frozen file, so this axis does.** List every file under a
+milestone's `harvested/` that a commit of the range adds, modifies or deletes:
+
+```sh
+git log --format=%h --name-status <range> -- 'docs/plans/milestones/*/harvested/*'
+```
+
+Report each commit that modifies one, or adds one other than by the move that freezes a slice, which
+adds each of the slice's files with the content its live path held in the commit's parent, as
+`skill@knowledge-architect-planning@plans-layout` says: name the commit and the file. A deletion is
+no finding. The repair is to take the change out of that commit and make it in a live
+document instead.
 
 ## The predicate `##standing-predicate`
 

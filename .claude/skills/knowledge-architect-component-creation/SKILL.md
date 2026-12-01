@@ -1,6 +1,6 @@
 ---
 name: knowledge-architect-component-creation
-description: MUST use when new work may belong to no existing Component, when code being added gives a Component a second reason to change, when an adopting project's crates are mapped to Components at setup, when an audit finds a Component holding two purposes or a head sitting in a Component that does not own its subject — creating a Component or splitting one. Covers the default criteria of a Component, the intermediate Component, the signals against a split, how Components map to crates, the shapes a Component can take, how a Component is named, and the procedure of a creation or a split. Not for the design discussion that decides it, the declaration in the manifest, or the goals, which their own skills cover.
+description: MUST use when new work may belong to no existing Component, when code being added gives a Component a second reason to change, when the code-split scout reports a signal for a Component's split, when an adopting project's crates are mapped to Components at setup, when an audit finds a Component holding two purposes or a head sitting in a Component that does not own its subject — creating a Component or splitting one. Covers the default criteria of a Component, the intermediate Component, the signals against a split, how Components map to crates, the shapes a Component can take, how a Component is named, and the procedure of a creation or a split. Not for the design discussion that decides it, the declaration in the manifest, or the goals, which their own skills cover.
 ---
 
 # Creating or splitting a Component
@@ -121,13 +121,13 @@ Name a Component before its directory is created:
    record. Who rules it is `primer@question-authority`: a creation or a split that the criteria and
    the record settle is argued and reported; where two cuts both survive, the choice is the owner's.
    At setup, the setup skill's proposal of the Components to the owner takes the place of this step.
-   A Component kept against the default criteria is a decision about the layout, recorded in the
-   root's design home.
 2. **Create it**, named as `skill@knowledge-architect-component-creation@component-naming` says, by
    `skill@knowledge-architect-setup@components-and-locations`.
 3. **Record its purpose** as the statement of the design head that argues its existence, in the
    root's design home, under `skill@knowledge-architect-decision-recording`. No goal is written
-   for it: the goals are the project's, as `skill@knowledge-architect-goal-setting` says.
+   for it: the goals are the project's, as `skill@knowledge-architect-goal-setting` says. For a
+   Component the default criteria cover, the head reasons over each default criterion and the
+   signals against a split, as `skill@knowledge-architect-decision-recording@head-shape` says.
 4. **For a split, move the record that is now the new Component's**: each design head, `rejected`
    entry, issue and tripwire whose subject it holds, the Component that owns each decided by
    `skill@knowledge-architect-decision-recording@owning-component`. A move adds and removes no

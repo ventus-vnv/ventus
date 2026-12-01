@@ -30,9 +30,10 @@ recorded when it is made: there is no implementing change to wait for. The secon
 `skill@knowledge-architect-decision-recording@what-earns-a-head` admits it, as a decision that no code and no text of the project states.
 
 **A default awaiting the owner is built as written, per
-`skill@knowledge-architect-planning@working-a-slice`, and enters a design head once the owner rules
-on it.** Until then it is no approved decision, and a head is read against the owner's approval
-before it is written, per `skill@knowledge-architect-decision-recording@head-shape`.
+`skill@knowledge-architect-planning@working-a-slice`, and recorded at the harvest like any other
+decision**: a head's text does not depend on the owner's ruling, since an approval is no ground. A
+ruling that picks another shape is a repair, landed as
+`skill@knowledge-architect-review@what-review-leaves` says.
 
 ## Does it reverse something already recorded? `##reversal-check`
 
@@ -62,7 +63,7 @@ change:
   decide whether a _new_ decision earns an entry, not whether a false one may stand.
 - **Rewrite the head in place** where the Component is the incumbent's (`skill@knowledge-architect-decision-recording@current-design`), and give the new statement its own slug when it is a new
   statement. Keep the old slug only where it still names the same decision. The slug and the
-  title stay aligned with the full scope of the decision, per `skill@knowledge-architect-decision-recording@head-shape`. A rename is
+  title do not mislead about the decision, per `skill@knowledge-architect-decision-recording@head-shape`. A rename is
   cheap, and the checker lists every reference it leaves dangling in the files it reads, per
   `primer@where-knowledge-goes`.
 - **Move the incumbent into the `register@*@rejected` of the successor's Component** (`skill@knowledge-architect-decision-recording@losing-alternatives`) with its reason and a
@@ -73,8 +74,9 @@ change:
 - **Argue it under `skill@knowledge-architect-design` first**, if it was not: a reversal contradicts
   a statement of the incumbent, the second case of the backstop of `primer@design-heads`.
 - **Delete the tripwires guarding the reversed decision.** `skill@knowledge-architect-issue-tracking` owns that movement.
-- **Repair what pointed at the old behaviour**: skills, subagent definitions, scoped `CLAUDE.md`
-  files, generated headers. Grep the behaviour's wording as well as the slug, since a pointer that
+- **Repair every text that points at or describes the old behaviour**: the skills, the subagent
+  definitions, the scoped `CLAUDE.md` files, the `README.md` of each Component that exposes it, and
+  the generated headers. Grep the behaviour's wording as well as the slug, since a pointer that
   describes the behaviour without naming it is the one a slug grep misses. A sentence about the
   past that named the old slug is rewritten to state the present, or removed, never retargeted and
   never turned into plain text, as `skill@knowledge-architect-issue-tracking` says of a deleted
@@ -186,11 +188,11 @@ If none of these fits, **ask the owner before writing it anywhere.**
 ## A decision approved with no argument `##unargued-approval`
 
 **A decision approved with no argument is argued before it is recorded.** Before a head is written
-from an approval that no argument for the decision, no rival and no cost stand behind, such as a
-default approved in a batch, search for the arguments for and against it, its costs and its rivals,
+from a decision that no argument for it, no rival and no cost stand behind, such as a default
+approved in a batch, search for the arguments for and against it, its costs and its rivals,
 and record what the search finds. When the search leaves the rivals equal, put the fork to the
-owner as a tie. The owner's choice is then recorded in the weak form of a fork's choice, per
-`skill@knowledge-architect-decision-recording@head-shape`.
+owner as a tie. The owner's choice is then recorded as the owner's ranking, in the weak form of a
+fork's choice, per `skill@knowledge-architect-decision-recording@head-shape`.
 
 ## Three homes, split by function `##three-homes`
 
@@ -198,19 +200,21 @@ owner as a tie. The owner's choice is then recorded in the weak form of a fork's
 | --- | --- | --- |
 | the current design, and its **standing argument** | the Component's design home | it is rewritten in place, so it cannot go stale |
 | a design not kept, and why | the Component's `register@*@rejected`, each entry cited by the heads whose argument covers it | a reader about to propose it must meet it without knowing to look, and a reader of the head meets its citation |
-| the **deliberation**: what was weighed, in which order, what evidence was built, who ruled what | the spec or milestone document while it exists, then history; the commit message when there was no spec | failing to find it costs a re-derivation, not a wrong decision |
+| the **deliberation**: what was weighed, in which order, what evidence was built, who ruled what | the `deliberation.md` of the spec or the milestone while it exists, a slice's until its milestone leaves, then history; the commit message when there was no spec | failing to find it costs a re-derivation, not a wrong decision |
 
 **The standing argument** is `primer@design-heads`, and what stays out of the head is `skill@knowledge-architect-decision-recording@head-shape`.
 
 **The deliberation is not copied into the head**, and, where a plan document carries it, not into
 the harvest's commit message either.
-A plan document is deleted when its work lands, per `skill@knowledge-architect-planning`, and the
-commit that deletes it cites it by its kind. A reader who needs the deliberation finds it there:
+A spec or a milestone is deleted when its work lands, and a slice's spec is moved under its
+milestone's `harvested/`, which leaves with the milestone, per `skill@knowledge-architect-planning`;
+the commit that deletes or moves it cites it by its kind. A reader who needs the deliberation finds
+it there:
 
 ```sh
-git log --diff-filter=D --name-only -- docs/plans/         # every deleted plan document, with its commit
+git log --diff-filter=D --name-only -- docs/plans/         # every deleted plan document's files, with their commit
 git log -G'<slug>'                                         # every commit whose diff touches the slug
-git show <commit>^:<path of the document>                  # the document as it stood before deletion
+git show <commit>^:<path of the file>                      # a file as it stood before deletion
 ```
 
 **`-G` matches any commit whose diff touches the slug. `-S` matches only a change in how many times
@@ -240,30 +244,53 @@ rivals in its body or in the `rejected` entries it cites. What the owner brings 
 | what the owner brings | where it lands |
 | --- | --- |
 | a fact only the owner holds, a doubt included | a premise, attributed as the owner's report and open to challenge |
+| a judgement of what is plausible or of expected use | a premise, attributed as the owner's report and open to challenge |
 | an intent that states a purpose of the project, a scope that bounds one or a ranking between two, as `skill@knowledge-architect-goal-setting@goal-or-not` tests them, and that no goal and no recorded decision already serves against every rival it is cited to defeat | a goal, drafted under `skill@knowledge-architect-goal-setting`, which the head cites |
 | an argument, one that weighs a cost included | argued, and recorded on its merits |
-| an approval of the session's default, threshold or weighing, whatever its words ("approved", "agreed", "all defaults approved", "accepted the cost") | no ground: the session's decision, kept in the deliberation; at a fork, the session's choice, in the weak form below, "the session chose X over Y, which no goal ranks; the owner approved it" |
+| an approval of the session's default, threshold or weighing, whatever its words ("approved", "agreed", "all defaults approved", "accepted the cost") | no ground: the session's decision, kept in a plan document's items and the commit message; at a fork, the session's ranking, in the weak form below |
 | a reading of a source | the source |
-| a choice the argument leaves open, made by the owner: a pick at a fork against the session's default or with none offered, a threshold the owner sets, a local cost the owner accepts | first, ask whether the choice shows a ranking between two purposes that holds across decisions, which is then a goal to draft; otherwise, the weak form: "the owner chose X over Y, which no goal ranks" |
+| a choice the argument leaves open, made by the owner: a pick at a fork against the session's default or with none offered, a threshold the owner sets, a local cost the owner accepts | first, ask whether the choice shows a ranking between two purposes that holds across decisions, which is then a goal to draft; otherwise, the weak form: "X over Y: the owner ranked <cost> above <cost>, which no goal ranks" |
 
 A preference about a mechanism, or an intent that is none of those three, is no case of its own:
 it is an argument, or a choice at a fork.
 
-**The weak form.** A fork's choice, the owner's or the session's, names the rivals and the costs
-that were weighed, and reopens without the owner on an argument or a fact that ranks the shapes,
+**The weak form.** A fork's choice names the rivals, the costs weighed, and whose ranking it was,
+and reopens without the owner on an argument or a fact that ranks the shapes,
 since the question is then no longer a fork. An argument or a fact that the fork's record
 already holds reopens nothing: this guards a choice from reversals back and forth.
 
 **A head whose ground cites the owner's words is read by the same table**: a ground that cites the owner's pick
-at a fork is a fork's choice in the weak form, an approval cited as a ground is no ground, and an
-intent that states a purpose, a scope or a ranking is a goal to draft.
+at a fork is a fork's choice in the weak form, an approval cited as a ground is no ground, a ground
+that cites the owner's argument is an argument, recorded on its merits, and an intent that states a
+purpose, a scope or a ranking is a goal to draft.
 
-**A durable record attributes a decision to the owner; it does not quote the owner.** A head, a
-commit message, a tripwire, a `rejected` entry and an issue entry state what the owner decided and how far the
-decision reaches, as "the owner chose X over Y" or "on the owner's word", never the owner's words
-verbatim. The verbatim words stay where the deliberation is kept: a plan document's items, and a
-committed file that leaves once its outcomes are carried out. An attribution keeps the scope and the
-hedges of the owner's words, and is checked, like a quotation, against the question it answered.
+**A design head, a `rejected` entry, a tripwire and an issue entry name no one as the source of an
+argument or of an approval.** They attribute, to the owner or to the session, only what a session
+could not derive from inside the project, from its goals, its record, its code, its measurements
+and the sources it follows, and attribute it to where it first came from, not to who approved it:
+
+- a fact, and a judgement of what is plausible or of expected use: "the owner reported", or "the
+  session assumed";
+- the ranking of a cost no goal ranks, which a fork's choice, a threshold set and a local cost
+  accepted are: "X over Y: the owner ranked <cost> above <cost>, which no goal ranks", or "the
+  session ranked"; a ranking of the session that the owner approved stays the session's;
+- a choice among the readings a source permits: "the owner chose among the readings the source
+  permits";
+- an act a goal reserves to the owner: "on the owner's word".
+
+Where the record of a fork names no costs, a
+conversion of an older attribution writes "X over Y, which no goal ranks: the owner's ranking", or
+"the session's", after reading the head's history, `git log -L`, and the plan document that carried
+the fork, and never costs it has to invent. A plan document's items and a commit message attribute
+the owner's rulings and arguments.
+None of these texts quotes the owner: the verbatim words of a design discussion stay in its plan
+document's committed transcripts, and in a committed file that leaves once its outcomes are carried
+out. An attribution keeps the scope and the hedges of the owner's words, and is checked, like a
+quotation, against the question it answered.
+
+An issue entry holds the owner's words verbatim only where the owner asks it to keep them, marked
+as quoted on the owner's request, as input to a later discussion and never as the ground of a
+ruling; the rest of the entry attributes.
 
 **What the ground means to a later session.** A head that stands on its argument is reversed by a
 better argument, which the owner approves where the reversal is a fork, per
@@ -298,10 +325,10 @@ resolves to nothing.
 The slug is an id, unique in the design home.
 
 **When the decision was a thread of a design discussion, its slug is the thread's name**, unless
-that name misdescribes the decision as approved, as a name for the change it proposed does. The
+that name misleads about the decision as approved, as a name for the change it proposed does. The
 discussion minted it in the same grammar and checked it for a collision with the Component's
-entries before using it, for that reason. When the name misdescribes the decision, the entry takes
-a slug that names the decision, by the alignment rule below, and the text that keeps the
+entries before using it, for that reason. When the name misleads about the decision, the entry takes
+a slug that names the decision, by the rule below on a slug that misleads, and the text that keeps the
 deliberation states the pair, `#<thread> → <entry slug>`: the plan document's harvest row, or the
 commit message on the in-change path. `git log --grep` on either name then finds a commit message
 that states the pair, and `git log -G` a plan document's diff that does.
@@ -315,10 +342,11 @@ The statement comes first and the slug last, with no bold and no em dash between
 document outline reads as a list of decisions rather than a list of identifiers. The body follows as
 ordinary prose.
 
-**A title states a decision only while it is false of the nearest rival it beat.** A title that the
-losing alternative would make true names a subject, not a decision: "The configuration is read
-once, at start-up" is false of a configuration read again on every request, and "The configuration
-is read with care" is true of nearly any rival.
+**A title false of the nearest rival it beat tells the reader most.** A title that the losing
+alternative would make true names a subject, not a decision: "The configuration is read once, at
+start-up" is false of a configuration read again on every request, and "The configuration is read
+with care" is true of nearly any rival. This binds no one: a title true of its rival is vague, and
+vagueness alone does not mislead.
 
 **A title states the rule that decided, not the list of what it admits today.** When a decision
 admits members (fixes, kinds, verbs, sections, consumers), or picks a mechanism to meet a
@@ -326,7 +354,13 @@ requirement, the title states the property that admits a member, in the argument
 the body names the members built as what the rule admits today. A count or a list in a title goes
 stale at the next member, and every later member then reads as a change of the decision. A set
 closed on purpose keeps its list in the title, with the sentence that argues the closure in the
-body. A title states no more than its argument argues.
+body.
+
+**A title must not mislead.** A title misleads when a session acting on the title alone would do
+what the body excludes: add a member the body does not admit, or take a scope its argument does not
+argue. A title that leaves something out misleads only where what it leaves out narrows what the
+title admits, as an exception or a limit does. A title states the core of the decision, and the
+conditions that do not narrow it are in the body.
 
 **A head holds one decision.** Two statements are one decision when they answer one question and
 lose to the same nearest rival. Before a head is written, or judged to hold one decision, each of
@@ -339,24 +373,39 @@ over two decisions shows a bundle. Rewording the title to state both does not ma
 member of a set the title's rule admits is no decision, so a member missing from a title is no
 finding.
 
-**A head written from a decision the owner approved is read against that approval before it is
-written.** The title and the body state the position as the owner saw it, in a plan document's
-thread or in the discussion of the in-change path. The approval is read by its direction: a clause
-that relaxes it, drops part of it or turns it can still be false of the nearest rival, and is still
-not what was approved: it goes to the owner, as a change of the decision. A refinement within its
+**The head that argues a Component's existence reasons over each default criterion and over the
+signals against a split**, for a Component the default criteria of
+`skill@knowledge-architect-component-creation@component-criteria` cover, whether it follows each
+criterion or departs from it: for a criterion followed, why it pays here; for one departed from, the
+argument against it here, or the cost accepted; for the signals of
+`skill@knowledge-architect-component-creation@split-signals`, which were weighed against cutting it
+out as a Component of its own, or against the split that made it, and why none prevails. A
+criterion named with no reason, or a fact stated with no reason it pays, is not reasoned over. A
+later session that weighs a split or a merge of the Component then meets the argument it has to
+defeat.
+
+**A head is read against the position the owner was shown before it is written.** The title and
+the body state the position as the owner saw it, in a plan document's thread or in the discussion of the in-change path. The position is read by its direction: a clause
+that relaxes it, drops part of it or turns it can still meet every title test, and is still
+not the position the owner was shown: it goes to the owner, as a change of the decision. A refinement within its
 direction, stricter, more detailed or reworded, is the head's to state.
 
-**The slug and the title stay aligned with the full scope of the decision**: the slug is often the
-only part a reader sees, in a citing document or in code, and the title is what a document outline
-shows. A slug or a title that misdescribes its decision misinforms every reader, or undermines the
-decision it names, so rename it even when that means rewriting every reference in the project.
+**The slug and the title do not mislead about the decision**: the slug is often the only part a
+reader sees, in a citing document or in code, and the title is what a document outline shows. A
+slug names the decision and need not carry its exceptions: it misleads only where it names the
+rival, or a decision the head does not take. A slug or a title that misleads misinforms every
+reader, or undermines the decision it names, so rename it even when that means rewriting every
+reference in the project.
 
-**A head that a change touches is brought to the rules on design heads in that change**: its title
-to the rule it argues, each decision it bundles to a head of its own, its ground to its argument. Re-pointing a
+**A head that a change touches is brought to the rules on design heads before the change lands**:
+its title to the rule it argues, each decision it bundles to a head of its own, its ground to its
+argument. In work a plan document plans, a head its harvest will touch without reversing or
+rewriting its decision is listed in the plan and brought to them by a step before the harvest, as
+`skill@knowledge-architect-planning@cutting-steps-and-slices` says; a head the list missed, and a
+head any other change touches, in the change that touches it. Re-pointing a
 reference in a head, to a renamed entry or a migrated form, does not touch it; adding or removing
-one does. Where bringing it
-to the rule would relax or turn what the owner's words in it approved, as a title moved from the
-members the owner named to a rule that admits others, the change goes to the owner as one proposal,
+one does. Where bringing it to the rule would relax or turn a ranking or a report the head
+attributes to the owner, as a title moved from the members the owner named to a rule that admits others, the change goes to the owner as one proposal,
 as a new member does.
 
 ## The current design `##current-design`
@@ -378,8 +427,10 @@ is split into subjects read apart when:
   bound the work leaves of the words one agent is given; or
 - its heads answer questions about parts of the Component that change apart.
 
-A split moves headings and decides nothing, so it is a fix in a commit of its own, as
-`primer@met-outside-the-task` says. To see the notices, run `cargo klarch worklist --out <dir>` with
+A split moves headings and decides nothing. One that the planning of a piece of work finds is a step
+before the harvest that writes into the subject, as
+`skill@knowledge-architect-planning@cutting-steps-and-slices` says; one met otherwise, outside planning
+or while the work is built, is a fix in a commit of its own, as `primer@met-outside-the-task` says. To see the notices, run `cargo klarch worklist --out <dir>` with
 `<dir>` a new directory of your scratch space outside the project.
 
 **What a head holds and how it is shaped is `skill@knowledge-architect-decision-recording@head-shape`.** The template:
@@ -538,14 +589,17 @@ owner's words, is judged by these conditions like any other, and a tripwire that
 kept, whoever proposed it. A ruling of the owner that a tripwire restates, such as a bound or an
 exception, lives in a design head, which the tripwire cites.
 
-**A slip is no firing.** A clause on how sessions follow an instruction never fires on one instance
-that a review, a check or a retrospective reported under its own procedure: one slip is the review
-working. It fires on the same failure recurring in separate pieces of work, or on one instance that
-reached the main branch with no procedure reporting it. Where a clause fires on both a slip and
-something more, strike the slip.
+**A slip is no firing.** A slip is a failure to follow an instruction that the review of the work
+itself, or a check run on that work, reports. A clause on how sessions follow an instruction never
+fires on a slip, however often slips recur in separate pieces of work, since each slip is that
+procedure working, and the failures it misses are what the clause can watch. The clause fires only on a failure that passed the procedures of its own work and
+that a later procedure reports, such as an audit, the review of a later branch that reads the text
+without having written it, or a retrospective file the intake receives. A clause that watches
+whether an earlier procedure catches what it exists to catch, or what a decision gives in real use,
+is outside this rule. Where a clause fires on both a slip and something more, strike the slip.
 
-**A doubt keeps the cause, briefly.** A cause that no condition clearly excludes is recorded with a
-short horizon. A wrong keep costs reading until its horizon; a wrong drop loses the evidence for
+**A doubt keeps the cause, briefly.** A cause that no condition clearly excludes and that the
+conditions do not clearly admit is recorded with a short horizon. A wrong keep costs reading until its horizon; a wrong drop loses the evidence for
 good, unless the owner would see the failure anyway, by using the project or by carrying work with
 its agents: then a wrong drop costs little, and a cause in doubt may be dropped. That weighs a
 doubt only; it never drops a cause the four conditions admit.
@@ -564,8 +618,9 @@ naming the decision and the premise it watches, its slug last:
 
 **Watches until** names the first occasions that exercise the decision, so that a command over the
 history counts them from the commit that wrote the line: commits on the main branch that change a
-named path or the guarded head's text, release tags, audit reports of an axis, plan documents
-deleted at their landing, or one event the tree shows, such as the first issue a consumer of an
+named path or the guarded head's text, release tags, audit reports of an axis, specs and
+milestones deleted at their landing, a slice's spec moved under its milestone's `harvested/` being
+none, or one event the tree shows, such as the first issue a consumer of an
 interface opens; never an occasion that only a session's transcript holds. A relocation, a commit
 whose added lines are exactly the lines it removes, is no occasion, since it exercises no decision.
 Its length is the writer's judgement, short for a cause kept on a doubt, and no count is kept in the
@@ -595,7 +650,7 @@ revisited when the entry changes, and an edit that keeps the slug dangles no ref
 reports a citing text it made false.
 
 Then, for each attribution of the owner the change writes, read the owner's words beside it, from
-the plan document or the transcript, and check that it keeps their scope and every hedge, as
+the plan document's committed transcript or the session's, and check that it keeps their scope and every hedge, as
 `skill@knowledge-architect-decision-recording@head-shape` asks.
 
 Then re-read what you wrote against the head you replaced: **rewriting argued text is where

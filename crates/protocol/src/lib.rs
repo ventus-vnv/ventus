@@ -1,7 +1,7 @@
 //! The protocol between ventus and its backends: JSON-RPC 2.0, one message per line, over a
 //! backend's standard input and standard output.
 //!
-//! A backend written in Rust implements [`Backend`] and runs [`serve`] over its standard input and
+//! A backend written in Rust implements [`Backend`] and runs [`serve()`] over its standard input and
 //! standard output.
 
 // Ties this crate's build to its checkout.

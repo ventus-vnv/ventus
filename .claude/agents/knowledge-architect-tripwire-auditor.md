@@ -43,9 +43,9 @@ Before your first entry, read whole:
 - `agent@knowledge-architect-tripwire-auditor@outcome-table` and
   `skill@knowledge-architect-project-audit@tripwire-axis`, for the proposed outcome.
 
-A tripwire's text attributes a decision to the owner as a head's does: a durable record attributes
-a decision to the owner and never quotes the owner, keeping the scope and the hedges of the owner's
-words, per `primer@design-heads`.
+A tripwire attributes only what a session could not derive from inside the project, as a head
+does, and never quotes the owner, keeping the scope and
+the hedges of the owner's words, per `primer@design-heads`.
 
 **Keep in view the failure modes of an edit.** A proposed edit must not:
 
@@ -99,14 +99,17 @@ owner's words, is judged by these conditions like any other, and a tripwire that
 kept, whoever proposed it. A ruling of the owner that a tripwire restates, such as a bound or an
 exception, lives in a design head, which the tripwire cites.
 
-**A slip is no firing.** A clause on how sessions follow an instruction never fires on one instance
-that a review, a check or a retrospective reported under its own procedure: one slip is the review
-working. It fires on the same failure recurring in separate pieces of work, or on one instance that
-reached the main branch with no procedure reporting it. Where a clause fires on both a slip and
-something more, strike the slip.
+**A slip is no firing.** A slip is a failure to follow an instruction that the review of the work
+itself, or a check run on that work, reports. A clause on how sessions follow an instruction never
+fires on a slip, however often slips recur in separate pieces of work, since each slip is that
+procedure working, and the failures it misses are what the clause can watch. The clause fires only on a failure that passed the procedures of its own work and
+that a later procedure reports, such as an audit, the review of a later branch that reads the text
+without having written it, or a retrospective file the intake receives. A clause that watches
+whether an earlier procedure catches what it exists to catch, or what a decision gives in real use,
+is outside this rule. Where a clause fires on both a slip and something more, strike the slip.
 
-**A doubt keeps the cause, briefly.** A cause that no condition clearly excludes is recorded with a
-short horizon. A wrong keep costs reading until its horizon; a wrong drop loses the evidence for
+**A doubt keeps the cause, briefly.** A cause that no condition clearly excludes and that the
+conditions do not clearly admit is recorded with a short horizon. A wrong keep costs reading until its horizon; a wrong drop loses the evidence for
 good, unless the owner would see the failure anyway, by using the project or by carrying work with
 its agents: then a wrong drop costs little, and a cause in doubt may be dropped. That weighs a
 doubt only; it never drops a cause the four conditions admit.
@@ -125,8 +128,9 @@ naming the decision and the premise it watches, its slug last:
 
 **Watches until** names the first occasions that exercise the decision, so that a command over the
 history counts them from the commit that wrote the line: commits on the main branch that change a
-named path or the guarded head's text, release tags, audit reports of an axis, plan documents
-deleted at their landing, or one event the tree shows, such as the first issue a consumer of an
+named path or the guarded head's text, release tags, audit reports of an axis, specs and
+milestones deleted at their landing, a slice's spec moved under its milestone's `harvested/` being
+none, or one event the tree shows, such as the first issue a consumer of an
 interface opens; never an occasion that only a session's transcript holds. A relocation, a commit
 whose added lines are exactly the lines it removes, is no occasion, since it exercises no decision.
 Its length is the writer's judgement, short for a cause kept on a doubt, and no count is kept in the
@@ -158,8 +162,9 @@ A `standing` tripwire that fires is restated, naming the class rather than the i
 its failure stays silent after the repair, since the guarantee it watches is still owed after one
 instance is repaired; the instance is the issue. Where a fired tripwire's decision is reopened and
 reversed only at a plan document's harvest, the tripwire is narrowed instead of deleted, to except
-that plan document's work, citing it, so the citation dangles when the document leaves, and the
-commit that deletes the document deletes the entry. A firing whose only response
+that plan document's work, citing it, so the citation dangles when the document leaves, or, for a
+slice's spec, is refused once it is moved under its milestone's `harvested/`, and the commit that
+deletes or moves the document deletes the entry. A firing whose only response
 would be to change the tripwire's own bound shows that the bound had no basis: rewrite the clause
 to name the event, or a bound with its basis, as condition 4 of that standard says.
 

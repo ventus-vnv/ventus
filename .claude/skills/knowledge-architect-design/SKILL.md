@@ -136,7 +136,8 @@ evidence bring, which nobody knows in advance.
 
 - **The in-change path.** It is open when the decision lands in the
   change under way: its work, where that change began before the
-  discussion opened, as an issue fix or a review repair does, or its
+  discussion opened, as an issue fix or a review repair already under
+  way does, or its
   record, whenever the discussion opened, for a decision that no work
   implements and that is not part of any spec, which
   `skill@knowledge-architect-decision-recording@when-recording-happens` records when it is made. No
@@ -170,9 +171,9 @@ evidence bring, which nobody knows in advance.
   `skill@knowledge-architect-planning@working-a-slice` puts to the owner in
   one message, ends at the owner's ruling, with no premortem.
 
-On the in-change path, the premortem runs when reversal touches any of the four; the four never
+On the in-change path, the premortem runs when a later reversal of this decision would touch any of the four; the four never
 decide which path is taken.
-To decide, state what reversal touches, in nouns. The four: stored
+To decide, state what that reversal would touch, in nouns. The four: stored
 data that would have to be migrated; an interface other code or other
 people already consume; behavior users have adapted to, in the sense
 Keep-or-change uses — a document that argues it, or observed use —
@@ -301,30 +302,53 @@ rivals in its body or in the `rejected` entries it cites. What the owner brings 
 | what the owner brings | where it lands |
 | --- | --- |
 | a fact only the owner holds, a doubt included | a premise, attributed as the owner's report and open to challenge |
+| a judgement of what is plausible or of expected use | a premise, attributed as the owner's report and open to challenge |
 | an intent that states a purpose of the project, a scope that bounds one or a ranking between two, as `skill@knowledge-architect-goal-setting@goal-or-not` tests them, and that no goal and no recorded decision already serves against every rival it is cited to defeat | a goal, drafted under `skill@knowledge-architect-goal-setting`, which the head cites |
 | an argument, one that weighs a cost included | argued, and recorded on its merits |
-| an approval of the session's default, threshold or weighing, whatever its words ("approved", "agreed", "all defaults approved", "accepted the cost") | no ground: the session's decision, kept in the deliberation; at a fork, the session's choice, in the weak form below, "the session chose X over Y, which no goal ranks; the owner approved it" |
+| an approval of the session's default, threshold or weighing, whatever its words ("approved", "agreed", "all defaults approved", "accepted the cost") | no ground: the session's decision, kept in a plan document's items and the commit message; at a fork, the session's ranking, in the weak form below |
 | a reading of a source | the source |
-| a choice the argument leaves open, made by the owner: a pick at a fork against the session's default or with none offered, a threshold the owner sets, a local cost the owner accepts | first, ask whether the choice shows a ranking between two purposes that holds across decisions, which is then a goal to draft; otherwise, the weak form: "the owner chose X over Y, which no goal ranks" |
+| a choice the argument leaves open, made by the owner: a pick at a fork against the session's default or with none offered, a threshold the owner sets, a local cost the owner accepts | first, ask whether the choice shows a ranking between two purposes that holds across decisions, which is then a goal to draft; otherwise, the weak form: "X over Y: the owner ranked <cost> above <cost>, which no goal ranks" |
 
 A preference about a mechanism, or an intent that is none of those three, is no case of its own:
 it is an argument, or a choice at a fork.
 
-**The weak form.** A fork's choice, the owner's or the session's, names the rivals and the costs
-that were weighed, and reopens without the owner on an argument or a fact that ranks the shapes,
+**The weak form.** A fork's choice names the rivals, the costs weighed, and whose ranking it was,
+and reopens without the owner on an argument or a fact that ranks the shapes,
 since the question is then no longer a fork. An argument or a fact that the fork's record
 already holds reopens nothing: this guards a choice from reversals back and forth.
 
 **A head whose ground cites the owner's words is read by the same table**: a ground that cites the owner's pick
-at a fork is a fork's choice in the weak form, an approval cited as a ground is no ground, and an
-intent that states a purpose, a scope or a ranking is a goal to draft.
+at a fork is a fork's choice in the weak form, an approval cited as a ground is no ground, a ground
+that cites the owner's argument is an argument, recorded on its merits, and an intent that states a
+purpose, a scope or a ranking is a goal to draft.
 
-**A durable record attributes a decision to the owner; it does not quote the owner.** A head, a
-commit message, a tripwire, a `rejected` entry and an issue entry state what the owner decided and how far the
-decision reaches, as "the owner chose X over Y" or "on the owner's word", never the owner's words
-verbatim. The verbatim words stay where the deliberation is kept: a plan document's items, and a
-committed file that leaves once its outcomes are carried out. An attribution keeps the scope and the
-hedges of the owner's words, and is checked, like a quotation, against the question it answered.
+**A design head, a `rejected` entry, a tripwire and an issue entry name no one as the source of an
+argument or of an approval.** They attribute, to the owner or to the session, only what a session
+could not derive from inside the project, from its goals, its record, its code, its measurements
+and the sources it follows, and attribute it to where it first came from, not to who approved it:
+
+- a fact, and a judgement of what is plausible or of expected use: "the owner reported", or "the
+  session assumed";
+- the ranking of a cost no goal ranks, which a fork's choice, a threshold set and a local cost
+  accepted are: "X over Y: the owner ranked <cost> above <cost>, which no goal ranks", or "the
+  session ranked"; a ranking of the session that the owner approved stays the session's;
+- a choice among the readings a source permits: "the owner chose among the readings the source
+  permits";
+- an act a goal reserves to the owner: "on the owner's word".
+
+Where the record of a fork names no costs, a
+conversion of an older attribution writes "X over Y, which no goal ranks: the owner's ranking", or
+"the session's", after reading the head's history, `git log -L`, and the plan document that carried
+the fork, and never costs it has to invent. A plan document's items and a commit message attribute
+the owner's rulings and arguments.
+None of these texts quotes the owner: the verbatim words of a design discussion stay in its plan
+document's committed transcripts, and in a committed file that leaves once its outcomes are carried
+out. An attribution keeps the scope and the hedges of the owner's words, and is checked, like a
+quotation, against the question it answered.
+
+An issue entry holds the owner's words verbatim only where the owner asks it to keep them, marked
+as quoted on the owner's request, as input to a later discussion and never as the ground of a
+ruling; the rest of the entry attributes.
 
 **What the ground means to a later session.** A head that stands on its argument is reversed by a
 better argument, which the owner approves where the reversal is a fork, per
@@ -606,10 +630,35 @@ choices whose option space genuinely is closed and consequence-free.
    discussion's one search of the whole record, never a pass over what
    changed since the first rounds.
 
-   Dispatch the search as the description of
+   **Where you expect the full path, once the draft exists and before
+   the search, dispatch `agent@knowledge-architect-code-split-scout`**
+   with the draft as its work, as its description says: it reads the
+   code the work touches from a point of view apart from yours, which
+   drafted the shapes it judges. It reports signals and decides
+   nothing. Each signal it reports in a module or a Component the work
+   writes into opens a thread of the discussion, where you weigh it and
+   write the split's shape, or that none is made, into the draft before
+   the search, so that the search reads it, the thread staying open
+   until the search has run. Where none is made over code the work
+   does not write, a doc comment not counting as writing it, and the
+   signal is not outweighed by the signals against a split, it becomes
+   an issue of kind `design`, per
+   `skill@knowledge-architect-issue-tracking`, whose re-entry point is
+   the design or the planning of the next work that changes that code;
+   an outweighed signal owes no issue. Each one outside the work's
+   area is routed as
+   `primer@met-outside-the-task` says, since the plan document takes no
+   work its discussion did not decide, and so is a signal over code a
+   work does not write met where that work is implemented or reviewed;
+   where that routing opens an issue on a split of code, the issue
+   takes the same kind and re-entry point. The in-change path and
+   bounded work dispatch no scout.
+
+   Run the search, the saved workflow
+   `knowledge-architect-record-search`, as the description of
    `agent@knowledge-architect-record-searcher` says, with the draft as
-   its `--work`, each thread's slug as a `--subject`, and as seeds the
-   decisions read so far that the problem and the shapes rest on or may
+   its `work`, each thread's slug in its `subjects`, and as its `seeds`
+   the decisions read so far that the problem and the shapes rest on or may
    change, never a goal: a goal is graded by a goal agent and reaches
    the cluster agents by its title, and an entry citing a seed is never
    `unrelated`, so a goal seed puts every entry citing it in
@@ -632,7 +681,9 @@ choices whose option space genuinely is closed and consequence-free.
      the work's commit closes it, per
      `skill@knowledge-architect-issue-tracking`;
    - `rule-before-work`: ruled before the work is designed further or
-     built: a firing by
+     built, by the authority `primer@question-authority` names, which
+     also says what of the work waits for a question it gives the
+     owner: a firing by
      `skill@knowledge-architect-issue-tracking@movement-instruction`, and
      a dependency, a trigger or a re-entry point in this discussion.
 
@@ -649,8 +700,8 @@ choices whose option space genuinely is closed and consequence-free.
    automated report, a prescribed change nobody ruled on — grounds
    the discussion without settling it: open a thread against its
    prescription and argue it like any proposal. A recorded decision is
-   different; it carries its argument, and the owner's ruling where its
-   ground is the owner's, and the Reopening rule governs it.
+   different; it carries its argument, and the source of each premise a
+   session could not derive, and the Reopening rule governs it.
 
    Grounding also runs outward, under a narrow test. Propose a
    prior-art survey only when other projects have faced THE SAME
@@ -838,14 +889,17 @@ choices whose option space genuinely is closed and consequence-free.
    kept, whoever proposed it. A ruling of the owner that a tripwire restates, such as a bound or an
    exception, lives in a design head, which the tripwire cites.
 
-   **A slip is no firing.** A clause on how sessions follow an instruction never fires on one instance
-   that a review, a check or a retrospective reported under its own procedure: one slip is the review
-   working. It fires on the same failure recurring in separate pieces of work, or on one instance that
-   reached the main branch with no procedure reporting it. Where a clause fires on both a slip and
-   something more, strike the slip.
+   **A slip is no firing.** A slip is a failure to follow an instruction that the review of the work
+   itself, or a check run on that work, reports. A clause on how sessions follow an instruction never
+   fires on a slip, however often slips recur in separate pieces of work, since each slip is that
+   procedure working, and the failures it misses are what the clause can watch. The clause fires only on a failure that passed the procedures of its own work and
+   that a later procedure reports, such as an audit, the review of a later branch that reads the text
+   without having written it, or a retrospective file the intake receives. A clause that watches
+   whether an earlier procedure catches what it exists to catch, or what a decision gives in real use,
+   is outside this rule. Where a clause fires on both a slip and something more, strike the slip.
 
-   **A doubt keeps the cause, briefly.** A cause that no condition clearly excludes is recorded with a
-   short horizon. A wrong keep costs reading until its horizon; a wrong drop loses the evidence for
+   **A doubt keeps the cause, briefly.** A cause that no condition clearly excludes and that the
+   conditions do not clearly admit is recorded with a short horizon. A wrong keep costs reading until its horizon; a wrong drop loses the evidence for
    good, unless the owner would see the failure anyway, by using the project or by carrying work with
    its agents: then a wrong drop costs little, and a cause in doubt may be dropped. That weighs a
    doubt only; it never drops a cause the four conditions admit.
@@ -864,8 +918,9 @@ choices whose option space genuinely is closed and consequence-free.
 
    **Watches until** names the first occasions that exercise the decision, so that a command over the
    history counts them from the commit that wrote the line: commits on the main branch that change a
-   named path or the guarded head's text, release tags, audit reports of an axis, plan documents
-   deleted at their landing, or one event the tree shows, such as the first issue a consumer of an
+   named path or the guarded head's text, release tags, audit reports of an axis, specs and
+   milestones deleted at their landing, a slice's spec moved under its milestone's `harvested/` being
+   none, or one event the tree shows, such as the first issue a consumer of an
    interface opens; never an occasion that only a session's transcript holds. A relocation, a commit
    whose added lines are exactly the lines it removes, is no occasion, since it exercises no decision.
    Its length is the writer's judgement, short for a cause kept on a doubt, and no count is kept in the
@@ -890,7 +945,8 @@ choices whose option space genuinely is closed and consequence-free.
 The plan document is the full account of the
 discussion, assembled from its transcript: every thread with its proposer
 and final state, the arguments on each side as items, the owner's
-rulings verbatim, the losing alternatives with their reasons, and the
+rulings attributed with their round, the verbatim words of its design
+discussions in its committed transcripts, the losing alternatives with their reasons, and the
 causes the premortem named, each with its outcome once the work has judged it.
 The decision record is the durable harvest of that account, written when
 the work that implements each decision lands, under
@@ -904,14 +960,15 @@ work implements and that is not part of any spec is recorded when it is made, pe
 
 ## Work that may need a Component of its own `##when-to-split`
 
-**A Component may need creating or splitting** when work you are placing belongs to no existing
-Component, or when the code you add gives a Component a second reason to change: two concrete
-changes someone could plausibly ask for, each touching it independently. Before placing the work,
-load `skill@knowledge-architect-component-creation`, which holds the default criteria, the shapes and
-the procedure. A split is probably cut in the wrong place where it needs many new dependencies,
-would create a dependency cycle, or would have every expected change cross the new boundary,
-counting the changes the goals already predict. A creation or a split is a design decision, never
-a step taken while writing code.
+**A Component may need creating or splitting** when work belongs to no existing Component, or when
+code added to a Component gives it a second reason to change: two concrete changes someone could
+plausibly ask for, each touching it independently.
+
+Before placing the work, load `skill@knowledge-architect-component-creation`, which holds the default
+criteria, the shapes and the procedure. A split is probably cut in the wrong place where it needs
+many new dependencies, would create a dependency cycle, or would have every expected change cross
+the new boundary, counting the changes the goals already predict. A creation or a split is a design
+decision, never a step taken while writing code.
 
 ## Keep-or-change (evaluating an incumbent design) `##incumbent-evaluation`
 

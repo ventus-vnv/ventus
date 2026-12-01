@@ -1,6 +1,6 @@
 ---
 name: knowledge-architect-development
-description: MUST use before starting or iterating on any change to the project's Rust code — grounding in the record of the code being changed, specifying the unit of work as claims with tests that discriminate and showing each with `cargo x mutate`, the default shape of the code, the gate, the commit, the review axes for code and when to dispatch them, the conditional performance step and the optional diff mutation sweep, and which comment species a sentence belongs in. Not for agent-facing text, a decision's record, or parking an item, which their own skills cover.
+description: MUST use before starting or iterating on any change to the project's Rust code — grounding in the record of the code being changed, specifying the unit of work as claims with tests that discriminate and showing each with `cargo x mutate`, the default shape of the code, the module guidelines and who splits a module, the gate, the commit, the review axes for code and when to dispatch them, the conditional performance step and the optional diff mutation sweep, and which comment species a sentence belongs in. Not for agent-facing text, a decision's record, or parking an item, which their own skills cover.
 ---
 
 # Developing
@@ -135,16 +135,61 @@ writer picks the evidence, and the table says what each form tells:
 An integrated test also has the kind of what it exercises: an integrated test of logic owes the
 recorded mutation of a test of logic, and the integrated row adds its economy question.
 
+### A module with a signal for a split
+
+**A module holds what one review reads against one reference.** A reference is a design head, a
+section of a specification the project implements, a set of invariants, or one external effect, such
+as a process the project runs, a store it writes or a service it calls, which one module owns. These
+are guidelines a project weighs, never a rule a module fails alone. A module is a candidate for a
+split where one of these signals holds:
+
+| signal | the failure a split prevents |
+| --- | --- |
+| a second reference enters the module | a review that reads code outside its subject |
+| two parts of the module change apart, counting the changes the goals already predict | unrelated changes in one file's diff |
+| an invariant can only be protected by a boundary of visibility | a helper that bypasses the invariant made visible to code that must not call it |
+
+Each signal is weighed against the signals against a split:
+
+- **two parts that every change reads together**, such as a process and the changes it applies: a
+  split leaves one review reading across two files;
+- **one item large by itself**, such as an enumeration of many cases: moving code does not divide
+  it, and dividing it is a design change;
+- **one owner per external effect**: a split that spreads one effect over two modules leaves it with
+  no owner.
+
+**Size has one role: a file a session cannot read whole in one pass is a signal**, since a review
+that reads it in parts judges code it has not read; a read that asks for every line of the file,
+under the reader's usual size limit, and is cut short by that limit or refused shows the signal. A
+read that stops at a default count of lines, as a read given no range can, does not show it. No
+number of lines is a signal by itself.
+
+**A split is a move before the work**, planned and committed as
+`skill@knowledge-architect-planning@cutting-steps-and-slices` says.
+
+**Shaping the code the change writes stays yours under the default shape**, a new module for it
+included. **Moving code the change does not write between modules, or out of one, is a split**,
+the move of the guidelines above: a step of the plan document where one carries the work, and
+otherwise commits of its own before the work, on the same branch. State the split's reason in a
+comment at the module and in the message of the move's commit, and in a design head only where a
+test of `primer@design-heads` holds. A signal for a split over code the
+work does not write, a doc comment added to it not counting as writing it, which no such step took,
+is not acted on inside that work: a split is a design decision, so it is no fix of the second row of
+`primer@met-outside-the-task`, and it is routed by the other rows of that table. Where they open an
+issue, it is of kind `design`, whose re-entry point is the design or the planning of the next work
+that changes that code, as loop step 1 of `skill@knowledge-architect-design@discussion-loop` says.
+
 ### A Component with a second reason to change
 
-**A Component may need creating or splitting** when work you are placing belongs to no existing
-Component, or when the code you add gives a Component a second reason to change: two concrete
-changes someone could plausibly ask for, each touching it independently. Before placing the work,
-load `skill@knowledge-architect-component-creation`, which holds the default criteria, the shapes and
-the procedure. A split is probably cut in the wrong place where it needs many new dependencies,
-would create a dependency cycle, or would have every expected change cross the new boundary,
-counting the changes the goals already predict. A creation or a split is a design decision, never
-a step taken while writing code.
+**A Component may need creating or splitting** when work belongs to no existing Component, or when
+code added to a Component gives it a second reason to change: two concrete changes someone could
+plausibly ask for, each touching it independently.
+
+Before placing the work, load `skill@knowledge-architect-component-creation`, which holds the default
+criteria, the shapes and the procedure. A split is probably cut in the wrong place where it needs
+many new dependencies, would create a dependency cycle, or would have every expected change cross
+the new boundary, counting the changes the goals already predict. A creation or a split is a design
+decision, never a step taken while writing code.
 
 ### Unreachable states, and which of them earn a test
 
@@ -211,7 +256,7 @@ by reading code.
 
 ## The gate `##development-gate`
 
-Run the project's one gates command, which the setup skill recommends, before each commit that
+Run the project's one gates command, which the setup skill asks of the project, before each commit that
 could fail it and before the review: its exit code says whether every gate passes. Read its output
 in the terminal or from a file; never filter it through a pipe, as the primer's section on the
 checker says of a verdict.

@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-26 entries
+28 entries
 
 | kind | title |
 | --- | --- |
@@ -9,6 +9,7 @@
 | todo | [No campaign report exists yet](campaign-report.md) |
 | todo | [No checks, verdicts or references exist yet](checks-and-references.md) |
 | todo | [No backend yet runs a campaign's tasks on a cluster](cluster-executor.md) |
+| todo | [The design record has not been audited against the rules of knowledge-architect 0.11.0](design-record-audit-after-0-11.md) |
 | todo | [Campaigns cannot yet run detached, be stopped completely, or resume](detach-stop-resume.md) |
 | todo | [ventus ships no backend that lets a project describe its studies](generic-study-backend.md) |
 | todo | [No scheduler yet orders and places a campaign's work](goal-campaign-ends-early.md) |
@@ -29,4 +30,5 @@
 | todo | [No run record, artifact declarations or provenance exist yet](run-record-and-provenance.md) |
 | todo | [No scheduling policy yet orders a campaign's tasks](scheduling-policy.md) |
 | todo | [No shared way yet to test ventus across its parts](testing-architecture.md) |
+| todo | [The tripwires have not been audited against the rules of knowledge-architect 0.11.0](tripwire-audit-after-0-11.md) |
 | todo | [The record of vnv-pipeline is not yet sorted into ventus's record](vnv-pipeline-inventory.md) |
