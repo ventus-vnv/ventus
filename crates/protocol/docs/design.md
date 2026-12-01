@@ -1,3 +1,218 @@
 # Design
 
-How protocol is built, and why. No entry yet.
+How protocol is built, and why. Its existence is argued in the root's design home,
+`design@ventus@protocol-crate`.
+
+## Transport
+
+### Messages are JSON-RPC 2.0, one compact JSON message per line, on a backend's standard input and standard output `##transport-framing`
+
+ventus writes its requests to a backend's standard input and reads the answers from its standard
+output. Each message is a JSON-RPC 2.0 message written as compact JSON, with no whitespace between
+tokens, and ended by a newline. A reader splits lines on the byte 0x0A alone and removes one
+carriage return before it, since a writer in text mode on Windows, Python's for instance, ends a
+line with CRLF. Standard output carries protocol messages only: a backend writes its logs to
+standard error, and lets neither a library it calls nor a process it starts write to its standard
+output; an executor backend never lets a task inherit its standard input or its standard output.
+
+The framing rests on two readings of RFC 8259, the JSON specification. Section 7 requires the
+control characters U+0000 to U+001F inside a string to be escaped, so a string holds no raw
+newline; section 2 lets a writer put no whitespace between tokens. A message written as compact
+JSON therefore holds no raw newline, and in UTF-8 the byte 0x0A encodes only U+000A, so one line is
+one message. If either reading turned false, the framing would be argued again.
+
+It derives from `goal@easy-adaptation`, which asks that anyone can write a backend in any language;
+the design reads this as a backend that needs only its language's standard library, a JSON library
+and its standard input and output. Python, Rust and C++ read a line with their standard library
+(`sys.stdin`, `BufRead::lines`, `std::getline`), and the owner reports that backends are expected
+in Python and Rust, and possibly in C++, with shell discouraged but not ruled out. MCP's stdio transport frames
+JSON-RPC 2.0 the same way (`path@ventus@docs/grounding/mcp.md`). A line written to standard output
+by anything but the protocol corrupts the stream, hence the rules on standard output; go-plugin
+redirects a plugin's standard output for the same reason (`path@ventus@docs/grounding/go-plugin.md`).
+
+The nearest rival, LSP's `Content-Length` header framing, makes every author write a header parser
+(`rejected@protocol@content-length-framing`). gRPC needs code generation in every language
+(`rejected@protocol@grpc-transport`). One process per call, in place of a long-lived process that
+answers requests, makes every end of a task a poll (`rejected@protocol@process-per-call`).
+
+### A batch is refused: a JSON array is answered by one error -32600, never by an array of responses `##no-batches`
+
+A line that holds a JSON array, empty or not, is answered by one error -32600, `Invalid Request`,
+with a null `id`, and the serving loop goes on to the next line; ventus sends no batch. This departs
+from JSON-RPC 2.0, whose section 6 asks a server to answer a batch that is not empty with an array
+of responses.
+
+MCP removed JSON-RPC batching from its protocol (`path@ventus@docs/grounding/mcp.md`,
+`path@ventus@docs/grounding/json-rpc.md`). With at most one request in flight
+(`design@protocol@one-request-at-a-time`), a batch would carry work that a message's params can
+carry, and would ask every backend author to answer an array. The rival, batches answered as
+section 6 asks, is `rejected@protocol@jsonrpc-batches`.
+
+## Handshake
+
+### ventus sends its exact protocol version in `initialize`, and a backend refuses any other version and every request before a successful `initialize` `##version-exchange`
+
+The first request ventus sends a backend is `initialize`, whose params carry the protocol version,
+the string constant `PROTOCOL_VERSION` of the crate. A backend accepts the request only when that
+version equals its own exactly. Otherwise it refuses it with the error -32001, whose data carries
+the version it supports and the one requested, and it stays uninitialised. Before a successful
+`initialize`, every other request is refused with -32002 and never reaches the backend's handler.
+The codes and their data are `design@protocol@error-codes`. ventus offers one version and the
+backend offers none back: no negotiation exists.
+
+Every change to the shape of a message moves `PROTOCOL_VERSION` in the same change, so that a
+backend built against the earlier shape is refused at `initialize`. No test checks that a change of
+shape moved the version: the rule is applied by hand.
+
+The reply carries the backend's capabilities, an object of named flags, a flag absent meaning that
+the feature is unsupported. A capability exists only for a feature a backend may lack by its
+nature, such as supplying a reference, so that ventus knows at the handshake, before any work, what
+a backend lacks; never to accept an earlier version. No flag exists in this version of the
+protocol.
+
+It applies `design@ventus@no-compatibility-before-release`, which `instructions@no-compatibility`
+states for a change: where a version is exchanged, a mismatch is refused, and nothing negotiates to
+accept an earlier shape. A refusal is effective only when nothing is served before it, hence the
+refusal of every request before `initialize`, as LSP does with the same code
+(`path@ventus@docs/grounding/lsp.md`). go-plugin also refuses any plugin whose version is not an
+exact match, as measured in `path@ventus@docs/grounding/go-plugin.md`, section "A measurement of
+the design session", with the command that takes it again. The refusal carries both versions, the
+shape of MCP's (`path@ventus@docs/grounding/mcp.md`), so that the user learns which side to update.
+The nearest rival, capability flags in place of a version, as DAP and LSP chose, keeps older
+clients working, the goal that `design@ventus@no-compatibility-before-release` rejects before the
+first release (`rejected@protocol@version-flags`).
+
+### A backend gives its own name and version in its reply to `initialize` `##backend-name-and-version`
+
+The reply to `initialize` carries the backend's own name and its own version, two strings, which
+ventus records.
+
+It derives from `goal@traceable-verdicts`, which asks that every verdict names the comparison used
+and its version: the name and the version of a comparator backend are the name and the version of
+its comparisons, and only the backend knows them. A reply without them would leave a verdict
+without the version of its comparison.
+
+### A backend declares in its reply to `initialize` the roles it holds, and one program may hold several `##backend-roles`
+
+The reply to `initialize` lists the roles the backend holds, among `project`, `executor` and
+`comparator`, named as `design@ventus@backend-term` and `design@ventus@comparator-backend-term`
+say. One program may hold several roles.
+
+It derives from `goal@easy-adaptation`, which asks that a project can declare kinds of results,
+comparisons and displays of its own. On the owner's report, a project is expected to ship its own
+comparisons for artifacts of formats or constraints of its own; one program then holds that
+project's `project` and `comparator` roles together. The nearest rival, one program per role, is
+simpler to check, and would make a project's own comparators a second program
+(`rejected@protocol@one-program-per-role`).
+
+### The params of `initialize` are given by name, as an object, and params given by position are refused `##initialize-params-by-name`
+
+An `initialize` whose params are an array, or absent, does not decode, and is answered -32602,
+`Invalid params`, before any comparison of versions. Members of the params beyond those the
+protocol declares are not judged.
+
+JSON-RPC 2.0, section 4.2, lets params be given by position or by name. By name, each field of
+`initialize` is known by the name the protocol gives it; by position, the meaning of an array would
+change with every field a later version of the protocol adds. The JSON library the crate uses
+decodes a structure from an array of its fields in order, so the refusal is a rule of the serving
+loop.
+
+## The serving loop
+
+### ventus has at most one request in flight to a backend process, and only ventus sends requests `##one-request-at-a-time`
+
+ventus sends a backend process its next request only once the previous one is answered. A backend
+sends no request and no notification. The protocol has no message that cancels a request: a request
+ventus no longer wants ends with the backend's process, and ventus runs several instances of a
+backend for parallel work. ventus sends no notification; a backend ignores one it receives, as
+JSON-RPC 2.0, section 4.1, asks: "The Server MUST NOT reply to a Notification".
+
+A backend is then a loop that reads one line, answers it, and reads the next. In the crate, a Rust
+backend implements the trait `Backend` and runs the function `serve`, which calls one method of the
+trait at a time, writes and flushes its answer before it reads the next line, returns when its input
+ends, so that a backend exits when ventus closes its standard input, and returns an error, reading
+no further line, when an answer cannot be written.
+
+It derives from `goal@easy-adaptation`, read as for `design@protocol@transport-framing`: a backend
+needs no threads, no asynchronous input and output and no handling of a cancellation that arrives
+during a request, in Python, C++ or shell. LSP and DAP show the alternative: a cancellation or a
+progress message requires a server to read its input while it works on a request, which a
+single-threaded loop does not (`path@ventus@docs/grounding/lsp.md`,
+`path@ventus@docs/grounding/dap.md`). Ending a process loses only the request in flight as long as
+a backend keeps no state that ventus relies on between requests. Its cost: a backend never tells
+ventus that something happened, so ventus asks, and an executor backend is polled for the end of
+its tasks. The nearest rival, concurrent requests with LSP's cancellation and notifications, makes
+every backend author write concurrent code (`rejected@protocol@concurrent-requests`).
+
+### A value is a request only when it meets every requirement JSON-RPC 2.0 sets on a Request object `##request-envelope`
+
+A JSON value read from a line is a request only when it is an object whose member `jsonrpc` is
+exactly "2.0", whose `method` is a string, whose `params` is absent, an object or an array, and
+whose `id`, where present, is a string, a number or null. Any other value is answered -32600,
+`Invalid Request`, with a null `id`. Members beyond these are not judged. A request whose `id` is
+null is answered, since section 4.1 calls a notification a Request object with no `id` member.
+
+It reads JSON-RPC 2.0, section 4. A `params` of null is no request, since section 4.2 asks a
+structured value where `params` is present, and null is none. An object of JSON-RPC 1.0, with no
+member `jsonrpc`, is no request either: section 3 only suggests that a server consider handling
+one, and ventus sends none. The rival, a reader that takes a null `params` as absent or a 1.0
+object as a request, contradicts the specification on the first point and serves no message ventus
+sends on the second.
+
+### A refusal takes the code JSON-RPC 2.0 defines for it, in the meaning the specification gives it, and a refusal the specification does not define takes a code of the range it leaves to servers `##error-codes`
+
+The serving loop answers each line it reads by the first row of this table that matches it, the
+line's ending removed first, as `design@protocol@transport-framing` says. An error answers with the
+request's `id`, or with a null `id` where the line yields none. Each `message` is the fixed phrase
+of the table.
+
+| order | the line | answer | code | `message` | data |
+| --- | --- | --- | --- | --- | --- |
+| 1 | empty | none: the line is skipped | - | - | - |
+| 2 | not valid UTF-8, or not one JSON value | error, null `id` | -32700 | `Parse error` | the line without its ending, as a string, decoded with U+FFFD replacing each invalid sequence |
+| 3 | a JSON array (`design@protocol@no-batches`), or a value that is no request (`design@protocol@request-envelope`), a response object included | error, null `id` | -32600 | `Invalid Request` | none |
+| 4 | a notification, a request with no `id` | none: ignored | - | - | - |
+| 5 | before a successful `initialize`, any method but `initialize`, an unknown one included | error | -32002 | `Not initialized` | none |
+| 6 | `initialize` after a successful one | error | -32004 | `Already initialized` | none |
+| 7 | `initialize` whose params do not decode (`design@protocol@initialize-params-by-name`) | error | -32602 | `Invalid params` | none |
+| 8 | `initialize` with a protocol version other than the crate's | error, and the loop stays uninitialised | -32001 | `Protocol version refused` | `supported`, `requested` |
+| 9 | `initialize` otherwise | the backend's reply | - | - | - |
+| 10 | any other method, which the loop passes to the backend's handler: a method it does not serve | error | -32601 | `Method not found` | none |
+| 11 | the same: params that do not match the method's type | error | -32602 | `Invalid params` | a string saying why |
+| 12 | the same: the handler failed while answering | error | -32603 | `Internal error` | a string saying why |
+| 13 | the same: the handler answered | the result, written as the member `result`, a null included | - | - | - |
+
+-32700 and -32600 to -32603 are the codes JSON-RPC 2.0 defines, each used in the meaning its
+section 5.1 gives it. -32603, "Internal JSON-RPC error", is read as an internal error of the
+server, which a backend is: the words admit an error inside the server as well as one of its
+JSON-RPC layer alone. A second `initialize` is a valid Request object, so it takes a code of its
+own rather than -32600, which section 5.1 defines as "The JSON sent is not a valid Request
+object." The protocol's own refusals take codes of -32000 to -32099, the range JSON-RPC 2.0 leaves
+to implementation-defined server errors: -32002 is LSP's ServerNotInitialized
+(`path@ventus@docs/grounding/lsp.md`), and the session chose -32001 and -32004 within the range. A
+refusal under its own code tells ventus which condition failed, and the data of rows 11 and 12
+tells it why, so that ventus records why a backend refused or failed. The params of `initialize`
+are decoded before the versions are compared, since the version is one of them. A null `result` is
+written because section 5 requires the member `result` on success.
+
+### On a point JSON-RPC 2.0 and RFC 8259 leave open, the serving loop adds no rule of its own to what its JSON library reads `##points-left-open`
+
+The serving loop takes each such point as the JSON library reads it:
+
+- a member named twice in one object takes its last value;
+- a byte order mark before a line, a string holding an escaped lone surrogate, a value nested 128
+  levels deep or more, the request object counting as one, and a number beyond the range the
+  library reads are refused as a line that is not one JSON value, -32700: RFC 8259 forbids a
+  sender to add a byte order mark (section 8.1), leaves the handling of a lone surrogate
+  unpredictable (section 8.2) and lets a parser limit depth and numbers (section 9); a result the backend returns is written at any depth, so a result nested
+  that deep cannot be read back by a reader with the same limit;
+- an `id` is answered with the JSON value read, so a number read with a loss of precision is
+  echoed as read, which RFC 8259, section 9, permits;
+- a method whose name begins with `rpc.` is judged like any other method;
+- a line has no bound on its length, and the error -32700 quotes it whole.
+
+ventus is the one client of the serving loop, and it sends none of these cases, but integer ids,
+which are echoed exactly. The rival, a rule of the loop's own on each point, would serve no message
+ventus sends. The session chose the library's readings over rules of the loop's own, which no goal
+ranks; an argument or a fact that ranks the two reopens the choice. The params of `initialize` are
+the exception, `design@protocol@initialize-params-by-name`.

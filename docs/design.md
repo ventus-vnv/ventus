@@ -30,7 +30,7 @@ A crate that ventus publishes, or builds for other projects to link, lives in a 
 under `crates/`, named by what it does: its Component is named by that basename, and its package
 takes the prefix `ventus-`. The first is the protocol crate, `path@ventus@crates/protocol/`, the
 Component `protocol`, built for other projects' Rust backends to link
-(`milestone@plans@backend-protocol`, #protocol-crate); its publication to a registry waits for the owner's word. A crate the project
+(`design@ventus@protocol-crate`); its publication to a registry waits for the owner's word. A crate the project
 never publishes, such as the maintenance crate `xtask` (`design@ventus@maintenance-crate`) or a
 package that serves only the project's tests, lives outside `crates/`.
 
@@ -40,6 +40,45 @@ files. Which crates go under `crates/` is the owner's choice: the owner chose th
 publishes over every crate but `xtask`, which no goal ranks, as the owner's usual practice. An
 argument or a fact that ranks the two reopens the choice. The rival that keeps every crate at the
 root loses to the argument above.
+
+### The protocol between ventus and its backends is a library crate of its own, which other projects' Rust backends link `##protocol-crate`
+
+The Component `protocol`, the crate `ventus-protocol`, is the one home of the protocol between
+ventus and its backends. It holds the protocol's messages, their framing, the `initialize`
+handshake and the serving loop a Rust backend runs. The backends ventus ships are written against it
+(`design@ventus@builtin-through-protocol`), and a Rust backend of another project links it, with no
+support before the first release (`design@ventus@no-compatibility-before-release`, which the
+crate's README states to its users). How the crate is built is its own design home,
+`register@protocol@design`; where it lives and how its package is named is
+`design@ventus@crates-directory`.
+
+It rests on the owner's report that the owner plans to use ventus in other Rust projects, whose
+backends, written in Rust, could link the crates of ventus that ship the protocol's types and their
+serialisation; if no Rust backend outside ventus were planned, the crate's public interface would be
+argued again. One crate gives such a backend the protocol's types, their serialisation and a request
+loop, where without it each Rust backend writes them again from the protocol's description, and can
+drift from what ventus itself uses. A crate that other projects link is an interface others consume,
+and a change to it follows `design@ventus@no-compatibility-before-release` like any other interface
+of ventus. No rival was proposed against one crate.
+
+### ventus's own backends are written against the protocol crate's public backend API alone, as another project's Rust backend is `##builtin-through-protocol`
+
+A backend that ventus ships, such as its local executor, a built-in comparator or its generic study
+backend, speaks the protocol as an external backend does: it implements the public backend API of
+`design@ventus@protocol-crate`, the trait `Backend` that the function `serve` runs, and uses neither
+the internals of ventus's core nor any item of the crate that an external backend cannot use.
+
+It derives from `goal@easy-adaptation`, which asks that a backend needs no change to ventus: a
+protocol feature built for a backend ventus ships is then one that every backend can use. On the
+owner's argument, upstreaming a kind or a comparator stays as simple as possible: a Rust backend
+moves into ventus with nearly no work, and one written in another language is ported nearly one
+to one, rather than reimplemented with another logic. On the session's, every backend ventus ships
+exercises the protocol from the first campaign, so a message the protocol lacks shows in ventus's
+own work before an external author meets it. Its cost is a process and a serialisation for each
+built-in backend. The nearest rival, built-ins called inside ventus's process through a Rust trait,
+with external backends wrapped to fit it, makes calls cheaper, and its built-ins never exercise the
+protocol. Were built-ins written against the core's internals, a project's Rust kind, written
+against the public API, could not become a built-in unchanged.
 
 ## Development policies
 
@@ -127,10 +166,11 @@ describing a project's studies or by writing a backend.
 It derives from `goal@easy-adaptation`: anyone adapts ventus, so the name of what they write is one
 a developer reads at once. On the owner's argument, "backend" is such a word, and it is the word the
 earlier tool used for the same programs. The nearest rival, "adapter", is no general term for these
-programs, on the owner's report of never meeting it in that sense. "adaptation" names the act of
-adapting ventus rather than the program that does it. "plugin" suggests code loaded inside ventus's
-process, which the design rejects: a backend is a separate program that ventus talks to over its
-protocol. The premise that a developer reads "backend" at once is the owner's: if it turned out
+programs, on the owner's report of never meeting it in that sense (`rejected@ventus@adapter-term`).
+"adaptation" names the act of adapting ventus rather than the program that does it
+(`rejected@ventus@adaptation-term`). "plugin" suggests code loaded inside ventus's process, which
+the design rejects: a backend is a separate program that ventus talks to over its protocol
+(`rejected@ventus@plugin-term`). The premise that a developer reads "backend" at once is the owner's: if it turned out
 false, the term would be argued again.
 
 ### The backend that adapts kinds of artifacts is called a comparator backend `##comparator-backend-term`
