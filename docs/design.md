@@ -52,6 +52,7 @@ interfaces converge sooner toward what serves `goal@easy-adaptation` and
 migrations, version negotiation and readers of old formats on shapes that are still expected to
 change. The premise is that no version is released; the first release ends this decision, and when
 it happens is the owner's call.
+What a change owes under this decision is stated in the root CLAUDE.md, `instructions@no-compatibility`.
 
 ## Origin of the project
 
