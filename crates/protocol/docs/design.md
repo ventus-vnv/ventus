@@ -23,8 +23,9 @@ written with only its standard library and a JSON library (`rejected@protocol@gr
 Requests travel on a backend's standard input and answers on its standard output. Each message is
 written as compact JSON, with no whitespace between tokens, and ended by a newline. A reader splits
 lines on the byte 0x0A alone and removes one carriage return before it, since a writer in text mode
-on Windows, Python's for instance, ends a line with CRLF, and Windows is not out of scope, on the
-owner's word (recorded in `issue@ventus@goal-reuse-across-projects`).
+on Windows, Python's for instance, ends a line with CRLF, and Windows is in scope:
+`goal@reuse-across-projects`, which assumes no environment of the project: the
+owner reads it as covering the host a project validates on, Windows included.
 
 The framing rests on two readings of RFC 8259, the JSON specification. Section 7 requires the
 control characters U+0000 to U+001F inside a string to be escaped, so a string holds no raw
@@ -382,8 +383,9 @@ seconds, the earlier tool's wait between SIGTERM and SIGKILL, `TERMINATE_GRACE_S
 TrioCFD's branch `next`.
 
 A backend exits when its standard input ends (`design@protocol@long-lived-backend`), so one that
-keeps that rule ends at step 1, in any language and on Unix and Windows alike; Windows is not out of
-scope, on the owner's word (recorded in `issue@ventus@goal-reuse-across-projects`). The later steps
+keeps that rule ends at step 1, in any language and on Unix and Windows alike; Windows is in scope:
+`goal@reuse-across-projects`, which assumes no environment of the project: the
+owner reads it as covering the host a project validates on, Windows included. The later steps
 end a backend that does not keep it, so that a stop always ends the process, as
 `goal@complete-stop` asks of all of a campaign's work. MCP's standard-input transport stops a server
 by the same sequence (`path@ventus@docs/grounding/mcp.md`). The rival of the first step, a

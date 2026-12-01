@@ -80,8 +80,8 @@ backend answers.
 
 ### A stop of a backend by signals alone, SIGTERM then SIGKILL `##signals-only-stop`
 
-`live`. Windows has no SIGTERM, and Windows is not out of scope, on the owner's word (recorded in
-`issue@ventus@goal-reuse-across-projects`), so a stop by signals alone would
+`live`. Windows has no SIGTERM, and Windows is in scope, as the owner reads
+`goal@reuse-across-projects`, so a stop by signals alone would
 end no backend there but by force; closing the standard input works on both. It would change what
 a backend must handle to be stopped.
 
