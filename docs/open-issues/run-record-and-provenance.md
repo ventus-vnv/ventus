@@ -35,3 +35,70 @@ The checks, the report, the resume and the history all read this record. It serv
 ### What would close it
 
 A milestone document that schedules this work. Adding that document closes this entry, per `skill@knowledge-architect-planning@spec-or-milestone`.
+
+### Leads from the design of the backend protocol
+
+- The earlier tool kept artifacts and attachments apart in its record: `attachments` as a map from a
+  name to a run path, `artifacts` as records of key, kind, role, comparator and its version, every
+  option with its value, run path and sha256, or the error that kept the study from producing it. An
+  attachment declared with an error was recorded as a problem of the study, never in its
+  attachments, since "a study whose archive is missing would read as one that has none to make"
+  (`#attachment-failure`). Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 351 to
+  367 and line 209 on `next`;
+  `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/model/artifacts.py`, lines 124 to 141.
+  `milestone@plans@backend-protocol` #study-attachments lists attachments in `project/artifacts`,
+  each a run-relative path or an error; this item decides where the record keeps them and where it
+  keeps an attachment's error.
+- An artifact the study was meant to produce and did not was declared with its error, so that the
+  comparison says `not_generated` with the reason instead of reading the artifact as removed
+  (`#generation-failure`). Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 362 to
+  365 on `next`; `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/trust/backend.py`,
+  lines 160 to 169. `milestone@plans@backend-protocol` #artifacts-after-failure lets each declared
+  artifact carry "not produced" with its reason; the record keeps that reason in place of a path and
+  a sha256.
+- The earlier tool recorded "problems": what a study did not do in full that does not make its
+  result wrong, each with its type (`attachment`, `extractor`, `finalize`, `cleanup`, `provenance`),
+  a name and a message; a study with problems kept its verdict (`#study-problems`). Its argument:
+  failing the study instead would hide a changed report behind a missing archive. Source:
+  `path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 738 on `next`;
+  `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/trust/backend.py`, lines 205 to 210.
+  The entry names "the problems met" with no message that reports one: a task's end is `ended` with
+  an exit code, and nothing says whether a failed task of a study fails the study or is a problem of
+  it. The need is not established by a goal; the item decides it, with the checks and report items.
+- The earlier tool let the backend judge a study's success and explain a failure: `outcome` returned
+  `RunOutcome(exit_status, ok, message)`, TrioCFD's backend requiring exit 0 and
+  `build/rapport.pdf`, since `Run_fiche` exits 0 when `pdflatex` is missing, and the message was
+  kept as `StudyRecord.message`. Source:
+  `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/base.py`, lines 82 to 85 and 212;
+  `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/trust/backend.py`, lines 146 to 158;
+  `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/model/records.py`, line 569;
+  `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 248 to 249 on `next`. The milestone
+  states no rule for a task's success beyond its exit code, and no channel for a failure message
+  from the project: warnings travel only beside an artifact. Whether a record keeps a project's
+  failure message is this item's and the report item's; the "exit 0 but no report" case is caught by
+  the declared artifact missing.
+- The earlier tool recorded at each study's start the executable's sha256 and the commits, and
+  recorded one that differed from the campaign's manifest, a rebuild or a checkout during the
+  campaign, as a `provenance` problem of the study. Source:
+  `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 170 to 173 on `next`
+  (`#executable-choice`). `milestone@plans@backend-protocol` #project-messages makes
+  `project/provenance` per study, and #backend-environment has a resume compare it; a comparison
+  between studies of one campaign is not stated, and the record holds what it would compare.
+- The earlier tool recorded the scheduler's budget found at creation, `scheduler_budget` in its
+  manifest (`#sserver-ownership`). Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines
+  545 to 547 on `next`; `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/base.py`, lines
+  88 to 94. The milestone's harvest row for this item lists the resolved manifest and options, the
+  selection, and each backend's name and version, not the capacities an executor declares in
+  `initialize`; `issue@ventus@scheduling-policy` would read them to replay a campaign.
+- DRMAA2's `JobInfo` reports a job's exit status, terminating signal, allocated machines, wall-clock
+  time, CPU time, and its submission, dispatch and finish times; PSI/J's `JobStatus` holds a state,
+  a time, a message, metadata and an exit code. Source: `path@ventus@docs/grounding/drmaa2.md`,
+  `path@ventus@docs/grounding/psij.md`. They bear on the entry's question of what a task's record
+  keeps of its timings and resources: the time a task waited in a queue is apart from the time it
+  ran.
+- go-plugin reads a plugin's stderr line by line and parses lines that hold one JSON object, in its
+  hclog format, into levelled log entries. Source: `path@ventus@docs/grounding/go-plugin.md`.
+  `milestone@plans@backend-protocol` #backend-lifecycle puts each backend's stderr into the record
+  as free text or one JSON object per line, and names no field of such an object; the survey
+  proposed a level and a message. This item decides whether the record keeps a level, which lets the
+  report sort a backend's log.

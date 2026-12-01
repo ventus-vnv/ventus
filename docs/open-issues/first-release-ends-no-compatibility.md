@@ -20,3 +20,12 @@ After a release, sessions that still load `instructions@no-compatibility` would 
 ### Trigger
 
 The owner decides to release a first version of ventus. The work of preparing that release removes `design@ventus@no-compatibility-before-release` and `instructions@no-compatibility`, or replaces them with the compatibility policy the release adopts, and replaces the section on support before the first release of `path@ventus@README.md` with the level of support the release announces. `design@ventus@no-reader-for-earlier-tool-records` stays: it does not end at the release.
+
+### Leads from the design of the backend protocol
+
+- At the first release, the protocol crate becomes an interface with the level of support the
+  release announces; before it, other projects' Rust backends may link it, with no support. The
+  manifest `ventus.toml` is a format consumers write, with no version field. Source:
+  `milestone@plans@backend-protocol`, section "Later consequences", and #protocol-crate,
+  #project-manifest. The work this entry's trigger starts states the support of these interfaces
+  too, beside the three texts the entry names.

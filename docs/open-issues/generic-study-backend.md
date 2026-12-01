@@ -36,3 +36,29 @@ It serves the clause of `goal@reuse-across-projects` under which a project provi
 ### What would close it
 
 A milestone document that schedules this work. Adding that document closes this entry, per `skill@knowledge-architect-planning@spec-or-milestone`.
+
+### Leads from the design of the backend protocol
+
+- CTest declares fixtures beside its tests: `FIXTURES_SETUP`, `FIXTURES_CLEANUP` and
+  `FIXTURES_REQUIRED`; a setup runs once before the tests that require it, a failed setup skips
+  them, and a cleanup always runs. Source: `path@ventus@docs/grounding/ctest.md`. It is prior art
+  for a format in which a project describes tasks that need others first, with words an author reads
+  at once, as the criterion `simple-authoring` of the split spec asks.
+- Which checks a description can name now includes a check with one side: under
+  `milestone@plans@backend-protocol` #one-sided-check a comparator declares whether it needs a
+  reference or can judge one side alone. The earlier tool recorded as missing "the criteria and
+  verdicts of the study methodology: a study's own statement of what it checks, and whether that
+  check passes". Source:
+  `path@elsewhere@tools/vnv-pipeline/open-issues/comparators-beyond-pixels.md`, lines 22 to 23 on
+  `next`. A demonstration can show a study judged by a criterion with no reference.
+- A description declares, beside its artifacts, attachments kept and linked but never checked, and
+  an artifact not produced is reported with its reason (`milestone@plans@backend-protocol`
+  #study-attachments, #artifacts-after-failure). In the earlier tool the study's log and the TRUST
+  archive were attachments. Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 351 to
+  359 on `next`. The generic backend answers `project/artifacts` after a failed task too, from a
+  description that does not know the failure in advance.
+- Premortem cause 2 of `milestone@plans@backend-protocol`: statelessness is too costly for a large
+  project, a backend reading its studies again on every request. Source:
+  `milestone@plans@backend-protocol`, section "Premortem", cause 2. The generic backend reads every
+  description on each request, and `issue@ventus@graph-engine-and-local-executor` measures that
+  cost.

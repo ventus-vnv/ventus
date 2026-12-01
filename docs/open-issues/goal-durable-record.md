@@ -26,3 +26,11 @@ The work that serves it:
 ### What would close it
 
 The goal is met once the work listed above has landed and this test holds: a campaign's record, moved to another directory and another machine without the project's environment, opens in a web browser and shows every result and verdict.
+
+### Leads from the design of the backend protocol
+
+- The closing test opens a moved record's report in a web browser. The decision of
+  `milestone@plans@backend-protocol` #display-at-check rests on an assumption no one measured: that
+  Chromium refuses `fetch` of `file://` URLs by default, so a report opened from disk cannot load
+  result files. Source: `milestone@plans@backend-protocol` #display-at-check, which leaves the check
+  to `issue@ventus@campaign-report`. The test exercises the same browser behaviour.

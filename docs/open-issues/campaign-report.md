@@ -33,3 +33,58 @@ Until a report exists, no user can read what a campaign found. It serves `goal@d
 ### What would close it
 
 A milestone document that schedules this work. Adding that document closes this entry, per `skill@knowledge-architect-planning@spec-or-milestone`.
+
+### Leads from the design of the backend protocol
+
+- The argument of `milestone@plans@backend-protocol` #display-at-check rests on an assumption no one
+  measured: that Chromium refuses `fetch` of `file://` URLs by default, so a report opened from disk
+  cannot load result files. Source: `milestone@plans@backend-protocol` #display-at-check, which
+  leaves the check to this item. If the assumption is false, a viewer run when the report is viewed
+  becomes possible again, and the decision is argued again.
+- In the earlier tool, a comparator gave the report facts beyond its verdict: a timing marker such
+  as `slower` and a compute-time ratio on the study's line, read through `Comparator.report_facts`.
+  Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 1394 to 1398 on `next`;
+  `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/kinds/__init__.py`, lines 205 to 210 and 284
+  to 287. Under `milestone@plans@backend-protocol` #comparator-role a result file holds a verdict, a
+  summary and a display, and what the comparison read beyond its declaration. It served the earlier
+  tool's `resources` kind alone; whether a comparator gives the report any other fact is this item's
+  question of what it shows of how each verdict was reached.
+- The earlier tool let a project explain a study that ended badly: TrioCFD's backend wrote that
+  `Run_fiche` exited 0 with no report, or "exit 255 and no build/: Sserver refused the form or was
+  unreachable", kept as the study's message. Source:
+  `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/trust/backend.py`, lines 146 to 158;
+  `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/model/records.py`, line 569. The protocol has
+  no channel for such a message: warnings travel only beside an artifact. The need is not
+  established by a goal; this item and the run-record item decide whether the report shows a
+  project's explanation of a failure.
+- The earlier tool listed a study's attachments, its log and its archive among them, and linked the
+  raw files from the study viewer; an attachment not produced was shown as a problem
+  (`#attachment-failure`, `#study-problems`). Source:
+  `path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 209, lines 351 to 359 and lines 963 to
+  965 on `next`. `milestone@plans@backend-protocol` #study-attachments adds attachments to
+  `project/artifacts`; this item lists and links them, the logs of a failed study included.
+- In the earlier tool a failed study had its viewer: "Its artifacts, the task list and the log are
+  what explains the failure"; it showed `failed` as its verdict (`#failed-viewed`). A one-sided
+  section, added, removed, not generated or with no reference, named its status and the side it
+  lacked, and a run without reference showed every artifact against an empty side (`#missing-side`,
+  `#view-dir`). Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 1041 to 1048, 1278
+  and 343 on `next`. `milestone@plans@backend-protocol` #artifacts-after-failure and
+  #one-sided-check give such studies and artifacts a display; this item shows them.
+- The earlier tool recorded a study's problems and let the study keep its verdict, arguing that "the
+  report, not the runner's log, is where a campaign is read" (`#study-problems`). Source:
+  `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 738 to 759 on `next`. Whether a failed
+  task that touches no artifact is a problem of its study or its failure is open; this item decides
+  how the report shows it.
+- The earlier tool listed, at creation, the studies whose files name the clone or the TRUST
+  installation, never blocking them (`#outside-reach`). Source:
+  `path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 459 on `next`;
+  `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/base.py`, line 245;
+  `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/trust/backend.py`, lines 77 and 333
+  to 336. In the protocol a warning travels beside an artifact, and `project/studies` carries a skip
+  reason, not a warning. The need is not established by a goal; a study-level warning would carry
+  such a report if a project wants one, and the report would show it.
+- The earlier tool showed the coverage of a reference: entries no current study matches, and names
+  several studies would match (`#ref-inventory`). Source:
+  `path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 1218 on `next`. `project/reference`
+  answers per study and cannot report them; the checks item decides whether a project backend can,
+  and this item whether the report shows them.

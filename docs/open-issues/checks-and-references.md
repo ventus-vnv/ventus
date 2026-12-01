@@ -41,3 +41,58 @@ A verdict is what a campaign is for. This item serves `goal@strict-verdicts`, wh
 ### What would close it
 
 A milestone document that schedules this work. Adding that document closes this entry, per `skill@knowledge-architect-planning@spec-or-milestone`.
+
+### Leads from the design of the backend protocol
+
+- Premortem cause 1 of `milestone@plans@backend-protocol`: byte identity becomes the reason projects
+  declare loose comparisons everywhere; many artifacts hold dates, so a project declares a loose
+  comparator on most of them and strictness is lost in practice. Source:
+  `milestone@plans@backend-protocol`, section "Premortem", cause 1, on #identity-in-core. The
+  milestone sends it to this item, to be judged first as a tripwire on the decision this item
+  receives.
+- The earlier tool made its archive an attachment, never compared, because a `.tgz` records its
+  members' modification times and its bytes differ on every run: declared as a compared file it
+  added "1 changed" to every otherwise identical study, measured once on an identical mock study as
+  "changed: 954 B -> 940 B" (`#archive-attached`). Source:
+  `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 234 to 244 on `next`. Under
+  `milestone@plans@backend-protocol` #identity-in-core an artifact with no declared comparison is
+  compared as byte identity; `milestone@plans@backend-protocol` #study-attachments gives such files
+  a place no comparator checks, and this item's verdict rule leaves them out.
+- The earlier tool declared an artifact not produced with its reason, so that its comparison said
+  `not_generated` instead of reading the artifact as removed (`#generation-failure`); a failed study
+  was still compared, its decisive artifacts often not generated, and its verdict stayed `failed`
+  (`#failed-viewed`). Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 362 to 365
+  and line 1041 on `next`. `milestone@plans@backend-protocol` #artifacts-after-failure lets an
+  artifact carry "not produced" with its reason; this item decides the status it gives and how it
+  enters the verdict.
+- The earlier tool's comparators accepted no file for one side; an added, removed or not generated
+  artifact was still shown, against an empty side. Its argument: the status is the comparison
+  layer's, since a comparator sees two paths and not why one is missing, so a comparator's own
+  verdict on a one-sided comparison was not recorded (`#missing-side`). A run without reference ran
+  the same comparison with no reference, every artifact `added` (`#view-dir`). Source:
+  `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 1278 to 1301, 1303 to 1307 and 343 on
+  `next`. `milestone@plans@backend-protocol` #one-sided-check lets `comparator/compare` take either
+  side absent; this item decides what verdict a one-sided comparison may give, against
+  `goal@strict-verdicts`.
+- The earlier tool had no check of one artifact by a criterion, and recorded it as missing: "the
+  criteria and verdicts of the study methodology: a study's own statement of what it checks, and
+  whether that check passes". Source:
+  `path@elsewhere@tools/vnv-pipeline/open-issues/comparators-beyond-pixels.md`, lines 22 to 23 on
+  `next`. `milestone@plans@backend-protocol` #one-sided-check lets a comparator declare that it can
+  judge one side alone, which is how the owner's kind with criteria, recorded in this entry, can be
+  checked with no reference.
+- In the earlier tool a reference adapter also returned the entries of a reference that no current
+  study matched, and the names several studies would match, which were never matched by guess; at
+  creation the campaign listed each group, and its reference inventory held the full lists
+  (`#ref-inventory`). Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 1218 on
+  `next`; `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/base.py`, lines 134 to 147.
+  `project/reference` answers per study, so it cannot list entries that match no study. The need is
+  not established by a goal: `goal@strict-verdicts` shows an artifact missing on either side, and
+  whether a study absent from the campaign counts is the reading of Q2 in this entry. This item
+  decides whether a project backend can report them.
+- The earlier tool recorded as a problem of a study, not a failure, a step that did not finish
+  without making a result wrong, such as a failed archive step: "a missing archive would hide a
+  changed report" (`#study-problems`). Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md`,
+  line 738 on `next`. No message says whether a failed task of a study fails the study; the need is
+  not established by a goal, and the verdict rule this item designs decides whether a task can fail
+  without failing its study.

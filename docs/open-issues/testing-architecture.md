@@ -39,3 +39,28 @@ Without it, each later item writes its own fixtures, mocks and runner logic, and
 ### What would close it
 
 On the owner's word, this item is discussed here and implemented as part of the milestones that follow it, each reopening the shapes it meets when it is designed. So this entry closes when a plan document records the design session's outcome and schedules the first part of the testing work, and each other part is written into the entry of the later item that builds it, as a lead its own design session takes up again, not as a decided design. Adding that plan document closes this entry, per `skill@knowledge-architect-planning@spec-or-milestone`.
+
+### Leads from the design of the backend protocol
+
+- A test that drives ventus through its command line finds a manifest by searching up to the
+  filesystem root, so a stray `ventus.toml` in an ancestor of the test's directory would be used;
+  tests isolate themselves with `--manifest` once the reader exists. Source: the second record
+  search of `milestone@plans@backend-protocol`, its verdict on this entry;
+  `milestone@plans@backend-protocol` #project-manifest and its outcome for this entry in section
+  "What is already decided".
+- The milestone builds two fixtures of its own tests, the test backend of its supervision slice and
+  the independent test backend, a Rust program that links no crate of ventus; this item may move
+  them into the shared suite. Source: `milestone@plans@backend-protocol`, section "Later
+  consequences".
+- Situations the investigations found that a mock backend would simulate to test the later items: a
+  task's exit code lost after a reattach, which PSI/J's local executor reports as 0
+  (`path@ventus@docs/grounding/psij.md`); a task started twice by its scheduler (DRMAA2 `REQUEUED`,
+  `path@ventus@docs/grounding/drmaa2.md`); a backend that writes a line to stdout that is no
+  protocol message, premortem cause 5 of `milestone@plans@backend-protocol`; an executor whose
+  scheduler accepts no work for a time, the earlier tool's `#sserver-watch`
+  (`path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 555 on `next`); a study whose task
+  failed and whose artifacts are asked anyway, some "not produced"
+  (`milestone@plans@backend-protocol` #artifacts-after-failure); attachments, one declared with an
+  error (`milestone@plans@backend-protocol` #study-attachments); and a comparator given one side
+  (`milestone@plans@backend-protocol` #one-sided-check). This extends the entry's question of what
+  the mock backend simulates on each axis.

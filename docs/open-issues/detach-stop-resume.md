@@ -34,3 +34,40 @@ It serves `goal@unattended-campaigns`, a campaign of days running to its end wit
 ### What would close it
 
 A milestone document that schedules this work. Adding that document closes this entry, per `skill@knowledge-architect-planning@spec-or-milestone`.
+
+### Leads from the design of the backend protocol
+
+- PSI/J reattaches to a job with `attach(job, native_id)`. Its batch executor reads a finished job's
+  exit code from a file it wrote, `<native_id>.ec`; without that file "it may be impossible for the
+  executor to distinguish between a failed and successfully completed job". Its local executor keeps
+  only a process id and reports exit code 0 for every reattached job. Nextflow waits up to
+  `exitReadTimeout` for a task's `.exitcode` file after the task ended. Source:
+  `path@ventus@docs/grounding/psij.md`, `path@ventus@docs/grounding/nextflow.md`. A resume that
+  takes a lost exit code for success keeps as finished work that failed, against
+  `goal@resumable-campaigns`; `milestone@plans@backend-protocol` #executor-messages requires that
+  any instance read the exit status from the handle, and how long a reattach waits for it is this
+  item's.
+- Timeouts in the sources: Parsl keeps `TIMEOUT` apart from `FAILED` on purpose; PSI/J's attribute
+  `duration` defaults to 10 minutes when unset; Flux's `system.duration` of 0 is unlimited; DRMAA2
+  has a wall-clock limit and a deadline time. Source: `path@ventus@docs/grounding/parsl.md`,
+  `path@ventus@docs/grounding/psij.md`, `path@ventus@docs/grounding/flux-jobspec.md`,
+  `path@ventus@docs/grounding/drmaa2.md`. `milestone@plans@backend-protocol` #task-description gives
+  each task a walltime and #executor-messages a state `timed-out`; for this item's per-task
+  timeouts, they show that what an absent walltime means differs between tools.
+- The earlier tool recorded at each study's start the executable's sha256 and the commits, and a
+  study that started with another executable or commit than the campaign's manifest was a
+  `provenance` problem (`#executable-choice`, `#study-problems`). Source:
+  `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 170 to 173 and line 744 on `next`. It is
+  the earlier tool's guard within one campaign; the resume item meets the same difference across an
+  interruption, and decides whether it also compares a study's provenance during a campaign.
+- The earlier tool freed a study's `build/` only after a full success; a full TrioCFD campaign
+  writes up to a few TB of it, a figure the developers gave, not measured (`#build-cleanup`).
+  Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 264 to 273 on `next`. The disk
+  guard this item plans guards against the failure that volume causes, and no message of the
+  protocol runs a cleanup after the checks.
+- The earlier tool paused its queue while the machine's scheduler did not answer, rather than
+  failing every remaining study within minutes (`#sserver-watch`). Source:
+  `path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 555 on `next`. An argued reading, not a
+  ruling: `goal@unattended-campaigns` fails if a scheduler outage marks every remaining task failed.
+  The executor states have no answer for a scheduler that accepts no work; a campaign that pauses,
+  then resumes its queue, is this item's subject as much as the graph engine's.

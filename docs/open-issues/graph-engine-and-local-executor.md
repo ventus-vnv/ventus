@@ -33,3 +33,97 @@ Every later item runs on this engine. It serves `goal@campaign-ends-early`, sinc
 ### What would close it
 
 A milestone document that schedules this work. Adding that document closes this entry, per `skill@knowledge-architect-planning@spec-or-milestone`.
+
+### Leads from the design of the backend protocol
+
+- CTest runs a fixture's setup once before the tests that require it, skips those tests when the
+  setup fails, always runs the cleanup, and pulls the setup and the cleanup into a partial run.
+  Source: `path@ventus@docs/grounding/ctest.md`. It is the closest prior art the survey found for
+  tasks that other tasks need to finish first: the item decides whether a failed task skips its
+  dependents, and whether a task can be declared to run whatever its dependencies' outcome, as a
+  cleanup would.
+- LSP, DAP and BSP added progress tied to the request that caused it after their first versions:
+  LSP's work-done progress in 3.15, DAP's progress events behind the capability
+  `supportsProgressReporting`, BSP's `originId`. Source: `path@ventus@docs/grounding/lsp.md`,
+  `path@ventus@docs/grounding/dap.md`, `path@ventus@docs/grounding/bsp.md`. Under
+  `milestone@plans@backend-protocol` #one-request-at-a-time a backend sends no notification, so
+  progress of a long project request, such as `project/studies` over hundreds of studies, has no
+  channel; the item decides whether one is needed, and the survey reads it as a capability for
+  later.
+- A scheduler may start a task twice: DRMAA2 has the states `REQUEUED` and `REQUEUED_HELD`. Source:
+  `path@ventus@docs/grounding/drmaa2.md`; `milestone@plans@backend-protocol` #executor-messages,
+  which records the finding. The engine meets a task whose working directory already holds the files
+  of a first start; the item decides whether a task's outputs must tolerate a second start.
+- MCP asks that every request have a timeout, and that the sender cancel the request when it
+  expires; it may reset the timeout on progress, keeping a maximum. Source:
+  `path@ventus@docs/grounding/mcp.md`. Under `milestone@plans@backend-protocol`
+  #one-request-at-a-time a request is cancelled by killing the backend process, and the milestone
+  bounds only the start of a backend; this item, which builds the behaviour of `project/studies`,
+  `project/prepare` and `project/tasks`, decides how long ventus waits for each answer.
+- PSI/J and Nextflow write a task's exit code to a file beside the job, since the scheduler forgets
+  finished jobs and a process id gives no exit code after a reattach; Nextflow waits up to
+  `exitReadTimeout` for that file after the job ended. PSI/J's local executor, which keeps only a
+  process id, reports exit code 0 for every reattached job. Source:
+  `path@ventus@docs/grounding/psij.md`, `path@ventus@docs/grounding/nextflow.md`.
+  `milestone@plans@backend-protocol` #executor-messages requires that any instance read a task's
+  exit status from its handle; what the local executor's handle holds, and how long it waits for an
+  exit file, are this item's.
+- Premortem cause 2 of `milestone@plans@backend-protocol`: statelessness is too costly for a large
+  project, a project backend reading hundreds of studies again on every request. Source:
+  `milestone@plans@backend-protocol`, section "Premortem", cause 2, on #stateless-backends. The
+  milestone leaves to this item a measurement of a real backend's cost of statelessness.
+- Premortem cause 7 of `milestone@plans@backend-protocol`: waiting dominates campaigns of many short
+  tasks. With a polling interval of about one second and tasks of minutes the delay is small; with
+  many tasks of a few seconds it is not. Source: `milestone@plans@backend-protocol`, section
+  "Premortem", cause 7, on #executor-messages and #one-request-at-a-time. The milestone leaves to
+  this item a measurement of the delay between a task's end and its dependent's start.
+- Premortem cause 6 of `milestone@plans@backend-protocol`: the stop does not work on Windows.
+  Source: `milestone@plans@backend-protocol`, section "Premortem", cause 6, on #backend-lifecycle.
+  The stop sequence on Windows skips the request to terminate and goes from closing stdin to
+  `TerminateProcess`; the milestone also leaves to this item how the local executor kills a task's
+  process tree on Windows (`milestone@plans@backend-protocol`, section "Harvest"). This adds to the
+  entry's question of a host other than Linux: the earlier tool killed a study's process group once
+  its leading process was reaped, "a shell, kernel or solver child of a finished study is never
+  wanted" (`path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 774 on `next`).
+- Premortem cause 3 of `milestone@plans@backend-protocol`: built-ins drift from the protocol through
+  shortcuts into ventus's internals. Source: `milestone@plans@backend-protocol`, section
+  "Premortem", cause 3, on #builtin-through-protocol. The milestone makes it a claim of the step of
+  this item that builds the first built-in: its crate depends on the protocol crate only, as
+  `cargo tree` shows.
+- Premortem cause 8 of `milestone@plans@backend-protocol`: a stray `ventus.toml` in a parent
+  directory is picked up. Source: `milestone@plans@backend-protocol`, section "Premortem", cause 8,
+  on #project-manifest. The milestone makes it a claim of the step of this item that builds the
+  manifest's reader: ventus prints the manifest's path before it starts anything.
+- The manifest's search up to the filesystem root, its argv command lines and its relative paths
+  must hold on Windows too: drive roots, path separators, launching a script. Source: the second
+  record search of `milestone@plans@backend-protocol`, its verdict on
+  `issue@ventus@goal-reuse-across-projects`; `milestone@plans@backend-protocol` #project-manifest.
+  This item builds the reader.
+- The earlier tool failed only the study whose backend made a defect in a declaration: "One study's
+  failure is never the campaign's" (`#study-isolation`). Source:
+  `path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 723 on `next`, and line 1119 on `next`
+  for a declaration the backend's `artifacts` makes. The milestone gives the error codes a backend
+  answers, not what ventus does with an error answer to a per-study request such as `project/tasks`
+  or `project/artifacts`; this item decides it.
+- `milestone@plans@backend-protocol` #artifacts-after-failure asks `project/artifacts` also after a
+  study's task failed. The earlier tool's argument: extractors run on every study whose process
+  ended, failed ones included, since "the task list of a failed study is what explains the failure"
+  (`path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 1123 to 1125 on `next`), and a failed
+  study has its viewer (`#failed-viewed`, line 1041 on `next`). This item schedules the request
+  after a failed task, which no dependent task follows.
+- The earlier tool freed a study's `build/` only after the study and its archive step both
+  succeeded, kept it on failure for diagnosis, and recorded a failed cleanup as a problem of the
+  study (`#build-cleanup`). Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 264 on
+  `next`; `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/base.py`, line 239;
+  `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/trust/backend.py`, lines 318 to 328.
+  A full TrioCFD campaign writes up to a few TB of `build/`, a figure the developers gave, not
+  measured. No message runs after the checks, and a project's task cannot depend on ventus's
+  comparison tasks; the item decides whether the graph offers a step after the checks, which no goal
+  requires and `goal@durable-record` permits, since undeclared outputs stay outside the record.
+- The earlier tool paused its queue while the machine's scheduler did not answer, retrying every 60
+  s, since otherwise every remaining study "would be marked failed within minutes"
+  (`#sserver-watch`). Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 555 on
+  `next`. The executor states of `milestone@plans@backend-protocol` #executor-messages have no
+  answer meaning that the scheduler behind an executor accepts no work; the item decides what the
+  engine does when `executor/start` fails for that reason. An argued reading, not a ruling:
+  `goal@unattended-campaigns` fails if a scheduler outage marks every remaining task failed.

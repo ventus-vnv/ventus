@@ -34,3 +34,31 @@ No goal is named after the ease of adoption, which the owner said the tool serve
 ### What would close it
 
 A milestone document that schedules this work. Adding that document closes this entry, per `skill@knowledge-architect-planning@spec-or-milestone`.
+
+### Leads from the design of the backend protocol
+
+- PSI/J's local executor reports exit code 0 for every job it reattached to, since it keeps only a
+  process id. Source: `path@ventus@docs/grounding/psij.md`; `milestone@plans@backend-protocol`
+  #executor-messages, which requires that any instance read a task's exit status from its handle.
+  The tool can check, for an executor backend, that a fresh instance reads back a non-zero exit code
+  of a task it did not start, not only that a handle still reaches the task.
+- A kill is a request, not a result: PSI/J's `cancel` succeeding means that the request was sent,
+  and a scheduler may start a task twice (DRMAA2 `REQUEUED`). Source:
+  `path@ventus@docs/grounding/psij.md`, `path@ventus@docs/grounding/drmaa2.md`;
+  `milestone@plans@backend-protocol` #executor-messages. A check that a killed task stops reads its
+  state until a final one, and meets a task that a scheduler started again.
+- MCP requires that a server write nothing to its stdout that is not a protocol message; go-plugin
+  redirects a plugin's stdout after its handshake, so that library output cannot corrupt the
+  channel. Source: `path@ventus@docs/grounding/mcp.md`, `path@ventus@docs/grounding/go-plugin.md`.
+  Premortem cause 5 of `milestone@plans@backend-protocol` is a backend that prints to stdout by
+  mistake; the supervision reports it loudly, and the tool can find it before a campaign does.
+- Under `milestone@plans@backend-protocol` #one-sided-check every comparator accepts an absent side
+  and still writes its display, and declares whether it needs a reference; under
+  #artifacts-after-failure `project/artifacts` is asked after a failed task, and each artifact may
+  carry "not produced" with its reason. Source: `milestone@plans@backend-protocol` #one-sided-check,
+  #artifacts-after-failure. Each is a contract the tool can exercise on a backend: a comparator
+  given one side, a project backend asked for its artifacts after its task failed.
+- Under `milestone@plans@backend-protocol` #comparator-role two comparators of the same kind and
+  name are refused at start, and a project may add a comparator to an existing kind, built-in or
+  another backend's. Source: `milestone@plans@backend-protocol` #comparator-role. The tool can
+  report such a collision to an author before a campaign starts and refuses it.

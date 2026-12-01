@@ -26,3 +26,12 @@ The work that serves it:
 ### What would close it
 
 The goal is met once the work listed above has landed and this test holds: tests interrupt a campaign by each of the three causes and resume it: finished work is kept, and a resume after a change of the project reruns the touched work or is refused.
+
+### Leads from the design of the backend protocol
+
+- The closing test checks that finished work is kept after each of the three interruptions. PSI/J's
+  local executor, which keeps only a process id, reports exit code 0 for every job it reattached to,
+  so a failed task would be kept as finished. Source: `path@ventus@docs/grounding/psij.md`;
+  `milestone@plans@backend-protocol` #executor-messages, which requires that any instance read a
+  task's exit status from its handle. A test of this goal passes falsely unless one of its
+  interrupted tasks ends with a non-zero exit code.

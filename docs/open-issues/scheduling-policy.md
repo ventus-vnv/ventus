@@ -30,3 +30,39 @@ It serves `goal@campaign-ends-early`, a campaign that ends as early as its compu
 ### What would close it
 
 A milestone document that schedules this work. Adding that document closes this entry, per `skill@knowledge-architect-planning@spec-or-milestone`.
+
+### Leads from the design of the backend protocol
+
+- CTest lists resource instances by `id` with `slots`, lets a test ask for groups of them
+  (`RESOURCE_GROUPS`), and passes the chosen instances in environment variables such as
+  `CTEST_RESOURCE_GROUP_0_GPUS=id:1,slots:2`, which the test reads; it "will not oversubscribe"
+  slots and "has no concept of what a GPU is". Source: `path@ventus@docs/grounding/ctest.md`. For
+  resources a task addresses by id, such as GPUs, a count alone does not tell the task which
+  instances it got; the milestone leaves to this item passing a task the ids of its instances
+  (`milestone@plans@backend-protocol`, section "Harvest").
+- Flux counts resources as ranges, and DRMAA2 asks for `minSlots` and `maxSlots`. Source:
+  `path@ventus@docs/grounding/flux-jobspec.md`, `path@ventus@docs/grounding/drmaa2.md`.
+  `milestone@plans@backend-protocol` #task-description gives a task a fixed count of `cores` and
+  `processes`; a range would let the policy place a task in what is free, which is this item's to
+  weigh.
+- DRMAA2's `JobInfo` reports wall-clock time, CPU time, and submission, dispatch and finish times;
+  Parsl's provider exposes `cores_per_node` and `mem_per_node` so that its executor computes how
+  many tasks fit. Source: `path@ventus@docs/grounding/drmaa2.md`,
+  `path@ventus@docs/grounding/parsl.md`. Estimates from earlier records, and a replay, need the time
+  a task ran apart from the time it waited.
+- The earlier tool recorded the scheduler's budget it found at creation (`#sserver-ownership`).
+  Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 545 to 547 on `next`. The
+  milestone's harvest row for `issue@ventus@run-record-and-provenance` does not list the capacities
+  an executor declares in `initialize`; a replay of a recorded campaign under another policy needs
+  them.
+- Under `milestone@plans@backend-protocol` #one-request-at-a-time a dependent task could start up to
+  one polling interval after its dependency ended; `executor/wait` answers as soon as a handle
+  changes state, so the delay is each executor's own (`milestone@plans@backend-protocol`
+  #executor-messages). Source: the first record search of `milestone@plans@backend-protocol`, its
+  verdict on this entry; `milestone@plans@backend-protocol`, premortem cause 7, which
+  `issue@ventus@graph-engine-and-local-executor` measures. A replay that compares policies sees that
+  delay, and on many short tasks it can be larger than the difference between two policies.
+- The earlier tool paused its queue while the machine's scheduler did not answer (`#sserver-watch`).
+  Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 555 on `next`. A policy meets
+  tasks that cannot start for a time although resources are free; the executor states give no answer
+  for it.

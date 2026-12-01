@@ -28,3 +28,29 @@ Decisions of vnv-pipeline that are not carried over are argued again from nothin
 ### What would close it
 
 Each part above has a destination ruled, carried out as each piece of ventus is designed and built, and this entry lists none left.
+
+### Leads from the design of the backend protocol
+
+- A comparison of the earlier tool's concepts at the boundary between its core and its backends,
+  against the design of `milestone@plans@backend-protocol`, found concepts with no place in the
+  design, each now a lead in the entry of the item it bears on: `#attachment-failure`,
+  `#archive-attached`, `#generation-failure`, `#failed-viewed`, `#missing-side` and `#view-dir`,
+  answered by #study-attachments, #artifacts-after-failure and #one-sided-check; and, with no
+  decision, `#study-problems`, `#build-cleanup`, `#sserver-watch`, `#outside-reach`,
+  `#ref-inventory`, the project's judgement of a study's outcome in `RunOutcome`, and
+  `Comparator.report_facts`. Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md` and
+  `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/base.py`; the leads of
+  `issue@ventus@run-record-and-provenance`, `issue@ventus@checks-and-references`,
+  `issue@ventus@campaign-report`, `issue@ventus@graph-engine-and-local-executor`,
+  `issue@ventus@detach-stop-resume`, `issue@ventus@scheduling-policy`,
+  `issue@ventus@cluster-executor` and `issue@ventus@history-and-approval-server`. Each is a part of
+  the design document with a proposed destination, not yet a ruled one.
+- The same comparison judged some concepts not needed in ventus, each because the earlier tool's
+  core did what ventus leaves to a task or to the project: `StudySpec.source_dir`, since its core
+  copied a study; the leaf name of a study, which served the TRUST backend's file names only;
+  `Artifact.content`, since a task can write the file; extractors and `#extractor-isolation`, since
+  a case is a task in ventus; `#resources-kind`, since ventus records each task's timings;
+  `#comparison-context`, which served one comparator; and the process group of a backend's own step,
+  since no long work runs inside a backend. Source:
+  `path@elsewhere@tools/vnv-pipeline/docs/design.md`; `milestone@plans@backend-protocol`
+  #heavy-work-as-tasks. A judgement of the comparison, not a ruling; the inventory sorts them.

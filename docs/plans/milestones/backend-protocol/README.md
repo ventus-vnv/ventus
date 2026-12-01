@@ -90,8 +90,8 @@ mention of a round uses the numbering of the first column.
   tool on TrioCFD's branch `next` first: done, by the commit "Ground design work in the earlier tool
   on TrioCFD's next branch", which added `instructions@earlier-tool`. And every finding of the
   investigations of this design recorded as a lead in the open issue entry of each later item it
-  bears on, under a subsection "Leads from the design of the backend protocol" (section "Later
-  consequences").
+  bears on, under a subsection "Leads from the design of the backend protocol": done, in 16 entries
+  (section "Later consequences").
 - Round 14 gave the prior-art survey's findings their home: `path@ventus@docs/grounding/`, one
   file per project (`thread@backend-protocol@prior-art-survey`).
 
@@ -2143,7 +2143,8 @@ cluster item.
   for the record, a walltime that schedulers need, a stated rule on shared filesystems, and room for
   resource names added later (`argument@backend-protocol@arg-45`). A count of cores does not say whether a task is 8 threads or 8 MPI ranks, and a Slurm executor needs to know. TrioCFD's
   `trust` launches `mpirun` itself, and inside a Slurm allocation `mpirun` takes the allocation it
-  is given.
+  is given: an assumption of the session, which the review of this document could not check against
+  TRUST's sources.
 - Nearest rival: the executor owns the launcher, `mpirun` locally and `srun` on Slurm. Defeated: it
   fights a project that has its own launcher.
 
@@ -2743,7 +2744,10 @@ end, in the commit that deletes this document or before it:
 - **The decisions whose behaviour no slice builds** go into the issue entries of the items that build
   them, as decided constraints, each stated with its argument in at most two sentences, so that the
   entry needs no plan document to be read, and each naming this document whole,
-  `milestone@plans@backend-protocol`, with the thread as #<id> beside it:
+  `milestone@plans@backend-protocol`, with the thread as #<id> beside it. The premortem causes and
+  the survey's notes below are already leads in those entries, under "Leads from the design of the
+  backend protocol": the harvest rewrites each such lead in place as a decided constraint or a cause,
+  rather than writing it a second time:
   - `issue@ventus@graph-engine-and-local-executor`: #project-manifest, and the manifest's format as
     an interface that earns a design head when its reader is built; #builtin-through-protocol's
     shipping inside the binary and self-spawn; #backend-environment; the filtering of
@@ -2798,6 +2802,18 @@ end, in the commit that deletes this document or before it:
 
 ## Later consequences
 
+- **Every finding of this design's investigations** that bears on a later item is a lead in that
+  item's issue entry, under "Leads from the design of the backend protocol": the survey, the
+  comparison with the earlier tool, the record searches, the reviews of this document and the
+  premortem causes left to later items. The entries that carry them:
+  `issue@ventus@graph-engine-and-local-executor`, `issue@ventus@run-record-and-provenance`,
+  `issue@ventus@checks-and-references`, `issue@ventus@campaign-report`,
+  `issue@ventus@generic-study-backend`, `issue@ventus@backend-testing-tool`,
+  `issue@ventus@detach-stop-resume`, `issue@ventus@scheduling-policy`,
+  `issue@ventus@cluster-executor`, `issue@ventus@history-and-approval-server`,
+  `issue@ventus@testing-architecture`, `issue@ventus@vnv-pipeline-inventory`,
+  `issue@ventus@goal-durable-record`, `issue@ventus@goal-resumable-campaigns`,
+  `issue@ventus@goal-complete-stop` and `issue@ventus@first-release-ends-no-compatibility`.
 - **The graph-engine item** reads the manifest, builds ventus's first command line, ships the local
   executor as a built-in started by self-spawn, and builds the behaviour of the project and executor
   messages that the third mapping table gives it. The step that builds the first built-in has a claim that its crate depends on the

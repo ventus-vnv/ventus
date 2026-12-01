@@ -28,3 +28,31 @@ It serves `goal@campaign-history`, the campaigns a project keeps, compared and s
 ### What would close it
 
 A milestone document that schedules this work. Adding that document closes this entry, per `skill@knowledge-architect-planning@spec-or-milestone`.
+
+### Leads from the design of the backend protocol
+
+- Premortem cause 9 of `milestone@plans@backend-protocol`: a project renames its studies and their
+  history breaks. Source: `milestone@plans@backend-protocol`, section "Premortem", cause 9, on
+  #study-selection, which keys a study's history and approvals by its identity, stable from one
+  campaign to the next. The milestone leaves the cause to this item.
+- The options a campaign resolved, such as which build of a project's program it ran, are recorded
+  in the run, and tell two compared campaigns apart. Source: the third record search of
+  `milestone@plans@backend-protocol`, its verdict on `goal@campaign-history`;
+  `milestone@plans@backend-protocol` #backend-options. Comparing two kept campaigns reads them
+  beside each project version.
+- `milestone@plans@backend-protocol` #one-sided-check lets `comparator/compare` take either side
+  absent, which a comparison of two kept campaigns meets when a study or an artifact exists in one
+  only. The earlier tool showed such an artifact against an empty side, and kept its status, `added`
+  or `removed`, as the comparison layer's, since a comparator sees two paths and not why one is
+  missing (`#missing-side`). Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 1278
+  to 1301 on `next`.
+- In the earlier tool a reference adapter also returned the entries of a reference no current study
+  matched, and the names several studies would match (`#ref-inventory`). Source:
+  `path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 1218 on `next`. Comparing two kept
+  campaigns meets the same lists, studies kept in one campaign only; `project/reference` answers per
+  study and cannot report them.
+- The earlier tool kept a study's attachments, its log and its archive, with the saved run, linked
+  and never compared (`#archive-attached`, `#attachment-failure`). Source:
+  `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 209 and 234 to 244 on `next`.
+  `milestone@plans@backend-protocol` #study-attachments puts attachments in `project/artifacts`; a
+  campaign kept by this item keeps them, and none of them enters a comparison between two campaigns.
