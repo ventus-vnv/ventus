@@ -37,11 +37,11 @@ only the project's tests, lives outside `crates/`. How a package under `crates/`
 
 The argument is the owner's: the later items plan several crates beside the protocol crate, and with
 one directory per crate at the root, the root would list each of them beside the project's own
-files. Which crates go under `crates/` is the owner's choice: the owner chose the crates the project
-publishes over every crate but `xtask`, which no goal ranks, as the owner's usual practice. An
-argument or a fact that ranks the two reopens the choice. The words "or means to publish" are the
-session's, which the owner approved: they place under `crates/` the protocol crate, which is built
-for other projects to link while its publication waits for the owner's word. The rival that keeps
+files. Which crates go under `crates/` is the owner's choice: the owner chose to place there the
+crates the project publishes, over every crate but `xtask`, which no goal ranks, as the owner's
+usual practice. An argument or a fact that ranks the two reopens the choice. A crate the project
+means to publish counts as one, as the protocol crate does: it is built for other projects to link,
+and its publication waits only for the owner's word. The rival that keeps
 every crate at the root loses to the argument above.
 
 ### A package under `crates/` is named `ventus-` followed by its directory's name `##package-prefix`

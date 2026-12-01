@@ -55,9 +55,11 @@ reader that skips the lines that are no message, does not repair the stream: a w
 writer that does not end with a newline joins the line of the message written after it, and that
 message is lost.
 
-The rival for the logs, logs sent to ventus as protocol messages, as LSP's `window/logMessage`
-does, would make a backend send a notification, which `design@protocol@one-request-at-a-time` rules
-out: a backend sends no request and no notification.
+The rival for the logs, a log sent to ventus as a protocol message, needs support in the protocol
+and in each backend, where standard error needs none: a backend in any language writes to it with
+its standard library, as Python's `print(..., file=sys.stderr)` does, and the supervision of a
+backend captures it into the run's record (#backend-lifecycle of
+`milestone@plans@backend-protocol`).
 
 ### A backend is one long-lived process that answers requests until its standard input ends `##long-lived-backend`
 
@@ -65,11 +67,11 @@ One process of a backend answers request after request (`design@protocol@one-req
 and ends when its standard input ends. In the crate, the function `serve` returns when its input
 ends, so that a Rust backend exits when ventus closes its standard input.
 
-A process that outlives a call can receive the exit status of a task it started, as the task's
-parent. The nearest rival, one process per call, loses that status: a backend started for one call
-ends before the tasks it started, POSIX gives a task's exit status to its parent alone, and the Linux
-mechanisms that let another process learn of an exit are not portable
-(`rejected@protocol@process-per-call`).
+The nearest rival, one process per call, repeats a process's start and its `initialize` handshake,
+the check of its version included, for every request, among them the requests that poll an
+executor backend for the state of its tasks, about once a second for a local executor
+(`rejected@protocol@process-per-call`). That this cost matters is the session's argument, an
+assumption: it is not measured.
 
 ### A batch is refused: a JSON array is answered by one error -32600, never by an array of responses `##no-batches`
 
@@ -86,7 +88,7 @@ section 6 asks, is `rejected@protocol@jsonrpc-batches`.
 
 ## Handshake
 
-### The protocol version is exchanged in `initialize` and must match exactly, and a backend serves no request before a successful `initialize` `##version-exchange`
+### A backend accepts only the exact protocol version sent in `initialize`, with no negotiation, and serves no request before a successful `initialize` `##version-exchange`
 
 The first request to a backend is `initialize`, whose params carry the protocol version, the string
 constant `PROTOCOL_VERSION` of the crate. A backend accepts the request only when that version
@@ -112,7 +114,7 @@ The nearest rival, capability flags in place of a version, as DAP and LSP chose,
 clients working, the goal that `design@ventus@no-compatibility-before-release` rejects before the
 first release (`rejected@protocol@version-flags`).
 
-### A backend declares in its reply to `initialize` the features it may lack by its nature, as named flags, and never one that serves to accept an earlier version `##backend-capabilities`
+### A backend declares in its reply to `initialize` the features it may lack by its nature, as named flags `##backend-capabilities`
 
 The reply to `initialize` carries the backend's capabilities, an object of named flags, a flag
 absent meaning that the feature is unsupported. A capability exists only for a feature a backend
@@ -230,7 +232,7 @@ them, which no goal ranks. The cost of the choice: a member that a sender misspe
 mistake, is not reported. The cost of the rival: every backend, in every language, checks the
 members of each message it reads. An argument or a fact that ranks the two reopens the choice.
 
-### A refusal takes the code JSON-RPC 2.0 defines for it, in the meaning the specification gives it, and a refusal the specification does not define takes a code of the range it leaves to servers `##error-codes`
+### A refusal takes the code JSON-RPC 2.0 defines for it, in the meaning the specification gives it, or a code of the range it leaves to servers, and its data says why the backend refused or failed where ventus records it `##error-codes`
 
 The serving loop answers each line it reads by the first row of this table that matches it, the
 line's ending removed first, as `design@protocol@transport-framing` says. An error answers with the

@@ -187,6 +187,10 @@ The heads of `protocol` that this slice's work changes, rewritten in the same ch
   polled for the end of its tasks, gains that `executor/wait` answers it, citing the head this
   slice writes for `thread@backend-protocol@executor-messages`, as the milestone document's
   "Decided design", "One request at a time", says.
+- When the optional capability of `project/reference` lands as a flag of the reply to `initialize`
+  (`thread@backend-protocol@reference-supply`), the sentence of
+  `design@protocol@backend-capabilities` that says no flag exists in this version of the protocol
+  is rewritten to name it.
 
 `design@ventus@maintenance-crate` is unchanged: the command `cargo x protocol-reference` rests on
 `design@ventus@mechanical-tasks-as-commands`, and `path@xtask@README.md` lists it beside the
