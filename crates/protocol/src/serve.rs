@@ -1,0 +1,219 @@
+//! The serving loop a backend runs: it reads one line, answers it, and reads the next.
+
+use std::fmt;
+use std::io::{self, BufRead, Write};
+
+use serde_json::Value;
+
+use crate::initialize::{InitializeParams, InitializeResult};
+use crate::message::{
+    version_refusal_data, write_message, ErrorCode, ErrorObject, Request, Response,
+};
+use crate::PROTOCOL_VERSION;
+
+/// What a backend implements to be served by [`serve`].
+///
+/// The loop calls one method at a time and waits for its return before it reads the next line, so
+/// an implementation needs no concurrency.
+pub trait Backend {
+    /// Answers `initialize`, called only once the loop has decoded the params and checked that
+    /// their protocol version equals [`PROTOCOL_VERSION`]. Its result is written as the reply, and
+    /// the loop then accepts other requests.
+    fn initialize(&mut self, params: InitializeParams) -> InitializeResult;
+
+    /// Answers every request other than `initialize`, after a successful `initialize`.
+    ///
+    /// `params` is the request's params, an object or an array, or `Value::Null` where the request
+    /// has none. The result is written as the member `result`, a null included.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`HandlerError`], which the loop writes as the error of its code.
+    fn handle(&mut self, method: &str, params: Value) -> Result<Value, HandlerError>;
+}
+
+/// Why [`Backend::handle`] gave no result.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum HandlerError {
+    /// The backend does not serve the method: answered -32601, with no data.
+    MethodNotFound,
+    /// The params do not match the method's type: answered -32602, the string, saying why, as the
+    /// error's data.
+    InvalidParams(String),
+    /// The backend failed while answering: answered -32603, the string, saying why, as the error's
+    /// data.
+    Internal(String),
+}
+
+impl HandlerError {
+    fn into_error(self) -> ErrorObject {
+        match self {
+            HandlerError::MethodNotFound => ErrorCode::MethodNotFound.error(None),
+            HandlerError::InvalidParams(why) => {
+                ErrorCode::InvalidParams.error(Some(Value::String(why)))
+            }
+            HandlerError::Internal(why) => ErrorCode::InternalError.error(Some(Value::String(why))),
+        }
+    }
+}
+
+/// Why [`serve`] stopped before the end of its input.
+#[derive(Debug)]
+pub enum ServeError {
+    /// Reading a line failed.
+    Read(io::Error),
+    /// Writing or flushing an answer failed, a broken pipe for instance; the answer is lost.
+    Write(io::Error),
+}
+
+impl fmt::Display for ServeError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            ServeError::Read(error) => write!(f, "reading a request failed: {error}"),
+            ServeError::Write(error) => write!(f, "writing an answer failed: {error}"),
+        }
+    }
+}
+
+impl std::error::Error for ServeError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            ServeError::Read(error) | ServeError::Write(error) => Some(error),
+        }
+    }
+}
+
+/// Serves the protocol over `reader` and `writer`, a backend's standard input and standard output.
+///
+/// It reads one line, writes its answer, if it has one, as one line and flushes it, then reads the
+/// next line: at most one request is in flight. Before a successful `initialize`, every other
+/// request is refused; `initialize` with another protocol version than [`PROTOCOL_VERSION`] is
+/// refused and leaves the loop uninitialised. A line is split on the byte 0x0A alone, and a
+/// carriage return before it is removed. Nothing but answers is written to `writer`, so a backend
+/// writes its logs to its standard error.
+///
+/// # Errors
+///
+/// Returns when its input ends, with `Ok`, so a backend exits when ventus closes its standard
+/// input. Returns [`ServeError::Write`] when an answer cannot be written, and reads no further
+/// line; [`ServeError::Read`] when reading fails.
+pub fn serve(
+    mut reader: impl BufRead,
+    mut writer: impl Write,
+    backend: &mut impl Backend,
+) -> Result<(), ServeError> {
+    let mut session = Session::default();
+    let mut raw = Vec::new();
+    loop {
+        raw.clear();
+        if reader
+            .read_until(b'\n', &mut raw)
+            .map_err(ServeError::Read)?
+            == 0
+        {
+            return Ok(());
+        }
+        if let Some(answer) = session.answer(&raw, backend) {
+            write_message(&mut writer, &answer).map_err(ServeError::Write)?;
+        }
+    }
+}
+
+/// The state the loop keeps between lines: whether `initialize` succeeded.
+#[derive(Debug, Default)]
+struct Session {
+    initialized: bool,
+}
+
+impl Session {
+    /// Judges one line read, its ending included, and returns its answer, or `None` where the line
+    /// gets none. The rows of the first table of the section "Mapping tables" of
+    /// `milestone@plans@backend-protocol` are judged in order, the first that matches applying;
+    /// row 9, the refusal of an option, does not exist in this version of the protocol.
+    fn answer(&mut self, raw: &[u8], backend: &mut impl Backend) -> Option<Response> {
+        let line = strip_ending(raw);
+        // Row 1: an empty line is skipped.
+        if line.is_empty() {
+            return None;
+        }
+        // Row 2: not valid UTF-8, or not one JSON value. A line of whitespace only is no JSON
+        // value, and serde_json refuses a byte order mark and an escaped lone surrogate.
+        let parsed = std::str::from_utf8(line)
+            .ok()
+            .and_then(|text| serde_json::from_str::<Value>(text).ok());
+        let Some(value) = parsed else {
+            let data = Value::String(String::from_utf8_lossy(line).into_owned());
+            return Some(Response {
+                id: Value::Null,
+                outcome: Err(ErrorCode::ParseError.error(Some(data))),
+            });
+        };
+        // Row 3: a batch, or no request envelope.
+        let Some(request) = Request::from_value(value) else {
+            return Some(Response {
+                id: Value::Null,
+                outcome: Err(ErrorCode::InvalidRequest.error(None)),
+            });
+        };
+        // Row 4: a notification is ignored.
+        let id = request.id?;
+        let outcome = self.dispatch(&request.method, request.params, backend);
+        Some(Response { id, outcome })
+    }
+
+    /// Rows 5 to 14: a request with an `id`.
+    fn dispatch(
+        &mut self,
+        method: &str,
+        params: Option<Value>,
+        backend: &mut impl Backend,
+    ) -> Result<Value, ErrorObject> {
+        if method == "initialize" {
+            if self.initialized {
+                return Err(ErrorCode::AlreadyInitialized.error(None));
+            }
+            return self.initialize(params, backend);
+        }
+        if !self.initialized {
+            return Err(ErrorCode::NotInitialized.error(None));
+        }
+        backend
+            .handle(method, params.unwrap_or(Value::Null))
+            .map_err(HandlerError::into_error)
+    }
+
+    /// Rows 7, 8 and 10: the params are decoded before the version is compared.
+    fn initialize(
+        &mut self,
+        params: Option<Value>,
+        backend: &mut impl Backend,
+    ) -> Result<Value, ErrorObject> {
+        // serde decodes a struct from an object, and also from an array of its fields in order,
+        // which JSON-RPC 2.0 calls params by position; both are accepted.
+        let Ok(params) = serde_json::from_value::<InitializeParams>(params.unwrap_or(Value::Null))
+        else {
+            return Err(ErrorCode::InvalidParams.error(None));
+        };
+        if params.protocol != PROTOCOL_VERSION {
+            let data = version_refusal_data(PROTOCOL_VERSION, &params.protocol);
+            return Err(ErrorCode::ProtocolVersionRefused.error(Some(data)));
+        }
+        let result = backend.initialize(params);
+        self.initialized = true;
+        Ok(to_value(&result))
+    }
+}
+
+/// Serialises the reply to `initialize`. Its types hold only strings, a list of unit variants and
+/// a struct with no field, all of which serde_json writes without failing.
+fn to_value(result: &InitializeResult) -> Value {
+    serde_json::to_value(result).expect("an InitializeResult always serialises")
+}
+
+/// Removes a line's ending: its newline, then one carriage return before it, since a writer in
+/// text mode on Windows, Python's for instance, ends a line with CRLF. A last line with no newline
+/// keeps its bytes.
+fn strip_ending(raw: &[u8]) -> &[u8] {
+    let line = raw.strip_suffix(b"\n").unwrap_or(raw);
+    line.strip_suffix(b"\r").unwrap_or(line)
+}

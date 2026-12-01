@@ -28,9 +28,9 @@ the workspace its core will live in.
 
 A crate that ventus publishes, or builds for other projects to link, lives in a directory of its own
 under `crates/`, named by what it does: its Component is named by that basename, and its package
-takes the prefix `ventus-`. The first is the protocol crate, `crates/protocol/`, the Component
-`protocol`, built for other projects' Rust backends to link (`milestone@plans@backend-protocol`,
-#protocol-crate); its publication to a registry waits for the owner's word. A crate the project
+takes the prefix `ventus-`. The first is the protocol crate, `path@ventus@crates/protocol/`, the
+Component `protocol`, built for other projects' Rust backends to link
+(`milestone@plans@backend-protocol`, #protocol-crate); its publication to a registry waits for the owner's word. A crate the project
 never publishes, such as the maintenance crate `xtask` (`design@ventus@maintenance-crate`) or a
 package that serves only the project's tests, lives outside `crates/`.
 

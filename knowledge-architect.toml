@@ -2,7 +2,7 @@
 name = "ventus"
 checker-version = "0.10.0"
 command = "cargo klarch"
-components = ["xtask"]
+components = ["xtask", "crates/protocol"]
 
 [walk]
 skip-dirs = []

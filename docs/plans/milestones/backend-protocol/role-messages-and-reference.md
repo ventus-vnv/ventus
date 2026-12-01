@@ -38,8 +38,8 @@ leaves when its slice lands.
   - the executor capacities and the comparator declarations, also in the reply of `initialize`;
   - warnings in answers (`thread@backend-protocol@backend-diagnostics`).
 - **The schema and the reference document**, generated from those types and committed:
-  `planned@ventus@crates/protocol/reference/protocol.schema.json` and
-  `planned@ventus@crates/protocol/reference/protocol.md` (`thread@backend-protocol@protocol-source`). The
+  `planned@protocol@reference/protocol.schema.json` and
+  `planned@protocol@reference/protocol.md` (`thread@backend-protocol@protocol-source`). The
   reference states each message's meaning as decided, including the rules no type can carry:
   statelessness; stable study identities; a handle readable by any instance, exit status included;
   no task inherits the executor's stdin or stdout; a resume compares the provenance the backend

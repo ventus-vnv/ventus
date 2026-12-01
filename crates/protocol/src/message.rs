@@ -1,0 +1,182 @@
+//! The JSON-RPC 2.0 envelope: requests, responses and the error object, and how a message is
+//! written as one line.
+
+use std::io::{self, Write};
+
+use serde::ser::SerializeMap;
+use serde::{Deserialize, Serialize, Serializer};
+use serde_json::{Map, Value};
+
+/// The value of the member `jsonrpc` of every message.
+pub const JSONRPC_VERSION: &str = "2.0";
+
+/// A request or a notification, as read from a JSON value that JSON-RPC 2.0 reads as a Request
+/// object.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Request {
+    /// The request's `id`: `None` for a notification, which has no member `id`; `Some(Value::Null)`
+    /// for a request whose `id` is null, which is a request, not a notification.
+    pub id: Option<Value>,
+    /// The method's name.
+    pub method: String,
+    /// The params: `None` where the member is absent, otherwise an object or an array.
+    pub params: Option<Value>,
+}
+
+impl Request {
+    /// Reads a request envelope out of a JSON value, or returns `None` when the value is none.
+    ///
+    /// A request envelope is an object whose `jsonrpc` is exactly "2.0", whose `method` is a
+    /// string, whose `params` is absent, an object or an array, and whose `id`, where present, is
+    /// a string, a number or null. Members beyond these are not judged. A `params` of null is no
+    /// envelope, since JSON-RPC 2.0 asks a structured value where `params` is present; an object
+    /// with no `jsonrpc`, JSON-RPC 1.0's, is none either.
+    #[must_use]
+    pub fn from_value(value: Value) -> Option<Request> {
+        let Value::Object(mut object) = value else {
+            return None;
+        };
+        if object.get("jsonrpc") != Some(&Value::String(JSONRPC_VERSION.to_owned())) {
+            return None;
+        }
+        let Some(Value::String(method)) = object.remove("method") else {
+            return None;
+        };
+        let params = match object.remove("params") {
+            None => None,
+            Some(params @ (Value::Object(_) | Value::Array(_))) => Some(params),
+            Some(_) => return None,
+        };
+        let id = match object.remove("id") {
+            None => None,
+            Some(id @ (Value::String(_) | Value::Number(_) | Value::Null)) => Some(id),
+            Some(_) => return None,
+        };
+        Some(Request { id, method, params })
+    }
+}
+
+/// A response: the `id` of the request it answers, and its result or its error.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Response {
+    /// The `id` of the request answered, or null where the line read yields none.
+    pub id: Value,
+    /// The member `result` on success, the member `error` on failure.
+    pub outcome: Result<Value, ErrorObject>,
+}
+
+impl Serialize for Response {
+    /// Writes `jsonrpc`, `id`, then `result` or `error`. A result of null is written as the
+    /// member `result` with the value null, since JSON-RPC 2.0 requires `result` on success.
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut map = serializer.serialize_map(Some(3))?;
+        map.serialize_entry("jsonrpc", JSONRPC_VERSION)?;
+        map.serialize_entry("id", &self.id)?;
+        match &self.outcome {
+            Ok(result) => map.serialize_entry("result", result)?,
+            Err(error) => map.serialize_entry("error", error)?,
+        }
+        map.end()
+    }
+}
+
+/// The error object of a response.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ErrorObject {
+    /// The error's code.
+    pub code: i64,
+    /// A short description, the fixed phrase of the code.
+    pub message: String,
+    /// What the code adds, where it adds anything; the member is absent otherwise.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub data: Option<Value>,
+}
+
+/// The errors the serving loop answers, each with its code and its fixed `message`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ErrorCode {
+    /// -32700: a line that is not valid UTF-8, or not one JSON value.
+    ParseError,
+    /// -32600: a batch, or a value that is no request envelope.
+    InvalidRequest,
+    /// -32601: a method the backend does not serve.
+    MethodNotFound,
+    /// -32602: params that do not match the method's type.
+    InvalidParams,
+    /// -32603: the backend failed while answering.
+    InternalError,
+    /// -32002: a request other than `initialize` before a successful `initialize`.
+    NotInitialized,
+    /// -32001: `initialize` with a protocol version other than the crate's.
+    ProtocolVersionRefused,
+    /// -32004: `initialize` after a successful one.
+    AlreadyInitialized,
+}
+
+impl ErrorCode {
+    /// The numeric code written in the error object.
+    #[must_use]
+    pub fn code(self) -> i64 {
+        match self {
+            ErrorCode::ParseError => -32700,
+            ErrorCode::InvalidRequest => -32600,
+            ErrorCode::MethodNotFound => -32601,
+            ErrorCode::InvalidParams => -32602,
+            ErrorCode::InternalError => -32603,
+            ErrorCode::NotInitialized => -32002,
+            ErrorCode::ProtocolVersionRefused => -32001,
+            ErrorCode::AlreadyInitialized => -32004,
+        }
+    }
+
+    /// The fixed `message` written with the code.
+    #[must_use]
+    pub fn message(self) -> &'static str {
+        match self {
+            ErrorCode::ParseError => "Parse error",
+            ErrorCode::InvalidRequest => "Invalid Request",
+            ErrorCode::MethodNotFound => "Method not found",
+            ErrorCode::InvalidParams => "Invalid params",
+            ErrorCode::InternalError => "Internal error",
+            ErrorCode::NotInitialized => "Not initialized",
+            ErrorCode::ProtocolVersionRefused => "Protocol version refused",
+            ErrorCode::AlreadyInitialized => "Already initialized",
+        }
+    }
+
+    /// The error object of this code, with the given data or none.
+    #[must_use]
+    pub fn error(self, data: Option<Value>) -> ErrorObject {
+        ErrorObject {
+            code: self.code(),
+            message: self.message().to_owned(),
+            data,
+        }
+    }
+}
+
+/// The data of the refusal of a version, -32001: the version the backend supports and the one
+/// requested.
+#[must_use]
+pub fn version_refusal_data(supported: &str, requested: &str) -> Value {
+    let mut data = Map::new();
+    data.insert("supported".to_owned(), Value::String(supported.to_owned()));
+    data.insert("requested".to_owned(), Value::String(requested.to_owned()));
+    Value::Object(data)
+}
+
+/// Writes one message as one line of compact JSON ended by a newline, then flushes the writer.
+///
+/// The line holds no other newline: compact JSON puts no whitespace between tokens, and RFC 8259,
+/// section 7, has every control character inside a string escaped, so the byte 0x0A appears only
+/// at the end.
+///
+/// # Errors
+///
+/// Returns the writer's error when a write or the flush fails.
+pub fn write_message(writer: &mut impl Write, message: &impl Serialize) -> io::Result<()> {
+    let mut line = serde_json::to_vec(message).map_err(io::Error::other)?;
+    line.push(b'\n');
+    writer.write_all(&line)?;
+    writer.flush()
+}

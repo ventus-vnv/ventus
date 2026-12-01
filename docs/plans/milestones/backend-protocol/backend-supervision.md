@@ -84,7 +84,7 @@ and the Windows code is reviewed against the second mapping table.
 ## Fixtures
 
 The test backend, a binary target of the protocol crate, `test-backend`, in
-`planned@ventus@crates/protocol/src/bin/test-backend.rs`. In every mode but the checking mode of claim 4,
+`planned@protocol@src/bin/test-backend.rs`. In every mode but the checking mode of claim 4,
 it serves the protocol through slice 1's serving loop; the checking mode reads stdin on a thread of
 its own and answers each line itself, since the serving loop reads the next line only after it has
 answered the last. It holds no role, and takes its mode from its argv: a normal mode; a silent mode
