@@ -136,14 +136,15 @@ What the supervision does:
   one too, and fails the next request before it is written, where the line has reached the
   supervision by then; a line still in the pipe when the request is written is judged after it, as a
   line of that request. The end of the backend's output or of its process, or a refused write, while
-  a request is in flight, is `SupervisionErrorKind::Crashed`. Either fails the request and stops the
-  instance, and counts as a failure; the next request starts a new instance, until the failures
+  a request is in flight, is `SupervisionErrorKind::Crashed`. Either fails the request, which is not
+  sent again (`design@protocol@lost-request-not-resent`), stops the instance, and counts as a
+  failure; the next request starts a new instance, until the failures
   within the window of the restart bound reach the bound: the backend is then failed, and no
   instance is started again. A start that fails, whatever its cause, leaves no process and counts as
   a failure too (`design@protocol@bounded-restart`);
 - `stop`, and dropping the supervisor, end the instance by the stop sequence
   (`design@protocol@stop-sequence`): close its standard input and wait; on Unix, send SIGTERM to its
-  process alone and wait; then kill it. `stop` returns the step that ended it, as a `StopStep`, once
+  process alone (`design@protocol@signal-the-process-alone`) and wait; then kill it. `stop` returns the step that ended it, as a `StopStep`, once
   the log holds every line the instance wrote. Where a process the backend started still holds its
   standard error open, `stop` waits at most one second for the log, and that process's later lines
   are still appended to it.

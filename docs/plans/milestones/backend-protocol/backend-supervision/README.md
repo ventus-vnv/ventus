@@ -144,7 +144,7 @@ implementation with `cargo x mutate`.
    and the line verbatim, and the next request is served by a new instance. Shown to fail: mutate
    the error to drop the line.
 
-The work added claims 9 to 21 and further unit claims to these eight, each with its test and its
+The work added claims 9 to 27 and further unit claims to these eight, each with its test and its
 recorded mutation in the message of the commit that added it, the test naming its claim: every failed
 start counts toward the bound; the stop returns while a process the backend started holds its stderr;
 a dropped supervision stops its process; failures spaced past the window do not fail the backend; a
@@ -152,7 +152,11 @@ process that fails during a request is stopped; the stderr written at the end of
 log after the stop; an error answer reaches the caller with its data and counts nothing; an invalid
 reply to `initialize` fails the start; request ids are distinct; a crash is seen while a process the
 backend started holds its stdout; the handshake is bounded under a flood of empty lines; a line
-written between two requests fails the next one, unwritten; and a duration too large bounds nothing.
+written between two requests fails the next one, unwritten; a duration too large bounds nothing; a
+crash is seen while a process the backend started holds its stdin and a write is pending; a crash
+before the start timeout wins over it; a queued empty line is skipped; the end of stdout while the
+process runs is a crash; an answer written within the drain after the process's end is read; and
+errors opening the log or spawning the program count toward the bound.
 
 The Windows steps of the stop sequence have no test in the gates, which run on Linux
 (`path@ventus@.github/workflows/ci.yml` runs `ubuntu-latest`): the slice states this in its commit,

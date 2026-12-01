@@ -52,7 +52,7 @@ standard output by anything but the protocol corrupts the stream. go-plugin redi
 standard output for the same reason (`path@ventus@docs/grounding/go-plugin.md`). The rival, a
 reader that skips the lines that are no message, does not repair the stream: a write of another
 writer that does not end with a newline joins the line of the message written after it, and that
-message is lost.
+message is lost (`rejected@protocol@stray-lines-skipped`).
 
 ### A backend writes its logs to its standard error `##logs-on-stderr`
 
@@ -62,9 +62,8 @@ A backend's logs go to its standard error, which the protocol leaves free for th
 It derives from `goal@easy-adaptation`, read as `design@protocol@transport-framing` reads it: a
 backend needs only its language's standard library, a JSON library and its standard input and
 output. A backend in any language writes to standard error with its standard library, as Python's
-`print(..., file=sys.stderr)` does. The supervision of a backend copies it, line by line and parsing
-none, into a log file its caller names, which the lines of every process of that backend, its
-restarts included (`design@protocol@bounded-restart`), extend in order. The nearest rival, a log sent to ventus
+`print(..., file=sys.stderr)` does. The supervision of a backend copies it into a log file its
+caller names; what a campaign's record keeps of it is `issue@ventus@run-record-and-provenance`'s. The nearest rival, a log sent to ventus
 as a protocol message, needs support in the protocol and in each backend, where standard error
 needs none.
 
@@ -239,11 +238,10 @@ A request whose envelope holds a member beyond `jsonrpc`, `method`, `params` and
 
 JSON-RPC 2.0, section 4, lists the members of a Request object and says nothing of other members,
 so both this rule and its rival conform to it. The rival refuses such a member, with -32600 in an
-envelope and -32602 in the params of `initialize`. It derives from `goal@easy-adaptation`, which
-asks that a backend can be written in any programming language, read as covering what a backend
-needs to serve the protocol: under the rival, every backend, in every language, checks the members
-of each message it reads, a check the protocol would ask of it and nothing else needs. The cost of
-the rule: a member that ventus misspells, or adds by mistake, is not reported.
+envelope and -32602 in the params of `initialize`. The session chose not judging them over refusing
+them, which no goal ranks. The cost of the choice: a member that a sender misspells, or adds by
+mistake, is not reported. The cost of the rival: every backend, in every language, checks the
+members of each message it reads. An argument or a fact that ranks the two reopens the choice.
 
 ### Members of a response, and of its error object, beyond those the protocol declares are not judged `##response-members-not-judged`
 
@@ -408,10 +406,10 @@ process tree it runs, which a backend is not (`rejected@protocol@process-group-s
 ### A backend that does not answer `initialize` within a start timeout is stopped, and its start fails `##start-timeout`
 
 The supervision sends `initialize` when it starts a backend's process, and waits for its answer no
-longer than the start timeout, whatever the backend writes meanwhile: it then stops the process by
-`design@protocol@stop-sequence` and reports the start as failed, with the backend's name. A process
-that ends before the timeout is a crash, reported once the lines it wrote are read, for at most one
-second, which may end after the timeout. The caller sets the timeout; by default it is 1 minute,
+longer than the start timeout, whatever the backend writes meanwhile, or, where the process ended
+before the timeout, than the reading of the lines it wrote, at most one second more: it then stops
+the process by `design@protocol@stop-sequence` and reports the start as failed, with the backend's
+name. The caller sets the timeout; by default it is 1 minute,
 go-plugin's `StartTimeout` (`path@ventus@docs/grounding/go-plugin.md`). How long ventus waits for
 the answer to any other request is `issue@ventus@graph-engine-and-local-executor`'s to decide.
 
@@ -432,12 +430,15 @@ crashes (`path@ventus@docs/grounding/lsp.md`).
 A restart loses only the request in flight, since a backend keeps no state ventus relies on
 (`design@protocol@stateless-backends`). The bound counts failures within a window, not in total, so
 that a backend that fails now and then over a campaign of days is restarted without the user, as
-`goal@unattended-campaigns` asks, where a bound on the total would end that campaign. The rivals:
+`goal@unattended-campaigns` asks, where a bound on the total would end that campaign. A start that
+fails before any process exists, its log or its program missing, counts too: such a backend would
+otherwise be tried again on every request. The rivals:
 no restart, which ends such a campaign at the first failure; a restart with no bound, which starts
 again without end a backend that fails at every start, or that writes a line that is no answer on
 every request, each request paying for a start. VS Code counts crashes alone; every failure ventus
-counts ends a process as a crash does, so the bound keeps the meaning of its source, how many
-processes of a backend may end within the window.
+counts leaves the backend with no process to serve the next request, as a crash does, so the bound
+keeps the meaning of its source, how many times a backend may need a new process within the
+window.
 
 ### A request whose backend process failed is not sent again `##lost-request-not-resent`
 

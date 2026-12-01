@@ -106,5 +106,4 @@ answer, or lose one. It would change which lines a backend may write without bei
 ### Refusing a member of a response beyond those the protocol declares `##response-members-refused`
 
 `live`. A backend whose JSON library or framework adds a member to its responses would be stopped
-at each answer and counted as failed, a demand on how a backend writes JSON that no other part of
-the protocol makes. It would change which responses a backend may write.
+at each answer and counted as failed. It would change which responses a backend may write.

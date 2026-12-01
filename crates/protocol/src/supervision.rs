@@ -638,7 +638,7 @@ impl Instance {
         }
         // Steps 3 and 4, on Unix only: SIGTERM to the backend's process alone, never to its
         // process group, since tasks an executor backend started must outlive it
-        // (`design@protocol@stop-sequence`); then wait. Windows has no request to terminate beyond
+        // (`design@protocol@signal-the-process-alone`); then wait. Windows has no request to terminate beyond
         // closing the standard input.
         #[cfg(unix)]
         if let Ok(pid) = i32::try_from(self.child.id()) {
