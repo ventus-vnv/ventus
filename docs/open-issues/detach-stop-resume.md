@@ -78,3 +78,10 @@ A milestone document that schedules this work. Adding that document closes this 
   (`design@protocol@backend-name-and-version`) are what such a check reads. Source: the comparison
   with the earlier tool at the design audit of the slice #framing-and-handshake of
   `milestone@plans@backend-protocol`.
+- The earlier tool detaches its runner in a new session, with `start_new_session`, which its
+  design document states does not survive a logout on a host where logind sets
+  `KillUserProcesses=yes`, a statement it does not measure; `systemd-run --user` is not used there
+  because it needs lingering, off by default (`#detach-setsid`). Source:
+  `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 590 to 601 on `next` at 081c59eada81,
+  read by the design audit of the slice #backend-supervision of `milestone@plans@backend-protocol`.
+  This item decides how a campaign outlives the session that started it, a logout included.

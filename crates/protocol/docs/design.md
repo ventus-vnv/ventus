@@ -360,10 +360,9 @@ open documents, makes every restart of ventus or of a backend a question the pro
 The supervision starts a backend with ventus's environment, unchanged.
 
 It derives from `goal@reuse-across-projects`, which says that ventus assumes no environment of the
-project: the variables a project's backend needs, those its toolchain sets or a credential it uses,
-are the project's, and ventus cannot name them. The nearest rival, an environment that ventus builds
-from variables the project declares, would ask each project to list them, and a variable missing
-from the list would fail the backend in a way ventus cannot explain.
+project: the variables a project's backend needs are the project's, as TrioCFD's backend needs those
+that TRUST sets, and a secret the backend uses travels this way. No rival was proposed against the
+inheritance.
 
 ### ventus stops a backend by closing its standard input, then asking its process to terminate, then ending it forcibly `##stop-sequence`
 
