@@ -21,7 +21,7 @@ For its own tests, the owner stated, ventus would need a mock backend with vario
 The main open design questions:
 
 - where the integrated suite and its fixtures live in the workspace, and whether the mock backend is a crate of its own;
-- what the mock backend can simulate, on each axis: for a project, studies whose preparation adds tasks, results present, missing or changed, failures at each step; for computing resources, tasks that hang, die, or outlive ventus, a reboot, a queue; what a test declares to get each one;
+- what the mock backend can simulate, on each axis: for a project, studies whose preparation adds tasks, artifacts present, missing or changed, failures at each step; for computing resources, tasks that hang, die, or outlive ventus, a reboot, a queue; what a test declares to get each one;
 - which protocol messages and which server endpoints are fuzzed, against which properties, and with which tool;
 - how a test drives ventus: through its public interfaces only, or also inside the core;
 - which of these runs in the gates of `design@xtask@one-gates-verdict`, and which runs apart because of its cost.

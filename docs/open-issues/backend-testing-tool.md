@@ -15,8 +15,8 @@ Projects that adopt ventus write their own backends, which the owner considers f
 
 The main open design questions:
 
-- which axes it tests: a project backend, an executor backend, and a kind of result, adapted as the third role of the protocol, as `milestone@plans@backend-protocol` decides (#comparator-role);
-- what it checks beyond the messages' form: for an executor backend, for instance, that a killed task stops and that a handle still reaches a task after ventus restarts; for a project backend, that a study's declared results are found after its tasks end;
+- which axes it tests: a project backend, an executor backend, and the comparators of a kind of artifact, adapted as the third role of the protocol, as `milestone@plans@backend-protocol` decides (#comparator-role);
+- what it checks beyond the messages' form: for an executor backend, for instance, that a killed task stops and that a handle still reaches a task after ventus restarts; for a project backend, that a study's declared artifacts are found after its tasks end;
 - how much it shares with the fuzz testing and the mock backend of `issue@ventus@testing-architecture`;
 - how it reports a failure to an author who does not know ventus's internals;
 - whether it is a command of ventus or a separate program.

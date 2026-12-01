@@ -17,9 +17,9 @@ It is a backend that ventus ships for any project, not the backend of a consumer
 
 The main open questions:
 
-- the format in which a project describes its studies, its tasks, their dependencies and resources, and the results each study declares; the split spec's criterion `simple-authoring` asks that what an author sees stays narrow, and its thread `generic-dag-core` leaves the authoring format to the backend, which translates it into the graph;
+- the format in which a project describes its studies, its tasks, their dependencies and resources, and the artifacts each study declares; the split spec's criterion `simple-authoring` asks that what an author sees stays narrow, and its thread `generic-dag-core` leaves the authoring format to the backend, which translates it into the graph;
 - how a study finds its version of the project, for `goal@traceable-verdicts`;
-- which kinds of results and comparisons a description can use;
+- which kinds of artifacts and comparators a description can use;
 - where it stops, so that a project that outgrows it writes its own backend;
 - which demonstrations ship with it.
 

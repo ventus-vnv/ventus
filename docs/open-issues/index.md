@@ -26,7 +26,7 @@
 | todo | [No task graph engine and no local executor exist yet](graph-engine-and-local-executor.md) |
 | todo | [No history of campaigns and no approval of results exist yet](history-and-approval-server.md) |
 | todo | [The README does not yet present ventus](readme-presentation.md) |
-| todo | [No run record, result declarations or provenance exist yet](run-record-and-provenance.md) |
+| todo | [No run record, artifact declarations or provenance exist yet](run-record-and-provenance.md) |
 | todo | [No scheduling policy yet orders a campaign's tasks](scheduling-policy.md) |
 | todo | [No shared way yet to test ventus across its parts](testing-architecture.md) |
 | todo | [The record of vnv-pipeline is not yet sorted into ventus's record](vnv-pipeline-inventory.md) |

@@ -10,17 +10,21 @@ leaves when its slice lands.
 - **The types of every message of the three roles**, as drafts, in the protocol crate, per the
   milestone document's "Decided design":
   - project (`thread@backend-protocol@project-messages`,
-    `thread@backend-protocol@study-selection`, `thread@backend-protocol@reference-supply`):
+    `thread@backend-protocol@study-selection`, `thread@backend-protocol@reference-supply`,
+    `thread@backend-protocol@study-attachments`, `thread@backend-protocol@artifacts-after-failure`):
     `project/studies` with stable identities, labels and skip reasons; `project/prepare`;
-    `project/tasks`; `project/results`; `project/provenance`; the optional `project/reference`, with
-    the reference side's project version;
+    `project/tasks`; `project/artifacts`, with each declared artifact or its status "not produced"
+    and its reason, and the attachments, each a run-relative path or an error saying why it was not
+    produced; `project/provenance`; the optional `project/reference`, with the reference side's
+    project version;
   - executor (`thread@backend-protocol@executor-messages`): capacities with the oversubscribable
     flag and a polling interval in `initialize`; `executor/start` returning an opaque handle;
     `executor/status`, `executor/kill` and `executor/wait` on lists of handles; the named states;
   - comparator (`thread@backend-protocol@comparator-role`,
-    `thread@backend-protocol@comparison-as-task`): declared kinds and comparators with name,
-    version and options, no default comparator and no campaign options; `comparator/compare` returning a
-    task description;
+    `thread@backend-protocol@comparison-as-task`, `thread@backend-protocol@one-sided-check`):
+    declared comparators, each under a kind name, with name, version, options and whether it needs a
+    reference side, no default comparator and no campaign options; `comparator/compare` taking the
+    campaign side and the reference side, either one absent, and returning a task description;
   - the task description (`thread@backend-protocol@task-description`,
     `thread@backend-protocol@parallel-launch`): argv, added environment, run-relative directory,
     stdout and stderr files, walltime, resources with `cores`, `processes` and cores per process;
@@ -30,7 +34,7 @@ leaves when its slice lands.
     backend, the error -32003 with `option` and `reason`, row 9 of the milestone document's first
     mapping table, which the serving loop gains here: `initialize` of slice 1's `Backend` returns
     the reply's content or that refusal;
-  - the executor capacities and the kind declarations, also in the reply of `initialize`;
+  - the executor capacities and the comparator declarations, also in the reply of `initialize`;
   - warnings in answers (`thread@backend-protocol@backend-diagnostics`).
 - **The schema and the reference document**, generated from those types and committed:
   `planned@ventus@protocol/reference/protocol.schema.json` and
@@ -38,8 +42,9 @@ leaves when its slice lands.
   The reference states each message's meaning as decided, including the rules no type can carry:
   statelessness; stable study identities; a handle readable by any instance, exit status included;
   no task inherits the executor's stdin or stdout; a resume compares the provenance the backend
-  reports; a comparison depends only on its comparator, its version and the options declared for the
-  result, and anything else a comparator backend reads that can change it, an external tool's version
+  reports; `project/artifacts` is asked after a failed task too; an attachment is never checked;
+  every comparator accepts an absent side and still writes its display; a comparison depends only
+  on its comparator, its version and the options declared for the artifact, and anything else a comparator backend reads that can change it, an external tool's version
   for instance, is reported in the comparison's result file; the one-line framing and the first
   mapping table, with its order and its fixed messages; the stop a backend must obey.
 - **The guard on the protocol version.** The committed reference holds `PROTOCOL_VERSION` beside a
@@ -118,12 +123,13 @@ consume): `thread@backend-protocol@project-messages`,
 `thread@backend-protocol@task-description`, `thread@backend-protocol@parallel-launch`,
 `thread@backend-protocol@comparator-role`, `thread@backend-protocol@comparison-as-task`,
 `thread@backend-protocol@heavy-work-as-tasks`, `thread@backend-protocol@backend-options`,
-`thread@backend-protocol@study-selection`, `thread@backend-protocol@backend-diagnostics`;
-and `thread@backend-protocol@protocol-source`. The head of
+`thread@backend-protocol@study-selection`, `thread@backend-protocol@backend-diagnostics`,
+`thread@backend-protocol@study-attachments`, `thread@backend-protocol@artifacts-after-failure`,
+`thread@backend-protocol@one-sided-check`; and `thread@backend-protocol@protocol-source`. The head of
 `thread@backend-protocol@comparator-role` records, as a premise attributed to the owner, the
-owner's expectation that a project's own kinds of results and comparisons are not very hard to
+owner's expectation that a project's own kinds of artifacts and comparisons are not very hard to
 support if they are planned for early on, and the rule that a comparison depends only on its
-comparator, its version and the options declared for the result. The losing alternatives of these threads, among
+comparator, its version and the options declared for the artifact. The losing alternatives of these threads, among
 them `thread@backend-protocol@kind-campaign-options` and
 `thread@backend-protocol@reuse-argument-for-kinds`, go to the Component's `rejected` home where
 `skill@knowledge-architect-decision-recording@losing-alternatives` admits them.
