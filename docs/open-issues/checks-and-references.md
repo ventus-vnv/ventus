@@ -13,7 +13,7 @@ Design how each result is checked against its reference or a criterion, how a st
 
 Each result a study declares has a kind. Its check compares it with the matching result of a reference, or judges it by a criterion the project declares; the comparison is exact unless the project declared a looser one; the record names what was compared, the comparison, its version and its options. A study's verdict follows from its checks. This item designs:
 
-- the contract of a kind of result: its comparisons, their defaults and options, and how a kind reaches the report's display, which `issue@ventus@campaign-report` uses; how a kind is adapted, as a third axis of the protocol or by another means, is decided in `issue@ventus@adaptation-protocol`, and this item builds on that answer;
+- the contract of a kind of result: its comparisons, their defaults and options, and how a kind reaches the report's display, which `issue@ventus@campaign-report` uses; how a kind is adapted, as the third role of the protocol, is decided in `milestone@plans@adaptation-protocol` (#kind-adaptation), and this item builds on that answer;
 - the verdict rule, including a result missing on either side, and roles such as the earlier tool's decisive and context results;
 - optional results, whose absence from a campaign does not fail its verdict;
 - the kind of result with criteria that the owner described in `issue@ventus@goal-strict-verdicts`;
@@ -27,7 +27,7 @@ Results the earlier tool wrote enter a campaign of ventus only as a reference br
 
 Inputs from the earlier tool, located by `issue@ventus@vnv-pipeline-inventory`: `#kind-registry`, `#declaration-comparator`, `#artifact-identity`, `#missing-side`, `#verdict-rule`, `#compare-as-step`, `#text-viewer`, `#resources-kind`, `#ref-sources`, `#ref-inventory`, `#ref-snapshot`; its criterion `core-agnostic`, which `goal@easy-adaptation` contradicts; its modules `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/kinds/`, `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/runner/comparing.py` and `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/runner/reference.py`; and its open issue `comparators-beyond-pixels`. The reference adapter of its TrioCFD backend, `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/trust/reference.py`, is an input to read, nothing more.
 
-It depends on `issue@ventus@adaptation-protocol` and `issue@ventus@run-record-and-provenance`.
+It depends on `milestone@plans@adaptation-protocol` and `issue@ventus@run-record-and-provenance`.
 
 ### Why it matters
 

@@ -30,7 +30,7 @@ This item designs a first shape; most of it is built by the items after it, not 
 
 Inputs from the earlier tool, located by `issue@ventus@vnv-pipeline-inventory`: its mock backend, `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/mock/`, which follows the real backend's contracts wherever the core can observe them, and its demonstration trees in `demo.py` there; section 11 of its design document and `#trust-integration`, on tests that run the real program instead of a stand-in.
 
-It depends on `issue@ventus@adaptation-protocol`, since the mock adaptation speaks that protocol.
+It depends on `milestone@plans@adaptation-protocol`, since the mock adaptation speaks that protocol.
 
 ### Why it matters
 

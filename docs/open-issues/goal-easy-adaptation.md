@@ -15,14 +15,14 @@ The goal `goal@easy-adaptation` states that anyone can adapt ventus to a project
 
 The work that serves it:
 
-- `issue@ventus@adaptation-protocol`
+- `milestone@plans@adaptation-protocol`
 - `issue@ventus@testing-architecture`
 - `issue@ventus@graph-engine-and-local-executor`
 - `issue@ventus@checks-and-references`
 - `issue@ventus@adaptation-testing-tool`
 - `issue@ventus@cluster-executor`
 
-The owner's statements on supporting a project's own kinds of results early are in `issue@ventus@adaptation-protocol`, and those on the kinds ventus itself may add, in `issue@ventus@checks-and-references`.
+The owner's statements on supporting a project's own kinds of results early are in `milestone@plans@adaptation-protocol`, in its section "What the work is", and those on the kinds ventus itself may add, in `issue@ventus@checks-and-references`.
 
 ### Why it matters
 

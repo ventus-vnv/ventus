@@ -4,7 +4,7 @@ The order in which the owner wants known work done.
 
 ## In order
 
-1. `issue@ventus@adaptation-protocol`
+1. `milestone@plans@adaptation-protocol`
 2. `issue@ventus@testing-architecture`
 3. `issue@ventus@graph-engine-and-local-executor`
 4. `issue@ventus@run-record-and-provenance`

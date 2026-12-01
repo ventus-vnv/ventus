@@ -15,7 +15,7 @@ Projects that adopt ventus write their own adaptations, which the owner consider
 
 The main open design questions:
 
-- which axes it tests: a project adaptation, an adaptation of computing resources, and a kind of result, adapted as `issue@ventus@adaptation-protocol` decides: as a third axis of the protocol, or by another means;
+- which axes it tests: a project adaptation, an adaptation of computing resources, and a kind of result, adapted as the third role of the protocol, as `milestone@plans@adaptation-protocol` decides (#kind-adaptation);
 - what it checks beyond the messages' form: for an adaptation of computing resources, for instance, that a killed task stops and that a handle still reaches a task after ventus restarts; for a project adaptation, that a study's declared results are found after its tasks end;
 - how much it shares with the fuzz testing and the mock adaptation of `issue@ventus@testing-architecture`;
 - how it reports a failure to an author who does not know ventus's internals;
@@ -25,7 +25,7 @@ It tests adaptations that consumer projects write; ventus writes none of them (`
 
 Inputs from the earlier tool, located by `issue@ventus@vnv-pipeline-inventory`: it has no such tool: its backend tests, under `path@elsewhere@tools/vnv-pipeline/tests/backends/`, test its own backends and their shared base, and a search for `conformance` or `contract` under its `tests/` directory returns nothing. Its mock backend, under `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/mock/`, follows the real backend's contracts wherever the core can observe them, and the docstring of its `backend.py` lists those contracts. Premortem item 1 of the split spec, a protocol that lacks a message a real executor needs, names one failure the tool can expose.
 
-It depends on `issue@ventus@adaptation-protocol` and `issue@ventus@testing-architecture`, and, for each axis it tests, on the item that designs that axis's messages: `issue@ventus@graph-engine-and-local-executor`, `issue@ventus@run-record-and-provenance` and `issue@ventus@checks-and-references`.
+It depends on `milestone@plans@adaptation-protocol` and `issue@ventus@testing-architecture`, and, for each axis it tests, on the item that designs that axis's messages: `issue@ventus@graph-engine-and-local-executor`, `issue@ventus@run-record-and-provenance` and `issue@ventus@checks-and-references`.
 
 ### Why it matters
 

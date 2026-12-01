@@ -27,7 +27,7 @@ What it can describe depends on the protocol and the contracts of the items it d
 
 Inputs from the earlier tool, located by `issue@ventus@vnv-pipeline-inventory`: its mock backend's study description, a `mock.json` per study, and its demonstration trees, both under `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/mock/`.
 
-It depends on `issue@ventus@adaptation-protocol`, `issue@ventus@graph-engine-and-local-executor`, `issue@ventus@run-record-and-provenance` and `issue@ventus@checks-and-references`, and its demonstrations on `issue@ventus@campaign-report`.
+It depends on `milestone@plans@adaptation-protocol`, `issue@ventus@graph-engine-and-local-executor`, `issue@ventus@run-record-and-provenance` and `issue@ventus@checks-and-references`, and its demonstrations on `issue@ventus@campaign-report`.
 
 ### Why it matters
 

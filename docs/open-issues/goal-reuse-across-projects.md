@@ -15,7 +15,7 @@ The goal `goal@reuse-across-projects` states that any project whose validation r
 
 The work that serves it:
 
-- `issue@ventus@adaptation-protocol`
+- `milestone@plans@adaptation-protocol`
 - `issue@ventus@graph-engine-and-local-executor`
 - `issue@ventus@generic-study-adaptation`
 - `issue@ventus@adaptation-testing-tool`
