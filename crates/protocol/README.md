@@ -113,17 +113,25 @@ What the supervision does:
 
 - it spawns the backend with the environment of the calling process, its standard input and
   output piped for the protocol, and appends each line of its standard error to the log file, for
-  every instance of the backend in turn; it parses no line of the log;
-- `start` sends `initialize` with `PROTOCOL_VERSION`, and returns the reply of the instance
-  running, which must arrive within the start timeout; a refusal of the version is the error
-  `SupervisionErrorKind::VersionRefused`, with the versions supported and requested;
+  every instance of the backend in turn, ending a last line that has no newline with one; it
+  parses no line of the log;
+- `start` sends `initialize` with `PROTOCOL_VERSION`, and returns the reply of the instance last
+  handshaken, which must arrive within the start timeout; that instance's end is seen at the next
+  request. A refusal -32001 whose data carries the versions supported and requested as strings is
+  the error `SupervisionErrorKind::VersionRefused`, with both; any other error answered to
+  `initialize` is `SupervisionErrorKind::InitializeRefused`, with the error object;
 - `request` starts an instance where none runs, sends one request, its params an object or absent,
   and returns its result; it takes the supervisor exclusively, so one request at most is in
   flight, and no timeout bounds its answer. An error the backend answers is
-  `SupervisionErrorKind::ErrorAnswer`, with the error object;
+  `SupervisionErrorKind::ErrorAnswer`, with the error object, a `data` of null kept as
+  `Some(Value::Null)`; it counts nothing, and the instance runs on. An error answered with a null
+  `id` is the answer to the request in flight, as JSON-RPC 2.0, section 5, has a server answer a
+  request whose id it could not read;
 - a line on the backend's standard output that is not the answer, `SupervisionErrorKind::NotAnAnswer`
-  with the line, and the end of its output or a refused write while a request is in flight,
-  `SupervisionErrorKind::Crashed`, fail the request and stop the instance; each counts as a
+  with the line, a line written while no request was in flight included, which fails the next
+  request before it is written; and the end of the backend's output or of its process, or a
+  refused write, while a request is in flight, `SupervisionErrorKind::Crashed`, fail the request
+  and stop the instance; each counts as a
   failure, and the next request starts a new instance, until the failures within the window of the
   restart bound reach the bound: the backend is then failed, and no instance is started again. A
   start that fails, whatever its cause, leaves no process and counts as a failure too;
@@ -135,4 +143,5 @@ What the supervision does:
 
 Every error is a `SupervisionError`, which carries the backend's name. The defaults of
 `SupervisionConfig` are a start timeout of 60 seconds, 10 seconds for each wait of the stop
-sequence, and a restart bound of 5 failures within 180 seconds.
+sequence, and a restart bound of 5 failures within 180 seconds. A duration too large to add to the
+present instant bounds nothing: that wait has no end.

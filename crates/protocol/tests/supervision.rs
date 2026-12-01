@@ -356,3 +356,254 @@ fn stop_returns_while_a_child_holds_stderr() {
     );
     assert!(lines.iter().any(|line| line == "own line"), "{lines:?}");
 }
+
+/// Kills the process the test backend wrote as `child <pid>` in the log.
+#[cfg(unix)]
+fn kill_child(command: &BackendCommand) {
+    let child: i32 = log_lines(command)
+        .iter()
+        .find_map(|line| line.strip_prefix("child "))
+        .expect("the backend wrote its child's pid")
+        .parse()
+        .expect("a pid");
+    let _ = nix::sys::signal::kill(
+        nix::unistd::Pid::from_raw(child),
+        nix::sys::signal::Signal::SIGKILL,
+    );
+}
+
+/// Runs `call` on a thread of its own and returns its result, or `None` when it has not returned
+/// within `bound`, so that a test of a bound cannot hang.
+fn within<T: Send + 'static>(
+    bound: Duration,
+    call: impl FnOnce() -> T + Send + 'static,
+) -> Option<T> {
+    let (sender, receiver) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = sender.send(call());
+    });
+    receiver.recv_timeout(bound).ok()
+}
+
+// Claim 11: dropping the supervision stops its instance.
+#[cfg(unix)]
+#[test]
+fn dropped_supervision_stops_its_instance() {
+    let command = command("dropped", &["ignore-eof"]);
+    let mut supervisor = Supervisor::new(command.clone(), config());
+    supervisor.start().expect("the backend starts");
+    drop(supervisor);
+    let pids = started_pids(&command);
+    assert!(!process_exists(pids[0]), "the process has ended");
+}
+
+// Claim 12: the restart bound counts the failures within its window only.
+#[test]
+fn failures_spaced_past_the_window_do_not_fail_the_backend() {
+    let command = command("window", &["crash", "1"]);
+    let mut supervisor = Supervisor::new(
+        command,
+        SupervisionConfig {
+            restart_bound: RestartBound {
+                failures: 2,
+                window: Duration::from_millis(300),
+            },
+            ..config()
+        },
+    );
+    for _ in 0..2 {
+        let error = supervisor
+            .request("echo", None)
+            .expect_err("each instance crashes");
+        assert!(
+            matches!(error.kind, SupervisionErrorKind::Crashed(_)),
+            "{error}"
+        );
+        std::thread::sleep(Duration::from_millis(500));
+    }
+    assert!(!supervisor.is_failed());
+}
+
+// Claim 13: an instance that fails while a request is in flight is stopped.
+#[cfg(unix)]
+#[test]
+fn instance_failed_during_a_request_is_stopped() {
+    let command = command("failed-stopped", &["ignore-eof"]);
+    let mut supervisor = Supervisor::new(command.clone(), config());
+    let error = supervisor
+        .request("garbage", None)
+        .expect_err("the line is no answer");
+    assert!(
+        matches!(error.kind, SupervisionErrorKind::NotAnAnswer { .. }),
+        "{error}"
+    );
+    let pids = started_pids(&command);
+    assert!(!process_exists(pids[0]), "the process has ended");
+}
+
+// Claim 14: a line written on standard error at the end of the input is in the log when the stop
+// returns.
+#[test]
+fn stderr_written_at_exit_is_in_the_log_after_the_stop() {
+    let command = command("eof-log", &["eof-log"]);
+    let mut supervisor = Supervisor::new(command.clone(), config());
+    supervisor.start().expect("the backend starts");
+    assert_eq!(supervisor.stop(), Some(StopStep::EndOfInput));
+    let lines = log_lines(&command);
+    assert_eq!(lines.iter().filter(|line| *line == "x").count(), 100_000);
+    assert_eq!(lines.last().map(String::as_str), Some("end of input"));
+}
+
+// Claim 15: an error answer reaches the caller with its code, its message and its data, and counts
+// nothing toward the restart bound.
+#[test]
+fn error_answer_reaches_the_caller_and_counts_nothing() {
+    let command = command("error-answer", &["normal"]);
+    let mut supervisor = Supervisor::new(
+        command,
+        SupervisionConfig {
+            restart_bound: RestartBound {
+                failures: 1,
+                window: Duration::from_secs(180),
+            },
+            ..config()
+        },
+    );
+    let pid = supervisor
+        .request("pid", None)
+        .expect("the backend answers");
+    for _ in 0..2 {
+        let error = supervisor
+            .request("fail", None)
+            .expect_err("the backend answers an error");
+        assert_eq!(error.backend, "backend-error-answer");
+        match error.kind {
+            SupervisionErrorKind::ErrorAnswer(error) => {
+                assert_eq!(error.code, -32603);
+                assert_eq!(error.message, "Internal error");
+                assert_eq!(error.data, Some(json!("failed on demand")));
+            }
+            other => panic!("not an error answer: {other:?}"),
+        }
+    }
+    assert!(!supervisor.is_failed());
+    assert_eq!(
+        supervisor.request("pid", None).expect("the same instance"),
+        pid
+    );
+}
+
+// Claim 16: a reply to `initialize` that is no reply of the protocol is reported as such.
+#[test]
+fn invalid_initialize_reply_is_reported() {
+    let command = command("bad-reply", &["bad-reply"]);
+    let mut supervisor = Supervisor::new(command, config());
+    let error = supervisor.start().expect_err("the reply is invalid");
+    assert_eq!(error.backend, "backend-bad-reply");
+    assert!(
+        matches!(error.kind, SupervisionErrorKind::InvalidReply(_)),
+        "{error}"
+    );
+}
+
+// Claim 17: every request an instance is sent carries an id of its own.
+#[test]
+fn request_ids_are_distinct() {
+    let command = command("ids", &["checking"]);
+    let mut supervisor = Supervisor::new(command, config());
+    for n in 0..3 {
+        supervisor
+            .request("echo", params(json!({ "n": n })))
+            .expect("no id was used twice");
+    }
+}
+
+// Claim 18: a crash is seen when the backend's process ends, while a process it started holds its
+// standard output open.
+#[cfg(unix)]
+#[test]
+fn crash_is_seen_while_a_child_holds_stdout() {
+    let command = command("stdout-holder", &["stdout-holder"]);
+    let mut supervisor = Supervisor::new(command.clone(), config());
+    supervisor.start().expect("the backend starts");
+    let outcome = within(Duration::from_secs(5), move || {
+        let outcome = supervisor.request("echo", None).map_err(|error| error.kind);
+        (outcome, supervisor)
+    });
+    kill_child(&command);
+    let (outcome, _supervisor) = outcome.expect("the request returns within 5 s");
+    assert!(
+        matches!(outcome, Err(SupervisionErrorKind::Crashed(_))),
+        "{outcome:?}"
+    );
+}
+
+// Claim 19: the start timeout bounds a handshake while the backend writes empty lines without end.
+#[test]
+fn handshake_is_bounded_under_a_flood_of_empty_lines() {
+    let command = command("flood", &["flood"]);
+    let mut supervisor = Supervisor::new(
+        command,
+        SupervisionConfig {
+            start_timeout: Duration::from_millis(300),
+            ..config()
+        },
+    );
+    let kind = within(Duration::from_secs(5), move || {
+        supervisor.start().map(|_| ()).map_err(|error| error.kind)
+    })
+    .expect("the start returns within 5 s");
+    assert!(
+        matches!(kind, Err(SupervisionErrorKind::StartTimeout(_))),
+        "{kind:?}"
+    );
+}
+
+// Claim 20: a line written while no request is in flight fails the next request, which is not
+// written, and the instance is stopped.
+#[test]
+fn line_between_requests_fails_the_next_one_unwritten() {
+    let command = command("stray", &["normal"]);
+    let mut supervisor = Supervisor::new(command.clone(), config());
+    supervisor
+        .request("stray-after", None)
+        .expect("the backend answers");
+    std::thread::sleep(Duration::from_millis(400));
+    let error = supervisor
+        .request("log", params(json!({ "lines": ["must not be written"] })))
+        .expect_err("the stray line fails the request");
+    match &error.kind {
+        SupervisionErrorKind::NotAnAnswer { line, reason } => {
+            assert_eq!(line, b"stray line");
+            assert!(reason.contains("no request was in flight"), "{reason}");
+        }
+        other => panic!("not a line that is no answer: {other:?}"),
+    }
+    assert!(
+        supervisor.initialize_result().is_none(),
+        "the instance was stopped"
+    );
+    assert!(
+        !log_lines(&command)
+            .iter()
+            .any(|line| line == "must not be written"),
+        "the request was not written"
+    );
+}
+
+// Claim 21: a duration too large to add to an instant bounds nothing, and panics nowhere.
+#[test]
+fn durations_too_large_bound_nothing() {
+    let command = command("max-durations", &["normal"]);
+    let mut supervisor = Supervisor::new(
+        command,
+        SupervisionConfig {
+            start_timeout: Duration::MAX,
+            end_of_input_wait: Duration::MAX,
+            terminate_wait: Duration::MAX,
+            ..config()
+        },
+    );
+    supervisor.start().expect("the backend starts");
+    assert_eq!(supervisor.stop(), Some(StopStep::EndOfInput));
+}

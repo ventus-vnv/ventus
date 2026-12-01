@@ -6,23 +6,37 @@
 //! - `normal`: serves the protocol, and exits at the end of its input;
 //! - `cwd`: writes `cwd <its working directory>` on its standard error, then serves as `normal`;
 //! - `silent`: never answers `initialize`; reads its input to its end, then exits;
-//! - `refuse`: answers every `initialize` with -32001, `supported` being `0.0-test`;
+//! - `refuse`: answers every request, whatever its method, with -32001, `supported` being
+//!   `0.0-test`, since the serving loop, built with the supervision's own protocol version, never
+//!   refuses it;
+//! - `bad-reply`: answers every request, whatever its method, with the result `{"name": 1}`, which
+//!   is no reply to `initialize`;
 //! - `crash <n>`: serves as `normal`, and exits with status 3 on reading its `n`th request after
 //!   `initialize`;
 //! - `ignore-eof`: serves as `normal`, then keeps running after the end of its input;
 //! - `ignore-term`: blocks SIGTERM on Unix, then behaves as `ignore-eof`;
 //! - `checking`: reads its input on a thread of its own; after reading a request it waits 100 ms
-//!   and answers with the error -32603 if another request arrived meanwhile, otherwise as
-//!   `normal` would;
+//!   and answers with the error -32603 if another request arrived meanwhile, or if its `id` was
+//!   already used; otherwise it answers `initialize` with its reply, and any other request with
+//!   its params;
 //! - `holder`: starts a child, this binary in the mode `sleep`, which inherits its standard error
 //!   alone, writes `child <pid>` on its standard error, then serves as `normal`;
-//! - `sleep`: sleeps 30 seconds, then exits.
+//! - `stdout-holder`: starts a child, this binary in the mode `sleep`, which inherits its standard
+//!   output alone, writes `child <pid>` on its standard error, then serves as `crash 1`;
+//! - `sleep`: sleeps 30 seconds, then exits;
+//! - `eof-log`: serves as `normal`, then writes 100 000 lines `x`, then `end of input`, on its
+//!   standard error and exits;
+//! - `flood`: writes empty lines on its standard output without end, and answers nothing.
 //!
-//! Outside the checking mode, the methods served are `echo`, which answers its params;
-//! `pid`, which answers the process's id; `log`, which writes each string of its param `lines`
-//! as a line on standard error and answers null; and `garbage`, which writes the line
-//! `this is not a message` on standard output before it answers null.
+//! The modes `silent`, `refuse`, `bad-reply`, `checking`, `sleep` and `flood` do not run the
+//! serving loop. Every other mode serves these methods: `echo`, which answers its params; `pid`,
+//! which answers the process's id; `log`, which writes each string of its param `lines` as a line
+//! on standard error and answers null; `garbage`, which writes the line `this is not a message` on
+//! standard output before it answers null; `fail`, which answers the error -32603 with the data
+//! `failed on demand`; and `stray-after`, which answers null, then writes the line `stray line` on
+//! standard output 100 ms later.
 
+use std::collections::HashSet;
 use std::io::{self, BufRead, Write};
 use std::process::{Command, Stdio};
 use std::sync::mpsc::{self, TryRecvError};
@@ -30,7 +44,7 @@ use std::thread;
 use std::time::Duration;
 
 use serde_json::{json, Value};
-use ventus_protocol::message::{write_message, ErrorCode, Request, Response};
+use ventus_protocol::message::{write_message, ErrorCode, ErrorObject, Request, Response};
 use ventus_protocol::{
     serve, Backend, Capabilities, HandlerError, InitializeParams, InitializeResult, Role,
 };
@@ -82,6 +96,15 @@ impl Backend for TestBackend {
                     .map_err(|e| HandlerError::Internal(e.to_string()))?;
                 Ok(Value::Null)
             }
+            "fail" => Err(HandlerError::Internal("failed on demand".to_owned())),
+            "stray-after" => {
+                thread::spawn(|| {
+                    thread::sleep(Duration::from_millis(100));
+                    let mut stdout = io::stdout().lock();
+                    let _ = writeln!(stdout, "stray line").and_then(|()| stdout.flush());
+                });
+                Ok(Value::Null)
+            }
             _ => Err(HandlerError::MethodNotFound),
         }
     }
@@ -106,7 +129,35 @@ fn main() {
             eprintln!("child {}", child.id());
             run_serve(None);
         }
+        "stdout-holder" => {
+            // As in `holder`, the child outlives this process, here holding its standard output.
+            #[expect(clippy::zombie_processes, reason = "the child outlives the backend")]
+            let child = Command::new(std::env::current_exe().expect("the binary's path"))
+                .arg("sleep")
+                .stdin(Stdio::null())
+                .stdout(Stdio::inherit())
+                .stderr(Stdio::null())
+                .spawn()
+                .expect("spawning the child");
+            eprintln!("child {}", child.id());
+            run_serve(Some(1));
+        }
         "sleep" => thread::sleep(Duration::from_secs(30)),
+        "eof-log" => {
+            run_serve(None);
+            // Many short lines fill the pipe, so that copying what is left in it once the process
+            // has ended takes some time, then the last line.
+            let mut stderr = io::stderr().lock();
+            for _ in 0..100_000 {
+                let _ = stderr.write_all(b"x\n");
+            }
+            let _ = writeln!(stderr, "end of input");
+        }
+        "flood" => {
+            let mut stdout = io::stdout().lock();
+            while stdout.write_all(&[b'\n'; 4096]).is_ok() {}
+        }
+        "bad-reply" => answer_each(|_| Ok(json!({ "name": 1 }))),
         "silent" => {
             // Reads to the end of the input, answering nothing.
             io::copy(&mut io::stdin().lock(), &mut io::sink()).expect("reading stdin");
@@ -162,6 +213,21 @@ fn sleep_forever() -> ! {
 
 /// Answers every request with -32001, as a backend of another protocol version would.
 fn refuse() {
+    answer_each(|request| {
+        let requested = request
+            .params
+            .as_ref()
+            .and_then(|params| params.get("protocol"))
+            .cloned()
+            .unwrap_or(Value::Null);
+        let data = json!({ "supported": "0.0-test", "requested": requested });
+        Err(ErrorCode::ProtocolVersionRefused.error(Some(data)))
+    });
+}
+
+/// Answers every line that is a request, whatever its method, with what `answer` gives, until the
+/// end of the input.
+fn answer_each(answer: impl Fn(&Request) -> Result<Value, ErrorObject>) {
     let mut stdout = io::stdout().lock();
     for line in io::stdin().lock().lines() {
         let line = line.expect("reading stdin");
@@ -171,23 +237,17 @@ fn refuse() {
         else {
             continue;
         };
-        let requested = request
-            .params
-            .as_ref()
-            .and_then(|params| params.get("protocol"))
-            .cloned()
-            .unwrap_or(Value::Null);
-        let data = json!({ "supported": "0.0-test", "requested": requested });
+        let outcome = answer(&request);
         let response = Response {
             id: request.id.unwrap_or(Value::Null),
-            outcome: Err(ErrorCode::ProtocolVersionRefused.error(Some(data))),
+            outcome,
         };
         write_message(&mut stdout, &response).expect("writing");
     }
 }
 
 /// The checking mode: answers each request after 100 ms, with an error if another request arrived
-/// in that time.
+/// in that time, or if its `id` was already used.
 fn checking() {
     let (sender, lines) = mpsc::channel();
     thread::spawn(move || {
@@ -200,6 +260,7 @@ fn checking() {
     });
     let mut stdout = io::stdout().lock();
     let mut pending = None;
+    let mut ids = HashSet::new();
     loop {
         let line = match pending.take() {
             Some(line) => line,
@@ -222,10 +283,14 @@ fn checking() {
             }
             Err(TryRecvError::Empty | TryRecvError::Disconnected) => false,
         };
+        let id = request.id.clone().unwrap_or(Value::Null);
+        let reused = !ids.insert(id.to_string());
         let outcome = if overlapped {
             Err(ErrorCode::InternalError.error(Some(json!(
                 "a second request arrived while one was in flight"
             ))))
+        } else if reused {
+            Err(ErrorCode::InternalError.error(Some(json!("an id was used twice"))))
         } else if request.method == "initialize" {
             Ok(serde_json::to_value(reply()).expect("the reply serialises"))
         } else {

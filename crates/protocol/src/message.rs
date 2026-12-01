@@ -4,7 +4,7 @@
 use std::io::{self, Write};
 
 use serde::ser::SerializeMap;
-use serde::{Deserialize, Serialize, Serializer};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use serde_json::Value;
 
 /// The value of the member `jsonrpc` of every message.
@@ -136,9 +136,20 @@ pub struct ErrorObject {
     pub code: i64,
     /// A short description, the fixed phrase of the code.
     pub message: String,
-    /// What the code adds, where it adds anything; the member is absent otherwise.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// What the code adds, where it adds anything; the member is absent otherwise. A member
+    /// `data` read with the value null is `Some(Value::Null)`, distinct from an absent member.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "present"
+    )]
     pub data: Option<Value>,
+}
+
+/// Reads a member that is present, whatever its value, null included, as `Some`; an absent member
+/// takes the field's default, `None`.
+fn present<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<Value>, D::Error> {
+    Value::deserialize(deserializer).map(Some)
 }
 
 /// The errors the serving loop answers, each with its code and its fixed `message`.
@@ -231,5 +242,58 @@ pub(crate) fn strip_ending(raw: &[u8]) -> &[u8] {
     match raw.strip_suffix(b"\n") {
         Some(line) => line.strip_suffix(b"\r").unwrap_or(line),
         None => raw,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    // A request with no params is written with no member `params`, never a null one.
+    #[test]
+    fn request_without_params_has_no_params_member() {
+        let request = Request {
+            id: Some(json!(1)),
+            method: "m".to_owned(),
+            params: None,
+        };
+        assert_eq!(
+            serde_json::to_string(&request).expect("a request serialises"),
+            r#"{"jsonrpc":"2.0","id":1,"method":"m"}"#
+        );
+    }
+
+    // `Response::from_value` refuses every value that is no Response object.
+    #[test]
+    fn values_that_are_no_response_are_refused() {
+        for value in [
+            json!([]),
+            json!({ "id": 1, "result": 1 }),
+            json!({ "jsonrpc": "1.0", "id": 1, "result": 1 }),
+            json!({ "jsonrpc": "2.0", "result": 1 }),
+            json!({ "jsonrpc": "2.0", "id": [], "result": 1 }),
+            json!({ "jsonrpc": "2.0", "id": 1 }),
+            json!({ "jsonrpc": "2.0", "id": 1, "result": 1, "error": { "code": 1, "message": "m" } }),
+            json!({ "jsonrpc": "2.0", "id": 1, "error": { "code": 1.5, "message": "m" } }),
+            json!({ "jsonrpc": "2.0", "id": 1, "error": { "message": "m" } }),
+        ] {
+            assert_eq!(Response::from_value(value.clone()), None, "{value}");
+        }
+    }
+
+    // An error's `data` of null is kept, distinct from an absent `data`.
+    #[test]
+    fn error_data_null_is_kept() {
+        let read = |error: Value| {
+            Response::from_value(json!({ "jsonrpc": "2.0", "id": 1, "error": error }))
+                .expect("a response")
+                .outcome
+        };
+        let null = read(json!({ "code": 1, "message": "m", "data": null }));
+        assert_eq!(null.expect_err("an error").data, Some(Value::Null));
+        let absent = read(json!({ "code": 1, "message": "m" }));
+        assert_eq!(absent.expect_err("an error").data, None);
     }
 }

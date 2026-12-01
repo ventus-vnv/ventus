@@ -7,7 +7,7 @@
 use std::collections::VecDeque;
 use std::ffi::OsString;
 use std::fmt;
-use std::fs::{File, OpenOptions};
+use std::fs::OpenOptions;
 use std::io::{self, BufRead, BufReader, Write};
 use std::path::PathBuf;
 use std::process::{Child, ChildStdin, Command, Stdio};
@@ -35,7 +35,9 @@ pub struct BackendCommand {
     pub working_dir: PathBuf,
     /// The file the backend's standard error is appended to, created where it does not exist.
     /// Every instance of the backend, its restarts included, appends to it, so its lines are kept in
-    /// the order they were written. The supervision parses no line of it.
+    /// the order they were written, each as the backend wrote it, but a last line with no newline,
+    /// which is ended with one so that it is never joined to the next instance's first line. The
+    /// supervision parses no line of it.
     pub log: PathBuf,
 }
 
@@ -43,7 +45,9 @@ pub struct BackendCommand {
 /// stop sequence or of the restart does not wait for the defaults.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SupervisionConfig {
-    /// How long the handshake may take, from the spawn to the reply to `initialize`.
+    /// How long the handshake may take, from the spawn to the reply to `initialize`. Like each
+    /// duration of this type, one too large to add to the present instant is no bound: the wait
+    /// has no end.
     pub start_timeout: Duration,
     /// Step 2 of the stop sequence: how long the supervision waits for the backend to exit once its
     /// standard input is closed.
@@ -51,14 +55,15 @@ pub struct SupervisionConfig {
     /// Step 4 of the stop sequence, on Unix: how long the supervision waits for the backend to exit
     /// after SIGTERM, before it ends it forcibly.
     pub terminate_wait: Duration,
-    /// The failures past which the backend is reported failed and no other instance is started.
+    /// The failures at which the backend is reported failed and no other instance is started.
     pub restart_bound: RestartBound,
 }
 
 /// The bound on restarts: the backend is failed once `failures` failures fall within `window`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RestartBound {
-    /// The number of failures within the window at which the backend is failed.
+    /// The number of failures within the window at which the backend is failed. 0 acts as 1: the
+    /// first failure fails the backend, since the count is judged only when a failure is recorded.
     pub failures: usize,
     /// The window of time over which failures are counted, ending at the latest failure.
     pub window: Duration,
@@ -132,7 +137,7 @@ pub enum SupervisionErrorKind {
     /// versions. The process was stopped, and the failure counts toward the restart bound.
     InitializeRefused(ErrorObject),
     /// The backend's result for `initialize` is no reply of the protocol; the string says why. The
-    /// process was stopped.
+    /// process was stopped, and the failure counts toward the restart bound.
     InvalidReply(String),
     /// The instance failed while a request was in flight, its standard output ending or its
     /// standard input refusing a write; the string says which. The instance was stopped, and the
@@ -220,7 +225,8 @@ impl std::error::Error for SupervisionError {
 /// A request takes the supervision exclusively, `&mut self`, until its answer is read, so at most
 /// one request is in flight to the backend (`design@protocol@one-request-at-a-time`). No timeout
 /// bounds the answer to a request other than `initialize`. Dropping the supervision stops the
-/// running instance, which can take as long as both waits of the stop sequence.
+/// running instance, as [`Supervisor::stop`] does, which can take as long as both waits of the stop
+/// sequence and one second more for the log, one wait only on Windows.
 #[derive(Debug)]
 pub struct Supervisor {
     command: BackendCommand,
@@ -249,12 +255,14 @@ impl Supervisor {
         }
     }
 
-    /// Starts an instance where none is running, and returns the running instance's reply to
-    /// `initialize`.
+    /// Starts an instance where the supervision holds none, and returns the reply to `initialize`
+    /// of the instance last handshaken. That instance's process may have ended since: its end is
+    /// seen at the next request.
     ///
     /// The backend is spawned with the environment of the calling process, its standard input
     /// and output piped for the protocol and its standard error appended to the log. It is sent
     /// `initialize` with [`PROTOCOL_VERSION`], and its reply must arrive within the start timeout.
+    /// A start that fails blocks the caller up to the start timeout, then for the stop sequence.
     ///
     /// # Errors
     ///
@@ -283,7 +291,9 @@ impl Supervisor {
             .reply)
     }
 
-    /// The reply to `initialize` of the instance running now, or `None` where none runs.
+    /// The reply to `initialize` of the instance last handshaken, which the supervision still
+    /// holds, or `None` where it holds none. That instance's process may have ended since: its end
+    /// is seen at the next request.
     #[must_use]
     pub fn initialize_result(&self) -> Option<&InitializeResult> {
         self.running.as_ref().map(|running| &running.reply)
@@ -339,10 +349,11 @@ impl Supervisor {
     /// `None` where no instance runs. A stop is no failure: the next request starts a new instance.
     ///
     /// When it returns, the backend's process has ended, and every line it wrote on its standard
-    /// error is in the log, unless a process the backend started still holds that standard error
-    /// open: the stop then waits at most one second for the copy into the log to end, and returns
-    /// with the copy still running, so that lines written later, by that process, are still
-    /// appended to the log until it closes its standard error.
+    /// error is in the log, but a line whose write to the log failed, which is dropped, and unless
+    /// the copy into the log has not ended within one second: a process the backend started may
+    /// still hold that standard error open. The stop then returns with the copy still running, so
+    /// that lines written later, by that process, are still appended to the log until it closes its
+    /// standard error.
     pub fn stop(&mut self) -> Option<StopStep> {
         let mut running = self.running.take()?;
         Some(running.instance.stop(&self.config))
@@ -500,7 +511,9 @@ impl Instance {
         let stderr = child.stderr.take().expect("stderr was piped");
         // Both output pipes are drained by threads of their own, so a backend that fills one while
         // the supervision waits on the other never blocks. The reader of standard output is not
-        // joined: it ends when the output ends, or when its receiver is dropped.
+        // joined: it ends when the output ends, or at its next line once its receiver is dropped.
+        // Where a process the backend started holds the output open and writes nothing, it
+        // outlives the stop.
         let (sender, lines) = mpsc::channel();
         thread::spawn(move || {
             let mut reader = BufReader::new(stdout);
@@ -531,15 +544,17 @@ impl Instance {
         })
     }
 
-    /// Writes one request and reads lines until its answer, within `timeout` where one is given.
-    /// Returns the answer, a result or an error object, or the failure that ends the instance.
+    /// Writes one request and reads lines until its answer, within `timeout` where one is given,
+    /// a timeout too large to add to the present instant bounding nothing. Returns the answer, a
+    /// result or an error object, or the failure that ends the instance.
     fn exchange(
         &mut self,
         method: &str,
         params: Option<Value>,
         timeout: Option<Duration>,
     ) -> Result<Result<Value, ErrorObject>, Failure> {
-        let deadline = timeout.map(|timeout| Instant::now() + timeout);
+        self.judge_queued()?;
+        let deadline = timeout.and_then(|timeout| Instant::now().checked_add(timeout));
         let id = self.next_id;
         self.next_id += 1;
         let request = Request {
@@ -553,22 +568,32 @@ impl Instance {
             .expect("stdin is dropped only by the stop, after which no request is sent");
         write_message(stdin, &request)
             .map_err(|error| Failure::Crashed(format!("writing the request failed: {error}")))?;
+        // When the backend's process ended, if it did while the request was in flight. Its
+        // standard output can outlive it, held open by a process it started, so its end is watched
+        // as well as the end of the output.
+        let mut exited: Option<Instant> = None;
         loop {
-            let raw = match deadline {
-                None => self.lines.recv().ok(),
-                Some(deadline) => {
-                    let remaining = deadline.saturating_duration_since(Instant::now());
-                    match self.lines.recv_timeout(remaining) {
-                        Ok(raw) => Some(raw),
-                        Err(RecvTimeoutError::Timeout) => return Err(Failure::Timeout),
-                        Err(RecvTimeoutError::Disconnected) => None,
-                    }
-                }
-            };
-            let Some(raw) = raw else {
+            if exited.is_none() && matches!(self.child.try_wait(), Ok(Some(_))) {
+                exited = Some(Instant::now());
+            }
+            if exited.is_some_and(|exited| exited.elapsed() >= DRAIN_AFTER_EXIT) {
                 return Err(Failure::Crashed(
-                    "its standard output ended before the answer".to_owned(),
+                    "its process ended before the answer".to_owned(),
                 ));
+            }
+            // Checked on every pass, so that a backend that writes lines faster than they are read,
+            // empty ones that are skipped included, cannot hold the handshake past its timeout.
+            if deadline.is_some_and(|deadline| Instant::now() >= deadline) {
+                return Err(Failure::Timeout);
+            }
+            let raw = match self.lines.recv_timeout(WATCH) {
+                Ok(raw) => raw,
+                Err(RecvTimeoutError::Timeout) => continue,
+                Err(RecvTimeoutError::Disconnected) => {
+                    return Err(Failure::Crashed(
+                        "its standard output ended before the answer".to_owned(),
+                    ))
+                }
             };
             match judge_line(&raw, id) {
                 Line::Skip => {}
@@ -583,8 +608,24 @@ impl Instance {
         }
     }
 
+    /// Judges the lines the backend wrote while no request was in flight, before a request is
+    /// written: an empty line is skipped, and any other line is no answer, since no request was
+    /// there to answer, and fails the request about to be written, which is then not written.
+    fn judge_queued(&mut self) -> Result<(), Failure> {
+        while let Ok(raw) = self.lines.try_recv() {
+            let line = strip_ending(&raw);
+            if !line.is_empty() {
+                return Err(Failure::NotAnAnswer {
+                    line: line.to_vec(),
+                    reason: "it came while no request was in flight".to_owned(),
+                });
+            }
+        }
+        Ok(())
+    }
+
     /// Runs the stop sequence of the milestone's second mapping table, then waits, at most
-    /// [`STDERR_DRAIN`], for the copy of the standard error to end. When it returns, the process
+    /// [`DRAIN_AFTER_EXIT`], for the copy of the standard error to end. When it returns, the process
     /// has ended, and the log holds every line it wrote on its standard error, unless a process
     /// it started holds that standard error open: the copy then goes on, detached, and appends
     /// that process's lines to the log until it closes it.
@@ -594,7 +635,7 @@ impl Instance {
             // The copy ends at the end of the standard error, which the process's end closes,
             // unless a process the backend started holds it open, as a task of an executor backend
             // can; a join with no bound would then wait for that process.
-            let _ = done.recv_timeout(STDERR_DRAIN);
+            let _ = done.recv_timeout(DRAIN_AFTER_EXIT);
         }
         step
     }
@@ -619,25 +660,35 @@ impl Instance {
                 return StopStep::Terminated;
             }
         }
-        // Step 5: SIGKILL on Unix, `TerminateProcess` on Windows. An error of `kill` means the
-        // process already exited, which `wait` then reaps.
+        // Step 5: SIGKILL on Unix, `TerminateProcess` on Windows. `kill` returns `Ok` for a
+        // process that already exited; its error, from the system's call, is not acted on, and
+        // `wait` reaps the process either way.
         let _ = self.child.kill();
         let _ = self.child.wait();
         StopStep::Killed
     }
 }
 
-/// How long the stop waits for the copy of a backend's standard error to end once its process has
-/// ended. The lines the process wrote are then already in the pipe, and copying them into the log
-/// takes far less than a second, so this bound keeps the log complete for the backend's own lines;
-/// it bounds only the wait for a process the backend started that holds the pipe open.
-const STDERR_DRAIN: Duration = Duration::from_secs(1);
+/// How long the supervision goes on reading a pipe of a backend once its process has ended: the
+/// stop waits that long for the copy of the standard error to end, and a request in flight waits
+/// that long for its answer on the standard output before it is a crash. The lines the process
+/// wrote are then already in the pipe, and reading them takes far less than a second, so this
+/// bound loses none of the backend's own lines; it bounds only the wait for a process the backend
+/// started that holds the pipe open.
+const DRAIN_AFTER_EXIT: Duration = Duration::from_secs(1);
 
-/// Waits up to `wait` for the process to exit, reaping it, and returns whether it did. The
-/// standard library offers no wait with a timeout, so the process is polled.
+/// How long a wait for a line of the standard output lasts before the supervision checks again
+/// whether the backend's process has ended.
+const WATCH: Duration = Duration::from_millis(20);
+
+/// Waits up to `wait` for the process to exit, reaping it, and returns whether it did; a `wait` too
+/// large to add to the present instant waits with no bound. The standard library offers no wait
+/// with a timeout, so the process is polled.
 fn wait_until(child: &mut Child, wait: Duration) -> bool {
     const POLL: Duration = Duration::from_millis(10);
-    let deadline = Instant::now() + wait;
+    let Some(deadline) = Instant::now().checked_add(wait) else {
+        return child.wait().is_ok();
+    };
     loop {
         // A failure to query the process is read as a process still running: the next steps end
         // it, and step 5's `wait` reaps it.
@@ -653,9 +704,10 @@ fn wait_until(child: &mut Child, wait: Duration) -> bool {
 }
 
 /// Appends each line of `stderr` to `log` as it was read, its ending included, until the stream
-/// ends. A write that fails drops that line and the copy goes on, so the backend never blocks on a
-/// full pipe.
-fn copy_lines(stderr: impl io::Read, mut log: File) {
+/// ends. A last line with no newline is ended with one, so that it is never joined to the first
+/// line of the next instance in the log. A write that fails drops that line and the copy goes on,
+/// so the backend never blocks on a full pipe.
+fn copy_lines(stderr: impl io::Read, mut log: impl Write) {
     let mut reader = BufReader::new(stderr);
     let mut line = Vec::new();
     loop {
@@ -663,6 +715,9 @@ fn copy_lines(stderr: impl io::Read, mut log: File) {
         match reader.read_until(b'\n', &mut line) {
             Ok(0) | Err(_) => return,
             Ok(_) => {
+                if !line.ends_with(b"\n") {
+                    line.push(b'\n');
+                }
                 let _ = log.write_all(&line);
             }
         }
@@ -703,11 +758,141 @@ fn judge_line(raw: &[u8], id: u64) -> Line {
     let Some(response) = Response::from_value(value) else {
         return Line::NotAnAnswer("it is no JSON-RPC 2.0 response".to_owned());
     };
-    if response.id != id {
+    // JSON-RPC 2.0, section 5: a server that could not detect the id of a request answers its
+    // error with a null id. With one request in flight, such an error can only answer that one; a
+    // null id with a result answers nothing.
+    let null_id_error = response.id.is_null() && response.outcome.is_err();
+    if response.id != id && !null_id_error {
         return Line::NotAnAnswer(format!(
             "it answers the id {}, while the request in flight has the id {id}",
             response.id
         ));
     }
     Line::Answer(response.outcome)
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    fn not_an_answer(line: &[u8]) -> String {
+        match judge_line(line, 7) {
+            Line::NotAnAnswer(reason) => reason,
+            other => panic!("not refused: {other:?}"),
+        }
+    }
+
+    // The core's reading of a line of standard output: an empty line is skipped.
+    #[test]
+    fn empty_line_is_skipped() {
+        assert_eq!(judge_line(b"\n", 7), Line::Skip);
+        assert_eq!(judge_line(b"\r\n", 7), Line::Skip);
+    }
+
+    // A line that is not UTF-8 is no answer.
+    #[test]
+    fn line_not_utf8_is_no_answer() {
+        assert!(not_an_answer(b"\xff\xfe\n").contains("UTF-8"));
+    }
+
+    // A line that is not one JSON value is no answer, and a value the library refuses at its depth
+    // limit says so.
+    #[test]
+    fn line_not_json_is_no_answer_and_the_depth_limit_says_so() {
+        assert!(not_an_answer(b"not json\n").contains("not one JSON value"));
+        let deep = format!(
+            r#"{{"jsonrpc":"2.0","id":7,"result":{}{}}}"#,
+            "[".repeat(128),
+            "]".repeat(128)
+        );
+        assert!(not_an_answer(deep.as_bytes()).contains("recursion limit"));
+    }
+
+    // A request or a notification from the backend is no answer, with its own reason.
+    #[test]
+    fn request_from_the_backend_is_no_answer() {
+        for line in [
+            r#"{"jsonrpc":"2.0","id":7,"method":"m"}"#,
+            r#"{"jsonrpc":"2.0","method":"m"}"#,
+            r#"{"jsonrpc":"2.0","id":7,"method":"m","result":1}"#,
+        ] {
+            assert!(
+                not_an_answer(line.as_bytes()).contains("request or a notification"),
+                "{line}"
+            );
+        }
+    }
+
+    // A value that is no response is no answer.
+    #[test]
+    fn value_that_is_no_response_is_no_answer() {
+        assert!(not_an_answer(b"[]").contains("no JSON-RPC 2.0 response"));
+    }
+
+    // A response to another id is no answer, a null id with a result included.
+    #[test]
+    fn response_to_another_id_is_no_answer() {
+        assert!(not_an_answer(br#"{"jsonrpc":"2.0","id":8,"result":1}"#).contains("the id 8"));
+        assert!(not_an_answer(br#"{"jsonrpc":"2.0","id":null,"result":1}"#).contains("id null"));
+    }
+
+    // The response with the request's id is the answer, and an error with a null id answers the
+    // request in flight (JSON-RPC 2.0, section 5).
+    #[test]
+    fn response_with_the_id_or_a_null_id_error_is_the_answer() {
+        assert_eq!(
+            judge_line(br#"{"jsonrpc":"2.0","id":7,"result":1}"#, 7),
+            Line::Answer(Ok(json!(1)))
+        );
+        assert_eq!(
+            judge_line(
+                br#"{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid Request"}}"#,
+                7
+            ),
+            Line::Answer(Err(ErrorCode::InvalidRequest.error(None)))
+        );
+    }
+
+    // The restart bound counts the failures within its window only.
+    #[test]
+    fn failures_outside_the_window_are_not_counted() {
+        let bound = RestartBound {
+            failures: 2,
+            window: Duration::from_secs(10),
+        };
+        let start = Instant::now();
+        let mut failures = Failures::default();
+        failures.record(start, bound);
+        failures.record(start + Duration::from_secs(11), bound);
+        assert!(!failures.failed, "the first failure fell out of the window");
+        failures.record(start + Duration::from_secs(12), bound);
+        assert!(failures.failed);
+    }
+
+    // A -32001 without both versions as strings is a refusal of `initialize`, not of the version.
+    #[test]
+    fn refusal_without_both_versions_is_an_initialize_refusal() {
+        let error = ErrorCode::ProtocolVersionRefused.error(Some(json!({ "supported": "1" })));
+        assert!(matches!(
+            refusal(error.clone()),
+            SupervisionErrorKind::InitializeRefused(refused) if refused == error
+        ));
+        let both = ErrorCode::ProtocolVersionRefused
+            .error(Some(json!({ "supported": "1", "requested": "2" })));
+        assert!(matches!(
+            refusal(both),
+            SupervisionErrorKind::VersionRefused { supported, requested }
+                if supported == "1" && requested == "2"
+        ));
+    }
+
+    // A last line of standard error with no newline is ended with one in the log.
+    #[test]
+    fn last_stderr_line_is_ended_in_the_log() {
+        let mut log = Vec::new();
+        copy_lines(&b"one\ntwo"[..], &mut log);
+        assert_eq!(log, b"one\ntwo\n");
+    }
 }
