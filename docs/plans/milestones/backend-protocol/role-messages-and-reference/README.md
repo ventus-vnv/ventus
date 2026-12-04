@@ -31,8 +31,9 @@ decided are slice 3's harvest, not this slice's.
     `thread@backend-protocol@parallel-launch`): argv, added environment, run-relative directory,
     stdout and stderr files, walltime, resources with `cores`, `processes` and cores per process;
   - the options of the project and executor roles
-    (`thread@backend-protocol@backend-options`): their declarations in the reply of
-    `initialize`, keyed by role; their values in its request; and the refusal of a value by the
+    (`thread@backend-protocol@backend-options`): the declarations of the options of the
+    process's one role in the reply of `initialize`, a list with no key of role; their values in
+    its request; and the refusal of a value by the
     backend, the error -32003 with `option` and `reason`, row 9 of the milestone document's first
     mapping table, which the serving loop gains here: `initialize` of slice 1's `Backend` returns
     the reply's content or that refusal;
@@ -120,6 +121,9 @@ table says. This slice builds types, their serialisation and their documentation
 - The `expect` in the method `initialize` of `Session`, in `path@protocol@src/serve.rs`, rests on
   the reply of `initialize` serialising whatever its fields hold; the option declarations and the
   executor capacities this slice adds to the reply are read against that premise, so that the `expect` stays unreachable. Found by the review of slice 1.
+- `issue@protocol@initialize-result-members`: whether a member of the reply of `initialize` beyond
+  those `InitializeResult` declares is judged. This slice adds members to that reply, the option
+  declarations and the executor capacities, so a reply that misspells one meets the question.
 - The typed dispatch per role refuses params given by position, as the serving loop does for
   `initialize` (`design@protocol@initialize-params-by-name`): the JSON library decodes a structure
   from an array of its fields in order, so a role message accepts params by position unless its

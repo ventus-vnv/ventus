@@ -126,5 +126,5 @@ of that milestone's deliberation.
   from a finished campaign, a lead of `issue@ventus@history-and-approval-server`. The record's
   layout, which this item designs, decides what a part is. Source: the session's lead for the record
   item, discussion 2, round 2, of `milestone@plans@backend-protocol`.
-- An artifact of the `verdict` kind carries the name and the version of a project's own check and
-  an optional details file, which the record keeps (#project-verdict-kind).
+- An artifact of the `verdict` kind carries the name, the version and the options of a project's
+  own check and an optional details file, which the record keeps (#project-verdict-kind).

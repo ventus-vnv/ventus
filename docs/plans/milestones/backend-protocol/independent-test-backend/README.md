@@ -10,7 +10,8 @@ milestone's harvested/ directory, frozen there, and leaves with the milestone.
 
 - **The independent test backend**, a Rust program in a package of its own, a member of the
   workspace in `path@ventus@Cargo.toml`. The slice chooses the package's directory and its name,
-  with the prefix `ventus-` of the project's packages, and states both here when it chooses. The
+  and states both here when it chooses. `design@ventus@package-prefix` binds the packages under
+  `crates/` only, so whether the name takes the prefix `ventus-` is the slice's choice too. The
   package is never published, so its directory is outside `crates/`, as
   `design@ventus@crates-directory` says. The
   package does not depend on `ventus-protocol`, nor on any other package of the workspace. Its one
@@ -18,9 +19,12 @@ milestone's harvested/ directory, frozen there, and leaves with the milestone.
   parser, so A1 admits a general JSON library. It uses `serde_json::Value` only: no derive, and no
   type that mirrors a type of ventus, so that it follows the JSON shapes the reference document
   states and not serde's conventions (`argument@backend-protocol@arg-125`). It serves the `project`
-  and `executor` roles at the level the drafts of slice 4 allow, one role per process, chosen by its
-  argv, as `thread@backend-protocol@roles-per-program` decides: started for a role, it replies to
-  `initialize` with that role, and answers each message of that role with a fixed valid answer. The slice commits the change of `path@ventus@Cargo.lock` that the
+  and `executor` roles at the level the drafts of slice 4 allow, one role per process, as
+  `thread@backend-protocol@roles-per-program` decides: the package holds two binary targets, one
+  per role, and each replies to `initialize` with its role and answers each message of that role
+  with a fixed valid answer. With one binary per role, no convention of argv selects the role, so
+  the reference document needs to state none, and the writer's brief needs none beyond the files
+  A2 allows: the brief names the two binaries and the role of each. The slice commits the change of `path@ventus@Cargo.lock` that the
   package makes.
 - **It is written from the generated reference document alone.** Its writer is an agent the
   implementing session dispatches with only a copy of the generated reference files,
@@ -35,8 +39,8 @@ milestone's harvested/ directory, frozen there, and leaves with the milestone.
   cannot reach the binary through `CARGO_BIN_EXE_<name>`: the Cargo reference, section
   "Environment variables", sets it for the binary targets built with the integration test, which
   are the package's own, and that binary belongs to another package; the slice's audit confirms this
-  reading. The test builds the binary with cargo,
-  `cargo build -p` with the package's name, and runs it from the target directory; or the slice
+  reading. The test builds the two binaries with cargo,
+  `cargo build -p` with the package's name, and runs them from the target directory; or the slice
   makes another choice, which it states here. Whether a cargo run from inside `cargo test` waits on
   the lock of the outer build's target directory is not established: the slice measures it, and a
   target directory of the test's own avoids sharing that lock. The refusal of a wrong version is tested apart: slice
@@ -48,10 +52,10 @@ Where the independent test backend lives, a fixture of this milestone's tests, m
 
 ## Claims
 
-1. **The handshake of each process names the role it was started for.** Test: the integration test
-   starts the independent test backend once with the argv of each role, and each `initialize` gets
-   a reply with the backend's name, its version and that one `role`. Shown to fail: mutate the
-   independent test backend to reply with the same role whatever its argv.
+1. **The handshake of each process names the role its binary serves.** Test: the integration test
+   starts each of the two binaries of the independent test backend, and each `initialize` gets a
+   reply with the backend's name, its version and that binary's one `role`. Shown to fail: mutate
+   the independent test backend so that both binaries reply with the same role.
 2. **One request of each role is answered with a value of its type.** Test: one request of
    `project/studies` to the project process and one of `executor/start` to the executor process,
    each answer parsed by the Rust types of the protocol crate. Shown to fail: mutate one answer's

@@ -197,6 +197,9 @@ before each slice. Additions this milestone's work needs:
 - This milestone document merges to the main branch on its own, before slice 1 starts. Each slice
   is then one branch from the main branch, one pull request and one merge, in the order of
   "Implementation sequence", each merged before the next slice begins.
+- The revision of the second discussion merges to the main branch on its own, before slice 3
+  branches from it: until that merge, slice 3's spec exists only on the revision's branch. Slice 3
+  is then worked on a branch of its own, as every slice is.
 - At slice 1, the Component `protocol` does not exist yet, so the grounding reads the homes of the
   root and of `xtask`: their `CLAUDE.md`, their design homes and their `rejected` homes.
 - Each slice that adds a dependency commits the matching change of `path@ventus@Cargo.lock` in the
@@ -229,7 +232,8 @@ before each slice. Additions this milestone's work needs:
   tasks). The two are the two things `goal@easy-adaptation` lists.
 - **a project backend**, **an executor backend**: a backend process that holds the role `project`
   or `executor`. One program may serve either role, one per process, chosen by its argv, as the
-  `ventus` binary does for its built-ins.
+  `ventus` binary is designed to do for its built-ins (section "Built-ins through the protocol"),
+  once the core exists.
 - **the protocol crate**: the Rust package `ventus-protocol`, at `path@ventus@crates/protocol/`, which
   slice 1 creates. **The Component `protocol`** is the Component of the same directory.
 - **the serving loop**: the function `serve` of the protocol crate's public API that a backend
@@ -244,7 +248,8 @@ before each slice. Additions this milestone's work needs:
   declares the roles `project` and `comparator` until slice 3 gives it one role.
 - **the independent test backend**: the Rust program of slice 5, in a package of its own that does
   not depend on the protocol crate, using Rust's standard library and `serde_json` through
-  `serde_json::Value` only, written from the reference document alone.
+  `serde_json::Value` only, written from the reference document alone; its package holds one
+  binary per role.
 - **a built-in**: a backend that ventus itself ships, such as the local executor or the generic
   study backend. It speaks the protocol, ships inside the
   `ventus` binary and is started by **self-spawn**: ventus starts its own binary in a backend
@@ -299,7 +304,7 @@ before each slice. Additions this milestone's work needs:
   whose command starts the `ventus` binary in a comparison mode; no backend and no role takes part
   (`thread@backend-protocol@comparators-in-core`).
 - **the `verdict` kind**: a kind of ventus through which a project reports the outcome of a check of
-  its own, run on its side, with the check's name and version and an optional details file
+  its own, run on its side, with the check's name, version and options and an optional details file
   (`thread@backend-protocol@project-verdict-kind`). Its contract is the checks item's.
 - **the service**: a deployment of ventus serving many projects and their people, as
   `goal@shared-service` describes it; the history item designs it.
@@ -434,7 +439,7 @@ second discussion replaced it: the section's last two tables say how.
 
 | entry | verdicts and actions | outcome |
 | --- | --- | --- |
-| `design@ventus@maintenance-crate` | constrains, none; constrains, none; -; - | respected, and unchanged: the protocol crate joins the workspace beside `xtask`, and `xtask` gains no dependency on it; the command `cargo x protocol-reference` that slice 4 adds rests on `design@ventus@mechanical-tasks-as-commands`, not on this head, whose argument is the pin of the checker; `path@xtask@README.md` lists the command |
+| `design@ventus@maintenance-crate` | constrains, none; constrains, none; -; - | respected, and unchanged: the protocol crate joins the workspace beside `xtask`, and `xtask` gains no dependency on it; the command `cargo x protocol-reference` that slice 4 adds rests on `design@ventus@mechanical-tasks-as-commands`, not on this head, whose argument is the pin of the checker; slice 4 adds the command to the list of `path@xtask@README.md` |
 | `design@ventus@mechanical-tasks-as-commands` | constrains, respect; -; -; - | respected: regenerating the schema and the reference document is a command of xtask (slice 4) |
 | `design@ventus@no-compatibility-before-release` | conflicts, check-reversal; constrains, respect; constrains, respect; constrains, respect | rewritten, as above; `thread@backend-protocol@version-exchange` refuses a mismatch, and the manifest has no version field; the fourth search: the renames keep no alias, and slice 4 moves the protocol version |
 | `design@ventus@no-reader-for-earlier-tool-records` | constrains, respect; constrains, none; constrains, none; constrains, none | respected: `thread@backend-protocol@reference-supply` builds the route its premise needs, and nothing this milestone writes reads the earlier tool's formats; this document's commit re-points its citation of the closed issue to this document |
@@ -482,18 +487,20 @@ harvest of slice 3, `spec@backend-protocol@one-role-per-process`, which lands th
 describe. The texts that reference each were found by `cargo klarch show` on it and by a grep of the
 tree, outside this milestone's directory, for "comparator backend", "comparator role", "third
 role", "kind of result", "several roles", "Role::Comparator" and "comparator", on the commit
-"Carry the ruled goals into the issue entries, and delete the goal review's record". This
-milestone's own documents, which this revision rewrites, are left out of the table.
+"Carry the ruled goals into the issue entries, and delete the goal review's record", and again on
+the commit "Revise the milestone of the backend protocol after the discussion of the shared
+service", for the two texts that commit added. This milestone's own documents, which this revision
+rewrites, are left out of the table.
 
 | decision | what changes | each text that references it or states its wording, and what judges or updates it |
 | --- | --- | --- |
-| `design@protocol@backend-roles` | reversed by `thread@backend-protocol@roles-per-program`: each backend process holds exactly one role, declared as one value `role`; the head's slug names the rival, so its successor takes the slug `one-role-per-backend-process`, `#roles-per-program → one-role-per-backend-process` | the comment that cites it in `path@protocol@tests/serve.rs`, above the test `each_role_is_written_as_its_lowercase_name`: rewritten by slice 3 with the test; the doc comments of `Role` and of `InitializeResult` in `path@protocol@src/initialize.rs` ("One program may hold several"): slice 3; the example of `path@protocol@README.md`: slice 3 |
-| `design@ventus@comparator-backend-term` | removed: its premise, the comparator role, is gone (`thread@backend-protocol@builtin-comparators-only`); no backend of the role exists to name | its citation in `design@protocol@backend-roles`, which slice 3's harvest replaces; the survey's implications in `path@ventus@docs/grounding/bsp.md`, `path@ventus@docs/grounding/lsp.md` and `path@ventus@docs/grounding/drmaa2.md`, which name "a comparator backend": unchanged, since each is labelled as the survey's and `instructions@knowledge-rows` rewrites a grounding file only at a later survey of the same project |
+| `design@protocol@backend-roles` | reversed by `thread@backend-protocol@roles-per-program`: each backend process holds exactly one role, declared as one value `role`; the head's slug names the rival, so its successor takes the slug `one-role-per-backend-process`, `#roles-per-program → one-role-per-backend-process` | the comment that cites it in `path@protocol@tests/serve.rs`, above the test `each_role_is_written_as_its_lowercase_name`: rewritten by slice 3 with the test; the doc comment of the field `roles` of `InitializeResult` ("One program may hold several") and that of the variant `Comparator` of `Role`, in `path@protocol@src/initialize.rs`: slice 3; the example of `path@protocol@README.md`, its comment on "the roles the backend holds" included: slice 3 |
+| `design@ventus@comparator-backend-term` | removed: its premise, the comparator role, is gone (`thread@backend-protocol@builtin-comparators-only`); no backend of the role exists to name | its citation in `design@protocol@backend-roles`, which slice 3's harvest replaces; the survey's implications in `path@ventus@docs/grounding/bsp.md`, `path@ventus@docs/grounding/lsp.md` and `path@ventus@docs/grounding/drmaa2.md`, which name "a comparator backend": unchanged, since each is labelled as the survey's and `instructions@knowledge-rows` rewrites a grounding file only at a later survey of the same project; `issue@ventus@cluster-executor`, whose lead on cause P5 says that a comparator backend built into ventus had the same need: unchanged, since it states what the removed role needed, as history |
 | `design@ventus@backend-term` | rewritten at slice 3's harvest: a backend adapts ventus to a project or to computing resources, as the goals' head now says, and "to a kind of result" leaves both of its sentences | `rejected@ventus@adaptation-term`, which repeats "to a kind of result": repaired at the same harvest; its citation in `design@protocol@backend-roles`: replaced at the same harvest |
 | `design@ventus@artifact-term` | rewritten at slice 3's harvest: an artifact is declared with its kind and its comparator, both of which ventus provides; an artifact of the `verdict` kind is declared like any other | none outside this milestone |
 | `design@protocol@backend-name-and-version` | its rule stands, its argument rewritten at slice 3's harvest: the project backend declares each artifact's kind, comparator and options, and `goal@traceable-verdicts` asks for the comparison "with which options", so the project backend's name and version are part of how a check is reproduced; an executor backend gives the same reply, and its name and version are recorded with the run | `issue@ventus@detach-stop-resume`, which says a resume check reads the name and version: unaffected, the rule stands; the survey's implications in the three grounding files above: unchanged, for the reason given there |
-| `design@ventus@builtin-through-protocol` | its rule stands, its argument rewritten at slice 3's harvest: "a built-in comparator" leaves its examples, since ventus's comparators are a library and no backend (`thread@backend-protocol@comparators-in-core`); the owner's argument on upstreaming keeps a subject in a project's Rust backend, such as an executor for Slurm, which moves into ventus unchanged; the session's, that every built-in exercises the protocol from the first campaign, stands; the last sentence on "a project's Rust kind" becomes a project's Rust backend | `path@protocol@README.md`, `design@ventus@protocol-crate`, `issue@ventus@graph-engine-and-local-executor` (premortem cause 3): unaffected, each cites the rule, which stands; the bullet of slice 4's harvest that would have added the mitigation "a built-in kind's comparison is a task anyway": removed by this revision, since no built-in kind is a backend |
-| `rejected@protocol@one-program-per-role` | stays rejected with a new reason, at slice 3's harvest: ventus's built-ins ship in one binary that serves either role by its argv (`design@ventus@builtin-through-protocol`), so one program per role would split that binary; the reason "a project's own comparators would need a second program" is gone | its citation in `design@protocol@backend-roles`: the successor head cites it |
+| `design@ventus@builtin-through-protocol` | its rule stands, its argument rewritten at slice 3's harvest: "a built-in comparator" leaves its examples, since ventus's comparators are a library and no backend (`thread@backend-protocol@comparators-in-core`); the owner's argument on upstreaming loses its subject, a kind or a comparator, and the session's rewrite keeps it in a project's Rust backend, such as an executor for Slurm, which moves into ventus unchanged; the session's own argument, that every built-in exercises the protocol from the first campaign, stands; the last sentence on "a project's Rust kind" becomes a project's Rust backend | `path@protocol@README.md`, `design@ventus@protocol-crate`, `issue@ventus@graph-engine-and-local-executor` (premortem cause 3), `issue@ventus@checks-and-references` (its lead on `thread@backend-protocol@comparators-in-core`): unaffected, each cites the rule, which stands; the bullet of slice 4's harvest that would have added the mitigation "a built-in kind's comparison is a task anyway": removed by this revision, since no built-in kind is a backend |
+| `rejected@protocol@one-program-per-role` | stays rejected with a new reason, at slice 3's harvest: requiring one program per role would forbid a backend's author to ship one binary that serves either role, chosen by its argv, a constraint no check needs, since the protocol sees processes, not programs; ventus's own built-ins, one binary self-spawned in a backend mode (section "Built-ins through the protocol"), are one instance of such a binary; the reason "a project's own comparators would need a second program" is gone, and so is the entry's sentence on "the roles a reply to `initialize` declares" | its citation in `design@protocol@backend-roles`: the successor head cites it |
 | `rejected@ventus@adaptation-term` | repaired at slice 3's harvest: "to a project, to computing resources or to a kind of result" becomes "to a project or to computing resources"; its reason stands | its citation in `design@ventus@backend-term`, rewritten at the same harvest |
 
 No tripwire guards any of these decisions: `cargo klarch tripwires --guarding` returns no entry for
@@ -511,6 +518,15 @@ is respected, not touched: slice 3 moves `PROTOCOL_VERSION` as its rule asks, an
 text. The search for heads to touch read every head that `cargo klarch show` lists as citing one of
 the decisions above, and the heads a grep for "roles" and "comparator" returns in the design homes
 of the root, of `protocol` and of `xtask`: none outside the table needs its text changed.
+
+**Heads that state goal wording the goals no longer hold.** Since the commit "Record the goal
+review of the shared service, with the goals the owner ruled", `design@protocol@backend-roles` says
+that `goal@easy-adaptation` asks that a project can declare kinds of results, comparisons and
+displays of its own; `design@ventus@backend-term` attributes "to a kind of result" to the head of
+`register@goal`; and `rejected@ventus@adaptation-term` repeats those words. The goals say neither.
+Each is a divergence between a head and a goal, in which the goal prevails (`primer@goals-bind`).
+It closes at slice 3's harvest, which the table above schedules for each of the three, and slice 3
+is the next work of `path@ventus@docs/roadmap.md`, whose first row is this milestone.
 
 **The verdicts of the second discussion's search that changed something.** The search read the
 draft of this revision; its generated lines are [the second discussion's search](search/discussion-1.txt),
@@ -598,13 +614,25 @@ The criteria below were added by the second discussion, at its checkpoint of dis
 ### Any two kept campaigns can be compared, every artifact included `##compares-any-two`
 
 Binding. Source: `goal@campaign-history`, "compares any two of them". Satisfaction: met by
-`thread@backend-protocol@builtin-comparators-only` and `thread@backend-protocol@comparators-in-core`;
-failed by `thread@backend-protocol@client-side-comparators`, which is ruled out on it.
+`thread@backend-protocol@builtin-comparators-only` and `thread@backend-protocol@comparators-in-core`,
+and by `thread@backend-protocol@project-verdict-kind` under the reading below; failed by
+`thread@backend-protocol@client-side-comparators`, which is ruled out on it.
+
+Reading, the session's: two kept campaigns are compared, for an artifact of the `verdict` kind, by
+their recorded outcomes, which ventus compares like any artifact; the project's own check is not
+run again. The rival reading, that the project's check must itself be applicable between any two
+campaigns, would make the `verdict` kind fail as client-side comparators do. It is defeated by the
+owner's acceptance, in discussion 2, round 1, that a service cannot apply such a check again to an
+older campaign (`argument@backend-protocol@arg-144`), and by the owner's answer G2 of the goal
+review, in discussion 2, round 4, that artifacts are data of kinds ventus knows and compares
+(`argument@backend-protocol@arg-167`).
 
 ### No code a project provides runs on a shared service `##no-project-code-on-service`
 
-Weighed. Source: the owner's report, in discussion 2, round 1, that running a project's code on a
-shared service is a security surface a solo maintainer cannot carry. The checkpoint of discussion 2,
+Weighed. Source: the owner's concern, in discussion 2, round 1, hedged as a fear and with the owner
+saying the owner is no expert of such projects, that letting public users run the code of their own
+comparators on a shared service might be a security risk hard to manage without a dedicated
+maintenance team. The checkpoint of discussion 2,
 round 10, listed it as binding under `goal@shared-service`; the goal's words do not state it, and on
 the owner's ruling G1 of the goal review the exclusion of a project's comparators is a design head,
 not a goal, so this document holds the criterion as weighed. Satisfaction: met by
@@ -683,8 +711,9 @@ fields and values fixed by the discussion
                               which slice 3 replaces by role, one value; capabilities
                               is an object of named flags, a flag absent meaning
                               unsupported, empty at slice 1
-  options                     the declarations of options in the reply of initialize,
-                              keyed by role, and their values in its request, slice 4
+  options                     the declarations of the options of the process's one
+                              role in the reply of initialize, and their values in
+                              its request, slice 4
   project, executor           the two roles, the values of role
   supported, requested        the data of the refusal of a version, -32001
   option, reason              the data of the refusal of an option, -32003, slice 4
@@ -784,21 +813,26 @@ Thread `thread@backend-protocol@roles-per-program`, which reverses
 `thread@backend-protocol@backend-roles`. Each backend process holds exactly one role, `project` or
 `executor`, and declares it in its reply to `initialize` as one value, `role`, in place of the list
 `roles`. The enum `Role` has the variants `Project` and `Executor`. One program may serve either
-role, one per process, chosen by its argv: the `ventus` binary does so for its built-ins, which it
-starts by self-spawn in a backend mode. ventus starts one process per role it needs from a backend.
+role, one per process, chosen by its argv: the `ventus` binary is designed to do so for its
+built-ins, which it starts by self-spawn in a backend mode (section "Built-ins through the
+protocol"). ventus starts one process per role it needs from a backend. The independent test backend
+of slice 5 serves each role from a binary of its own, two binaries of its one package, so no
+convention of argv exists for the reference document to state.
 The change of shape moves `PROTOCOL_VERSION` (`design@protocol@version-exchange`). Slice 3 builds it.
 
 - Argument: the one argument for several roles in one program was a project shipping comparisons
   beside its project backend, which `thread@backend-protocol@builtin-comparators-only` removes. The
-  owner judged the two remaining roles independent of each other, in discussion 2, round 3
-  (`argument@backend-protocol@arg-164`). Without a case of one process serving both, one role per
+  owner saw little reason to bundle the two remaining roles in one program, finding them fairly
+  orthogonal, in discussion 2, round 3 (`argument@backend-protocol@arg-164`). Without a case of one process serving both, one role per
   process is the simpler shape (`argument@backend-protocol@arg-162`).
 - Nearest rival: several roles per process, the first discussion's shape. Defeated: its argument is
   gone, and no case of one process serving both a project and computing resources was found
   (`argument@backend-protocol@arg-162`, `argument@backend-protocol@arg-164`). One program per
-  role, the earlier rival, stays defeated on another ground: ventus's built-ins ship in one binary that serves either role by its argv
-  (`design@ventus@builtin-through-protocol`), and one program per role would split it
-  (`argument@backend-protocol@arg-171`).
+  role, the earlier rival, stays defeated on another ground: requiring it would forbid a backend's
+  author to ship one binary that serves either role, chosen by its argv, a constraint no check
+  needs, since the protocol sees processes, not programs. ventus's own built-ins, one binary
+  self-spawned in a backend mode (section "Built-ins through the protocol"), are one instance of
+  such a binary (`argument@backend-protocol@arg-171`).
 
 ### Lifecycle of a backend process
 
@@ -1058,12 +1092,12 @@ inside the `ventus` binary; ventus starts one by spawning itself in a backend mo
 names it `builtin:<name>`. Installing ventus stays one binary. ventus's comparators are no backend
 (section "Built-in comparisons").
 
-- Argument, the owner's: upstreaming a backend stays as simple as possible, such as a project's
-  executor for Slurm written in Rust, which moves into ventus with nearly no work; any protocol
-  feature built for a built-in serves external backends too; one binary removes the installation
-  cost. The owner's argument of the first discussion named a kind or a comparator as what is
-  upstreamed: since the second discussion a project brings neither, and the argument keeps its
-  subject in a backend (`argument@backend-protocol@arg-173`). The session's: every built-in exercises
+- Argument, the owner's: upstreaming stays as simple as possible, a Rust backend moving into ventus
+  with nearly no work; any protocol feature built for a built-in serves external backends too; one
+  binary removes the installation cost. The owner's argument of the first discussion named a kind
+  or a comparator as what is upstreamed: since the second discussion a project brings neither, and
+  the session's rewrite keeps the argument's subject in a backend, such as a project's executor for
+  Slurm written in Rust (`argument@backend-protocol@arg-173`). The session's: every built-in exercises
   the protocol from the first campaign, so a missing message shows in ventus's own work first, the
   failure of premortem item 1 of the split spec.
 - Cost: a process and serialisation per built-in.
@@ -1238,9 +1272,10 @@ design home, on the owner's ruling G1 of the goal review that it is a design dec
   only the project holds cannot run between two campaigns kept on a service, so every artifact of a
   project's own kind would escape that goal (`argument@backend-protocol@arg-148`). The argument
   covers a comparator run only in a project's local campaigns too, as soon as a service keeps them,
-  which is why the head binds both sides (`argument@backend-protocol@arg-166`). The owner reported
-  that running a project's code on a shared service is a security surface a solo maintainer cannot
-  carry (`argument@backend-protocol@arg-143`), and argued that dropping the comparator backend
+  which is why the head binds both sides (`argument@backend-protocol@arg-166`). The owner feared,
+  as no expert of such projects, that letting public users run the code of their own comparators on
+  a shared service might be a security risk hard to manage without a dedicated maintenance team
+  (`argument@backend-protocol@arg-143`), and argued that dropping the comparator backend
   removes a large part of the protocol, server side and project side
   (`argument@backend-protocol@arg-145`). The earlier tool made the same choice: its kinds and
   comparators belong to it, "it never brings its own"
@@ -1262,14 +1297,17 @@ design home, on the owner's ruling G1 of the goal review that it is a design dec
 
 Thread `thread@backend-protocol@project-verdict-kind`. ventus provides a kind, `verdict`, through
 which a project reports the outcome of a check of its own, run on the project's side: the outcome,
-the name and the version of the check that produced it, and an optional details file. A service
-cannot apply such a check again to an older campaign: it shows the recorded verdict and the check
-that gave it. Its contract is the checks item's, a lead in its entry; this milestone builds nothing
+the name, the version and the options of the check that produced it, and an optional details file.
+A service cannot apply such a check again to an older campaign: it shows the recorded verdict and
+the check that gave it. Two kept campaigns are compared, for a `verdict` artifact, by their
+recorded outcomes, as `criterion@backend-protocol@compares-any-two` reads that criterion. Its contract is the checks item's, a lead in its entry; this milestone builds nothing
 of it.
 
 - Argument: a bare boolean would fail `goal@traceable-verdicts`, which asks for the criterion used
-  "at which version"; naming the check and its version restores both, with no project code run by
-  ventus (`argument@backend-protocol@arg-149`). The owner approved it as the shape the owner had in
+  "at which version and with which options"; naming the check, its version and its options restores
+  them, with no project code run by ventus (`argument@backend-protocol@arg-149`, which quoted the
+  goal up to "at which version"; the options were added at the review of this revision, on the
+  goal's words). The owner approved it as the shape the owner had in
   mind, in discussion 2, round 2. The earlier tool recorded the same need as missing: "the criteria
   and verdicts of the study methodology: a study's own statement of what it checks, and whether that
   check passes" (`path@elsewhere@tools/vnv-pipeline/open-issues/comparators-beyond-pixels.md`, lines
@@ -1339,6 +1377,9 @@ notification a Request object with no `id` member. Members beyond these are not 
 session's choice, and neither are members of the params of `initialize` beyond those its type
 declares. The data of rows 12 and 13 is a string saying why, the text of the handler's
 `HandlerError` (`path@protocol@src/serve.rs`), so that ventus records why a backend refused or failed.
+Row 9 is slice 4's: until slice 4 lands, the code follows `design@protocol@error-codes`, which has
+no such row, so the comments of `path@protocol@src/serve.rs` and the names of the tests of
+`path@protocol@tests/serve.rs` number this table's rows 10 to 14 as 9 to 13; slice 4 renumbers them.
 
 Points the table decides beyond its rows, set at slice 1's design audit and its review. Two follow
 from the specification's words; the others are points the specifications leave open, each the
@@ -1449,12 +1490,12 @@ comparisons").
 - `thread@backend-protocol@comparator-role`, kinds of artifacts adapted as a third role of the
   protocol, reversed by `thread@backend-protocol@builtin-comparators-only`. The fact that decided
   it: a comparator only the project holds cannot run between two campaigns kept on a service, which
-  fails "compares any two" of `goal@campaign-history`; with the owner's report of the security
-  surface of a project's code on a shared service.
+  fails "compares any two" of `goal@campaign-history`; with the owner's hedged concern over the
+  security of a project's code run on a shared service.
 - `thread@backend-protocol@backend-roles`, several roles per process, reversed by
   `thread@backend-protocol@roles-per-program`. The fact that decided it: its one argument, a
   project's comparators held beside its project backend, left with the comparator role, and the
-  owner judged the two remaining roles independent.
+  owner saw little reason to bundle the two remaining roles, finding them fairly orthogonal.
 
 **Ruled-out threads.**
 
@@ -1483,8 +1524,8 @@ comparisons").
 | one process per call | `thread@backend-protocol@transport-framing` | only a process's parent receives its exit status, so every end of a task becomes a poll; the review before the merge of slice 1 found this true of the kept executor design too, and the rejected entry `rejected@protocol@process-per-call` gives the narrower reason that holds |
 | JSON-RPC batches | `thread@backend-protocol@transport-framing` | MCP removed JSON-RPC batching |
 | flags over versions, as DAP and LSP | `thread@backend-protocol@version-exchange` | old clients working is the goal `design@ventus@no-compatibility-before-release` rejects |
-| one program per role | `thread@backend-protocol@roles-per-program` | ventus's built-ins ship in one binary that serves either role by its argv (`design@ventus@builtin-through-protocol`), and one program per role would split it; the first discussion's ground, that a project's own kinds would need a second program, left with the comparator role |
-| several roles per process | `thread@backend-protocol@roles-per-program` | its one argument, a project's comparators beside its project backend, left with the comparator role, and the owner judged the two remaining roles independent; judged as a `rejected` entry at slice 3's harvest |
+| one program per role | `thread@backend-protocol@roles-per-program` | it would forbid a backend's author to ship one binary that serves either role, chosen by its argv, a constraint no check needs, since the protocol sees processes, not programs; ventus's own built-ins, one binary self-spawned in a backend mode (section "Built-ins through the protocol"), are one instance; the first discussion's ground, that a project's own kinds would need a second program, left with the comparator role |
+| several roles per process | `thread@backend-protocol@roles-per-program` | its one argument, a project's comparators beside its project backend, left with the comparator role, and the owner saw little reason to bundle the two remaining roles, finding them fairly orthogonal; judged as a `rejected` entry at slice 3's harvest |
 | an LSP-style `shutdown` request | `thread@backend-protocol@backend-lifecycle` | a stateless backend has no work to finish before it exits |
 | the stop by SIGTERM and SIGKILL only | `thread@backend-protocol@backend-lifecycle` | Windows is in scope and has no SIGTERM |
 | sessions with state | `thread@backend-protocol@stateless-backends` | every restart of ventus or of a backend becomes a protocol problem |
@@ -1708,7 +1749,7 @@ claims and its harvest row.
    `spec@backend-protocol@independent-test-backend`: a Rust backend in a package of its own that
    does not depend on the protocol crate, using Rust's standard library and `serde_json::Value`
    only, written from the reference document alone, serving the two roles with fixed answers, one
-   role per process chosen by its argv, driven through slice 2's supervision by an integration test
+   role per process, from one binary of its package per role, driven through slice 2's supervision by an integration test
    of the protocol crate. It judges A1 and A2. Fails alone on: the acceptance criteria firing.
 
 ## Order rationale
@@ -1761,8 +1802,9 @@ their behaviour is built by the items the third mapping table names.
 
 The second discussion leaves no default awaiting the owner: each of its threads closed on the
 owner's word, on an argument, or in the checkpoint table the owner agreed in discussion 2, round 10,
-which held the outcomes of its record search; slice 3 is the owner's proposal of discussion 2,
-round 11.
+which held the outcomes of its record search. Slice 3 answers the owner's question of discussion
+2, round 11, on the session's argument, and the owner confirmed it by name after the review of this
+revision (`thread@backend-protocol@role-removal-slice`).
 
 ## Harvest
 

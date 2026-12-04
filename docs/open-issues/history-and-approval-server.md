@@ -64,11 +64,14 @@ The discussion that set `goal@shared-service` and reworded `goal@easy-adaptation
 
 - The owner ruled that running a public hosted instance, with quotas and paid subscriptions, is the
   owner's plan, undecided, and not a goal of the software; the software is built so that such an
-  instance is possible. The owner reported a project storing its data in a storage location of its
-  own, the service only displaying it, as wanted "if doable": the goal admits it and requires
-  nothing of it.
+  instance is possible. The owner reported wanting, where it is feasible, a project to store its
+  data in a storage location of its own, the service only displaying it: the goal admits it and
+  requires nothing of it.
 - Only the ventus runner uploads to the service, started by CI or by hand with a token given as a
-  secret. The upload interface is not documented for other tools, on the owner's word.
+  secret. No upload interface documented for other tools, over a documented one: the owner ranked
+  the cost of a second product, whose upload format would be a public interface, above the cost of
+  no tool but the runner using the service as documented, which no goal ranks. An upload interface
+  that exists stays usable, outside the documented use.
 - The service starting a campaign, for instance through a CI pipeline, is admitted by the goal and
   not asked for.
 - No project code runs on the service: kinds and comparators belong to ventus, so the service can
@@ -78,7 +81,7 @@ The discussion that set `goal@shared-service` and reworded `goal@easy-adaptation
   (#comparators-in-core).
   Comparators of a project compiled to WebAssembly and run in a sandbox on the service are parked,
   to be raised again where a project's data fits no built-in kind and reducing it locally loses a
-  comparison the project needs; the owner reported, unsure, that MED may already build for
+  comparison the project needs; the owner reported, unsure, having already built MED for
   WebAssembly, not established.
 - In the earlier tool, "a stored result is read only by the comparator, at the version, that wrote
   it" (`path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 1481 on `next`). A service that
@@ -89,8 +92,10 @@ The discussion that set `goal@shared-service` and reworded `goal@easy-adaptation
 - A campaign cut by the storage bound, or by a failure, while it reports: the owner suggested that
   ventus may need to retry the upload of a finished campaign's results, to complete the service's
   copy.
-- Removal: the owner reported that the GDPR requires that a project's data can be deleted, and that
-  a removal is confirmed before it happens; the confirmation is design. Erasing a person's data
+- Removal: the owner reported that the GDPR requires that a project's data can be deleted, a legal
+  premise not checked against the regulation's text. Apart from it, the owner required that a
+  removal is confirmed before it happens, and approved the session's default, G5 of the goal
+  review, that the confirmation is a decision of this item's design, not part of a goal. Erasing a person's data
   removes who approved, not the approval state, which `goal@human-approval` keeps as long as its
   campaign.
 - A prior-art survey is the first step of this item: Bencher, Codecov and Sentry (one codebase
@@ -98,6 +103,26 @@ The discussion that set `goal@shared-service` and reworded `goal@easy-adaptation
   Argos, on tenancy, upload authentication, storage and quotas, and how a hosted tier is bounded.
   The session named Bencher from memory as the closest, a self-hostable Rust service with a hosted
   tier: not established.
+- ventus never deletes a local record by itself: a local record belongs to whoever ran the
+  campaign. Source: the session's default for F5.2 of the goal review, approved by the owner in
+  answer G7; `goal@campaign-history` carries the default's other two parts, that an erasure holds
+  where it was made and that no retry of an upload brings back a removed part. Beside it, a case the
+  owner's statements do not cover, raised in round 5 of the goal review under F5.3: a project that
+  sets ventus to delete its local records once they are reported, to save the disk of a CI runner.
+  Whether a setting of the project may do so is this item's design.
+- The session's assessment of a service's feasibility, from its own knowledge and not checked
+  against any source, in discussion 2, round 1: identity delegated to an OIDC provider, such as
+  GitLab, GitHub or a Keycloak instance, with no password stored; per-project API tokens for
+  uploads from CI, as Codecov and Sentry use; an S3-compatible object store, with quotas counted per
+  project. It placed with a public hosted instance, not with the software, the duties of a host of
+  uploaded content (notice and action under the EU's Digital Services Act, the GDPR for accounts),
+  billing (a legal entity, VAT and a payment provider), and the operation of backups, patches and
+  uptime. The prior-art survey that is this item's first step checks it.
+- The owner described artifacts, in answer G2 of the goal review, as data of kinds ventus knows,
+  which ventus compares and sends to the shared service when asked. `goal@shared-service` says the
+  service receives what a campaign reports, which may be wider, such as the logs and the
+  attachments the record keeps. Which outputs of a campaign it sends is a question for this item's
+  design.
 - Displays that a project ships as data, such as a chart specification rendered by ventus with no
   project code run, are parked until the report's displays are designed, in
   `issue@ventus@campaign-report`.

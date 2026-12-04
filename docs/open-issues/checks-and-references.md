@@ -125,9 +125,11 @@ of that milestone's deliberation.
   which that milestone's "Losing alternatives" lists. Source: `milestone@plans@backend-protocol`,
   "Decided design", "Built-in comparisons".
 - The `verdict` kind: a project reports the outcome of a check run on its side, such as a classifier
-  that is not deterministic, with the check's name and version and an optional details file, which
-  `goal@traceable-verdicts` asks for; a service cannot apply the check again to an older campaign,
-  and shows the recorded verdict (#project-verdict-kind). Its contract is this item's. Source:
+  that is not deterministic, with the check's name, version and options and an optional details
+  file, which `goal@traceable-verdicts` asks for, "at which version and with which options"; a
+  service cannot apply the check again to an older campaign, and shows the recorded verdict, so two
+  kept campaigns are compared, for a `verdict` artifact, by their recorded outcomes
+  (#project-verdict-kind). Its contract is this item's. Source:
   `milestone@plans@backend-protocol` #project-verdict-kind.
 - An unknown kind or comparator is refused at its declaration: the earlier tool refuses "an unknown
   kind, comparator or option" (`path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 1458 on

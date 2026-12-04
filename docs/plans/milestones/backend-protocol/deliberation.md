@@ -228,7 +228,10 @@ convergence word, in discussion 2, round 11.
   `argument@backend-protocol@arg-130`, `argument@backend-protocol@arg-131`,
   `argument@backend-protocol@arg-133`.
 - Shape: "Losing alternatives", "Reversed threads".
-- Harvest: none since the second discussion: no head records the role. The rule on what a comparison
+- Harvest: since the second discussion, the reversed thread is judged at slice 3's harvest under
+  `skill@knowledge-architect-decision-recording@losing-alternatives`, as a rival of the head of
+  `thread@backend-protocol@builtin-comparators-only`, and written into `register@ventus@rejected`
+  where a recording test admits it. The rule on what a comparison
   depends on is a property of ventus's built-in comparisons, a lead in the checks item's entry
   (milestone document, "Decided design", "Built-in comparisons"). The owner's expectation that a
   project's own kinds are not very hard to support was replaced by the owner's proposal of
@@ -390,7 +393,8 @@ convergence word, in discussion 2, round 11.
 - Relations: it keeps `thread@backend-protocol@identity-in-core` inside ventus and grounded
   `thread@backend-protocol@comparator-role` after the withdrawal, until the second discussion
   reversed that thread. It decides `thread@backend-protocol@comparators-in-core` against its rival,
-  and grounds the new reason of the rival one program per role. Premortem cause 3 stresses it.
+  and its single binary is one instance in the new reason of the rival one program per role.
+  Premortem cause 3 stresses it.
 
 ### ventus has at most one request in flight per backend process, only ventus sends requests, a request is cancelled by killing the process, and parallel work uses more instances `##one-request-at-a-time`
 
@@ -761,7 +765,9 @@ convergence word, in discussion 2, round 11.
   `argument@backend-protocol@arg-173`.
 - Shape: milestone document, "Decided design", "No comparator a project brings".
 - Harvest: the root design home, at slice 3's harvest, a head under the thread's slug, with the
-  owner's report of a security surface as a premise attributed to the owner. The same harvest
+  owner's concern over the security of a project's code run on a shared service as a premise
+  attributed to the owner with its hedges: a fear, of a risk that might be hard to manage without a
+  dedicated maintenance team, from an owner who is no expert of such projects. The same harvest
   writes the reversals and rewrites the milestone document's "What is already decided" lists.
 - Relations: it reverses `thread@backend-protocol@comparator-role` and leaves
   `thread@backend-protocol@reuse-argument-for-kinds` without a subject;
@@ -770,13 +776,15 @@ convergence word, in discussion 2, round 11.
   `thread@backend-protocol@sandboxed-comparators` is parked against it, with cause P1 as its
   re-entry; causes P1 and P2 stress it.
 
-### ventus provides a kind `verdict`, through which a project reports the outcome of a check run on its side, with the check's name and version and an optional details file `##project-verdict-kind`
+### ventus provides a kind `verdict`, through which a project reports the outcome of a check run on its side, with the check's name, version and options and an optional details file `##project-verdict-kind`
 
 - Proposed by the session, discussion 2, round 1, completing
   `thread@backend-protocol@builtin-comparators-only` from the owner's boolean verdict computed
   locally.
 - Final state: `approved`. In discussion 2, round 2, the owner called it the shape the owner had in
-  mind; the convergence word of discussion 2 closed it.
+  mind; the convergence word of discussion 2 closed it. The options of the check were added at the
+  review of this revision, on the words of `goal@traceable-verdicts`, "with which options", which
+  `argument@backend-protocol@arg-149` had not quoted.
 - Arguments: `argument@backend-protocol@arg-144`, `argument@backend-protocol@arg-149`.
 - Shape: milestone document, "Decided design", "The `verdict` kind".
 - Harvest: none in this milestone: its contract is the checks item's, a lead in
@@ -788,8 +796,8 @@ convergence word, in discussion 2, round 11.
 - Proposed by the session, discussion 2, round 2, as a question: with two roles left, does one
   program still hold several? In discussion 2, round 9, the session made it precise as one role per
   process, so that one binary may serve either role.
-- Final state: `approved`. In discussion 2, round 3, the owner judged the two roles independent of
-  each other; the checkpoint of discussion 2, round 9, listed it "your word; made precise as one
+- Final state: `approved`. In discussion 2, round 3, the owner saw little reason to bundle the two
+  roles in one program, finding them fairly orthogonal; the checkpoint of discussion 2, round 9, listed it "your word; made precise as one
   role per *process*", and the convergence word of discussion 2 closed it.
 - Arguments: `argument@backend-protocol@arg-162`, `argument@backend-protocol@arg-164`,
   `argument@backend-protocol@arg-169`, `argument@backend-protocol@arg-170`,
@@ -880,16 +888,21 @@ convergence word, in discussion 2, round 11.
 
 ### The removal of the comparator role and the change to one role per process land in a slice of their own, before the role messages `##role-removal-slice`
 
-- Proposed by the owner, discussion 2, round 11, after the convergence word: that the revision add
-  an intermediate slice before the role-messages slice, then numbered 3, rather than fold the change
-  into it.
-- Final state: `approved`, on the owner's proposal, with the session's argument of its answer. The
-  round is after the last checkpoint and in no committed transcript: this item and
-  `argument@backend-protocol@arg-174` and `argument@backend-protocol@arg-175` are its whole record.
+- Proposed by the owner as a question, hedged with a "maybe", in discussion 2, round 11, after the
+  convergence word: whether the revision should add an intermediate slice before the role-messages
+  slice, then numbered 3, rather than fold the change into it.
+- Final state: `approved`. The session adopted the owner's question on its own argument,
+  `argument@backend-protocol@arg-175`; the owner's question was no ruling. After the review of this
+  revision the session put the slice to the owner by name, as Q1, and the owner confirmed it. The
+  round and that answer are after the last checkpoint and in no committed transcript: this item and
+  `argument@backend-protocol@arg-174` and `argument@backend-protocol@arg-175` are their whole
+  record.
 - Arguments: `argument@backend-protocol@arg-174`, `argument@backend-protocol@arg-175`.
 - Shape: milestone document, "Implementation sequence", slice 3, and "Order rationale";
   `spec@backend-protocol@one-role-per-process`.
 - Harvest: none: the cut of the slices leaves with this document.
+- The session's argument: a slice of its own corrects the design homes before the largest
+  slice starts, lets each slice fail on its own observation, and costs one more branch and review.
 - Rival: the change folded into the role-messages slice, the session's draft. Defeated: the design
   homes would state the comparator role through the whole of the largest slice, in divergence from
   this document.
@@ -1772,7 +1785,7 @@ Round 17, the owner, answering the session's rewordings. Threads: `thread@backen
 
 Key words: "The definitions can enter the goals. But they should probably be given outside any specific goal, at the begining of the file, no ?"
 
-### A comparator run by a shared service would be the service's own: a project's code run there is a security risk one maintainer cannot carry `##arg-143`
+### A comparator run by a shared service would be the service's own, and the owner feared that a project's code run there might be a security risk hard to manage without a dedicated maintenance team `##arg-143`
 
 Discussion 2, round 1, the owner. Threads: `thread@backend-protocol@builtin-comparators-only`, `thread@backend-protocol@sandboxed-comparators`.
 
@@ -1898,7 +1911,7 @@ Discussion 2, round 3, the owner. Threads: `thread@backend-protocol@declarative-
 
 Key words, attributed: the owner found the thread useful, and asked to keep it parked until much later, not as a priority, unless the session judged it important for early designs.
 
-### The project role and the executor role are independent, so one program has little reason to hold both `##arg-164`
+### The project role and the executor role seem fairly orthogonal, so one program has little reason to hold both `##arg-164`
 
 Discussion 2, round 3, the owner. Threads: `thread@backend-protocol@roles-per-program`.
 
@@ -1945,6 +1958,11 @@ Key words: "**Changing `roles` to `role` changes the shape of a message.** `desi
 Discussion 2, round 9, the session, from the record search. Threads: `thread@backend-protocol@roles-per-program`.
 
 Key words: "What we chose is *one role per process*: one binary may still serve either role, chosen by its arguments. That is not "one program per role". So the rejected entry stays, with a new reason. A strict one program per role would split ventus's own built-ins, which ship in the single `ventus` binary (`design@ventus@builtin-through-protocol`). The reversed head, "several roles per process", becomes the losing alternative."
+Its premise that the built-ins ship in one binary is the milestone document's decided design,
+"Built-ins through the protocol", which `design@ventus@builtin-through-protocol` does not state: the
+reason slice 3's harvest writes into the rejected entry rests instead on the argument of the
+milestone document's "One role per process", that one program per role is a constraint no check
+needs, of which the built-ins are one instance.
 
 ### The backend's name and version stand on the project backend's declarations and "with which options" `##arg-172`
 
