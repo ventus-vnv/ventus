@@ -3,10 +3,12 @@
 use std::fmt;
 use std::io::{self, BufRead, Write};
 
-use serde_json::{json, Value};
+use serde::de::DeserializeOwned;
+use serde_json::Value;
 
-use crate::initialize::{InitializeParams, InitializeResult};
+use crate::initialize::{InitializeParams, InitializeResult, VersionRefusal};
 use crate::message::{strip_ending, write_message, ErrorCode, ErrorObject, Request, Response};
+use crate::options::OptionRefusal;
 use crate::PROTOCOL_VERSION;
 
 /// What a backend implements to be served by [`serve`].
@@ -19,12 +21,18 @@ pub trait Backend {
     /// is refused before the backend sees it, and only once the loop has decoded the params and
     /// checked that their protocol version equals [`PROTOCOL_VERSION`]. Its result is written as
     /// the reply, and the loop then accepts other requests.
-    fn initialize(&mut self, params: InitializeParams) -> InitializeResult;
+    ///
+    /// # Errors
+    ///
+    /// Returns an [`OptionRefusal`] where it refuses one of `params.options`: the loop answers the
+    /// error -32003 with it as data, and stays uninitialised, so a later `initialize` is judged
+    /// again.
+    fn initialize(&mut self, params: InitializeParams) -> Result<InitializeResult, OptionRefusal>;
 
     /// Answers every request other than `initialize`, after a successful `initialize`.
     ///
     /// `params` is the request's params, an object or an array, or `Value::Null` where the request
-    /// has none. The result is written as the member `result`, a null included. It is written at
+    /// has none; [`decode_params`] decodes it into a message's type. The result is written as the member `result`, a null included. It is written at
     /// any depth of nesting, while serde_json reads back at most 127 levels, the response object
     /// counting as one: a result nested deeper cannot be read by a reader with that limit.
     ///
@@ -32,6 +40,26 @@ pub trait Backend {
     ///
     /// Returns a [`HandlerError`], which the loop writes as the error of its code.
     fn handle(&mut self, method: &str, params: Value) -> Result<Value, HandlerError>;
+}
+
+/// Decodes the params of a request into the type of its message's params, for [`Backend::handle`].
+///
+/// The params of every message are given by name, as an object (`design@protocol@initialize-params-by-name`):
+/// serde would also decode a structure from an array of its fields in order, params by position,
+/// whose meaning would change silently as a later version adds fields. Members beyond those the
+/// type declares are ignored (`design@protocol@unknown-members-not-judged`).
+///
+/// # Errors
+///
+/// Returns [`HandlerError::InvalidParams`], saying why, where `params` is not an object, an array
+/// or absent params included, or where it does not decode into `T`.
+pub fn decode_params<T: DeserializeOwned>(params: Value) -> Result<T, HandlerError> {
+    if !params.is_object() {
+        return Err(HandlerError::InvalidParams(
+            "params must be an object, given by name".to_owned(),
+        ));
+    }
+    serde_json::from_value(params).map_err(|error| HandlerError::InvalidParams(error.to_string()))
 }
 
 /// Why [`Backend::handle`] gave no result.
@@ -167,7 +195,7 @@ impl Session {
         Some(Response { id, outcome })
     }
 
-    /// Rows 5 to 13: a request with an `id`.
+    /// Rows 5 to 14: a request with an `id`.
     fn dispatch(
         &mut self,
         method: &str,
@@ -190,8 +218,9 @@ impl Session {
             .map_err(HandlerError::into_error)
     }
 
-    /// Rows 7, 8 and 9: the params are decoded before the version is compared
-    /// (`design@protocol@initialize-refusal-order`).
+    /// Rows 7 to 10: the params are decoded before the version is compared
+    /// (`design@protocol@initialize-refusal-order`), and the backend judges its option values
+    /// last, since it sees the request only once its version is accepted.
     fn initialize(
         &mut self,
         params: Option<Value>,
@@ -207,13 +236,27 @@ impl Session {
             return Err(ErrorCode::InvalidParams.error(None));
         };
         if params.protocol != PROTOCOL_VERSION {
-            let data = json!({ "supported": PROTOCOL_VERSION, "requested": params.protocol });
+            let refusal = VersionRefusal {
+                supported: PROTOCOL_VERSION.to_owned(),
+                requested: params.protocol,
+            };
+            // Two strings, which serde_json always writes.
+            let data = serde_json::to_value(refusal).expect("a VersionRefusal serialises");
             return Err(ErrorCode::ProtocolVersionRefused.error(Some(data)));
         }
-        let result: InitializeResult = backend.initialize(params);
+        let result: InitializeResult = match backend.initialize(params) {
+            Ok(result) => result,
+            Err(refusal) => {
+                // Row 9: the loop stays uninitialised. An `OptionRefusal` holds two strings, which
+                // serde_json always writes.
+                let data = serde_json::to_value(refusal).expect("an OptionRefusal serialises");
+                return Err(ErrorCode::OptionRefused.error(Some(data)));
+            }
+        };
         self.initialized = true;
-        // The reply's types hold only strings, a list of unit variants and a struct with no field,
-        // all of which serde_json writes without failing.
+        // The reply's types hold strings, booleans, integers, floating-point numbers, JSON values,
+        // lists, structures, enums and maps keyed by strings; serde_json writes each without failing,
+        // a floating-point number that is not finite as null.
         Ok(serde_json::to_value(result).expect("an InitializeResult always serialises"))
     }
 }

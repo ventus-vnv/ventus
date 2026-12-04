@@ -9,8 +9,8 @@ use std::time::Duration;
 
 use serde_json::{json, Map, Value};
 use ventus_protocol::{
-    BackendCommand, RestartBound, Role, StopStep, SupervisionConfig, SupervisionErrorKind,
-    Supervisor, PROTOCOL_VERSION,
+    BackendCommand, OptionValue, OptionValues, RestartBound, Role, StopStep, SupervisionConfig,
+    SupervisionErrorKind, Supervisor, PROTOCOL_VERSION,
 };
 
 /// Short durations, so that no test waits for the defaults. The stop's first wait leaves a
@@ -47,6 +47,7 @@ fn command(test: &str, mode: &[&str]) -> BackendCommand {
         args: mode.iter().map(OsString::from).collect(),
         working_dir: dir.clone(),
         log: dir.join("log"),
+        options: OptionValues::new(),
     }
 }
 
@@ -73,9 +74,9 @@ fn process_exists(pid: i32) -> bool {
     nix::sys::signal::kill(nix::unistd::Pid::from_raw(pid), None).is_ok()
 }
 
-fn params(value: Value) -> Option<Map<String, Value>> {
+fn params(value: Value) -> Map<String, Value> {
     match value {
-        Value::Object(map) => Some(map),
+        Value::Object(map) => map,
         _ => panic!("params are an object"),
     }
 }
@@ -142,6 +143,30 @@ fn refused_version_reaches_the_caller_with_both_versions() {
             assert_eq!(requested, PROTOCOL_VERSION);
         }
         other => panic!("not a refusal of the version: {other:?}"),
+    }
+}
+
+// Slice 4: the supervision sends the option values in `initialize`, and a value the backend
+// refuses reaches the caller with the code -32003 and its data.
+#[test]
+fn refused_option_value_reaches_the_caller_with_its_data() {
+    let mut command = command("option-refused", &["normal"]);
+    command.options.insert(
+        "refuse".to_owned(),
+        OptionValue::String("too large".to_owned()),
+    );
+    let mut supervisor = Supervisor::new(command, config());
+    let error = supervisor.start().expect_err("the option is refused");
+    match error.kind {
+        SupervisionErrorKind::InitializeRefused(refusal) => {
+            assert_eq!(refusal.code, -32003);
+            assert_eq!(refusal.message, "Option refused");
+            assert_eq!(
+                refusal.data,
+                Some(serde_json::json!({"option": "refuse", "reason": "too large"}))
+            );
+        }
+        other => panic!("not a refusal of an option: {other:?}"),
     }
 }
 
@@ -276,10 +301,10 @@ fn line_not_a_message_is_reported_with_the_line() {
     let command = command("garbage", &["normal"]);
     let mut supervisor = Supervisor::new(command, config());
     let first = supervisor
-        .request("pid", None)
+        .request("pid", Map::new())
         .expect("the backend answers");
     let error = supervisor
-        .request("garbage", None)
+        .request("garbage", Map::new())
         .expect_err("the line is no answer");
     assert_eq!(error.backend, "backend-garbage");
     match &error.kind {
@@ -291,7 +316,7 @@ fn line_not_a_message_is_reported_with_the_line() {
     assert!(error.to_string().contains("backend-garbage"));
     assert!(error.to_string().contains("this is not a message"));
     let second = supervisor
-        .request("pid", None)
+        .request("pid", Map::new())
         .expect("a new instance answers");
     assert_ne!(first, second, "a new instance serves the next request");
 }
@@ -314,7 +339,7 @@ fn failed_starts_reach_the_restart_bound() {
     );
     for _ in 0..2 {
         let error = supervisor
-            .request("echo", None)
+            .request("echo", Map::new())
             .expect_err("the start times out");
         assert!(
             matches!(error.kind, SupervisionErrorKind::StartTimeout(_)),
@@ -323,7 +348,7 @@ fn failed_starts_reach_the_restart_bound() {
     }
     assert!(supervisor.is_failed());
     let error = supervisor
-        .request("echo", None)
+        .request("echo", Map::new())
         .expect_err("no instance is started past the bound");
     assert_eq!(error.backend, "backend-failed-starts");
     assert!(
@@ -412,7 +437,7 @@ fn failures_spaced_past_the_window_do_not_fail_the_backend() {
     );
     for _ in 0..2 {
         let error = supervisor
-            .request("echo", None)
+            .request("echo", Map::new())
             .expect_err("each instance crashes");
         assert!(
             matches!(error.kind, SupervisionErrorKind::Crashed(_)),
@@ -430,7 +455,7 @@ fn instance_failed_during_a_request_is_stopped() {
     let command = command("failed-stopped", &["ignore-eof"]);
     let mut supervisor = Supervisor::new(command.clone(), config());
     let error = supervisor
-        .request("garbage", None)
+        .request("garbage", Map::new())
         .expect_err("the line is no answer");
     assert!(
         matches!(error.kind, SupervisionErrorKind::NotAnAnswer { .. }),
@@ -469,11 +494,11 @@ fn error_answer_reaches_the_caller_and_counts_nothing() {
         },
     );
     let pid = supervisor
-        .request("pid", None)
+        .request("pid", Map::new())
         .expect("the backend answers");
     for _ in 0..2 {
         let error = supervisor
-            .request("fail", None)
+            .request("fail", Map::new())
             .expect_err("the backend answers an error");
         assert_eq!(error.backend, "backend-error-answer");
         match error.kind {
@@ -487,7 +512,9 @@ fn error_answer_reaches_the_caller_and_counts_nothing() {
     }
     assert!(!supervisor.is_failed());
     assert_eq!(
-        supervisor.request("pid", None).expect("the same instance"),
+        supervisor
+            .request("pid", Map::new())
+            .expect("the same instance"),
         pid
     );
 }
@@ -514,19 +541,19 @@ fn reply_without_one_known_role_is_invalid() {
     for (test, reply) in [
         (
             "roles-list",
-            r#"{"jsonrpc":"2.0","id":0,"result":{"name":"sh","version":"0","roles":["project"],"capabilities":{}}}"#,
+            r#"{"jsonrpc":"2.0","id":0,"result":{"name":"sh","version":"0","roles":["project"],"capabilities":{},"options":[]}}"#,
         ),
         (
             "role-named-comparator",
-            r#"{"jsonrpc":"2.0","id":0,"result":{"name":"sh","version":"0","role":"comparator","capabilities":{}}}"#,
+            r#"{"jsonrpc":"2.0","id":0,"result":{"name":"sh","version":"0","role":"comparator","capabilities":{},"options":[]}}"#,
         ),
         (
             "roles-one-value",
-            r#"{"jsonrpc":"2.0","id":0,"result":{"name":"sh","version":"0","roles":"project","capabilities":{}}}"#,
+            r#"{"jsonrpc":"2.0","id":0,"result":{"name":"sh","version":"0","roles":"project","capabilities":{},"options":[]}}"#,
         ),
         (
             "role-capitalised",
-            r#"{"jsonrpc":"2.0","id":0,"result":{"name":"sh","version":"0","role":"Project","capabilities":{}}}"#,
+            r#"{"jsonrpc":"2.0","id":0,"result":{"name":"sh","version":"0","role":"Project","capabilities":{},"options":[]}}"#,
         ),
     ] {
         let mut supervisor = Supervisor::new(sh_backend(test, reply, "cat >/dev/null"), config());
@@ -580,7 +607,9 @@ fn crash_is_seen_while_a_child_holds_stdout() {
     supervisor.start().expect("the backend starts");
     let outcome = within(Duration::from_secs(5), move || {
         let begun = std::time::Instant::now();
-        let outcome = supervisor.request("echo", None).map_err(|error| error.kind);
+        let outcome = supervisor
+            .request("echo", Map::new())
+            .map_err(|error| error.kind);
         (outcome, begun.elapsed(), supervisor)
     });
     kill_child(&command);
@@ -625,7 +654,7 @@ fn line_between_requests_fails_the_next_one_unwritten() {
     let command = command("stray", &["normal"]);
     let mut supervisor = Supervisor::new(command.clone(), config());
     supervisor
-        .request("stray-after", None)
+        .request("stray-after", Map::new())
         .expect("the backend answers");
     std::thread::sleep(Duration::from_millis(400));
     let error = supervisor
@@ -674,7 +703,7 @@ fn durations_too_large_bound_nothing() {
 
 /// A valid answer to `initialize`, for a backend written in `sh`.
 #[cfg(unix)]
-const SH_REPLY: &str = r#"{"jsonrpc":"2.0","id":0,"result":{"name":"sh","version":"0","role":"project","capabilities":{}}}"#;
+const SH_REPLY: &str = r#"{"jsonrpc":"2.0","id":0,"result":{"name":"sh","version":"0","role":"project","capabilities":{},"options":[]}}"#;
 
 /// A backend written in `sh`: it answers `initialize` with the line `reply`, then runs `then`.
 #[cfg(unix)]
@@ -748,7 +777,7 @@ fn empty_line_between_requests_is_skipped() {
     let command = command("empty-between", &["normal"]);
     let mut supervisor = Supervisor::new(command, config());
     supervisor
-        .request("empty-after", None)
+        .request("empty-after", Map::new())
         .expect("the backend answers");
     std::thread::sleep(Duration::from_millis(400));
     assert_eq!(
@@ -773,7 +802,9 @@ fn end_of_stdout_while_the_process_runs_is_a_crash() {
     let mut supervisor = Supervisor::new(command, config());
     supervisor.start().expect("the backend starts");
     let outcome = within(Duration::from_secs(5), move || {
-        let outcome = supervisor.request("echo", None).map_err(|error| error.kind);
+        let outcome = supervisor
+            .request("echo", Map::new())
+            .map_err(|error| error.kind);
         (outcome, supervisor)
     });
     let (outcome, _supervisor) = outcome.expect("the request returns within 5 s");
@@ -792,7 +823,7 @@ fn answer_written_within_the_drain_after_the_end_is_read() {
     let mut supervisor = Supervisor::new(command, config());
     assert_eq!(
         supervisor
-            .request("echo", None)
+            .request("echo", Map::new())
             .expect("the late answer is read"),
         json!("late")
     );

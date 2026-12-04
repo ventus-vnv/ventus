@@ -29,6 +29,9 @@ enum Command {
         #[command(subcommand)]
         command: knowledge_architect_mutate::MutateCommand,
     },
+    /// Write the protocol's JSON Schema and reference document, generated from the types of
+    /// ventus-protocol, into crates/protocol/reference/.
+    ProtocolReference,
 }
 
 fn main() -> ExitCode {
@@ -76,6 +79,23 @@ fn main() -> ExitCode {
                 return ExitCode::from(2);
             };
             knowledge_architect_mutate::run(&root, &command)
+        }
+        Command::ProtocolReference => {
+            // The generator runs as the test that checks the committed files, so that the files
+            // are written by the same code that judges them, from the types of the package as it
+            // builds; the variable switches that test from checking to writing.
+            let status = std::process::Command::new(env!("CARGO"))
+                .args(["test", "-p", "ventus-protocol", "--test", "reference"])
+                .env("VENTUS_PROTOCOL_REFERENCE", "write")
+                .status();
+            match status {
+                Ok(status) if status.success() => ExitCode::SUCCESS,
+                Ok(_) => ExitCode::FAILURE,
+                Err(e) => {
+                    eprintln!("xtask: cargo did not start: {e}");
+                    ExitCode::from(2)
+                }
+            }
         }
     }
 }

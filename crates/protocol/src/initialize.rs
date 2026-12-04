@@ -1,6 +1,10 @@
 //! The types of the `initialize` exchange, the first request ventus sends a backend.
 
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
+
+use crate::executor::ExecutorDeclaration;
+use crate::options::{OptionDeclaration, OptionValues};
 
 /// The params of the request `initialize`, given by name, as an object.
 ///
@@ -9,19 +13,30 @@ use serde::{Deserialize, Serialize};
 /// the order of the fields, so a caller that decodes it outside the loop checks the shape itself
 /// (`design@protocol@initialize-params-by-name`). Members beyond those this type declares are not
 /// judged: they are ignored when it decodes (`design@protocol@unknown-members-not-judged`).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[schemars(
+    description = "The params of `initialize`, the first request ventus sends a backend process."
+)]
 pub struct InitializeParams {
     /// The protocol version ventus speaks. The serving loop refuses the request when it differs
     /// from [`crate::PROTOCOL_VERSION`], before the backend sees it.
     pub protocol: String,
+    /// The value of each option the backend declares, by name, defaults included; an empty object
+    /// for a backend that declares none. ventus has checked each against its declaration; the
+    /// backend may still refuse one, with the error -32003.
+    pub options: OptionValues,
 }
 
 /// The result a backend returns to `initialize`.
 ///
-/// Its four members are all required. Members beyond those this type declares are ignored when it
+/// `name`, `version`, `role`, `capabilities` and `options` are required; `executor` is present
+/// exactly when the role is `executor`. Members beyond those this type declares are ignored when it
 /// decodes, so a reply that carries `role` and a member `roles` beside it decodes, and `roles` is
 /// dropped; whether that holds is the question of `issue@protocol@initialize-result-members`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[schemars(
+    description = "The result a backend returns to `initialize`. `executor` is present exactly when the role is `executor`."
+)]
 pub struct InitializeResult {
     /// The backend's own name, which ventus can record.
     pub name: String,
@@ -31,15 +46,25 @@ pub struct InitializeResult {
     /// exactly one role (`design@protocol@one-role-per-backend-process`); one program may serve
     /// either role, one per process, chosen by its argv
     /// (`design@protocol@program-may-serve-either-role`).
+    #[schemars(
+        description = "The one role this backend process holds. A program may serve either role, one per process, chosen by its command line."
+    )]
     pub role: Role,
     /// The features the backend supports among those a backend may lack by its nature.
     pub capabilities: Capabilities,
+    /// The options the backend declares, an empty list where it declares none.
+    pub options: Vec<OptionDeclaration>,
+    /// What an executor backend declares: its capacities and its polling interval. Present exactly
+    /// when the role is `executor`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub executor: Option<ExecutorDeclaration>,
 }
 
 /// The role of a backend process: what it adapts ventus to, written as its lowercase name. No
 /// other role exists (`design@protocol@project-and-executor-roles`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
+#[schemars(description = "The role of a backend process: `project` or `executor`.")]
 pub enum Role {
     /// A project backend: adapts ventus to a project, its studies, how they are prepared and run,
     /// and which results they produce.
@@ -49,11 +74,35 @@ pub enum Role {
 }
 
 /// The capabilities of a backend: an object of named flags, a flag absent meaning that the feature
-/// is unsupported.
+/// is unsupported (`design@protocol@backend-capabilities`).
 ///
-/// No flag exists in this version of the protocol, so it is written as an empty object.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Capabilities {}
+/// A flag that is false is written as absent, so a backend that supports none writes an empty
+/// object.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[schemars(
+    description = "The capabilities of a backend: an object of named flags, a flag absent meaning that the feature is unsupported."
+)]
+pub struct Capabilities {
+    /// A project backend supplies a study's artifacts from a reference, `project/reference`.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub reference: bool,
+}
+
+// A flag is written only where it is true, so that a flag absent and a flag false read alike.
+#[allow(clippy::trivially_copy_pass_by_ref)]
+fn is_false(flag: &bool) -> bool {
+    !*flag
+}
+
+/// The data of the error -32001, `Protocol version refused`: the backend refuses `initialize`
+/// because the version it carries is not the one the backend speaks, and stays uninitialised.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct VersionRefusal {
+    /// The version the backend speaks.
+    pub supported: String,
+    /// The version `initialize` carried.
+    pub requested: String,
+}
 
 #[cfg(test)]
 mod tests {
@@ -72,25 +121,28 @@ mod tests {
         for (case, result) in [
             (
                 "roles-list",
-                r#"{"name":"b","version":"0","roles":["project"],"capabilities":{}}"#,
+                r#"{"name":"b","version":"0","roles":["project"],"capabilities":{},"options":[]}"#,
             ),
             (
                 "role-named-comparator",
-                r#"{"name":"b","version":"0","role":"comparator","capabilities":{}}"#,
+                r#"{"name":"b","version":"0","role":"comparator","capabilities":{},"options":[]}"#,
             ),
             (
                 "roles-one-value",
-                r#"{"name":"b","version":"0","roles":"project","capabilities":{}}"#,
+                r#"{"name":"b","version":"0","roles":"project","capabilities":{},"options":[]}"#,
             ),
             (
                 "role-capitalised",
-                r#"{"name":"b","version":"0","role":"Project","capabilities":{}}"#,
+                r#"{"name":"b","version":"0","role":"Project","capabilities":{},"options":[]}"#,
             ),
             (
                 "role-uppercase",
-                r#"{"name":"b","version":"0","role":"EXECUTOR","capabilities":{}}"#,
+                r#"{"name":"b","version":"0","role":"EXECUTOR","capabilities":{},"options":[]}"#,
             ),
-            ("no-role", r#"{"name":"b","version":"0","capabilities":{}}"#),
+            (
+                "no-role",
+                r#"{"name":"b","version":"0","capabilities":{},"options":[]}"#,
+            ),
         ] {
             assert!(decode(result).is_err(), "{case}");
         }
@@ -101,8 +153,9 @@ mod tests {
     #[test]
     fn result_of_each_role_decodes_from_its_lowercase_name() {
         for (role, name) in [(Role::Project, "project"), (Role::Executor, "executor")] {
-            let result =
-                format!(r#"{{"name":"b","version":"0","role":"{name}","capabilities":{{}}}}"#);
+            let result = format!(
+                r#"{{"name":"b","version":"0","role":"{name}","capabilities":{{}},"options":[]}}"#
+            );
             assert_eq!(decode(&result).expect(name).role, role, "{name}");
         }
     }
@@ -111,8 +164,7 @@ mod tests {
     // included, is ignored when it decodes (`issue@protocol@initialize-result-members`).
     #[test]
     fn member_beyond_those_declared_is_ignored() {
-        let result =
-            r#"{"name":"b","version":"0","role":"executor","roles":["project"],"capabilities":{}}"#;
+        let result = r#"{"name":"b","version":"0","role":"executor","roles":["project"],"capabilities":{},"options":[]}"#;
         assert_eq!(decode(result).expect("decodes").role, Role::Executor);
     }
 }

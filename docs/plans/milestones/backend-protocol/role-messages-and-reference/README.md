@@ -42,8 +42,8 @@ decided are slice 3's harvest, not this slice's.
   - the executor capacities, also in the reply of `initialize`;
   - warnings in answers (`thread@backend-protocol@backend-diagnostics`).
 - **The schema and the reference document**, generated from those types and committed:
-  `planned@protocol@reference/protocol.schema.json` and
-  `planned@protocol@reference/protocol.md` (`thread@backend-protocol@protocol-source`). The
+  `path@protocol@reference/protocol.schema.json` and
+  `path@protocol@reference/protocol.md` (`thread@backend-protocol@protocol-source`). The
   reference states each message's meaning as decided, including the rules no type can carry:
   statelessness; stable study identities; a handle readable by any instance, exit status included;
   no task inherits the executor's stdin or stdout; a resume compares the provenance the backend
@@ -74,12 +74,12 @@ table says. This slice builds types, their serialisation and their documentation
 
 What the slice's design audit settled, each applied here and named in the audit's commit:
 
-- **Where each part goes.** The project messages in `planned@protocol@src/project.rs`, the executor
-  messages and the capacities in `planned@protocol@src/executor.rs`, the task description, which
-  both roles read, in `planned@protocol@src/task.rs`, the option declarations, values and refusal in
-  `planned@protocol@src/options.rs`, and the generator of the two files in
-  `planned@protocol@src/reference.rs`; the round trips, the staleness test and the guard in
-  `planned@protocol@tests/reference.rs`. `path@protocol@src/initialize.rs` keeps the `initialize`
+- **Where each part goes.** The project messages in `path@protocol@src/project.rs`, the executor
+  messages and the capacities in `path@protocol@src/executor.rs`, the task description, which
+  both roles read, in `path@protocol@src/task.rs`, the option declarations, values and refusal in
+  `path@protocol@src/options.rs`, and the generator of the two files in
+  `path@protocol@src/reference.rs`; the round trips, the staleness test and the guard in
+  `path@protocol@tests/reference.rs`. `path@protocol@src/initialize.rs` keeps the `initialize`
   exchange and gains the members that cite those modules, and the flag of `project/reference` in
   `Capabilities`, which `design@protocol@backend-capabilities` already admits ("such as supplying a
   reference").

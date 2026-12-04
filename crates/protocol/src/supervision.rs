@@ -19,10 +19,11 @@ use serde_json::{Map, Value};
 
 use crate::initialize::{InitializeParams, InitializeResult};
 use crate::message::{strip_ending, write_message, ErrorCode, ErrorObject, Request, Response};
+use crate::options::OptionValues;
 use crate::PROTOCOL_VERSION;
 
 /// How to start a backend, and what to call it.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct BackendCommand {
     /// The name every error of the supervision carries. It is the caller's, so that an error
     /// before any reply, a start timeout for instance, still names the backend.
@@ -39,6 +40,9 @@ pub struct BackendCommand {
     /// which is ended with one so that it is never joined to the next instance's first line. The
     /// supervision parses no line of it.
     pub log: PathBuf,
+    /// The values of the backend's options, which every `initialize` carries, to every instance,
+    /// its restarts included. The supervision checks none against a declaration.
+    pub options: OptionValues,
 }
 
 /// The durations and the bound of a supervision, which a caller may set, so that a test of the
@@ -315,7 +319,9 @@ impl Supervisor {
     /// Sends one request and returns its answer, starting an instance first where none runs, as
     /// [`Supervisor::start`] does.
     ///
-    /// `params` is an object or absent; `initialize` is sent by the supervision alone, and a
+    /// `params` is the request's params, an object, empty where the message has none: ventus gives
+    /// the params of every message by name (`design@protocol@initialize-params-by-name`), and a
+    /// backend refuses absent params. `initialize` is sent by the supervision alone, and a
     /// request of that method here is sent as any other. The request's `id` is an integer.
     ///
     /// # Errors
@@ -329,7 +335,7 @@ impl Supervisor {
     pub fn request(
         &mut self,
         method: &str,
-        params: Option<Map<String, Value>>,
+        params: Map<String, Value>,
     ) -> Result<Value, SupervisionError> {
         self.start()?;
         let running = self
@@ -338,7 +344,7 @@ impl Supervisor {
             .expect("an instance runs: it was started above");
         match running
             .instance
-            .exchange(method, params.map(Value::Object), None)
+            .exchange(method, Some(Value::Object(params)), None)
         {
             Ok(Ok(result)) => Ok(result),
             Ok(Err(error)) => Err(self.error(SupervisionErrorKind::ErrorAnswer(error))),
@@ -376,8 +382,9 @@ impl Supervisor {
         let mut instance = Instance::spawn(&self.command)?;
         let params = serde_json::to_value(InitializeParams {
             protocol: PROTOCOL_VERSION.to_owned(),
+            options: self.command.options.clone(),
         })
-        .expect("InitializeParams holds one string, which serde_json always writes");
+        .expect("InitializeParams holds strings and option values, which serde_json always writes");
         let outcome =
             instance.exchange("initialize", Some(params), Some(self.config.start_timeout));
         let kind = match outcome {

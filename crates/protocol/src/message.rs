@@ -171,6 +171,9 @@ pub enum ErrorCode {
     ProtocolVersionRefused,
     /// -32004: `initialize` after a successful one.
     AlreadyInitialized,
+    /// -32003: `initialize` with an option value the backend refuses; its data is an
+    /// [`OptionRefusal`](crate::options::OptionRefusal).
+    OptionRefused,
 }
 
 impl ErrorCode {
@@ -186,6 +189,7 @@ impl ErrorCode {
             ErrorCode::NotInitialized => -32002,
             ErrorCode::ProtocolVersionRefused => -32001,
             ErrorCode::AlreadyInitialized => -32004,
+            ErrorCode::OptionRefused => -32003,
         }
     }
 
@@ -201,6 +205,7 @@ impl ErrorCode {
             ErrorCode::NotInitialized => "Not initialized",
             ErrorCode::ProtocolVersionRefused => "Protocol version refused",
             ErrorCode::AlreadyInitialized => "Already initialized",
+            ErrorCode::OptionRefused => "Option refused",
         }
     }
 

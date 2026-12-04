@@ -1,7 +1,9 @@
 //! The test backend of the supervision's tests, `path@protocol@tests/supervision.rs`: a real
 //! process whose misbehaviours are chosen from its argv. It uses the crate's public API alone.
 //!
-//! Every mode first writes `started <pid>` on its standard error. The first argument is the mode:
+//! Every mode first writes `started <pid>` on its standard error. Every mode that serves the protocol refuses,
+//! with -32003, an option named `refuse` whose value is a string, that string being the reason. The
+//! first argument is the mode:
 //!
 //! - `normal`: serves the protocol, and exits at the end of its input;
 //! - `cwd`: writes `cwd <its working directory>` on its standard error, then serves as `normal`;
@@ -55,7 +57,8 @@ use std::time::Duration;
 use serde_json::{json, Value};
 use ventus_protocol::message::{write_message, ErrorCode, ErrorObject, Request, Response};
 use ventus_protocol::{
-    serve, Backend, Capabilities, HandlerError, InitializeParams, InitializeResult, Role,
+    serve, Backend, Capabilities, HandlerError, InitializeParams, InitializeResult, OptionRefusal,
+    OptionValue, Role,
 };
 
 /// The line the mode `garbage`'s method writes on standard output.
@@ -75,12 +78,22 @@ fn reply() -> InitializeResult {
         version: format!("1.2.3+{}", std::process::id()),
         role: Role::Project,
         capabilities: Capabilities::default(),
+        options: Vec::new(),
+        executor: None,
     }
 }
 
 impl Backend for TestBackend {
-    fn initialize(&mut self, _params: InitializeParams) -> InitializeResult {
-        reply()
+    // An option named `refuse`, whatever the backend declares, is refused with its value as the
+    // reason, so that a test sees the values the supervision sends and the refusal -32003.
+    fn initialize(&mut self, params: InitializeParams) -> Result<InitializeResult, OptionRefusal> {
+        if let Some(OptionValue::String(reason)) = params.options.get("refuse") {
+            return Err(OptionRefusal {
+                option: "refuse".to_owned(),
+                reason: reason.clone(),
+            });
+        }
+        Ok(reply())
     }
 
     fn handle(&mut self, method: &str, params: Value) -> Result<Value, HandlerError> {

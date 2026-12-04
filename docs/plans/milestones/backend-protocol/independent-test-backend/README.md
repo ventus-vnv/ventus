@@ -28,8 +28,8 @@ milestone's harvested/ directory, frozen there, and leaves with the milestone.
   package makes.
 - **It is written from the generated reference document alone.** Its writer is an agent the
   implementing session dispatches with only a copy of the generated reference files,
-  `planned@protocol@reference/protocol.md` and
-  `planned@protocol@reference/protocol.schema.json`, placed in a directory outside the
+  `path@protocol@reference/protocol.md` and
+  `path@protocol@reference/protocol.schema.json`, placed in a directory outside the
   repository, and the documentation of Rust's standard library and of `serde_json`; the agent works
   in that directory and has no access to the repository. The writer reports every fact it needed
   that the document did not state. The implementing session then moves the program into the

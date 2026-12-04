@@ -745,8 +745,8 @@ error codes (first table of "Mapping tables")
   -32700 -32600 -32601 -32602 -32603 -32002 -32001 -32004, slice 1; -32003, slice 4
 
 generated files, slice 4
-  `planned@protocol@reference/protocol.schema.json`   the schema
-  `planned@protocol@reference/protocol.md`            the reference document
+  `path@protocol@reference/protocol.schema.json`   the schema
+  `path@protocol@reference/protocol.md`            the reference document
   cargo x protocol-reference  the xtask command that regenerates both,
                               a subcommand in `path@xtask@src/main.rs`, running the
                               generator through cargo

@@ -1,0 +1,974 @@
+{
+  "$defs": {
+    "Artifact": {
+      "description": "An artifact: an output of the study that ventus checks.",
+      "oneOf": [
+        {
+          "description": "The study produced the file.",
+          "properties": {
+            "path": {
+              "description": "Its path, relative to the run's directory.",
+              "type": "string"
+            },
+            "status": {
+              "const": "produced",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "path"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "The study did not produce the file.",
+          "properties": {
+            "reason": {
+              "description": "Why, in words the user reads.",
+              "type": "string"
+            },
+            "status": {
+              "const": "not-produced",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "type": "object"
+        }
+      ],
+      "properties": {
+        "comparator": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Comparator"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The comparator of ventus, of the artifact's kind, that checks it, with its options; absent\nwhen the project names none, and ventus then checks that its bytes are identical."
+        },
+        "kind": {
+          "description": "Its kind, one that ventus provides.",
+          "type": "string"
+        },
+        "name": {
+          "description": "The artifact's name, unique within the study, which names the same artifact from one\ncampaign to the next.",
+          "type": "string"
+        },
+        "optional": {
+          "description": "Whether the study may lack it: an optional artifact missing from the campaign does not\nfail the verdict.",
+          "type": "boolean"
+        },
+        "warnings": {
+          "description": "What the backend tells the user about the artifact that is no failure, each in words the\nuser reads.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "optional",
+        "warnings"
+      ],
+      "type": "object"
+    },
+    "ArtifactsResult": {
+      "description": "The result of `project/artifacts`, asked once the study's tasks have ended, a failed one\nincluded.",
+      "properties": {
+        "artifacts": {
+          "description": "Every artifact the project declares for the study, those not produced included.",
+          "items": {
+            "$ref": "#/$defs/Artifact"
+          },
+          "type": "array"
+        },
+        "attachments": {
+          "description": "Every attachment the project declares for the study, those not produced included.",
+          "items": {
+            "$ref": "#/$defs/Attachment"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "artifacts",
+        "attachments"
+      ],
+      "type": "object"
+    },
+    "Attachment": {
+      "description": "An attachment: a file of the study that ventus keeps in the record and the report links, and\nnever checks.",
+      "oneOf": [
+        {
+          "description": "The study produced the file.",
+          "properties": {
+            "path": {
+              "description": "Its path, relative to the run's directory.",
+              "type": "string"
+            },
+            "status": {
+              "const": "produced",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "path"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "The study did not produce the file.",
+          "properties": {
+            "reason": {
+              "description": "Why, in words the user reads.",
+              "type": "string"
+            },
+            "status": {
+              "const": "not-produced",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "type": "object"
+        }
+      ],
+      "properties": {
+        "name": {
+          "description": "The attachment's name, unique within the study.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "Capabilities": {
+      "description": "The capabilities of a backend: an object of named flags, a flag absent meaning that the feature is unsupported.",
+      "properties": {
+        "reference": {
+          "description": "A project backend supplies a study's artifacts from a reference, `project/reference`.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "Capacity": {
+      "description": "The capacity of one resource.",
+      "properties": {
+        "amount": {
+          "description": "How much of the resource the executor has.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "oversubscribable": {
+          "description": "Whether tasks may together ask more of the resource than `amount`: true for cores that a\nscheduler shares, false for memory.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "amount",
+        "oversubscribable"
+      ],
+      "type": "object"
+    },
+    "Comparator": {
+      "description": "A comparator of ventus that an artifact names, and the options the project declares for it.",
+      "properties": {
+        "name": {
+          "description": "The comparator's name, among those ventus provides for the artifact's kind.",
+          "type": "string"
+        },
+        "options": {
+          "additionalProperties": true,
+          "description": "Its options, by name, each a JSON value the comparator defines.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "name",
+        "options"
+      ],
+      "type": "object"
+    },
+    "ExecutorDeclaration": {
+      "description": "What an executor backend declares in its reply to `initialize`, as its member `executor`.",
+      "properties": {
+        "capacities": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Capacity"
+          },
+          "description": "The capacity of each resource, by the name a task's resources use, `cores` among them.",
+          "type": "object"
+        },
+        "polling_interval_s": {
+          "description": "How long ventus waits between two reads of its tasks' states, in seconds: 1 suits a local\nexecutor, 30 a cluster's scheduler.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "capacities",
+        "polling_interval_s"
+      ],
+      "type": "object"
+    },
+    "HandlesParams": {
+      "description": "The params of `executor/status` and `executor/kill`: the handles of the tasks, as\n`executor/start` returned them.",
+      "properties": {
+        "handles": {
+          "description": "The handles, in any order, each as `executor/start` returned it.",
+          "items": true,
+          "type": "array"
+        }
+      },
+      "required": [
+        "handles"
+      ],
+      "type": "object"
+    },
+    "InitializeParams": {
+      "description": "The params of `initialize`, the first request ventus sends a backend process.",
+      "properties": {
+        "options": {
+          "additionalProperties": {
+            "$ref": "#/$defs/OptionValue"
+          },
+          "description": "The value of each option the backend declares, by name, defaults included; an empty object\nfor a backend that declares none. ventus has checked each against its declaration; the\nbackend may still refuse one, with the error -32003.",
+          "type": "object"
+        },
+        "protocol": {
+          "description": "The protocol version ventus speaks. The serving loop refuses the request when it differs\nfrom [`crate::PROTOCOL_VERSION`], before the backend sees it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "protocol",
+        "options"
+      ],
+      "type": "object"
+    },
+    "InitializeResult": {
+      "description": "The result a backend returns to `initialize`. `executor` is present exactly when the role is `executor`.",
+      "properties": {
+        "capabilities": {
+          "$ref": "#/$defs/Capabilities",
+          "description": "The features the backend supports among those a backend may lack by its nature."
+        },
+        "executor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExecutorDeclaration"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What an executor backend declares: its capacities and its polling interval. Present exactly\nwhen the role is `executor`."
+        },
+        "name": {
+          "description": "The backend's own name, which ventus can record.",
+          "type": "string"
+        },
+        "options": {
+          "description": "The options the backend declares, an empty list where it declares none.",
+          "items": {
+            "$ref": "#/$defs/OptionDeclaration"
+          },
+          "type": "array"
+        },
+        "role": {
+          "$ref": "#/$defs/Role",
+          "description": "The one role this backend process holds. A program may serve either role, one per process, chosen by its command line."
+        },
+        "version": {
+          "description": "The backend's own version, which ventus can record.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "role",
+        "capabilities",
+        "options"
+      ],
+      "type": "object"
+    },
+    "KillResult": {
+      "description": "The result of `executor/kill`: an empty object. A kill is a request, and a task ends later:\nventus reads its state until it is final.",
+      "type": "object"
+    },
+    "OptionDeclaration": {
+      "description": "An option a backend declares.",
+      "oneOf": [
+        {
+          "description": "Any string.",
+          "properties": {
+            "type": {
+              "const": "string",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "An integer, a JSON number with no fraction.",
+          "properties": {
+            "type": {
+              "const": "integer",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Any JSON number.",
+          "properties": {
+            "type": {
+              "const": "number",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "`true` or `false`.",
+          "properties": {
+            "type": {
+              "const": "boolean",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "One string among those listed.",
+          "properties": {
+            "type": {
+              "const": "choice",
+              "type": "string"
+            },
+            "values": {
+              "description": "The strings the option accepts.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "type",
+            "values"
+          ],
+          "type": "object"
+        }
+      ],
+      "properties": {
+        "default": {
+          "$ref": "#/$defs/OptionValue",
+          "description": "The value the option takes where the user sets none, of the option's type."
+        },
+        "description": {
+          "description": "One line that tells the user what the option does.",
+          "type": "string"
+        },
+        "name": {
+          "description": "The option's name, unique among the backend's options.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "default",
+        "description"
+      ],
+      "type": "object"
+    },
+    "OptionRefusal": {
+      "description": "The data of the error -32003, `Option refused`: the backend refuses a value it was given in\n`initialize`, and says why. The backend then stays uninitialised.",
+      "properties": {
+        "option": {
+          "description": "The name of the option whose value is refused.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why the backend refuses it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "option",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "OptionValue": {
+      "anyOf": [
+        {
+          "description": "A boolean.",
+          "type": "boolean"
+        },
+        {
+          "description": "An integer.",
+          "format": "int64",
+          "type": "integer"
+        },
+        {
+          "description": "A number with a fraction, or beyond the range of an integer.",
+          "format": "double",
+          "type": "number"
+        },
+        {
+          "description": "A string.",
+          "type": "string"
+        }
+      ],
+      "description": "A value of an option: a JSON string, number or boolean, of the option's declared type. A\nchoice's value is a string."
+    },
+    "PrepareResult": {
+      "description": "The result of `project/prepare`.",
+      "properties": {
+        "task": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TaskDescription"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The task that prepares the study, such as a copy of its files into the run; absent when the\nstudy needs none."
+        }
+      },
+      "type": "object"
+    },
+    "ProvenanceResult": {
+      "description": "The result of `project/provenance`.",
+      "properties": {
+        "project_version": {
+          "description": "The version of the project the study was produced with, such as a commit.",
+          "type": "string"
+        },
+        "resolved": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "What the backend's options and its environment resolved to, by a name the backend chooses,\nsuch as a program's path and its SHA-256; a resumed campaign compares them with the\nrecorded ones.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "project_version",
+        "resolved"
+      ],
+      "type": "object"
+    },
+    "ReferenceArtifact": {
+      "description": "An artifact of a reference.",
+      "properties": {
+        "name": {
+          "description": "The artifact's name, as `project/artifacts` declares it.",
+          "type": "string"
+        },
+        "path": {
+          "description": "The absolute path of its file, which ventus copies into the run.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "path"
+      ],
+      "type": "object"
+    },
+    "ReferenceParams": {
+      "description": "The params of `project/reference`.",
+      "properties": {
+        "reference": {
+          "description": "The reference, as the user named it, which the backend reads.",
+          "type": "string"
+        },
+        "study": {
+          "description": "The study's identity, as `project/studies` gave it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "study",
+        "reference"
+      ],
+      "type": "object"
+    },
+    "ReferenceResult": {
+      "description": "The result of `project/reference`: the study's artifacts in the reference, which ventus copies\ninto the run.",
+      "properties": {
+        "artifacts": {
+          "description": "The artifacts of the study that the reference holds.",
+          "items": {
+            "$ref": "#/$defs/ReferenceArtifact"
+          },
+          "type": "array"
+        },
+        "project_version": {
+          "description": "The version of the project that produced the reference.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project_version",
+        "artifacts"
+      ],
+      "type": "object"
+    },
+    "Resources": {
+      "additionalProperties": {
+        "format": "uint64",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "description": "The resources a task needs: a dictionary of amounts, each a non-negative integer.\n\n`cores` is required, `processes` is 1 where absent, and any other name is a resource that an\nexecutor declares among its capacities under the same name, a number of GPUs for instance.",
+      "properties": {
+        "cores": {
+          "description": "The cores each process of the task uses.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "processes": {
+          "default": 1,
+          "description": "The processes the task starts, its ranks, each using `cores` cores.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "cores"
+      ],
+      "type": "object"
+    },
+    "Role": {
+      "description": "The role of a backend process: `project` or `executor`.",
+      "oneOf": [
+        {
+          "const": "project",
+          "description": "A project backend: adapts ventus to a project, its studies, how they are prepared and run,\nand which results they produce.",
+          "type": "string"
+        },
+        {
+          "const": "executor",
+          "description": "An executor backend: adapts ventus to the computing resources that run tasks.",
+          "type": "string"
+        }
+      ]
+    },
+    "StartParams": {
+      "description": "The params of `executor/start`: the task, and the run it belongs to.",
+      "properties": {
+        "run": {
+          "description": "The absolute path of the run's directory, which every path of the task is relative to.",
+          "type": "string"
+        },
+        "task": {
+          "$ref": "#/$defs/TaskDescription",
+          "description": "The task to start."
+        }
+      },
+      "required": [
+        "run",
+        "task"
+      ],
+      "type": "object"
+    },
+    "StartResult": {
+      "description": "The result of `executor/start`.",
+      "properties": {
+        "handle": {
+          "description": "The task's handle: any JSON value, which ventus stores and passes back unchanged. Any\nprocess of the executor backend, started later, reads the task's state from it, its exit\nstatus included, with no memory of the process that started it."
+        }
+      },
+      "required": [
+        "handle"
+      ],
+      "type": "object"
+    },
+    "StatesResult": {
+      "description": "The result of `executor/status` and `executor/wait`: one state per handle, in the order of the\nhandles of the request.",
+      "properties": {
+        "states": {
+          "description": "The state of each task, in the order of the request's handles.",
+          "items": {
+            "$ref": "#/$defs/TaskState"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "states"
+      ],
+      "type": "object"
+    },
+    "StudiesParams": {
+      "description": "The params of `project/studies`: an empty object.",
+      "type": "object"
+    },
+    "StudiesResult": {
+      "description": "The result of `project/studies`: every study of the project, skipped ones included.",
+      "properties": {
+        "studies": {
+          "description": "The studies, each once.",
+          "items": {
+            "$ref": "#/$defs/Study"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "studies"
+      ],
+      "type": "object"
+    },
+    "Study": {
+      "description": "A study, as `project/studies` lists it.",
+      "properties": {
+        "id": {
+          "description": "The study's identity: it names the same study from one campaign to the next, since its\nhistory and its approvals are kept under it. A backend never derives it from anything that\nchanges between campaigns.",
+          "type": "string"
+        },
+        "labels": {
+          "description": "Labels the user's patterns may select the study by, beside its identity.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "skip_reason": {
+          "description": "Present when the study is skipped: why, in words the user reads.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "labels"
+      ],
+      "type": "object"
+    },
+    "StudyParams": {
+      "description": "The params of the requests about one study of a run: `project/prepare`, `project/tasks`,\n`project/artifacts` and `project/provenance`.",
+      "properties": {
+        "run": {
+          "description": "The absolute path of the run's directory, which every path of the answer is relative to.",
+          "type": "string"
+        },
+        "study": {
+          "description": "The study's identity, as `project/studies` gave it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "study",
+        "run"
+      ],
+      "type": "object"
+    },
+    "StudyTask": {
+      "description": "One task of a study.",
+      "properties": {
+        "depends_on": {
+          "description": "The identities of the tasks of the same study that must have ended before this one starts.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "description": {
+          "$ref": "#/$defs/TaskDescription",
+          "description": "What the task runs."
+        },
+        "id": {
+          "description": "The task's identity, unique within the study.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "depends_on",
+        "description"
+      ],
+      "type": "object"
+    },
+    "TaskDescription": {
+      "description": "What a task runs, where, with which files and which resources.\n\nEvery path is relative to the run's directory, which every host where a task runs sees at the\nsame place, so that the task's files land in the run's record.",
+      "properties": {
+        "argv": {
+          "description": "The command, the program first, then its arguments. The project's command launches its own\nprocesses: a task of several processes starts them itself, `mpirun` for instance.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "env": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "The environment variables the task adds to the executor's environment, by name. A task\nunsets none: a task that needs a clean environment wraps its command, in `env -i` for\ninstance.",
+          "type": "object"
+        },
+        "resources": {
+          "$ref": "#/$defs/Resources",
+          "description": "The resources the task needs."
+        },
+        "stderr": {
+          "description": "The file the task's standard error is written to, relative to the run's directory.",
+          "type": "string"
+        },
+        "stdout": {
+          "description": "The file the task's standard output is written to, relative to the run's directory.",
+          "type": "string"
+        },
+        "walltime_s": {
+          "description": "The longest time the task may run, in seconds, counted from its start, not from its wait in\na queue. Absent when the task asks for none; what an executor applies then is not yet\nspecified.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "working_dir": {
+          "description": "The directory the task runs in, relative to the run's directory.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "argv",
+        "env",
+        "working_dir",
+        "stdout",
+        "stderr",
+        "resources"
+      ],
+      "type": "object"
+    },
+    "TaskState": {
+      "description": "The state of a task, an object whose member `state` names it: `queued`, `running`, `ended`,\n`timed-out` or `undetermined`. Each may carry a member `detail`, a free sub-state in the\nexecutor's words, such as a scheduler's own state.",
+      "oneOf": [
+        {
+          "description": "Waiting to start, in the executor or its scheduler's queue.",
+          "properties": {
+            "detail": {
+              "description": "A free sub-state.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "state": {
+              "const": "queued",
+              "type": "string"
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Running.",
+          "properties": {
+            "detail": {
+              "description": "A free sub-state.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "state": {
+              "const": "running",
+              "type": "string"
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "type": "object"
+        },
+        {
+          "anyOf": [
+            {
+              "description": "The task exited.",
+              "properties": {
+                "exit_code": {
+                  "description": "Its exit code.",
+                  "format": "int32",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "exit_code"
+              ],
+              "type": "object"
+            },
+            {
+              "description": "The task was ended by a signal.",
+              "properties": {
+                "signal": {
+                  "description": "The signal's number.",
+                  "format": "int32",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "signal"
+              ],
+              "type": "object"
+            }
+          ],
+          "description": "Ended, by its own exit or by a signal: the object then holds exactly one of `exit_code` and\n`signal`.",
+          "properties": {
+            "detail": {
+              "description": "A free sub-state.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "state": {
+              "const": "ended",
+              "type": "string"
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Ended by the executor at the end of its walltime.",
+          "properties": {
+            "detail": {
+              "description": "A free sub-state.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "state": {
+              "const": "timed-out",
+              "type": "string"
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "The executor cannot tell: a task it lost track of. ventus never counts such a task as\npassed.",
+          "properties": {
+            "detail": {
+              "description": "A free sub-state, saying why.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "state": {
+              "const": "undetermined",
+              "type": "string"
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "TasksResult": {
+      "description": "The result of `project/tasks`, asked once the study's preparation has ended.",
+      "properties": {
+        "tasks": {
+          "description": "The study's tasks.",
+          "items": {
+            "$ref": "#/$defs/StudyTask"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "tasks"
+      ],
+      "type": "object"
+    },
+    "VersionRefusal": {
+      "description": "The data of the error -32001, `Protocol version refused`: the backend refuses `initialize`\nbecause the version it carries is not the one the backend speaks, and stays uninitialised.",
+      "properties": {
+        "requested": {
+          "description": "The version `initialize` carried.",
+          "type": "string"
+        },
+        "supported": {
+          "description": "The version the backend speaks.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "supported",
+        "requested"
+      ],
+      "type": "object"
+    },
+    "WaitParams": {
+      "description": "The params of `executor/wait`.",
+      "properties": {
+        "handles": {
+          "description": "The handles of the tasks waited for.",
+          "items": true,
+          "type": "array"
+        },
+        "timeout_s": {
+          "description": "The longest time to wait, in seconds, before answering with the states as they are.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "handles",
+        "timeout_s"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The types of the params and results of every message of protocol version 0.3, and of the data of its errors. The reference document protocol.md names the type of each message.",
+  "title": "The protocol between ventus and its backends"
+}

@@ -10,8 +10,8 @@ use std::time::Duration;
 
 use serde_json::{json, Value};
 use ventus_protocol::{
-    serve, Backend, Capabilities, HandlerError, InitializeParams, InitializeResult, Role,
-    ServeError, PROTOCOL_VERSION,
+    decode_params, serve, Backend, Capabilities, HandlerError, InitializeParams, InitializeResult,
+    OptionRefusal, OptionValue, Role, ServeError, PROTOCOL_VERSION,
 };
 
 /// A backend whose methods exist only in these tests. It replies to `initialize` with the one role
@@ -34,14 +34,23 @@ impl TestBackend {
 }
 
 impl Backend for TestBackend {
-    fn initialize(&mut self, _params: InitializeParams) -> InitializeResult {
+    fn initialize(&mut self, params: InitializeParams) -> Result<InitializeResult, OptionRefusal> {
         self.initialize_calls += 1;
-        InitializeResult {
+        // An option named `refuse` is refused, its value being the reason (row 9).
+        if let Some(OptionValue::String(reason)) = params.options.get("refuse") {
+            return Err(OptionRefusal {
+                option: "refuse".to_owned(),
+                reason: reason.clone(),
+            });
+        }
+        Ok(InitializeResult {
             name: "test-backend".to_owned(),
             version: "1.2.3".to_owned(),
             role: self.role,
             capabilities: Capabilities::default(),
-        }
+            options: Vec::new(),
+            executor: None,
+        })
     }
 
     fn handle(&mut self, method: &str, params: Value) -> Result<Value, HandlerError> {
@@ -68,7 +77,8 @@ impl Backend for TestBackend {
     }
 }
 
-const INIT: &str = r#"{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocol":"0.2"}}"#;
+const INIT: &str =
+    r#"{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocol":"0.3","options":{}}}"#;
 
 /// The reply of `TestBackend`, built with the role `Project`, to a successful `initialize` with the
 /// given id.
@@ -81,6 +91,7 @@ fn init_reply(id: Value) -> Value {
             "version": "1.2.3",
             "role": "project",
             "capabilities": {},
+            "options": [],
         },
     })
 }
@@ -224,7 +235,7 @@ fn nothing_is_accepted_before_initialize() {
 fn version_mismatch_is_refused_with_both_versions() {
     let other = format!("{PROTOCOL_VERSION}0");
     let input = lines(&[
-        &json!({"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocol":other}})
+        &json!({"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocol":other,"options":{}}})
             .to_string(),
         r#"{"jsonrpc":"2.0","id":1,"method":"echo","params":{}}"#,
     ]);
@@ -303,11 +314,11 @@ fn row_3_response_object_is_an_invalid_request() {
 #[test]
 fn row_3_value_that_is_no_request_envelope_is_an_invalid_request() {
     for line in [
-        r#"{"jsonrpc":"1.0","id":1,"method":"initialize","params":{"protocol":"0.2"}}"#,
-        r#"{"id":1,"method":"initialize","params":{"protocol":"0.2"}}"#,
+        r#"{"jsonrpc":"1.0","id":1,"method":"initialize","params":{"protocol":"0.3","options":{}}}"#,
+        r#"{"id":1,"method":"initialize","params":{"protocol":"0.3","options":{}}}"#,
         r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":null}"#,
         r#"{"jsonrpc":"2.0","id":1,"method":7}"#,
-        r#"{"jsonrpc":"2.0","id":{},"method":"initialize","params":{"protocol":"0.2"}}"#,
+        r#"{"jsonrpc":"2.0","id":{},"method":"initialize","params":{"protocol":"0.3","options":{}}}"#,
         r#""a string""#,
     ] {
         let input = lines(&[line, INIT]);
@@ -352,7 +363,7 @@ fn row_2_lone_carriage_return_at_end_of_input_is_a_parse_error() {
 fn row_3_id_of_another_type_is_an_invalid_request() {
     for id in ["true", "[1]"] {
         let line = format!(
-            r#"{{"jsonrpc":"2.0","id":{id},"method":"initialize","params":{{"protocol":"0.2"}}}}"#
+            r#"{{"jsonrpc":"2.0","id":{id},"method":"initialize","params":{{"protocol":"0.3","options":{{}}}}}}"#
         );
         let input = lines(&[&line, INIT]);
         assert_eq!(
@@ -385,7 +396,7 @@ fn row_3_params_of_another_type_is_an_invalid_request() {
 #[test]
 fn row_4_notification_is_never_dispatched() {
     let input = lines(&[
-        r#"{"jsonrpc":"2.0","method":"initialize","params":{"protocol":"0.2"}}"#,
+        r#"{"jsonrpc":"2.0","method":"initialize","params":{"protocol":"0.3","options":{}}}"#,
         r#"{"jsonrpc":"2.0","id":1,"method":"echo","params":{}}"#,
         INIT,
         r#"{"jsonrpc":"2.0","method":"echo","params":{}}"#,
@@ -435,15 +446,16 @@ fn request_envelope_with_an_extra_member_is_answered() {
 
 #[test]
 fn request_whose_id_is_a_number_with_a_fraction_is_answered_with_that_id() {
-    let input =
-        lines(&[r#"{"jsonrpc":"2.0","id":1.5,"method":"initialize","params":{"protocol":"0.2"}}"#]);
+    let input = lines(&[
+        r#"{"jsonrpc":"2.0","id":1.5,"method":"initialize","params":{"protocol":"0.3","options":{}}}"#,
+    ]);
     assert_eq!(answers(&input), vec![init_reply(json!(1.5))]);
 }
 
 #[test]
 fn request_whose_id_is_null_is_answered() {
     let input = lines(&[
-        r#"{"jsonrpc":"2.0","id":null,"method":"initialize","params":{"protocol":"0.2"}}"#,
+        r#"{"jsonrpc":"2.0","id":null,"method":"initialize","params":{"protocol":"0.3","options":{}}}"#,
     ]);
     assert_eq!(answers(&input), vec![init_reply(Value::Null)]);
 }
@@ -497,7 +509,7 @@ fn row_7_initialize_params_by_position_are_invalid_params() {
 #[test]
 fn initialize_with_an_extra_member_in_its_params_succeeds() {
     let input = lines(&[
-        r#"{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocol":"0.2","extra":1}}"#,
+        r#"{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocol":"0.3","options":{},"extra":1}}"#,
     ]);
     assert_eq!(answers(&input), vec![init_reply(json!(0))]);
 }
@@ -513,7 +525,7 @@ fn row_8_version_must_equal_exactly() {
     ];
     for other in &near_misses {
         let line =
-            json!({"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocol":other}})
+            json!({"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocol":other,"options":{}}})
                 .to_string();
         let input = lines(&[&line]);
         assert_eq!(
@@ -533,8 +545,9 @@ fn row_8_version_must_equal_exactly() {
 // reply carries one role (`design@protocol@version-exchange`).
 #[test]
 fn the_version_before_one_role_per_process_is_refused() {
-    let input =
-        lines(&[r#"{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocol":"0.1"}}"#]);
+    let input = lines(&[
+        r#"{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocol":"0.1","options":{}}}"#,
+    ]);
     assert_eq!(
         answers(&input),
         vec![error_with_data(
@@ -564,7 +577,64 @@ fn row_7_initialize_whose_params_do_not_decode_is_invalid_params() {
 }
 
 #[test]
-fn row_10_unknown_method_is_method_not_found() {
+fn row_9_refused_option_value_is_option_refused_and_the_loop_stays_uninitialised() {
+    let refused = json!({
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {"protocol": PROTOCOL_VERSION, "options": {"refuse": "too large"}},
+    });
+    let input = lines(&[
+        &refused.to_string(),
+        r#"{"jsonrpc":"2.0","id":2,"method":"echo","params":{}}"#,
+        INIT,
+    ]);
+    assert_eq!(
+        answers(&input),
+        vec![
+            error_with_data(
+                json!(1),
+                -32003,
+                "Option refused",
+                json!({"option": "refuse", "reason": "too large"})
+            ),
+            error(json!(2), -32002, "Not initialized"),
+            init_reply(json!(0)),
+        ]
+    );
+}
+
+// The params of every message are given by name (`design@protocol@initialize-params-by-name`):
+// `decode_params` refuses params by position or absent, and ignores a member its type does not
+// declare (`design@protocol@unknown-members-not-judged`).
+#[test]
+fn decode_params_takes_an_object_only() {
+    use ventus_protocol::project::StudyParams;
+    let by_name: StudyParams =
+        decode_params(json!({"study": "s", "run": "/r", "extra": 1})).expect("an object decodes");
+    assert_eq!(
+        by_name,
+        StudyParams {
+            study: "s".to_owned(),
+            run: "/r".to_owned()
+        }
+    );
+    for params in [json!(["s", "/r"]), Value::Null, json!("s")] {
+        let refused = decode_params::<StudyParams>(params.clone()).expect_err("refused");
+        assert_eq!(
+            refused,
+            HandlerError::InvalidParams("params must be an object, given by name".to_owned()),
+            "{params}"
+        );
+    }
+    assert!(matches!(
+        decode_params::<StudyParams>(json!({"study": "s"})),
+        Err(HandlerError::InvalidParams(_))
+    ));
+}
+
+#[test]
+fn row_11_unknown_method_is_method_not_found() {
     let input = lines(&[INIT, r#"{"jsonrpc":"2.0","id":"a","method":"nowhere"}"#]);
     assert_eq!(
         answers(&input),
@@ -576,7 +646,7 @@ fn row_10_unknown_method_is_method_not_found() {
 }
 
 #[test]
-fn row_11_params_of_the_wrong_type_are_invalid_params_with_the_handler_string() {
+fn row_12_params_of_the_wrong_type_are_invalid_params_with_the_handler_string() {
     let input = lines(&[
         INIT,
         r#"{"jsonrpc":"2.0","id":1,"method":"typed","params":{"value":"three"}}"#,
@@ -596,7 +666,7 @@ fn row_11_params_of_the_wrong_type_are_invalid_params_with_the_handler_string() 
 }
 
 #[test]
-fn row_12_handler_failure_is_an_internal_error_with_the_handler_string() {
+fn row_13_handler_failure_is_an_internal_error_with_the_handler_string() {
     let input = lines(&[
         INIT,
         r#"{"jsonrpc":"2.0","id":1,"method":"typed","params":{"value":3,"fail":true}}"#,
@@ -616,7 +686,7 @@ fn row_12_handler_failure_is_an_internal_error_with_the_handler_string() {
 }
 
 #[test]
-fn row_13_handler_result_is_answered() {
+fn row_14_handler_result_is_answered() {
     let input = lines(&[
         INIT,
         r#"{"jsonrpc":"2.0","id":1,"method":"typed","params":{"value":3}}"#,
@@ -658,7 +728,7 @@ fn handler_receives_params_by_position_as_the_array() {
 }
 
 #[test]
-fn row_13_null_result_is_written_as_result_null() {
+fn row_14_null_result_is_written_as_result_null() {
     let input = lines(&[INIT, r#"{"jsonrpc":"2.0","id":1,"method":"null"}"#]);
     let (output, outcome) = serve_bytes(&input, &mut TestBackend::new(Role::Project));
     outcome.unwrap();
