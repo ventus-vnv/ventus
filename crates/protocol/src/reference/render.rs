@@ -37,14 +37,17 @@ fn shape(def: &Value, put: &mut dyn FnMut(&str)) {
         ));
         put("");
     }
-    for key in ["oneOf", "anyOf"] {
+    // A `oneOf` is exclusive: exactly one alternative matches. An `anyOf` is not: a value may
+    // match several, as 4 matches both the integer and the number of an option's value.
+    for (key, how_many) in [("oneOf", "exactly one"), ("anyOf", "one or more")] {
         let Some(alternatives) = def.get(key).and_then(Value::as_array) else {
             continue;
         };
-        put(if has_members {
-            "Beside those members, the object holds the members of exactly one of these:"
+        put(&if has_members {
+            format!("Beside those members, the object holds the members of {how_many} of these:")
         } else {
-            "Exactly one of these:"
+            let (first, rest) = how_many.split_at(1);
+            format!("{}{rest} of these:", first.to_uppercase())
         });
         put("");
         for alternative in alternatives {
@@ -53,7 +56,10 @@ fn shape(def: &Value, put: &mut dyn FnMut(&str)) {
                 .and_then(Value::as_str)
                 .map(one_paragraph)
                 .unwrap_or_default();
-            if alternative.get("properties").is_some() || alternative.get("anyOf").is_some() {
+            if ["properties", "oneOf", "anyOf"]
+                .iter()
+                .any(|key| alternative.get(key).is_some())
+            {
                 put(&format!("- {description}"));
                 put("");
                 let mut indented = |line: &str| {
@@ -164,4 +170,115 @@ fn one_paragraph(text: &str) -> String {
         .map(|paragraph| paragraph.split('\n').collect::<Vec<_>>().join(" "))
         .collect::<Vec<_>>()
         .join(" ")
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    fn rendered(def: &Value) -> String {
+        let mut out = String::new();
+        render_type(def, &mut |line: &str| {
+            out.push_str(line);
+            out.push('\n');
+        });
+        out
+    }
+
+    // A tagged alternative, a `oneOf` whose alternatives each hold a `const` tag, is written as
+    // exactly one of them, each tag as its string.
+    #[test]
+    fn one_of_with_const_tags_is_exactly_one() {
+        let def = json!({"oneOf": [
+            {"description": "First.", "type": "object", "properties": {
+                "state": {"type": "string", "const": "a"}}, "required": ["state"]},
+            {"description": "Second.", "type": "object", "properties": {
+                "state": {"type": "string", "const": "b"}}, "required": ["state"]},
+        ]});
+        let text = rendered(&def);
+        assert!(text.starts_with("Exactly one of these:\n"), "{text}");
+        assert!(
+            text.contains("| `state` | the string `\"a\"` | yes |  |"),
+            "{text}"
+        );
+        assert!(text.contains("- Second."), "{text}");
+    }
+
+    // An `anyOf` is not exclusive, and is written as one or more of its alternatives.
+    #[test]
+    fn any_of_is_one_or_more() {
+        let def = json!({"anyOf": [
+            {"description": "An integer.", "type": "integer"},
+            {"description": "A number.", "type": "number"},
+        ]});
+        let text = rendered(&def);
+        assert!(text.starts_with("One or more of these:\n"), "{text}");
+        assert!(text.contains("- integer: An integer."), "{text}");
+        assert!(text.contains("- number: A number."), "{text}");
+        let with_members = json!({"type": "object",
+            "properties": {"x": {"type": "string"}}, "required": ["x"],
+            "anyOf": [{"type": "object", "properties": {"y": {"type": "string"}}}]});
+        assert!(
+            rendered(&with_members).contains(
+                "Beside those members, the object holds the members of one or more of these:"
+            ),
+            "{}",
+            rendered(&with_members)
+        );
+    }
+
+    // An integer with the minimum 0, as schemars writes an unsigned integer, is a non-negative
+    // integer; one with another minimum, or none, is an integer.
+    #[test]
+    fn integer_with_minimum_zero_is_non_negative() {
+        assert_eq!(
+            type_of(&json!({"type": "integer", "minimum": 0})),
+            "non-negative integer"
+        );
+        assert_eq!(
+            type_of(&json!({"type": "integer", "minimum": 1})),
+            "integer"
+        );
+        assert_eq!(type_of(&json!({"type": "integer"})), "integer");
+    }
+
+    // An alternative that holds alternatives of its own is written under it, indented, whether
+    // they are a `oneOf` or an `anyOf`.
+    #[test]
+    fn nested_alternatives_are_written_under_their_alternative() {
+        for (key, how_many) in [("anyOf", "one or more"), ("oneOf", "exactly one")] {
+            let def = json!({"oneOf": [{"description": "Ended.", "type": "object",
+            "properties": {"state": {"const": "ended"}}, "required": ["state"],
+            key: [
+                {"description": "Exited.", "properties": {"code": {"type": "integer"}}},
+                {"description": "Signalled.", "properties": {"signal": {"type": "integer"}}},
+            ]}]});
+            let text = rendered(&def);
+            assert!(
+                text.contains(&format!(
+                    "  Beside those members, the object holds the members of {how_many} of these:"
+                )),
+                "{key}: {text}"
+            );
+            assert!(text.contains("  - Signalled."), "{key}: {text}");
+            assert!(
+                text.contains("    | `signal` | integer | no, optional |  |"),
+                "{key}: {text}"
+            );
+        }
+    }
+
+    // An alternative with no members of its own is written as its type, on one line.
+    #[test]
+    fn alternative_without_members_is_one_line() {
+        let def = json!({"oneOf": [{"description": "Ended.", "type": "object",
+            "oneOf": [{"description": "Exited.", "properties": {"code": {"type": "integer"}}}]}]});
+        assert!(
+            rendered(&def).contains("- Ended.\n\n  Exactly one of these:"),
+            "{}",
+            rendered(&def)
+        );
+    }
 }

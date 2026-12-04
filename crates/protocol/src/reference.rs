@@ -798,9 +798,10 @@ fn document(schema_text: &str, guard: &Guard) -> String {
     out
 }
 
-fn role_name(role: Role) -> &'static str {
-    match role {
-        Role::Project => "project",
-        Role::Executor => "executor",
+/// A role's name, as serde writes it in the reply to `initialize`.
+fn role_name(role: Role) -> String {
+    match serde_json::to_value(role) {
+        Ok(Value::String(name)) => name,
+        _ => unreachable!("a role is written as its name"),
     }
 }

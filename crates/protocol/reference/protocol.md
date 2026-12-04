@@ -816,7 +816,7 @@ An object with these members:
 
 A value of an option: a JSON string, number or boolean, of the option's declared type. A choice's value is a string.
 
-Exactly one of these:
+One or more of these:
 
 - boolean: A boolean.
 - integer: An integer.
@@ -1047,7 +1047,7 @@ Exactly one of these:
   | `detail` | string or null | no, optional | A free sub-state. |
   | `state` | the string `"ended"` | yes |  |
 
-  Beside those members, the object holds the members of exactly one of these:
+  Beside those members, the object holds the members of one or more of these:
 
   - The task exited.
 
