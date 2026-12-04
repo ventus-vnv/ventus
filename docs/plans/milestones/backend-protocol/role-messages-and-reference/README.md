@@ -4,7 +4,9 @@ The spec of slice 4 of `milestone@plans@backend-protocol`. Read the milestone do
 before this spec, as `skill@knowledge-architect-planning@working-a-slice` says. The threads,
 arguments and decided design it cites are items and sections of the milestone document. This spec
 is harvested when its slice lands: its directory moves under the milestone's harvested/
-directory, frozen there, and leaves with the milestone.
+directory, frozen there, and leaves with the milestone. The threads of its design audit are in
+[its deliberation](deliberation.md), and the audit's fit lines in
+[the design audit's search](search/design-audit-1.txt).
 
 The second design discussion of the milestone revised this spec: it drafts the messages of the two
 roles that slice 3, `spec@backend-protocol@one-role-per-process`, leaves, and no message of a
@@ -69,6 +71,77 @@ decided are slice 3's harvest, not this slice's.
 
 The behaviour of these messages is built by later items, as the milestone document's third mapping
 table says. This slice builds types, their serialisation and their documentation only.
+
+What the slice's design audit settled, each applied here and named in the audit's commit:
+
+- **Where each part goes.** The project messages in `planned@protocol@src/project.rs`, the executor
+  messages and the capacities in `planned@protocol@src/executor.rs`, the task description, which
+  both roles read, in `planned@protocol@src/task.rs`, the option declarations, values and refusal in
+  `planned@protocol@src/options.rs`, and the generator of the two files in
+  `planned@protocol@src/reference.rs`; the round trips, the staleness test and the guard in
+  `planned@protocol@tests/reference.rs`. `path@protocol@src/initialize.rs` keeps the `initialize`
+  exchange and gains the members that cite those modules, and the flag of `project/reference` in
+  `Capabilities`, which `design@protocol@backend-capabilities` already admits ("such as supplying a
+  reference").
+- **The supervision sends the option values.** `BackendCommand`, in
+  `path@protocol@src/supervision.rs`, gains the values its `initialize` carries, sent to every
+  instance, its restarts included; a refusal -32003 reaches the caller as
+  `SupervisionErrorKind::InitializeRefused`, with its data. The function `handshake` builds the
+  request, so the slice writes there; checking a value against its declaration stays the
+  graph-engine item's.
+- **Params are given by name, for every message.** Each request carries its params as an object,
+  `{}` where the message has none. A public function of `path@protocol@src/serve.rs`,
+  `decode_params`, decodes a message's params into its type for a Rust backend's `handle`, and
+  refuses params given by position, or absent, as `HandlerError::InvalidParams`, -32602. No typed
+  dispatch per role is built: the trait `Backend` keeps its one method `handle`, since dispatching a
+  role's messages is behaviour, which the third mapping table gives to later items. The argument of
+  `design@protocol@initialize-params-by-name` covers every message, whose array would change meaning
+  with every field a later version adds; its harvest widens that head and the sentence of
+  `design@protocol@points-left-open` that makes `initialize` the one exception.
+- **A member beyond those a message's params declare is not judged**, for every message as for
+  `initialize`: the params' types ignore it, as `design@protocol@unknown-members-not-judged` chose
+  for `initialize`, a choice of the session's whose rule covers any params a backend reads; its
+  harvest widens that head to name them. A member beyond those a result declares is the default D3
+  of the milestone document, built as written there.
+- **Durations are in seconds, as JSON numbers, each name ending in `_s`**: the earlier tool's
+  convention (`TERMINATE_GRACE_S` in `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/base.py`,
+  line 56, and `poll_s` in its runner, on `next` at e28f21a5). They are the task's `walltime_s`, the
+  executor's `polling_interval_s` and the `timeout_s` of `executor/wait`. The walltime counts the
+  task's run, not its wait in a queue, as a scheduler's walltime does; it is optional, and its
+  absence means that the task asks for none: what an executor applies then, and any timeout of ventus
+  on a task, stay `issue@ventus@detach-stop-resume`'s.
+- **The resources are an open dictionary of non-negative integers**: `cores` required, counted per
+  process; `processes`, 1 where absent; and any other name, which an executor declares among its
+  capacities under the same name, as the milestone document's "The description of a task" says, and
+  as the earlier tool's split spec settled it (`resource-vector`). The outcome for a name the
+  executor does not declare stays `issue@ventus@scheduling-policy`'s.
+- **The reference document also states** that an option value never removes an artifact from what a
+  backend declares for a study, since an option a backend declares is given to a campaign, and no
+  option given to a campaign removes an artifact from the checks (`design@ventus@checks-selected-per-study`).
+- **The generator.** The schema is generated by the crate `schemars`, a normal dependency of the
+  protocol crate, the slice's reason stated at its line of `path@protocol@Cargo.toml`. The hash is
+  SHA-256 of the committed schema's bytes, by the crate `sha2`, so that `sha256sum` on the schema
+  reproduces it. The command runs a test of the crate: `cargo x protocol-reference` runs
+  `cargo test -p ventus-protocol --test reference` with the environment variable
+  `VENTUS_PROTOCOL_REFERENCE` set to `write`, which makes the test write the files rather than
+  compare them. The pair of the version and the hash in the reference document is written anew only
+  when `PROTOCOL_VERSION` differs from the committed one: a schema that changed under an unchanged
+  version keeps the committed pair, so that the guard of claim 4 still fails after the files are
+  regenerated.
+- **A step before the harvest conforms two heads the harvest touches**, which the design-record
+  auditor found holding two decisions each, to `skill@knowledge-architect-decision-recording@head-shape`:
+  `design@protocol@error-codes` keeps the codes and its table, and its rule that an error's data
+  says why the backend refused or failed becomes a head of its own, whose nearest rival, an error
+  that carries its code alone and leaves the reason to the backend's standard error, is argued in
+  the step's commit, on the in-change path of `skill@knowledge-architect-design`;
+  `design@protocol@one-request-at-a-time` keeps at most one request in flight, loses the clause on
+  how `serve` calls the trait, which the doc comment of `serve` states, and its rule that a backend
+  sends no request and no notification becomes a head of its own, with the rival the milestone
+  document records, the notification `executor/ended`, defeated since DRMAA2 lets notifications
+  drop events (`path@ventus@docs/grounding/drmaa2.md`), and the cost of polling that rule carries.
+  Each citation of the two heads is re-pointed to the head that holds what it cites.
+- **The example of `path@protocol@README.md`** changes with `Backend::initialize`, by hand, since no
+  build compiles it (`issue@protocol@readme-example-not-compiled`).
 
 ## Claims
 
@@ -184,6 +257,24 @@ The heads of `protocol` that this slice's work changes, rewritten in the same ch
   (`thread@backend-protocol@reference-supply`), the sentence of
   `design@protocol@backend-capabilities` that says no flag exists in this version of the protocol
   is rewritten to name it.
+
+- With the row -32003, the sentence that names the rows whose data says why, rows 2, 11 and 12,
+  names rows 2, 9, 12 and 13, wherever the conforming step above leaves it; the cost of polling,
+  that a dependent task can start up to one polling interval after its dependency ends, is
+  rewritten in the head that carries it after the conforming step, since `executor/wait` makes the
+  delay each executor's own; and the rewrite of `design@protocol@version-exchange` that cites the
+  guard keeps its limit: the guard sees what the schema shows, so a change of a message's meaning
+  that the schema does not show still moves the version by hand.
+- `design@protocol@initialize-params-by-name` is widened to the params of every message, which
+  `decode_params` refuses when given by position, and the sentence of
+  `design@protocol@points-left-open` that names the params of `initialize` as the one exception
+  names the params of every message; `design@protocol@unknown-members-not-judged` is widened to the
+  params of every message. Each is a member its argument or its choice covers, found by the slice's
+  design audit.
+- Under the default D3 of the milestone document, `design@protocol@response-members-not-judged` is
+  widened to the members of a result and of the objects it holds, and
+  `issue@protocol@initialize-result-members` closes; under the other ruling, a head of its own
+  records the refusal, with its rival, and the issue closes with it.
 
 `design@ventus@maintenance-crate` is unchanged: the command `cargo x protocol-reference` rests on
 `design@ventus@mechanical-tasks-as-commands`, and `path@xtask@README.md` lists it beside the

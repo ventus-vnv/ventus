@@ -1884,6 +1884,14 @@ and the owner confirmed it by name in answer to Q4, after the review of this rev
   table of "What is already decided" gives. Ruled: the owner took the default, after the review
   before the merge of the second discussion's revision.
 
+- **D3: a member of a result beyond those the protocol declares is not judged**, in the reply of
+  `initialize`, in the result of every role message, and in every object a result holds, as
+  `design@protocol@response-members-not-judged` already rules for the envelope of a response.
+  Thread: `thread@backend-protocol@result-members`, in slice 4's deliberation, which states both
+  shapes and their costs. Put to the owner at slice 4's design audit, on the question of
+  `issue@protocol@initialize-result-members`; slice 4 builds the default, and its branch merges once
+  the owner has ruled.
+
 ## Harvest
 
 Each slice's row is in its spec. The row of this document itself, carried out at the milestone's
