@@ -29,4 +29,4 @@ pub use supervision::{
 /// `initialize` succeeds only when the version it carries equals this string exactly; any other
 /// version is refused, and no earlier version is accepted. Every change to the shape of a message
 /// moves it.
-pub const PROTOCOL_VERSION: &str = "0.1";
+pub const PROTOCOL_VERSION: &str = "0.2";

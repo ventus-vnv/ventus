@@ -88,7 +88,7 @@ fn started_backend_is_handshaken_in_its_working_directory() {
     let reply = supervisor.start().expect("the backend starts").clone();
     assert_eq!(reply.name, "test-backend");
     assert!(reply.version.starts_with("1.2.3+"), "{}", reply.version);
-    assert_eq!(reply.roles, vec![Role::Project, Role::Comparator]);
+    assert_eq!(reply.role, Role::Project);
     assert_eq!(supervisor.initialize_result(), Some(&reply));
     assert_eq!(supervisor.stop(), Some(StopStep::EndOfInput));
     let expected = fs::canonicalize(&command.working_dir).expect("the directory exists");
@@ -505,6 +505,45 @@ fn invalid_initialize_reply_is_reported() {
     );
 }
 
+// Slice 3, claim 2: a reply to `initialize` of the shape before one role per process, a list
+// `roles` and no member `role`, or one whose `role` is `comparator`, is reported as invalid.
+#[cfg(unix)]
+#[test]
+fn reply_without_one_known_role_is_invalid() {
+    for (test, reply) in [
+        (
+            "roles-list",
+            r#"{"jsonrpc":"2.0","id":0,"result":{"name":"sh","version":"0","roles":["project"],"capabilities":{}}}"#,
+        ),
+        (
+            "comparator-role",
+            r#"{"jsonrpc":"2.0","id":0,"result":{"name":"sh","version":"0","role":"comparator","capabilities":{}}}"#,
+        ),
+    ] {
+        let mut supervisor = Supervisor::new(sh_backend(test, reply, "cat >/dev/null"), config());
+        let error = supervisor.start().expect_err("the reply is invalid");
+        assert!(
+            matches!(error.kind, SupervisionErrorKind::InvalidReply(_)),
+            "{test}: {error}"
+        );
+    }
+}
+
+// The valid reply of the backends written in `sh` starts them, so that the test above fails on
+// the reply's shape alone.
+#[cfg(unix)]
+#[test]
+fn sh_backend_with_a_valid_reply_starts() {
+    let mut supervisor = Supervisor::new(
+        sh_backend("valid-reply", SH_REPLY, "cat >/dev/null"),
+        config(),
+    );
+    assert_eq!(
+        supervisor.start().expect("the backend starts").role,
+        Role::Project
+    );
+}
+
 // Claim 17: every request an instance is sent carries an id of its own.
 #[test]
 fn request_ids_are_distinct() {
@@ -619,10 +658,13 @@ fn durations_too_large_bound_nothing() {
     );
 }
 
-/// A backend written in `sh`: it answers `initialize` with the reply `reply`, then runs `then`.
+/// A valid answer to `initialize`, for a backend written in `sh`.
 #[cfg(unix)]
-fn sh_backend(test: &str, then: &str) -> BackendCommand {
-    let reply = r#"{"jsonrpc":"2.0","id":0,"result":{"name":"sh","version":"0","roles":[],"capabilities":{}}}"#;
+const SH_REPLY: &str = r#"{"jsonrpc":"2.0","id":0,"result":{"name":"sh","version":"0","role":"project","capabilities":{}}}"#;
+
+/// A backend written in `sh`: it answers `initialize` with the line `reply`, then runs `then`.
+#[cfg(unix)]
+fn sh_backend(test: &str, reply: &str, then: &str) -> BackendCommand {
     let mut command = command(test, &[]);
     command.program = OsString::from("sh");
     command.args = [
@@ -709,7 +751,11 @@ fn empty_line_between_requests_is_skipped() {
 #[test]
 fn end_of_stdout_while_the_process_runs_is_a_crash() {
     // The output closes once the request is read, so that it ends while the request is in flight.
-    let command = sh_backend("stdout-closed", "read line; exec 1>&-; exec sleep 30");
+    let command = sh_backend(
+        "stdout-closed",
+        SH_REPLY,
+        "read line; exec 1>&-; exec sleep 30",
+    );
     let mut supervisor = Supervisor::new(command, config());
     supervisor.start().expect("the backend starts");
     let outcome = within(Duration::from_secs(5), move || {

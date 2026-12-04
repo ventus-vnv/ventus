@@ -23,22 +23,22 @@ pub struct InitializeResult {
     pub name: String,
     /// The backend's own version, which ventus can record.
     pub version: String,
-    /// The roles the backend holds. One program may hold several.
-    pub roles: Vec<Role>,
+    /// The one role this backend process holds, written as the member `role`. A process holds
+    /// exactly one role; one program may serve either role, one per process, chosen by its argv.
+    pub role: Role,
     /// The features the backend supports among those a backend may lack by its nature.
     pub capabilities: Capabilities,
 }
 
-/// A role a backend holds, written as its lowercase name.
+/// The role of a backend process: what it adapts ventus to, written as its lowercase name.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Role {
-    /// Describes a project's studies.
+    /// A project backend: adapts ventus to a project, its studies, how they are prepared and run,
+    /// and which results they produce.
     Project,
-    /// Runs tasks on computing resources.
+    /// An executor backend: adapts ventus to the computing resources that run tasks.
     Executor,
-    /// Declares and runs comparators of kinds of artifacts.
-    Comparator,
 }
 
 /// The capabilities of a backend: an object of named flags, a flag absent meaning that the feature

@@ -73,7 +73,7 @@ fn reply() -> InitializeResult {
         // The process's id makes the reply of each instance its own, so that a test tells the
         // reply of a restarted instance from the first one's.
         version: format!("1.2.3+{}", std::process::id()),
-        roles: vec![Role::Project, Role::Comparator],
+        role: Role::Project,
         capabilities: Capabilities::default(),
     }
 }

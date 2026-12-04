@@ -37,14 +37,14 @@ impl Backend for MyBackend {
         InitializeResult {
             name: "my-backend".to_owned(),
             version: "1.0.0".to_owned(),
-            roles: vec![Role::Project],
+            role: Role::Project,
             capabilities: Capabilities::default(),
         }
     }
 
     fn handle(&mut self, method: &str, _params: Value) -> Result<Value, HandlerError> {
         match method {
-            // answer the methods of the roles the backend holds here, from their params
+            // answer the methods of the one role this process holds here, from their params
             _ => Err(HandlerError::MethodNotFound),
         }
     }

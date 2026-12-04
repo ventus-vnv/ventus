@@ -14,12 +14,23 @@ use ventus_protocol::{
     ServeError, PROTOCOL_VERSION,
 };
 
-/// A backend whose methods exist only in these tests. It records every method its handler sees,
-/// and how many times `initialize` was called.
-#[derive(Default)]
+/// A backend whose methods exist only in these tests. It replies to `initialize` with the one role
+/// it is built with, and records every method its handler sees, and how many times `initialize`
+/// was called.
 struct TestBackend {
+    role: Role,
     handled: Vec<String>,
     initialize_calls: usize,
+}
+
+impl TestBackend {
+    fn new(role: Role) -> Self {
+        TestBackend {
+            role,
+            handled: Vec::new(),
+            initialize_calls: 0,
+        }
+    }
 }
 
 impl Backend for TestBackend {
@@ -28,7 +39,7 @@ impl Backend for TestBackend {
         InitializeResult {
             name: "test-backend".to_owned(),
             version: "1.2.3".to_owned(),
-            roles: vec![Role::Project, Role::Executor, Role::Comparator],
+            role: self.role,
             capabilities: Capabilities::default(),
         }
     }
@@ -57,9 +68,10 @@ impl Backend for TestBackend {
     }
 }
 
-const INIT: &str = r#"{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocol":"0.1"}}"#;
+const INIT: &str = r#"{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocol":"0.2"}}"#;
 
-/// The reply of `TestBackend` to a successful `initialize` with the given id.
+/// The reply of `TestBackend`, built with the role `Project`, to a successful `initialize` with the
+/// given id.
 fn init_reply(id: Value) -> Value {
     json!({
         "jsonrpc": "2.0",
@@ -67,7 +79,7 @@ fn init_reply(id: Value) -> Value {
         "result": {
             "name": "test-backend",
             "version": "1.2.3",
-            "roles": ["project", "executor", "comparator"],
+            "role": "project",
             "capabilities": {},
         },
     })
@@ -95,7 +107,7 @@ fn serve_bytes(input: &[u8], backend: &mut TestBackend) -> (Vec<u8>, Result<(), 
 /// Serves `input` to a fresh backend, checks that the loop ended without error, and returns each
 /// answer line read back as JSON.
 fn answers(input: &[u8]) -> Vec<Value> {
-    answers_with(input, &mut TestBackend::default())
+    answers_with(input, &mut TestBackend::new(Role::Project))
 }
 
 fn answers_with(input: &[u8], backend: &mut TestBackend) -> Vec<Value> {
@@ -123,7 +135,7 @@ fn message_written_is_one_line_and_reads_back_equal() {
         &json!({"jsonrpc":"2.0","id":1,"method":"echo","params":{"text":text}}).to_string(),
         r#"{"jsonrpc":"2.0","id":2,"method":"typed","params":{"value":3,"fail":true}}"#,
     ]);
-    let (output, outcome) = serve_bytes(&input, &mut TestBackend::default());
+    let (output, outcome) = serve_bytes(&input, &mut TestBackend::new(Role::Project));
     outcome.unwrap();
     let written: Vec<&[u8]> = output.split_inclusive(|byte| *byte == b'\n').collect();
     assert_eq!(written.len(), 3, "three answers, each ended by a newline");
@@ -191,7 +203,7 @@ fn line_not_json_is_reported_with_the_line() {
 fn nothing_is_accepted_before_initialize() {
     let request = r#"{"jsonrpc":"2.0","id":1,"method":"echo","params":{"x":1}}"#;
     let input = lines(&[request, INIT, request]);
-    let mut backend = TestBackend::default();
+    let mut backend = TestBackend::new(Role::Project);
     assert_eq!(
         answers_with(&input, &mut backend),
         vec![
@@ -291,11 +303,11 @@ fn row_3_response_object_is_an_invalid_request() {
 #[test]
 fn row_3_value_that_is_no_request_envelope_is_an_invalid_request() {
     for line in [
-        r#"{"jsonrpc":"1.0","id":1,"method":"initialize","params":{"protocol":"0.1"}}"#,
-        r#"{"id":1,"method":"initialize","params":{"protocol":"0.1"}}"#,
+        r#"{"jsonrpc":"1.0","id":1,"method":"initialize","params":{"protocol":"0.2"}}"#,
+        r#"{"id":1,"method":"initialize","params":{"protocol":"0.2"}}"#,
         r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":null}"#,
         r#"{"jsonrpc":"2.0","id":1,"method":7}"#,
-        r#"{"jsonrpc":"2.0","id":{},"method":"initialize","params":{"protocol":"0.1"}}"#,
+        r#"{"jsonrpc":"2.0","id":{},"method":"initialize","params":{"protocol":"0.2"}}"#,
         r#""a string""#,
     ] {
         let input = lines(&[line, INIT]);
@@ -340,7 +352,7 @@ fn row_2_lone_carriage_return_at_end_of_input_is_a_parse_error() {
 fn row_3_id_of_another_type_is_an_invalid_request() {
     for id in ["true", "[1]"] {
         let line = format!(
-            r#"{{"jsonrpc":"2.0","id":{id},"method":"initialize","params":{{"protocol":"0.1"}}}}"#
+            r#"{{"jsonrpc":"2.0","id":{id},"method":"initialize","params":{{"protocol":"0.2"}}}}"#
         );
         let input = lines(&[&line, INIT]);
         assert_eq!(
@@ -373,12 +385,12 @@ fn row_3_params_of_another_type_is_an_invalid_request() {
 #[test]
 fn row_4_notification_is_never_dispatched() {
     let input = lines(&[
-        r#"{"jsonrpc":"2.0","method":"initialize","params":{"protocol":"0.1"}}"#,
+        r#"{"jsonrpc":"2.0","method":"initialize","params":{"protocol":"0.2"}}"#,
         r#"{"jsonrpc":"2.0","id":1,"method":"echo","params":{}}"#,
         INIT,
         r#"{"jsonrpc":"2.0","method":"echo","params":{}}"#,
     ]);
-    let mut backend = TestBackend::default();
+    let mut backend = TestBackend::new(Role::Project);
     assert_eq!(
         answers_with(&input, &mut backend),
         vec![
@@ -424,14 +436,14 @@ fn request_envelope_with_an_extra_member_is_answered() {
 #[test]
 fn request_whose_id_is_a_number_with_a_fraction_is_answered_with_that_id() {
     let input =
-        lines(&[r#"{"jsonrpc":"2.0","id":1.5,"method":"initialize","params":{"protocol":"0.1"}}"#]);
+        lines(&[r#"{"jsonrpc":"2.0","id":1.5,"method":"initialize","params":{"protocol":"0.2"}}"#]);
     assert_eq!(answers(&input), vec![init_reply(json!(1.5))]);
 }
 
 #[test]
 fn request_whose_id_is_null_is_answered() {
     let input = lines(&[
-        r#"{"jsonrpc":"2.0","id":null,"method":"initialize","params":{"protocol":"0.1"}}"#,
+        r#"{"jsonrpc":"2.0","id":null,"method":"initialize","params":{"protocol":"0.2"}}"#,
     ]);
     assert_eq!(answers(&input), vec![init_reply(Value::Null)]);
 }
@@ -455,7 +467,7 @@ fn row_6_second_initialize_is_refused_before_its_params_and_version_are_judged()
         r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocol":9}}"#,
         r#"{"jsonrpc":"2.0","id":2,"method":"initialize","params":{"protocol":"9.9"}}"#,
     ]);
-    let mut backend = TestBackend::default();
+    let mut backend = TestBackend::new(Role::Project);
     assert_eq!(
         answers_with(&input, &mut backend),
         vec![
@@ -485,14 +497,21 @@ fn row_7_initialize_params_by_position_are_invalid_params() {
 #[test]
 fn initialize_with_an_extra_member_in_its_params_succeeds() {
     let input = lines(&[
-        r#"{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocol":"0.1","extra":1}}"#,
+        r#"{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocol":"0.2","extra":1}}"#,
     ]);
     assert_eq!(answers(&input), vec![init_reply(json!(0))]);
 }
 
 #[test]
 fn row_8_version_must_equal_exactly() {
-    for other in ["", "0.", " 0.1", "0.1 "] {
+    let truncated = &PROTOCOL_VERSION[..PROTOCOL_VERSION.len() - 1];
+    let near_misses = [
+        String::new(),
+        truncated.to_owned(),
+        format!(" {PROTOCOL_VERSION}"),
+        format!("{PROTOCOL_VERSION} "),
+    ];
+    for other in &near_misses {
         let line =
             json!({"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocol":other}})
                 .to_string();
@@ -508,6 +527,23 @@ fn row_8_version_must_equal_exactly() {
             "version {other:?}"
         );
     }
+}
+
+// The version "0.1", which the reply of a list of roles was served under, is refused since the
+// reply carries one role (`design@protocol@version-exchange`).
+#[test]
+fn the_version_before_one_role_per_process_is_refused() {
+    let input =
+        lines(&[r#"{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocol":"0.1"}}"#]);
+    assert_eq!(
+        answers(&input),
+        vec![error_with_data(
+            json!(0),
+            -32001,
+            "Protocol version refused",
+            json!({"supported": PROTOCOL_VERSION, "requested": "0.1"})
+        )]
+    );
 }
 
 #[test]
@@ -624,7 +660,7 @@ fn handler_receives_params_by_position_as_the_array() {
 #[test]
 fn row_13_null_result_is_written_as_result_null() {
     let input = lines(&[INIT, r#"{"jsonrpc":"2.0","id":1,"method":"null"}"#]);
-    let (output, outcome) = serve_bytes(&input, &mut TestBackend::default());
+    let (output, outcome) = serve_bytes(&input, &mut TestBackend::new(Role::Project));
     outcome.unwrap();
     let text = String::from_utf8(output).unwrap();
     let last = text.lines().last().unwrap();
@@ -658,14 +694,18 @@ fn value_nested_128_levels_deep_is_a_parse_error_and_127_levels_are_answered() {
     );
 }
 
-// The roles of `design@protocol@backend-roles`, each written as its lowercase name.
+// The one role of a backend process, #roles-per-program of `milestone@plans@backend-protocol`,
+// written as the member `role`, its value the role's lowercase name, with no member `roles`.
 #[test]
 fn each_role_is_written_as_its_lowercase_name() {
-    let answer = &answers(INIT.as_bytes())[0];
-    assert_eq!(
-        answer["result"]["roles"],
-        json!(["project", "executor", "comparator"])
-    );
+    for (role, name) in [(Role::Project, "project"), (Role::Executor, "executor")] {
+        let answer = &answers_with(INIT.as_bytes(), &mut TestBackend::new(role))[0];
+        let result = answer["result"]
+            .as_object()
+            .expect("the result is an object");
+        assert_eq!(result.get("role"), Some(&json!(name)), "{role:?}");
+        assert!(!result.contains_key("roles"), "{role:?}: {answer}");
+    }
 }
 
 /// The answers and flushes a writer received, shared with the reader of claim 7.
@@ -758,7 +798,7 @@ fn one_request_at_a_time() {
     serve(
         reader,
         RecordingWriter(written.clone()),
-        &mut TestBackend::default(),
+        &mut TestBackend::new(Role::Project),
     )
     .unwrap();
     assert_eq!(written.borrow().flushed_answers, 4);
@@ -773,7 +813,7 @@ fn loop_ends_at_end_of_input() {
         let outcome = serve(
             format!("{INIT}\n").as_bytes(),
             &mut output,
-            &mut TestBackend::default(),
+            &mut TestBackend::new(Role::Project),
         );
         sender.send((outcome.is_ok(), output)).unwrap();
     });
@@ -801,7 +841,11 @@ impl Write for FailingWriter {
 #[test]
 fn failed_write_ends_the_loop_with_an_error() {
     let mut reader = LockstepReader::new(&[INIT, INIT], None);
-    let outcome = serve(&mut reader, FailingWriter, &mut TestBackend::default());
+    let outcome = serve(
+        &mut reader,
+        FailingWriter,
+        &mut TestBackend::new(Role::Project),
+    );
     assert!(
         matches!(&outcome, Err(ServeError::Write(error)) if error.kind() == io::ErrorKind::BrokenPipe),
         "{outcome:?}"
@@ -828,7 +872,11 @@ impl BufRead for FailingReader {
 // Claim 9's counterpart on the input side: a failed read ends the loop with an error.
 #[test]
 fn failed_read_ends_the_loop_with_an_error() {
-    let outcome = serve(FailingReader, Vec::new(), &mut TestBackend::default());
+    let outcome = serve(
+        FailingReader,
+        Vec::new(),
+        &mut TestBackend::new(Role::Project),
+    );
     assert!(
         matches!(&outcome, Err(ServeError::Read(error)) if error.kind() == io::ErrorKind::Other),
         "{outcome:?}"

@@ -17,7 +17,7 @@ The supervision decodes the result of a backend's reply to `initialize` into `In
 `path@protocol@src/supervision.rs`; a failure to decode is `SupervisionErrorKind::InvalidReply`. The
 type carries no `#[serde(deny_unknown_fields)]`: a search for `deny_unknown` in
 `path@protocol@src/` returns nothing. So a member of the result beyond those the type declares is
-ignored. Today the four members of `InitializeResult`, `name`, `version`, `roles` and
+ignored. Today the four members of `InitializeResult`, `name`, `version`, `role` and
 `capabilities`, are all required, so a misspelled one is a missing required member and fails to
 decode; what is ignored is an extra member beside them. Once slice 4 adds optional members, a
 misspelled optional member would be ignored too, and not reported.
