@@ -1795,8 +1795,9 @@ claims and its harvest row.
    file, the stop sequence, a bounded restart, and an error naming the backend and quoting a line
    that is not a message. Fails alone on: a process left running after the stop, or a misbehaviour
    of the test backend not reported as the claim says.
-3. [One role per process](one-role-per-process/README.md),
-   `spec@backend-protocol@one-role-per-process`: the enum `Role` loses `Comparator`; the reply to
+3. [One role per process](harvested/one-role-per-process/README.md),
+   `spec@backend-protocol@one-role-per-process`, landed: its design is in `register@protocol@design`,
+   subject "Handshake", and in the root's design home, subject "Checks and verdicts". The enum `Role` loses `Comparator`; the reply to
    `initialize` carries one `role` in place of the list `roles`; `PROTOCOL_VERSION` moves; the test
    backend holds one role; the tests and the example of the crate's README follow. Its harvest
    writes the reversals and the rewrites that "What is already decided" lists, and the root head of
