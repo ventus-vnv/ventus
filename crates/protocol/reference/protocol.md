@@ -16,7 +16,7 @@ A backend is a program that adapts ventus to a project, or to the computing reso
 - **No batch.** ventus sends no JSON array. Answer an array with one error -32600 and a null `id`.
 - **Params are an object.** ventus gives the params of every message by name, as an object, `{}` where the message has none, never as an array.
 - **Members beyond those declared.** A member of a request or of its params that this document does not declare is read as if it were absent: a backend ignores it. A result that holds such a member, itself or in any object it holds, is refused by ventus as an invalid reply, which names the member, so a member you misspell is reported. The open dictionaries are the exception, since their keys are names rather than members: a task's `resources`, whose keys other than `cores` and `processes` are the names of resources, an executor's `capacities`, the `resolved` of `project/provenance`, a comparator's `options`, and a handle, which is any JSON value.
-- **The version is exact.** The first request is `initialize`, which carries the protocol version. Accept it only when it equals yours exactly; otherwise answer -32001 with both versions. Before a successful `initialize`, answer any other request -32002.
+- **The version is exact.** The first request is `initialize`, which carries the protocol version as its member `protocol`. Read that member and compare it before the other params, whose shape may differ between versions: accept the request only when it equals yours exactly, otherwise answer -32001 with both versions. Before a successful `initialize`, answer any other request with an `id` -32002; a notification gets no answer, before `initialize` as after it, as the table below orders.
 - **One role per process.** A backend process holds one role, `project` or `executor`, which its reply to `initialize` names, and serves the messages of that role alone. One program may serve either role, in separate processes, chosen by the command line ventus starts it with.
 - **Exit at the end of your input.** A backend process answers requests until its standard input ends, then exits. That is how ventus stops it; one that does not exit is then asked to terminate, by SIGTERM on Unix, and ended by force after a wait.
 - **Keep no state between requests.** Each request carries what you need to answer it: the study, the run's directory, the handles. You may keep a cache, but never need it: any process of your backend, started at any time, must answer any request. ventus restarts a backend that failed, runs several processes of one backend for parallel work, and resumes a campaign with new processes.
@@ -44,14 +44,15 @@ Judge each line by the first row that matches it, in this order. An error answer
 | 4 | a notification, a request with no `id` | none: it is neither answered nor acted on | - | - | none |
 | 5 | before a successful `initialize`, any method but `initialize` | an error | -32002 | `Not initialized` | none |
 | 6 | `initialize` after a successful one | an error | -32004 | `Already initialized` | none |
-| 7 | `initialize` whose params are not an object of its type | an error | -32602 | `Invalid params` | none |
-| 8 | `initialize` with a protocol version other than the backend's | an error; the backend stays uninitialised | -32001 | `Protocol version refused` | `VersionRefusal` |
-| 9 | `initialize` with an option value the backend refuses | an error; the backend stays uninitialised | -32003 | `Option refused` | `OptionRefusal` |
-| 10 | `initialize` otherwise | its result | - | - | none |
-| 11 | any other method: one the backend does not serve | an error | -32601 | `Method not found` | none |
-| 12 | the same: params that are not an object of the method's type | an error | -32602 | `Invalid params` | a string saying why |
-| 13 | the same: the backend failed while answering | an error | -32603 | `Internal error` | a string saying why |
-| 14 | the same: the backend answered | its result, written as the member `result`, a null included | - | - | none |
+| 7 | `initialize` whose params are not an object holding a string member `protocol` | an error | -32602 | `Invalid params` | none |
+| 8 | `initialize` whose `protocol` differs from the backend's version | an error; the backend stays uninitialised | -32001 | `Protocol version refused` | `VersionRefusal` |
+| 9 | `initialize` whose params do not otherwise decode into its type | an error | -32602 | `Invalid params` | none |
+| 10 | `initialize` with an option value the backend refuses | an error; the backend stays uninitialised | -32003 | `Option refused` | `OptionRefusal` |
+| 11 | `initialize` otherwise | its result | - | - | none |
+| 12 | any other method: one the backend does not serve | an error | -32601 | `Method not found` | none |
+| 13 | the same: params that are not an object of the method's type | an error | -32602 | `Invalid params` | a string saying why |
+| 14 | the same: the backend failed while answering | an error | -32603 | `Internal error` | a string saying why |
+| 15 | the same: the backend answered | its result, written as the member `result`, a null included | - | - | none |
 
 ## Messages
 

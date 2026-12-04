@@ -17,10 +17,11 @@ use crate::PROTOCOL_VERSION;
 /// an implementation needs no concurrency. Neither method ever receives a notification, a request
 /// with no `id`: the loop ignores one.
 pub trait Backend {
-    /// Answers `initialize`. It is called at most once per [`serve`], since a second `initialize`
-    /// is refused before the backend sees it, and only once the loop has decoded the params and
-    /// checked that their protocol version equals [`PROTOCOL_VERSION`]. Its result is written as
-    /// the reply, and the loop then accepts other requests.
+    /// Answers `initialize`. It is called only once the loop has checked that the params'
+    /// `protocol` equals [`PROTOCOL_VERSION`] and decoded the params. It is called again for each
+    /// such `initialize` until one succeeds, since a refusal leaves the loop uninitialised, and
+    /// never after a success, since a later `initialize` is refused before the backend sees it.
+    /// Its result is written as the reply, and the loop then accepts other requests.
     ///
     /// # Errors
     ///
@@ -201,7 +202,7 @@ impl Session {
         Some(Response { id, outcome })
     }
 
-    /// Rows 5 to 14: a request with an `id`.
+    /// Rows 5 to 15: a request with an `id`.
     fn dispatch(
         &mut self,
         method: &str,
@@ -209,22 +210,24 @@ impl Session {
         backend: &mut impl Backend,
     ) -> Result<Value, ErrorObject> {
         if method == "initialize" {
-            // Row 6 before rows 7 and 8: a second `initialize` is judged before its params and
+            // Row 6 before rows 7 to 11: a second `initialize` is judged before its params and
             // its version (`design@protocol@initialize-refusal-order`).
             if self.initialized {
                 return Err(ErrorCode::AlreadyInitialized.error(None));
             }
             return self.initialize(params, backend);
         }
+        // Row 5.
         if !self.initialized {
             return Err(ErrorCode::NotInitialized.error(None));
         }
+        // Rows 12 to 15: the handler's answer.
         backend
             .handle(method, params.unwrap_or(Value::Null))
             .map_err(HandlerError::into_error)
     }
 
-    /// Rows 7 to 10: the params are decoded before the version is compared
+    /// Rows 7 to 11: the version is compared before the rest of the params is decoded
     /// (`design@protocol@initialize-refusal-order`), and the backend judges its option values
     /// last, since it sees the request only once its version is accepted.
     fn initialize(
@@ -232,33 +235,42 @@ impl Session {
         params: Option<Value>,
         backend: &mut impl Backend,
     ) -> Result<Value, ErrorObject> {
-        // Params by name only: serde would also decode the struct from an array of its fields in
-        // order, params by position, whose meaning would change silently as fields are added
+        // Row 7: params by name only, an object holding a string `protocol`. serde would also
+        // decode the struct from an array of its fields in order, params by position, whose
+        // meaning would change silently as fields are added
         // (`design@protocol@initialize-params-by-name`).
         let Some(params @ Value::Object(_)) = params else {
             return Err(ErrorCode::InvalidParams.error(None));
         };
-        let Ok(params) = serde_json::from_value::<InitializeParams>(params) else {
+        let Some(Value::String(protocol)) = params.get("protocol") else {
             return Err(ErrorCode::InvalidParams.error(None));
         };
-        if params.protocol != PROTOCOL_VERSION {
+        // Row 8: the version alone is read before it is compared, so that an `initialize` of
+        // another version, whose other params may have another shape, is answered -32001 with
+        // both versions, never -32602.
+        if protocol != PROTOCOL_VERSION {
             let refusal = VersionRefusal {
                 supported: PROTOCOL_VERSION.to_owned(),
-                requested: params.protocol,
+                requested: protocol.clone(),
             };
             // Two strings, which serde_json always writes.
             let data = serde_json::to_value(refusal).expect("a VersionRefusal serialises");
             return Err(ErrorCode::ProtocolVersionRefused.error(Some(data)));
         }
+        // Row 9: the rest of the params, of this version's shape.
+        let Ok(params) = serde_json::from_value::<InitializeParams>(params) else {
+            return Err(ErrorCode::InvalidParams.error(None));
+        };
         let result: InitializeResult = match backend.initialize(params) {
             Ok(result) => result,
             Err(refusal) => {
-                // Row 9: the loop stays uninitialised. An `OptionRefusal` holds two strings, which
+                // Row 10: the loop stays uninitialised. An `OptionRefusal` holds two strings, which
                 // serde_json always writes.
                 let data = serde_json::to_value(refusal).expect("an OptionRefusal serialises");
                 return Err(ErrorCode::OptionRefused.error(Some(data)));
             }
         };
+        // Row 11.
         self.initialized = true;
         // The reply's types hold strings, booleans, integers, floating-point numbers, JSON values,
         // lists, structures, enums and maps keyed by strings; serde_json writes each without failing,

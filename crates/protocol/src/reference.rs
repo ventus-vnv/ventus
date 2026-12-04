@@ -551,7 +551,7 @@ struct Row {
     data: &'static str,
 }
 
-fn rows() -> [Row; 14] {
+fn rows() -> [Row; 15] {
     [
         Row {
             line: "empty, once its ending is removed",
@@ -590,16 +590,22 @@ fn rows() -> [Row; 14] {
             data: "",
         },
         Row {
-            line: "`initialize` whose params are not an object of its type",
+            line: "`initialize` whose params are not an object holding a string member `protocol`",
             answer: "an error",
             code: Some(ErrorCode::InvalidParams),
             data: "",
         },
         Row {
-            line: "`initialize` with a protocol version other than the backend's",
+            line: "`initialize` whose `protocol` differs from the backend's version",
             answer: "an error; the backend stays uninitialised",
             code: Some(ErrorCode::ProtocolVersionRefused),
             data: "`VersionRefusal`",
+        },
+        Row {
+            line: "`initialize` whose params do not otherwise decode into its type",
+            answer: "an error",
+            code: Some(ErrorCode::InvalidParams),
+            data: "",
         },
         Row {
             line: "`initialize` with an option value the backend refuses",
@@ -661,7 +667,7 @@ fn rules() -> Vec<&'static str> {
         // `design@protocol@unknown-members-not-judged`, `design@protocol@response-members-not-judged`
         "**Members beyond those declared.** A member of a request or of its params that this document does not declare is read as if it were absent: a backend ignores it. A result that holds such a member, itself or in any object it holds, is refused by ventus as an invalid reply, which names the member, so a member you misspell is reported. The open dictionaries are the exception, since their keys are names rather than members: a task's `resources`, whose keys other than `cores` and `processes` are the names of resources, an executor's `capacities`, the `resolved` of `project/provenance`, a comparator's `options`, and a handle, which is any JSON value.",
         // `design@protocol@version-exchange`
-        "**The version is exact.** The first request is `initialize`, which carries the protocol version. Accept it only when it equals yours exactly; otherwise answer -32001 with both versions. Before a successful `initialize`, answer any other request -32002.",
+        "**The version is exact.** The first request is `initialize`, which carries the protocol version as its member `protocol`. Read that member and compare it before the other params, whose shape may differ between versions: accept the request only when it equals yours exactly, otherwise answer -32001 with both versions. Before a successful `initialize`, answer any other request with an `id` -32002; a notification gets no answer, before `initialize` as after it, as the table below orders.",
         // `design@protocol@one-role-per-backend-process`, `design@protocol@program-may-serve-either-role`
         "**One role per process.** A backend process holds one role, `project` or `executor`, which its reply to `initialize` names, and serves the messages of that role alone. One program may serve either role, in separate processes, chosen by the command line ventus starts it with.",
         // `design@protocol@long-lived-backend`, `design@protocol@stop-sequence`

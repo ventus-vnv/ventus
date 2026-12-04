@@ -36,7 +36,7 @@ impl TestBackend {
 impl Backend for TestBackend {
     fn initialize(&mut self, params: InitializeParams) -> Result<InitializeResult, OptionRefusal> {
         self.initialize_calls += 1;
-        // An option named `refuse` is refused, its value being the reason (row 9).
+        // An option named `refuse` is refused, its value being the reason (row 10).
         if let Some(OptionValue::String(reason)) = params.options.get("refuse") {
             return Err(OptionRefusal {
                 option: "refuse".to_owned(),
@@ -239,8 +239,9 @@ fn version_mismatch_is_refused_with_both_versions() {
             .to_string(),
         r#"{"jsonrpc":"2.0","id":1,"method":"echo","params":{}}"#,
     ]);
+    let mut backend = TestBackend::new(Role::Project);
     assert_eq!(
-        answers(&input),
+        answers_with(&input, &mut backend),
         vec![
             error_with_data(
                 json!(0),
@@ -250,6 +251,10 @@ fn version_mismatch_is_refused_with_both_versions() {
             ),
             error(json!(1), -32002, "Not initialized"),
         ]
+    );
+    assert_eq!(
+        backend.initialize_calls, 0,
+        "a refused version never reaches the backend"
     );
 }
 
@@ -560,24 +565,92 @@ fn the_version_before_one_role_per_process_is_refused() {
 }
 
 #[test]
-fn row_7_initialize_whose_params_do_not_decode_is_invalid_params() {
+fn row_7_initialize_whose_params_hold_no_string_protocol_is_invalid_params() {
     let input = lines(&[
         r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocol":9}}"#,
         r#"{"jsonrpc":"2.0","id":2,"method":"initialize"}"#,
+        r#"{"jsonrpc":"2.0","id":3,"method":"initialize","params":{"options":{}}}"#,
+        r#"{"jsonrpc":"2.0","id":4,"method":"initialize","params":{"protocol":null,"options":{}}}"#,
         INIT,
     ]);
+    let mut backend = TestBackend::new(Role::Project);
     assert_eq!(
-        answers(&input),
+        answers_with(&input, &mut backend),
+        vec![
+            error(json!(1), -32602, "Invalid params"),
+            error(json!(2), -32602, "Invalid params"),
+            error(json!(3), -32602, "Invalid params"),
+            error(json!(4), -32602, "Invalid params"),
+            init_reply(json!(0)),
+        ]
+    );
+    assert_eq!(
+        backend.initialize_calls, 1,
+        "only the last reached the backend"
+    );
+}
+
+// The version is compared before the rest of the params is decoded
+// (`design@protocol@initialize-refusal-order`): an `initialize` of an earlier version, whose params
+// hold no `options`, is refused with both versions, not as params that do not decode, and never
+// reaches the backend.
+#[test]
+fn row_8_earlier_version_with_other_params_is_refused_with_both_versions() {
+    let input = lines(&[
+        r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocol":"0.2"}}"#,
+        r#"{"jsonrpc":"2.0","id":2,"method":"initialize","params":{"protocol":"0.2","options":[1]}}"#,
+    ]);
+    let mut backend = TestBackend::new(Role::Project);
+    assert_eq!(
+        answers_with(&input, &mut backend),
+        vec![
+            error_with_data(
+                json!(1),
+                -32001,
+                "Protocol version refused",
+                json!({"supported": PROTOCOL_VERSION, "requested": "0.2"})
+            ),
+            error_with_data(
+                json!(2),
+                -32001,
+                "Protocol version refused",
+                json!({"supported": PROTOCOL_VERSION, "requested": "0.2"})
+            ),
+        ]
+    );
+    assert_eq!(
+        backend.initialize_calls, 0,
+        "a refused version never reaches the backend"
+    );
+}
+
+// Row 9: the version is right, and the rest of the params does not decode.
+#[test]
+fn row_9_initialize_of_this_version_whose_params_do_not_decode_is_invalid_params() {
+    let input = lines(&[
+        &json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocol":PROTOCOL_VERSION}})
+            .to_string(),
+        &json!({"jsonrpc":"2.0","id":2,"method":"initialize","params":{"protocol":PROTOCOL_VERSION,"options":{"x":[1]}}})
+            .to_string(),
+        INIT,
+    ]);
+    let mut backend = TestBackend::new(Role::Project);
+    assert_eq!(
+        answers_with(&input, &mut backend),
         vec![
             error(json!(1), -32602, "Invalid params"),
             error(json!(2), -32602, "Invalid params"),
             init_reply(json!(0)),
         ]
     );
+    assert_eq!(
+        backend.initialize_calls, 1,
+        "only the last reached the backend"
+    );
 }
 
 #[test]
-fn row_9_refused_option_value_is_option_refused_and_the_loop_stays_uninitialised() {
+fn row_10_refused_option_value_is_option_refused_and_the_loop_stays_uninitialised() {
     let refused = json!({
         "jsonrpc": "2.0",
         "id": 1,
@@ -588,9 +661,11 @@ fn row_9_refused_option_value_is_option_refused_and_the_loop_stays_uninitialised
         &refused.to_string(),
         r#"{"jsonrpc":"2.0","id":2,"method":"echo","params":{}}"#,
         INIT,
+        INIT,
     ]);
+    let mut backend = TestBackend::new(Role::Project);
     assert_eq!(
-        answers(&input),
+        answers_with(&input, &mut backend),
         vec![
             error_with_data(
                 json!(1),
@@ -600,8 +675,12 @@ fn row_9_refused_option_value_is_option_refused_and_the_loop_stays_uninitialised
             ),
             error(json!(2), -32002, "Not initialized"),
             init_reply(json!(0)),
+            error(json!(0), -32004, "Already initialized"),
         ]
     );
+    // The doc comment of `Backend::initialize`: called again after a refusal, never after a
+    // success.
+    assert_eq!(backend.initialize_calls, 2);
 }
 
 // The params of every message are given by name (`design@protocol@initialize-params-by-name`):
@@ -648,7 +727,7 @@ fn decode_params_takes_an_object_or_absent_params_only() {
 }
 
 #[test]
-fn row_11_unknown_method_is_method_not_found() {
+fn row_12_unknown_method_is_method_not_found() {
     let input = lines(&[INIT, r#"{"jsonrpc":"2.0","id":"a","method":"nowhere"}"#]);
     assert_eq!(
         answers(&input),
@@ -660,7 +739,7 @@ fn row_11_unknown_method_is_method_not_found() {
 }
 
 #[test]
-fn row_12_params_of_the_wrong_type_are_invalid_params_with_the_handler_string() {
+fn row_13_params_of_the_wrong_type_are_invalid_params_with_the_handler_string() {
     let input = lines(&[
         INIT,
         r#"{"jsonrpc":"2.0","id":1,"method":"typed","params":{"value":"three"}}"#,
@@ -680,7 +759,7 @@ fn row_12_params_of_the_wrong_type_are_invalid_params_with_the_handler_string() 
 }
 
 #[test]
-fn row_13_handler_failure_is_an_internal_error_with_the_handler_string() {
+fn row_14_handler_failure_is_an_internal_error_with_the_handler_string() {
     let input = lines(&[
         INIT,
         r#"{"jsonrpc":"2.0","id":1,"method":"typed","params":{"value":3,"fail":true}}"#,
@@ -700,7 +779,7 @@ fn row_13_handler_failure_is_an_internal_error_with_the_handler_string() {
 }
 
 #[test]
-fn row_14_handler_result_is_answered() {
+fn row_15_handler_result_is_answered() {
     let input = lines(&[
         INIT,
         r#"{"jsonrpc":"2.0","id":1,"method":"typed","params":{"value":3}}"#,
@@ -742,7 +821,7 @@ fn handler_receives_params_by_position_as_the_array() {
 }
 
 #[test]
-fn row_14_null_result_is_written_as_result_null() {
+fn row_15_null_result_is_written_as_result_null() {
     let input = lines(&[INIT, r#"{"jsonrpc":"2.0","id":1,"method":"null"}"#]);
     let (output, outcome) = serve_bytes(&input, &mut TestBackend::new(Role::Project));
     outcome.unwrap();
