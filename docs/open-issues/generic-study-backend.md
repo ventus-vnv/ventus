@@ -13,7 +13,7 @@ Design and ship a generic project backend, part of ventus, with which a project 
 
 The owner would also like ventus to ship a backend ready for real use, so as to make demonstrations: a generic way in which a project writes its own studies and tasks and has them run under ventus, without writing a backend, which the owner sees as useful for a new project that does not yet have many specific needs. On the owner's word, it need not cover everything a project might want to do: its aim is rather a smoke test under a backend more realistic than the mock one of `issue@ventus@testing-architecture`, demonstrations more realistic than the mock's, and help for newer projects to adopt ventus.
 
-It is a backend that ventus ships for any project, not the backend of a consumer project (`instructions@consumer-projects`).
+It is a backend that ventus ships for any project, as a built-in of the `ventus` binary (`design@ventus@builtins-in-the-ventus-binary`), not the backend of a consumer project (`instructions@consumer-projects`).
 
 The main open questions:
 

@@ -42,9 +42,7 @@ The owner decides to release a first version of ventus. The work of preparing th
   of slice 4, the role messages and the reference, of the milestone of the backend protocol, a
   finding beside its verdict on this entry.
 - The work this entry's trigger starts makes again the check of
-  `design@protocol@reference-shown-sufficient`: a new writer, given only the two generated
-  reference files and told to read nothing of ventus, its tool calls checked afterwards, writes a
-  backend that depends on a JSON library alone, and the crate's supervision serves it in each role,
-  each answer decoded into the crate's types. A fact the writer needed to answer what ventus sends
-  and that the files do not state is a defect of the files, repaired before the release. Source:
-  the owner's ruling on the independent test backend, recorded in that head.
+  `design@protocol@reference-shown-sufficient`, under the conditions that head states. A fact the
+  writer needed to answer what ventus sends and that the files do not state is a defect of the
+  files, repaired before the release. Source: the owner's ruling on the independent test backend,
+  recorded in that head.

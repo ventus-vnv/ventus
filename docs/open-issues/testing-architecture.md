@@ -49,8 +49,10 @@ On the owner's word, this item is discussed here and implemented as part of the 
   `design@ventus@manifest-search`.
 - The milestone of the backend protocol built two fixtures of its own tests, the test backend of
   its supervision slice and the independent test backend, a Rust program that links no crate of
-  ventus; this item may move them into the shared suite. Source: that milestone's section "Later
-  consequences".
+  ventus. This item may move the first into the shared suite. The second is bounded by
+  `design@protocol@reference-shown-sufficient`: it is not edited, it is not kept as a second
+  implementation for differential tests, and it is removed when the protocol version moves.
+  Source: that milestone's section "Later consequences", and that head.
 - Situations the investigations found that a mock backend would simulate to test the later items: a
   task's exit code lost after a reattach, which PSI/J's local executor reports as 0
   (`path@ventus@docs/grounding/psij.md`); a task started twice by its scheduler (DRMAA2 `REQUEUED`,
@@ -85,8 +87,9 @@ On the owner's word, this item is discussed here and implemented as part of the 
   is the package `ventus-independent-test-backend` at
   `path@ventus@tools/independent-test-backend/`, which belongs to no Component: a binary target in
   `path@ventus@crates/protocol/` would carry that package's dependencies, which the fixture must
-  not have, and as a Component of its own it takes no decision. This item may move it, keeping it
-  free of every package of the workspace.
+  not have, and as a Component of its own it takes no decision. This item neither edits it nor
+  keeps it as a second implementation for differential tests: it is removed when the protocol
+  version moves (`design@protocol@reference-shown-sufficient`).
 - A test reaches a binary of another package by building it: Cargo sets `CARGO_BIN_EXE_<name>` only
   for the binary targets of the package under test, which a probe of `option_env!` in a test of the
   protocol crate confirmed. `path@protocol@tests/independent_backend.rs` builds the fixture's two

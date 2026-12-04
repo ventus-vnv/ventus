@@ -50,7 +50,7 @@ A milestone document that schedules this work. Adding that document closes this 
   Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 1394 to 1398 on `next`;
   `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/kinds/__init__.py`, lines 205 to 210 and 284
   to 287. Under `design@ventus@display-at-check` and
-  `design@ventus@comparison-depends-on-declaration`, properties of ventus's built-in comparisons, a
+  `design@ventus@comparison-reports-unchosen-facts`, properties of ventus's built-in comparisons, a
   result file holds a verdict, a summary and a display, and the facts the comparison depends on and
   its comparator cannot choose, such as an external tool's version. It served the earlier tool's
   `resources` kind alone; whether a comparator gives the report any other fact is this item's

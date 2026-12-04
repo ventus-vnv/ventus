@@ -1,5 +1,5 @@
 //! The claims of slice 5 of the backend protocol: the independent test backend, the package
-//! `path@ventus@tools/independent-test-backend/`, written from the generated reference document
+//! `path@ventus@tools/independent-test-backend/`, written from the two generated reference files
 //! alone and linking no package of ventus, is served through the crate's supervision, one process
 //! per role, and each of its answers decodes into the crate's types.
 //!

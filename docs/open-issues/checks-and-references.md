@@ -13,7 +13,7 @@ Design how each artifact is checked against its reference or a criterion, how a 
 
 Each artifact a study declares, an output its project backend declares for checking, has a kind. Its check compares it with the matching artifact of a reference, or judges it by a criterion the project declares; the comparison is exact unless the project declared a looser one; the record names what was compared, the comparison, its version and its options. A study's verdict follows from its checks. This item designs:
 
-- the kinds of artifacts ventus provides and their comparators, which belong to ventus alone: a project brings none, and the protocol has no comparator role (`design@ventus@builtin-comparators-only`); the contract of a kind, what its comparators hold to, their options, and how a kind reaches the report's display, which `issue@ventus@campaign-report` uses; and the built-in comparisons, whose properties `design@ventus@comparators-in-core` and the heads that follow it in the root design home decide;
+- the kinds of artifacts ventus provides and their comparators, which belong to ventus alone: a project brings none, and the protocol has no comparator role (`design@ventus@builtin-comparators-only`); the contract of a kind, what its comparators hold to, their options, and how a kind reaches the report's display, which `issue@ventus@campaign-report` uses; and the built-in comparisons, whose properties `design@ventus@comparators-in-core`, `design@ventus@comparison-as-task`, `design@ventus@comparison-on-paths`, `design@ventus@one-sided-check`, `design@ventus@display-at-check`, `design@ventus@identity-in-core`, `design@ventus@comparison-depends-on-declaration` and `design@ventus@comparison-reports-unchosen-facts` decide;
 - the verdict rule, including an artifact missing on either side, and roles such as the earlier tool's decisive and context artifacts;
 - optional artifacts, whose absence from a campaign does not fail its verdict;
 - the kind of artifact with criteria that the owner described in `issue@ventus@goal-strict-verdicts`, and the `verdict` kind, whose contract `design@ventus@project-verdict-kind` leaves to this item;
@@ -104,11 +104,12 @@ The second design discussion of the backend protocol removed the comparator role
 and set `goal@shared-service`; its decisions are heads of the root design home, cited below.
 
 - The built-in comparisons, which this item builds, are decided by heads of the root design home,
-  each with its argument, its cost and its nearest rival: `design@ventus@comparators-in-core`,
+  each with its argument and its nearest rival: `design@ventus@comparators-in-core`,
   `design@ventus@comparison-as-task`, `design@ventus@comparison-on-paths`,
   `design@ventus@one-sided-check`, `design@ventus@display-at-check`, whose assumption on Chromium
   and `file://` the report item checks, `design@ventus@identity-in-core`, with premortem cause 1
-  above, and `design@ventus@comparison-depends-on-declaration`. A comparison's result file holds a
+  above, `design@ventus@comparison-depends-on-declaration` and
+  `design@ventus@comparison-reports-unchosen-facts`. A comparison's result file holds a
   verdict, a summary and a display; its format is this item's.
 - The `verdict` kind is `design@ventus@project-verdict-kind`; its contract is this item's.
 - An unknown kind or comparator is refused at its declaration: the earlier tool refuses "an unknown

@@ -78,7 +78,7 @@ add a role and its messages to the protocol.
 `live`. `goal@strict-verdicts` lets a checked result agree with its reference only when they are
 identical, unless the project declared a looser comparison for that result; a kind's own notion of
 exact would let two artifacts with different bytes agree with no looser comparison declared, on a
-claim ventus does not check. It would change what an artifact declared with no comparator is
+claim ventus cannot check. It would change what an artifact declared with no comparator is
 checked by, in every project.
 
 ### Campaign options that set how ventus's comparators compare `##kind-campaign-options`
@@ -96,5 +96,6 @@ every project reports a check of its own.
 ### An upload interface to a service documented for any tool `##documented-upload-interface`
 
 `live`. A service usable without the ventus runner is a second product, with a goal of its own, and
-its upload format an interface others consume, while the goals describe the runner and the record
-as one product. It would make the upload format a documented interface of ventus.
+its upload format an interface others consume: the session ranked that cost above the cost of no
+tool but the runner using the service as documented, which no goal ranks
+(`design@ventus@ingest-sources`). It would make the upload format a documented interface of ventus.

@@ -69,3 +69,14 @@ entry, naming the runs.
   on the count of started processes, and passed 15 runs in a row of its file alone. This is the
   reproduction under load that "What would close it" asks for, reported by that agent; its logs
   were kept outside the tree and the proposed cause is not yet checked against them.
+
+### Leads from the review before the merge of slice 5
+
+- An adversarial reviewer of slice 5 of the milestone of the backend protocol, the independent test
+  backend, reported `handshake_is_bounded_under_a_flood_of_empty_lines` of
+  `path@protocol@tests/supervision.rs` failing once in the baseline of `cargo x mutate run`, over
+  the unmutated tree; the retry passed its baseline. The load on the machine meanwhile is not
+  stated. The commit "Bound the wait of the version test of the independent test backend" reports
+  it. The entry stays an `observation`: "What would close it" promotes it to a `defect` once the
+  proposed cause is checked, and the logs of the reproduction under load are not yet read against
+  it.

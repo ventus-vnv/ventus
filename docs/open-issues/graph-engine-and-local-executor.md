@@ -18,7 +18,7 @@ ventus runs a campaign as a graph of tasks: a task may need others to finish fir
 - the default of `unschedulable-modes`, refusing a campaign whose task asks for more than the executor provides; its two other outcomes, skipping the study and running the task anyway, come in `issue@ventus@scheduling-policy`;
 - a stop from the terminal that kills every task through the executor.
 
-It also builds the manifest's reader, the options' values, the built-ins and the record's inputs that these heads leave to it: `design@ventus@project-manifest`, `design@ventus@manifest-search`, `design@ventus@backend-option-values`, `design@ventus@builtins-in-the-ventus-binary`, `design@ventus@capability-refused-at-creation`, `design@ventus@environment-not-recorded` and `design@protocol@task-stdio-not-inherited`.
+It also builds the manifest's reader, the options' values, the built-ins and the record's inputs that these heads leave to it: `design@ventus@project-manifest`, `design@ventus@manifest-search`, `design@ventus@backend-option-values`, `design@ventus@builtins-in-the-ventus-binary`, `design@ventus@capability-refused-at-creation`, `design@ventus@environment-not-recorded`, `design@protocol@task-stdio-not-inherited`, `design@protocol@study-selection`, whose filtering by identities and labels it builds, and `design@ventus@campaign-record`, whose recording of the selection as given and of the studies it resolved to it builds. The syntax in which the user gives that selection, the patterns over identities and labels, is not decided: it is this item's open question.
 
 The main open questions are the split spec's threads `generic-dag-core` (approved: the core runs a graph of opaque tasks, a preparation may add tasks once) and `prepare-first` (new), what the local executor's handle holds (`durable-handles`: the spec proposes the process group and enough to reject a reused process id), who supervises the tasks when the core dies, and how the local executor runs on a host other than Linux. On that last point, the owner's statement on Windows is in `issue@ventus@goal-reuse-across-projects`. The earlier tool reads `/proc` for its process control (`#zombie-dead`, `#pid-files`), which does not carry over to Windows.
 
@@ -171,9 +171,11 @@ A milestone document that schedules this work. Adding that document closes this 
   process; one that inherits its standard output delays the detection of the backend's crash by the
   same second; one that inherits its standard input keeps blocked, until it ends, the write of a
   request larger than the pipe's buffer, which the supervision makes on a thread of its own so that
-  the crash is still seen. `design@protocol@task-stdio-not-inherited` already keeps a task off the
-  backend's standard input and standard output; this item decides whether the local executor also gives each task a standard error of its
-  own, which the task description's stderr file suggests. Source: the review of the supervision of a
+  the crash is still seen. `design@protocol@task-stdio-not-inherited` keeps a task off all three:
+  its standard input is none of the backend's, and its standard output and standard error go to the
+  files its description names, both required members of `TaskDescription` in
+  `path@protocol@src/task.rs`. How the local executor gives each task these is this item's, as
+  that head says. Source: the review of the supervision of a
   backend, the slice of the milestone of the backend protocol that built it; the constant
   `DRAIN_AFTER_EXIT` in `path@protocol@src/supervision.rs`.
 - `design@protocol@backend-options` gives this item the check of each option value against its

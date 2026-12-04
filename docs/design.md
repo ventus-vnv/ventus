@@ -153,7 +153,8 @@ backends being named once in the project's files. A path read from the manifest'
 the same program wherever the user stands. The optional `root` lets a manifest written apart from
 the project, in a scratch directory for instance, still start the project's backend in the
 project's directory rather than in an empty one. The owner reported the uses the format serves: a
-manifest at the project's root, in any directory of it, or in a scratch directory when needed.
+manifest at the project's root, in any directory, or in a scratch directory outside the project
+when needed.
 The rivals each fail one of these needs: the backends named by flags on every invocation make each
 invocation long (`rejected@ventus@backends-as-flags`), and the backends named by environment
 variables are in no file of the project and are lost from one shell to the next
@@ -191,8 +192,9 @@ The owner reported the need: a project's backend uses runtime options of the pro
 which build of TrioCFD a TrioCFD backend runs. It derives from `goal@reuse-across-projects`, which
 says that ventus assumes no vocabulary of the project: knowing no option by name, ventus reads each
 from its declaration, and so can check, list and record every one
-(`design@ventus@campaign-record`). The rival, free arguments passed to the backend unparsed, leaves
-ventus able to do none of the three (`rejected@protocol@unparsed-backend-arguments`).
+(`design@ventus@campaign-record`). `ventus options` lists them because an author would otherwise
+read the backend's code to know what to set. The rival, free arguments passed to the backend
+unparsed, leaves ventus able to do none of the three (`rejected@protocol@unparsed-backend-arguments`).
 
 ## A campaign's creation, record and resume
 
@@ -410,12 +412,13 @@ surface significantly. The shape is not built and is not rejected: it comes back
 data fits no kind of ventus and reducing it on the project's side loses a comparison the project
 needs.
 
-### ventus's comparators are a library of ventus that its core and a service both link, and no backend takes part in a comparison `##comparators-in-core`
+### ventus's comparators are a library of ventus that its core and a service both link, and no backend compares `##comparators-in-core`
 
 The comparators of ventus's kinds (`design@ventus@builtin-comparators-only`) are code of a library
 of ventus, which ventus's core and a service of ventus (`goal@shared-service`) both link. No backend
-and no role of the protocol takes part in a comparison: ventus runs it
-(`design@ventus@comparison-as-task`). `issue@ventus@checks-and-references` builds the comparators.
+compares and no role of the protocol is a comparator: ventus's code compares, in a task that an
+executor backend runs like any other (`design@ventus@comparison-as-task`).
+`issue@ventus@checks-and-references` builds the comparators.
 
 A service compares any two kept campaigns (`goal@campaign-history`, `goal@shared-service`), so it
 needs ventus's comparators as code it links, not as a program a run of ventus starts. The nearest
@@ -474,9 +477,8 @@ when the report is viewed.
 A report opened from disk cannot
 load the result files, since Chromium refuses `fetch` of `file://` URLs by default, so the nearest
 rival, a viewer run when the report is viewed, would have to embed the data at check time anyway.
-That refusal is an assumption of the session, from the browser's documented behaviour, never
-measured; `issue@ventus@campaign-report` checks it, and the decision is argued again if it turns
-false.
+That refusal is an assumption of the session, never measured; `issue@ventus@campaign-report`
+checks it, and the decision is argued again if it turns false.
 
 ### An artifact whose project declared no comparator is compared as identical bytes, recorded as `ventus/bytes` at ventus's version, and no kind has a default comparator `##identity-in-core`
 
@@ -490,26 +492,35 @@ identical, unless the project declared a looser comparison for that result. Iden
 own terms would let two artifacts with different bytes agree with no looser comparison declared,
 which the goal's sentence rules out, so no reading of the goal is taken. The nearest rival, a kind's
 default comparator that calls itself exact, as the earlier tool's kinds had, would make ventus
-trust a claim it does not check (`rejected@ventus@kind-default-comparator`). Its cost: a project
+trust a claim it cannot check (`rejected@ventus@kind-default-comparator`). Its cost: a project
 names a comparator for every artifact whose bytes change from run to run, a PDF holding a date for
 instance, or declares the file an attachment, which nothing checks
 (`design@protocol@study-attachments`).
 
-### A comparison depends only on its comparator, the comparator's version and the options declared for the artifact, and reports any fact it depends on and cannot choose `##comparison-depends-on-declaration`
+### A comparison takes its settings only from its comparator, the comparator's version and the options declared for the artifact `##comparison-depends-on-declaration`
 
 No campaign option of ventus and no setting from outside the artifact's declaration, such as an
-environment variable or a configuration file, reaches a comparator or loosens a comparison. A fact
-a comparison depends on and cannot choose, such as the version of an external tool it runs, is
-written in its result file. Whether a project backend may derive what it declares for an artifact
-from a value of its own options is Q1 of `issue@ventus@checks-and-references`.
+environment variable or a configuration file, reaches a comparator or loosens a comparison. Whether
+a project backend may derive what it declares for an artifact from a value of its own options is Q1
+of `issue@ventus@checks-and-references`.
 
 `goal@strict-verdicts` admits a looser comparison only where the project declared it for that
 result, and a campaign option set with `-o` is no declaration for an artifact: the nearest rival,
 campaign options that set how ventus's comparators compare, would loosen checks that no artifact
-declared (`rejected@ventus@kind-campaign-options`). `goal@traceable-verdicts` asks that a check
-name the comparison, its version and its options so that it can be reproduced, so a fact the check
-depends on beyond these is reported. Its cost: a setting a comparison needs is declared as an option
-for each artifact it applies to.
+declared (`rejected@ventus@kind-campaign-options`). Its cost: a setting a comparison needs is
+declared as an option for each artifact it applies to.
+
+### A comparison writes in its result file every fact it depends on and cannot choose `##comparison-reports-unchosen-facts`
+
+A fact a comparison depends on and cannot choose, such as the version of an external tool it runs,
+is written in its result file.
+
+`goal@traceable-verdicts` asks that a check name the comparison, its version and its options so
+that it can be reproduced, so a fact the check depends on beyond these is reported. The nearest
+rival, a comparison that depends on such a fact and reports nothing of it, gives a verdict that
+names its comparison, its version and its options and still cannot be reproduced once the fact
+changes. Its cost: a fact the comparison cannot choose is only reported in the result file, never
+controlled.
 
 ### ventus provides a kind `verdict`, through which a project reports the outcome of a check run on its side, with the check's name, version and options `##project-verdict-kind`
 
@@ -571,10 +582,10 @@ ventus documents no interface through which another tool sends a campaign to a s
 the runner uses is not hidden, and a tool that uses it does so outside what ventus documents.
 `issue@ventus@history-and-approval-server` builds the service.
 
-`goal@shared-service` says a service receives what a campaign sends it, and the goals describe the
-runner and the record as one product. The nearest rival, an upload interface
-documented for any tool, makes the service usable without the runner: a second product, with a goal
-of its own, whose upload format becomes an interface others consume
-(`rejected@ventus@documented-upload-interface`). No interface documented for other tools, over a
-documented one: the owner ranked the cost of that second product above the cost of no tool but the
-runner using the service as documented, which no goal ranks.
+`goal@shared-service` says a service receives what a campaign sends it, and says nothing of which
+tools send. The nearest rival, an upload interface documented for any tool, makes the service
+usable without the runner: a second product, with a goal of its own, whose upload format becomes an
+interface others consume (`rejected@ventus@documented-upload-interface`). No interface documented
+for other tools, over a documented one: the session ranked the cost of that second product and of
+its upload format as an interface others consume above the cost of no tool but the runner using the
+service as documented, which no goal ranks.
