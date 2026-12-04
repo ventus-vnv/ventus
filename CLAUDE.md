@@ -57,3 +57,17 @@ Everything the investigations of a design work surface (a prior-art survey, a co
 earlier tool, a record search, a review) that bears on later work is recorded, with its source, as
 a lead in the issue entry of each later item it bears on, in the commit that closes that design
 work. On the owner's report, a later design would otherwise run the same analysis again.
+
+## Merging a branch `##merging-a-branch`
+
+While nothing waits for the owner's word, a question put to the owner unanswered or a default
+awaiting the owner unruled in a plan document the branch carries, the session acts without asking:
+
+- it dispatches the review before the merge (`skill@knowledge-architect-review@review-axes`) once
+  the branch's work is done;
+- once every item of that review has its outcome, it runs `cargo x gates`, and on a pass merges the
+  branch into `main` by a fast-forward, `git merge --ff-only <branch>`, then pushes `main` with
+  `git push origin main`.
+
+This section is the owner's standing request to merge and push: the harness's default is to push
+only when asked, and on the owner's report, sessions here stopped after the merge without pushing.
