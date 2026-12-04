@@ -1,9 +1,11 @@
 //! The options a backend declares in its reply to `initialize`, the values ventus sends in the
 //! request, and the refusal of a value by the backend.
 //!
-//! ventus knows no option by name: it sends the values in every `initialize`, to every process of
-//! the backend (`design@protocol@backend-options`). An option applies to the whole campaign, never
-//! to one study, and holds no secret.
+//! ventus knows no option by name: it reads each from the backend's declaration
+//! (`design@protocol@backend-options`), and sends the values in every `initialize`, to every process
+//! of the backend (`design@protocol@option-values-in-initialize`). An option applies to the whole
+//! campaign, never to one study (`design@protocol@options-per-campaign`), and holds no secret
+//! (`design@protocol@options-hold-no-secret`).
 
 use std::collections::BTreeMap;
 

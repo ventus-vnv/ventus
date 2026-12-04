@@ -230,7 +230,7 @@ impl Session {
     }
 
     /// Rows 7 to 11: the version is compared before the rest of the params is decoded
-    /// (`design@protocol@initialize-refusal-order`), and the backend judges its option values
+    /// (`design@protocol@version-before-params`), and the backend judges its option values
     /// last, since it sees the request only once its version is accepted.
     fn initialize(
         &mut self,
@@ -249,7 +249,7 @@ impl Session {
         };
         // Row 8: the version alone is read before it is compared, so that an `initialize` of
         // another version, whose other params may have another shape, is answered -32001 with
-        // both versions, never -32602.
+        // both versions, never -32602 (`design@protocol@version-before-params`).
         if protocol != PROTOCOL_VERSION {
             let refusal = VersionRefusal {
                 supported: PROTOCOL_VERSION.to_owned(),

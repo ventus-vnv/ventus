@@ -1,13 +1,10 @@
 //! How ventus reads a backend's result: decoded into its type, and refused where it, or an object it
 //! holds, holds a member the protocol does not declare.
 //!
-//! A type's own `Deserialize` ignores such a member, as serde does by default, so that the params of
-//! a request, which a backend decodes with the same types, keep being read as if it were absent
-//! (`design@protocol@unknown-members-not-judged`). ventus and a backend speak exactly the same
-//! protocol version (`design@protocol@version-exchange`), so a member of a result that the protocol
-//! does not declare is never a later version's member, only a mistake, such as a misspelled
-//! `skip_reason` that would otherwise run a skipped study. The members of the envelope and of its
-//! error object are not judged here (`design@protocol@response-members-not-judged`).
+//! The rule, its exceptions and its argument are `design@protocol@result-members-refused`. A type's
+//! own `Deserialize` ignores such a member, as serde does by default, so that the params of a
+//! request, which a backend decodes with the same types, keep being read as if it were absent
+//! (`design@protocol@unknown-members-not-judged`).
 
 use std::fmt::{self, Write as _};
 
