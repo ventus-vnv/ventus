@@ -17,8 +17,9 @@
 #
 # The package lives under tools/ and belongs to no Component: a binary target in
 # `path@ventus@crates/protocol/` would carry the dependencies of `ventus-protocol`, and as a
-# Component of its own it would take no decision of its own. It is a fixture of the protocol
-# crate's tests, which `issue@ventus@testing-architecture` may move.
+# Component of its own it would take no decision of its own: its one rule is `protocol`'s,
+# `design@protocol@reference-shown-sufficient`, under which the change that moves the protocol
+# version removes this package and its test, rather than editing them.
 [package]
 name = "ventus-independent-test-backend"
 version = "0.1.0"

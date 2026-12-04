@@ -679,6 +679,38 @@ hand-written schema from which the Rust types are generated, met no fact against
 source over a hand-written schema, which no goal ranks, is the session's ranking, and a fact that
 ranks the two reopens it.
 
+### A backend written from the reference files alone shows them sufficient; the fixture is removed when the protocol version moves, and the check is made again when a release is prepared `##reference-shown-sufficient`
+
+The package `path@ventus@tools/independent-test-backend/` is a backend written by a writer given
+only `path@protocol@reference/protocol.md` and `path@protocol@reference/protocol.schema.json`, told
+to read nothing of ventus, its tool calls checked afterwards. It depends on `serde_json` alone and
+on no package of the workspace, and its sources stay as the writer wrote them, changed only by
+`cargo fmt`. `path@protocol@tests/independent_backend.rs` serves it through the supervision, one
+process per role, and decodes every answer into the crate's types; its test
+`package_depends_on_serde_json_alone` holds the dependency rule.
+
+The change that moves `crate::PROTOCOL_VERSION` removes the package and that test file, in the same
+change. The check is made again by a new writer, under the same conditions, when a release of
+ventus is prepared (`issue@ventus@first-release-ends-no-compatibility`).
+
+It derives from `goal@easy-adaptation`, which asks that a backend can be written in any language
+from what `design@protocol@protocol-source` generates: the test shows, for one protocol version,
+that the two files are enough to answer everything ventus sends, with no fact taken from the Rust
+source. Three rivals lose:
+
+- Editing the fixture by hand when the protocol changes. Its editor has read the source of ventus,
+  so the fixture then carries knowledge the files may not state, and its tests show nothing about
+  the files. This is the fact that defeats it.
+- Writing the fixture again at each version move. Removal over a new writer at each move: the
+  owner ranked the cost of a new writer and its review at each protocol change above finding a gap
+  of the files before the release, which no goal ranks. The owner reported that the check is useful
+  mainly close to a release, and once the tools of `issue@ventus@testing-architecture` and
+  `issue@ventus@backend-testing-tool` exist.
+- Keeping the fixture as a second implementation for differential tests against the crate's
+  serving loop. Its answers to the error rows are untested, and two of them differ from recorded
+  heads (`issue@ventus@backend-testing-tool`), so a difference would not tell a defect of the crate
+  from one of the fixture.
+
 ## Messages of the project role
 
 ### A project backend answers ventus's questions about the project and its studies, each request carrying what its answer depends on `##project-messages`

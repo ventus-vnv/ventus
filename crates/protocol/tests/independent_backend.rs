@@ -11,6 +11,10 @@
 //! into another one than the outer cargo's. This file holds these tests alone, so that the build does not load the machine beside the
 //! timing-bound tests of `path@protocol@tests/supervision.rs` (`issue@protocol@restart-test-intermittent`):
 //! cargo runs one test binary at a time.
+//!
+//! The change that moves `PROTOCOL_VERSION` removes this file and the package, rather than editing
+//! either: the backend speaks only the version its writer read
+//! (`design@protocol@reference-shown-sufficient`).
 
 use std::collections::BTreeMap;
 use std::ffi::OsString;
