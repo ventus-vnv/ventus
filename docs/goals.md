@@ -12,8 +12,8 @@ checked result is compared with the matching result of a **reference**, such as 
 or judged by a criterion the project declares, such as an error bound. A study's **verdict** says
 whether its checked results pass their checks. The **computing resources** of a campaign are the
 cores, memory and other resources it is given to run its tasks, on one host or on several. A
-**backend** is what adapts ventus to a project, to computing resources or to a kind of result,
-serving ventus behind an interface.
+**backend** is what adapts ventus to a project or to computing resources, serving ventus behind an
+interface.
 
 ## Any project whose validation runs executable programs and is made of campaigns, studies and tasks can use ventus, which asks of it only what is easy to provide `##reuse-across-projects`
 
@@ -24,15 +24,13 @@ environment or vocabulary of the project. What ventus asks of a project is easy 
 project provides it by describing its studies or by writing a backend, without changing how its
 programs are written, built or run.
 
-## Anyone can adapt ventus to their project, their computing resources and their results, in any language `##easy-adaptation`
+## Anyone can adapt ventus to their project and their computing resources, in any language `##easy-adaptation`
 
-Three things are adapted:
+Two things are adapted:
 
-- a project: how its studies are found, prepared and run, and what they produce;
+- a project: how its studies are found, prepared and run, and which results they produce;
 - the computing resources that run the tasks, from one workstation to a cluster with a scheduler
-  of its own;
-- a kind of result: how it is compared with its reference and how it is shown, so that a project
-  can declare kinds of results, comparisons and displays of its own.
+  of its own.
 
 A backend needs no change to ventus, and can be written in any programming language.
 
@@ -52,10 +50,13 @@ with which options, named so that the check can be reproduced.
 
 ## A campaign's record is self-contained and durable `##durable-record`
 
-The record of a campaign, its declared results, verdicts, logs and report, stays complete and
-readable when it is moved, copied or archived. Its report opens in a web browser, with no server
-running and without the project's environment. The record holds ventus's own logs and those the
-project declares. Outputs and logs a project does not declare may stay outside the record.
+The record of a campaign that has ended, whether it ran to its end or was stopped, its declared
+results, verdicts, logs and report, stays complete and readable when it is moved, copied or
+archived, save the parts that the people who manage the project removed, which it shows as removed.
+Its report opens in a web browser, with no server running and without the project's environment.
+The record holds ventus's own logs and those the project declares. Outputs and logs a project does
+not declare may stay outside the record. A copy of a record that a service received only in part is
+no such record, and is shown as incomplete.
 
 ## A long campaign runs to its end without the user's session `##unattended-campaigns`
 
@@ -92,7 +93,9 @@ record come first, whatever the time saved.
 
 Beyond one campaign, ventus keeps the records of the campaigns the people working on a project
 choose to keep, compares any two of them, and shows them the history of each study's declared
-results over time.
+results over time. The people who manage a project can remove any of its kept campaigns, or part of
+one, wherever ventus keeps it for them: the removal erases it there, and nothing a campaign sends
+afterwards brings it back; a campaign that loses a part shows that a part was removed.
 
 ## ventus collects people's approval of results, and keeps it over time `##human-approval`
 
@@ -100,3 +103,19 @@ The people working on a project can approve a study's results, as a whole or one
 a time. The approval states of each study are kept and shown over time in the history, whose state
 is the one that holds; a campaign's record may carry a copy of them. An approval of a campaign's
 results is kept as long as that campaign is.
+
+## One deployment of ventus can serve many projects and the people who work on them, each person seeing and acting only on what they are allowed to `##shared-service`
+
+ventus can be deployed as a lasting service that keeps, for many projects at once, the history of
+their campaigns and the approvals of their results, and that receives what a campaign reports while
+it runs and once it has ended. People and groups of people are given access to projects, and a
+project may let anyone read it, with no account; the service lets each person see, keep and approve
+only what that access allows.
+
+The people who run a deployment can bound the storage each project uses. At its bound, until storage
+is freed or the bound is raised, the service keeps no new campaign of that project, and no more of a
+campaign still reporting, which it shows as incomplete; the service never drops or cuts, on its own,
+what is kept to meet the bound.
+
+A campaign needs no service to run, and reports to one only when it is given one and the means to
+prove it may.
