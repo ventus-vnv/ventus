@@ -873,8 +873,9 @@ its request in flight fails. The death of an executor backend leaves its tasks r
 ### Statelessness
 
 Thread `thread@backend-protocol@stateless-backends`. A backend keeps no state in memory that
-ventus relies on between two requests. Each request carries what it needs: the study's identity, the
-run directory, the handles. Any file a backend writes for a task is found from the request and
+ventus relies on between two requests, beyond what `initialize` gives every process of it: the
+protocol version and the option values. Each other request carries what it needs: the study's
+identity, the run directory, the handles. Any file a backend writes for a task is found from the request and
 the handle. A backend may keep a cache, but must not need it. ventus passes the list of handles
 at each call.
 

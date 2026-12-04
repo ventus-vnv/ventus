@@ -113,6 +113,10 @@ A milestone document that schedules this work. Adding that document closes this 
   on `next`). This item decides whether the record keeps a backend's error text as given, and in
   which form. Source: the comparison with the earlier tool at the design audit of the slice
   #framing-and-handshake of `milestone@plans@backend-protocol`.
+- The result of `project/artifacts`, which this item reads, is read with `decode_result`
+  (`design@protocol@result-members-refused`), whose time grows with the square of the members a
+  list repeats with their absent value: `issue@protocol@decode-result-quadratic`. Source: the
+  re-review before the merge of slice 4 of `milestone@plans@backend-protocol`.
 
 ### Leads from the discussion of the shared service
 

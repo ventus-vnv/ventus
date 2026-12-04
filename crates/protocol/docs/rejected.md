@@ -61,6 +61,13 @@ specification does not give. It would change the code a backend answers.
 to a message's params, where a name keeps each field's meaning. It would change the params of every
 request.
 
+### Absent params refused as params given by position are `##absent-params-refused`
+
+`live`. JSON-RPC 2.0, section 4, says that params "MAY be omitted", so it would refuse a valid
+request, while an array's meaning changing with every field a later version adds, the argument
+against params by position, holds of no absent params. It would change which requests a backend
+answers.
+
 ### A null `params` read as an absent one `##null-params-as-absent`
 
 `live`. JSON-RPC 2.0, section 4.2, asks a structured value, an object or an array, where `params`
@@ -121,10 +128,10 @@ change which results a backend may write.
 
 ### A member of a result beyond those the protocol declares reported as a warning, the result read on `##result-members-warned`
 
-`live`. Its one advantage, a member an author adds on purpose, is served without it by the
-backend's standard error and by an artifact's `warnings`; refusing over warning is the owner's
-ranking of a mistake that stops the answer above that advantage, which no goal ranks. It would
-change which results a backend may write.
+`live`. It still reads such a member as absent, so a misspelled `skip_reason` still runs a skipped
+study, reported only by a line of a log; its one advantage, a member an author adds on purpose, is
+served without it by the backend's standard error and by an artifact's `warnings`. It would change
+which results a backend may write.
 
 ### `initialize` decoding its whole params before it compares the protocol version `##params-before-version`
 

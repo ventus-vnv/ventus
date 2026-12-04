@@ -105,8 +105,8 @@ What the slice's design audit settled, each applied here and named in the audit'
   harvest widens that head to name them. A member beyond those a result declares is refused, as the
   owner ruled D3 of the milestone document against its default, except in the envelope and in the
   open dictionaries whose keys are names: the function `decode_result` of the
-  crate decodes a result, and refuses the first member of the input absent
-  from the decoded value written back, naming its path.
+  crate decodes a result, and refuses the first member of the input its type does not read,
+  naming its path; a declared member written with the value its type writes as absent is read.
 - **Durations are in seconds, as JSON numbers, each name ending in `_s`**: the earlier tool's
   convention (`TERMINATE_GRACE_S` in `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/base.py`,
   line 56, and `poll_s` in its runner, on `next` at e28f21a5). They are the task's `walltime_s`, the

@@ -190,8 +190,14 @@ A milestone document that schedules this work. Adding that document closes this 
   a value ventus records and sends again meets the second. Measured by decoding `4.0` and writing
   `OptionValue::Number(f64::NAN)` and `OptionValue::Number(f64::INFINITY)` with serde_json, through
   a program that links the protocol crate. Source: the review before the merge of slice 4.
-- A refusal of `initialize`, -32001 or -32003, counts toward the restart bound, and the next request
+- A refusal of `initialize`, -32001 or -32003, or a reply to it that `decode_result` refuses,
+  counts toward the restart bound, and the next request
   starts the backend again, though the refusal repeats at every start: whether it fails the backend
   at once is `issue@protocol@initialize-refusal-restarts`, which this item, the first caller of the
   supervision, decides. Source: the review before the merge of slice 4 of
   `milestone@plans@backend-protocol`.
+- The results of `project/studies`, `project/tasks`, `executor/status` and `executor/wait`, which
+  this item reads, are read with `decode_result` (`design@protocol@result-members-refused`), whose
+  time grows with the square of the members a list repeats with their absent value, 27.4 s for
+  16000 studies each holding `"skip_reason": null`: `issue@protocol@decode-result-quadratic`. Source:
+  the re-review before the merge of slice 4 of `milestone@plans@backend-protocol`.

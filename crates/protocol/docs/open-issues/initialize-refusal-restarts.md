@@ -26,7 +26,11 @@ handshaken and stopped once per request, up to 5 times within the window, before
 The refusal depends only on the backend's program, the protocol version and the option values,
 which the supervision sends unchanged to every process
 (`design@protocol@option-values-in-initialize`). A version or an option refused once is refused at
-the next start, unless the backend's program changed between the two starts. Whether a refusal can
+the next start, unless the backend's program changed between the two starts. A reply to
+`initialize` that `decode_result` refuses, `SupervisionErrorKind::InvalidReply` for a member its type
+does not read (`design@protocol@result-members-refused`), depends on the backend's program alone,
+and `handshake` returns it to `start` like the two refusals, so it is as deterministic, and is
+counted toward the bound and retried the same way. Read from the code, not measured. Whether a refusal can
 ever succeed on a later start is the question; not established.
 
 ### Why it matters
@@ -40,7 +44,8 @@ which the graph-engine item will write, meets the same refusal again before the 
 ### What would close it
 
 A decision, under `skill@knowledge-architect-design`, by the item that writes the first caller of
-the supervision, `issue@ventus@graph-engine-and-local-executor`: either a refusal at `initialize`
-fails the backend at once, with a test that the second request after a refusal returns
-`SupervisionErrorKind::Failed` without spawning a process, or it keeps counting toward the bound,
+the supervision, `issue@ventus@graph-engine-and-local-executor`: either a refusal at `initialize`,
+-32001, -32003 or a reply `decode_result` refuses, fails the backend at once, with a test, for each
+of the three, that the second request after it returns `SupervisionErrorKind::Failed` without
+spawning a process, or it keeps counting toward the bound,
 with the argument recorded in `design@protocol@bounded-restart`.
