@@ -30,7 +30,7 @@ This item designs a first shape; most of it is built by the items after it, not 
 
 Inputs from the earlier tool, located by `issue@ventus@vnv-pipeline-inventory`: its mock backend, `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/mock/`, which follows the real backend's contracts wherever the core can observe them, and its demonstration trees in `demo.py` there; section 11 of its design document and `#trust-integration`, on tests that run the real program instead of a stand-in.
 
-It depends on `milestone@plans@backend-protocol`, since the mock backend speaks that protocol.
+It depends on `register@protocol@design`, since the mock backend speaks that protocol.
 
 ### Why it matters
 
@@ -45,45 +45,44 @@ On the owner's word, this item is discussed here and implemented as part of the 
 - A test that drives ventus through its command line finds a manifest by searching up to the
   filesystem root, so a stray `ventus.toml` in an ancestor of the test's directory would be used;
   tests isolate themselves with `--manifest` once the reader exists. Source: the second record
-  search of `milestone@plans@backend-protocol`, its verdict on this entry;
-  `milestone@plans@backend-protocol` #project-manifest and its outcome for this entry in section
-  "What is already decided".
-- The milestone builds two fixtures of its own tests, the test backend of its supervision slice and
-  the independent test backend, a Rust program that links no crate of ventus; this item may move
-  them into the shared suite. Source: `milestone@plans@backend-protocol`, section "Later
+  search of the milestone of the backend protocol, its verdict on this entry;
+  `design@ventus@manifest-search`.
+- The milestone of the backend protocol built two fixtures of its own tests, the test backend of
+  its supervision slice and the independent test backend, a Rust program that links no crate of
+  ventus; this item may move them into the shared suite. Source: that milestone's section "Later
   consequences".
 - Situations the investigations found that a mock backend would simulate to test the later items: a
   task's exit code lost after a reattach, which PSI/J's local executor reports as 0
   (`path@ventus@docs/grounding/psij.md`); a task started twice by its scheduler (DRMAA2 `REQUEUED`,
   `path@ventus@docs/grounding/drmaa2.md`); a backend that writes a line to stdout that is no
-  protocol message, premortem cause 5 of `milestone@plans@backend-protocol`; an executor whose
+  protocol message, premortem cause 5 of the design of the backend protocol; an executor whose
   scheduler accepts no work for a time, the earlier tool's `#sserver-watch`
   (`path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 555 on `next`); a study whose task
   failed and whose artifacts are asked anyway, some "not produced"
-  (`milestone@plans@backend-protocol` #artifacts-after-failure); attachments, one declared with an
-  error (`milestone@plans@backend-protocol` #study-attachments). A comparison is no backend's since
-  that milestone's second discussion, so no mock backend simulates a comparator: a comparison given
-  one side (#one-sided-check) is a test of ventus's own comparators, which
+  (`design@protocol@not-produced-declared`); attachments, one declared with an error
+  (`design@protocol@study-attachments`). A comparison is no backend's
+  (`design@ventus@comparators-in-core`), so no mock backend simulates a comparator: a comparison
+  given one side (`design@ventus@one-sided-check`) is a test of ventus's own comparators, which
   `issue@ventus@checks-and-references` designs. This extends the entry's question of what the mock
   backend simulates on each axis, a project backend and an executor backend, each process holding
-  one role (`milestone@plans@backend-protocol` #roles-per-program).
+  one role (`design@protocol@one-role-per-backend-process`).
 - `design@ventus@crates-directory` places a package that serves only the project's tests outside
   `crates/`, which bounds part of this entry's question of where the integrated suite and its
   fixtures live and whether the mock backend is a crate of its own: such a package, the mock
   backend's included, lives outside `crates/`. Source: the review before the merge of the branch
-  that built slice #framing-and-handshake of `milestone@plans@backend-protocol`.
+  that built slice 1, the framing and the handshake, of the milestone of the backend protocol.
 - No test runs the stop of a backend on Windows: the continuous integration runs on Linux alone, and
   the tests of the stop that end at its later steps run on Unix only, so step 5 on Windows,
   `TerminateProcess`, is reached by no test (`design@protocol@stop-sequence`). Premortem cause 6 of
-  `milestone@plans@backend-protocol`, the stop not working on Windows, is therefore silent; a check
+  the design of the backend protocol, the stop not working on Windows, is therefore silent; a check
   computes it, a Windows host running the stop's tests, with a test that ends a backend at step 5
   there. This item decides which tests run in the gates and on which hosts. Source: the review
-  before the merge of the slice #backend-supervision of `milestone@plans@backend-protocol`.
+  before the merge of slice 2, the supervision, of the milestone of the backend protocol.
 
 ### Leads from the independent test backend
 
-- The independent test backend, the fixture of slice #independent-test-backend of
-  `milestone@plans@backend-protocol`, is the package `ventus-independent-test-backend` at
+- The independent test backend, the fixture of slice 5 of the milestone of the backend protocol,
+  is the package `ventus-independent-test-backend` at
   `path@ventus@tools/independent-test-backend/`, which belongs to no Component: a binary target in
   `path@ventus@crates/protocol/` would carry that package's dependencies, which the fixture must
   not have, and as a Component of its own it takes no decision. This item may move it, keeping it
@@ -98,6 +97,6 @@ On the owner's word, this item is discussed here and implemented as part of the 
   binaries would replace that function.
 - That build sits in a test file of its own, since cargo runs one test binary at a time and a build
   beside the timing-bound tests of `path@protocol@tests/supervision.rs` loads the machine they
-  measure (`issue@protocol@restart-test-intermittent`). Source: the design audit of slice
-  #independent-test-backend of `milestone@plans@backend-protocol`, in the message of the commit
-  "Apply the design audit of slice 5 of the backend protocol in place".
+  measure (`issue@protocol@restart-test-intermittent`). Source: the design audit of slice 5 of the
+  milestone of the backend protocol, in the message of the commit "Apply the design audit of slice
+  5 of the backend protocol in place".

@@ -33,6 +33,6 @@ The goal is met once the work listed above has landed and this test holds: a tes
 - The closing test checks that no stopped task runs afterwards. A kill is a request, not a result:
   PSI/J's `cancel` succeeding means only that the request was sent, and DRMAA2 has a state
   `REQUEUED`, a job its scheduler starts again. Source: `path@ventus@docs/grounding/psij.md`,
-  `path@ventus@docs/grounding/drmaa2.md`; `milestone@plans@backend-protocol` #executor-messages,
-  under which ventus reads a killed task's state until a final one. The test observes each task to a
+  `path@ventus@docs/grounding/drmaa2.md`; `design@protocol@kill-is-a-request`, under which ventus
+  reads a killed task's state until a final one. The test observes each task to a
   final state, and a requeue is one way a stopped task could run again.

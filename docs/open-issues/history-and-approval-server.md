@@ -31,18 +31,16 @@ A milestone document that schedules this work. Adding that document closes this 
 
 ### Leads from the design of the backend protocol
 
-- Premortem cause 9 of `milestone@plans@backend-protocol`: a project renames its studies and their
-  history breaks. Source: `milestone@plans@backend-protocol`, section "Premortem", cause 9, on
-  #study-selection, which keys a study's history and approvals by its identity, stable from one
-  campaign to the next. The milestone leaves the cause to this item.
+- Premortem cause 9 of the design of the backend protocol: a project renames its studies and their
+  history breaks. It stresses `design@protocol@stable-study-identity`, which keys a study's history
+  and approvals by its identity, stable from one campaign to the next. The cause is this item's.
 - The options a campaign resolved, such as which build of a project's program it ran, are recorded
-  in the run, and tell two compared campaigns apart. Source: the third record search of
-  `milestone@plans@backend-protocol`, its verdict on `goal@campaign-history`;
-  `milestone@plans@backend-protocol` #backend-options. Comparing two kept campaigns reads them
+  in the run, and tell two compared campaigns apart. Source: the third record search of the
+  milestone of the backend protocol, its verdict on `goal@campaign-history`;
+  `design@ventus@campaign-record`. Comparing two kept campaigns reads them
   beside each project version.
-- `milestone@plans@backend-protocol` #one-sided-check lets a comparison take either side absent, a
-  property of ventus's built-in comparisons since that milestone's second discussion, which a
-  comparison of two kept campaigns meets when a study or an artifact exists in one only. The earlier tool showed such an artifact against an empty side, and kept its status, `added`
+- `design@ventus@one-sided-check` lets a comparison take either side absent, a property of
+  ventus's built-in comparisons, which a comparison of two kept campaigns meets when a study or an artifact exists in one only. The earlier tool showed such an artifact against an empty side, and kept its status, `added`
   or `removed`, as the comparison layer's, since a comparator sees two paths and not why one is
   missing (`#missing-side`). Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 1278
   to 1301 on `next`.
@@ -54,7 +52,7 @@ A milestone document that schedules this work. Adding that document closes this 
 - The earlier tool kept a study's attachments, its log and its archive, with the saved run, linked
   and never compared (`#archive-attached`, `#attachment-failure`). Source:
   `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 209 and 234 to 244 on `next`.
-  `milestone@plans@backend-protocol` #study-attachments puts attachments in `project/artifacts`; a
+  `design@protocol@study-attachments` puts attachments in `project/artifacts`; a
   campaign kept by this item keeps them, and none of them enters a comparison between two campaigns.
 
 ### Leads from the discussion of the shared service
@@ -68,26 +66,23 @@ The discussion that set `goal@shared-service` and reworded `goal@easy-adaptation
   reported maybe wanting, where it is feasible, a project to store its data in a storage location
   of its own, the service only displaying it: the goal admits it and
   requires nothing of it.
-- Only the ventus runner uploads to the service, started by CI or by hand with a token given as a
-  secret. No upload interface documented for other tools, over a documented one: the owner ranked
-  the cost of a second product, whose upload format would be a public interface, above the cost of
-  no tool but the runner using the service as documented, which no goal ranks. An upload interface
-  that exists stays usable, outside the documented use. The last landing of
-  `milestone@plans@backend-protocol` records it as a head of the root design home (#ingest-sources),
-  which this entry then cites in place of this lead.
+- Only the ventus runner uploads to the service, and no upload interface is documented for other
+  tools: `design@ventus@ingest-sources`.
 - The service starting a campaign, for instance through a CI pipeline, is admitted by the goal and
   not asked for.
 - No project code runs on the service: kinds and comparators belong to ventus, so the service can
   compare any two kept campaigns (`goal@campaign-history`, `design@ventus@builtin-comparators-only`);
-  ventus's comparators are a library that the service links (`milestone@plans@backend-protocol`
-  #comparators-in-core).
+  ventus's comparators are a library that the service links (`design@ventus@comparators-in-core`).
   Comparators of a project compiled to WebAssembly and run in a sandbox on the service are parked,
   to be raised again where a project's data fits no built-in kind and reducing it locally loses a
   comparison the project needs; the owner reported, unsure, having already built MED for
   WebAssembly, not established.
 - In the earlier tool, "a stored result is read only by the comparator, at the version, that wrote
   it" (`path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 1481 on `next`). A service that
-  upgrades its comparators meets this on every stored comparison. The earlier tool also refused an
+  upgrades its comparators meets this on every stored comparison: cause P4 of the premortem of the
+  second design discussion of the backend protocol, a service and a runner at different comparator
+  versions reading each other's stored comparisons, on `design@ventus@comparators-in-core`, judged
+  when that design landed and not written as a tripwire; it stays here as a cause. The earlier tool also refused an
   archive server built before the shape of a campaign's data had settled (same file, lines 77 to
   80). For that reason this item comes after `issue@ventus@generic-study-backend`, once a local
   campaign runs end to end, in the order of `path@ventus@docs/roadmap.md`, set on the owner's word.

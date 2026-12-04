@@ -27,7 +27,7 @@ What it can describe depends on the protocol and the contracts of the items it d
 
 Inputs from the earlier tool, located by `issue@ventus@vnv-pipeline-inventory`: its mock backend's study description, a `mock.json` per study, and its demonstration trees, both under `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/mock/`.
 
-It depends on `milestone@plans@backend-protocol`, `issue@ventus@graph-engine-and-local-executor`, `issue@ventus@run-record-and-provenance` and `issue@ventus@checks-and-references`, and its demonstrations on `issue@ventus@campaign-report`.
+It depends on `register@protocol@design`, `issue@ventus@graph-engine-and-local-executor`, `issue@ventus@run-record-and-provenance` and `issue@ventus@checks-and-references`, and its demonstrations on `issue@ventus@campaign-report`.
 
 ### Why it matters
 
@@ -45,20 +45,20 @@ A milestone document that schedules this work. Adding that document closes this 
   for a format in which a project describes tasks that need others first, with words an author reads
   at once, as the criterion `simple-authoring` of the split spec asks.
 - Which checks a description can name now includes a check with one side: under
-  `milestone@plans@backend-protocol` #one-sided-check a comparator of ventus declares whether it
+  `design@ventus@one-sided-check` a comparator of ventus declares whether it
   needs a reference or can judge one side alone. The earlier tool recorded as missing "the criteria and
   verdicts of the study methodology: a study's own statement of what it checks, and whether that
   check passes". Source:
   `path@elsewhere@tools/vnv-pipeline/open-issues/comparators-beyond-pixels.md`, lines 22 to 23 on
   `next`. A demonstration can show a study judged by a criterion with no reference.
 - A description declares, beside its artifacts, attachments kept and linked but never checked, and
-  an artifact not produced is reported with its reason (`milestone@plans@backend-protocol`
-  #study-attachments, #artifacts-after-failure). In the earlier tool the study's log and the TRUST
+  an artifact not produced is reported with its reason (`design@protocol@study-attachments`,
+  `design@protocol@not-produced-declared`). In the earlier tool the study's log and the TRUST
   archive were attachments. Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 351 to
   359 on `next`. The generic backend answers `project/artifacts` after a failed task too, from a
   description that does not know the failure in advance.
-- Premortem cause 2 of `milestone@plans@backend-protocol`: statelessness is too costly for a large
-  project, a backend reading its studies again on every request. Source:
-  `milestone@plans@backend-protocol`, section "Premortem", cause 2. The generic backend reads every
+- Premortem cause 2 of the design of the backend protocol: statelessness is too costly for a large
+  project, a backend reading its studies again on every request. Source: the section "Premortem"
+  of the design of the backend protocol, cause 2. The generic backend reads every
   description on each request, and `issue@ventus@graph-engine-and-local-executor` measures that
   cost.

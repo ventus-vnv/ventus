@@ -15,7 +15,7 @@ Projects that adopt ventus write their own backends, which the owner considers f
 
 The main open design questions:
 
-- which axes it tests: a project backend and an executor backend, each process holding one role, as `milestone@plans@backend-protocol` decides (#roles-per-program); a project brings no comparator, so the tool tests none (#builtin-comparators-only);
+- which axes it tests: a project backend and an executor backend, each process holding one role (`design@protocol@one-role-per-backend-process`); a project brings no comparator, so the tool tests none (`design@ventus@builtin-comparators-only`);
 - what it checks beyond the messages' form: for an executor backend, for instance, that a killed task stops and that a handle still reaches a task after ventus restarts; for a project backend, that a study's declared artifacts are found after its tasks end;
 - how much it shares with the fuzz testing and the mock backend of `issue@ventus@testing-architecture`;
 - how it reports a failure to an author who does not know ventus's internals;
@@ -25,7 +25,7 @@ It tests backends that consumer projects write; ventus writes none of them (`ins
 
 Inputs from the earlier tool, located by `issue@ventus@vnv-pipeline-inventory`: it has no such tool: its backend tests, under `path@elsewhere@tools/vnv-pipeline/tests/backends/`, test its own backends and their shared base, and a search for `conformance` or `contract` under its `tests/` directory returns nothing. Its mock backend, under `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/mock/`, follows the real backend's contracts wherever the core can observe them, and the docstring of its `backend.py` lists those contracts. Premortem item 1 of the split spec, a protocol that lacks a message a real executor needs, names one failure the tool can expose.
 
-It depends on `milestone@plans@backend-protocol` and `issue@ventus@testing-architecture`, and, for each axis it tests, on the item that designs that axis's messages: `issue@ventus@graph-engine-and-local-executor`, `issue@ventus@run-record-and-provenance` and `issue@ventus@checks-and-references`.
+It depends on `register@protocol@design` and `issue@ventus@testing-architecture`, and, for each axis it tests, on the item that designs that axis's messages: `issue@ventus@graph-engine-and-local-executor`, `issue@ventus@run-record-and-provenance` and `issue@ventus@checks-and-references`.
 
 ### Why it matters
 
@@ -38,40 +38,39 @@ A milestone document that schedules this work. Adding that document closes this 
 ### Leads from the design of the backend protocol
 
 - PSI/J's local executor reports exit code 0 for every job it reattached to, since it keeps only a
-  process id. Source: `path@ventus@docs/grounding/psij.md`; `milestone@plans@backend-protocol`
-  #executor-messages, which requires that any instance read a task's exit status from its handle.
+  process id. Source: `path@ventus@docs/grounding/psij.md`;
+  `design@protocol@handle-read-by-any-process`, which requires that any process of the executor
+  backend read a task's exit status from its handle.
   The tool can check, for an executor backend, that a fresh instance reads back a non-zero exit code
   of a task it did not start, not only that a handle still reaches the task.
 - A kill is a request, not a result: PSI/J's `cancel` succeeding means that the request was sent,
   and a scheduler may start a task twice (DRMAA2 `REQUEUED`). Source:
   `path@ventus@docs/grounding/psij.md`, `path@ventus@docs/grounding/drmaa2.md`;
-  `milestone@plans@backend-protocol` #executor-messages. A check that a killed task stops reads its
+  `design@protocol@kill-is-a-request`. A check that a killed task stops reads its
   state until a final one, and meets a task that a scheduler started again.
 - MCP requires that a server write nothing to its stdout that is not a protocol message; go-plugin
   redirects a plugin's stdout after its handshake, so that library output cannot corrupt the
   channel. Source: `path@ventus@docs/grounding/mcp.md`, `path@ventus@docs/grounding/go-plugin.md`.
-  Premortem cause 5 of `milestone@plans@backend-protocol` is a backend that prints to stdout by
+  Premortem cause 5 of the design of the backend protocol is a backend that prints to stdout by
   mistake; the supervision reports it loudly, and the tool can find it before a campaign does.
-- Under `milestone@plans@backend-protocol` #artifacts-after-failure `project/artifacts` is asked
-  after a failed task, and each artifact may carry "not produced" with its reason. Source:
-  `milestone@plans@backend-protocol` #artifacts-after-failure. It is a contract the tool can
+- Under `design@protocol@not-produced-declared` `project/artifacts` is asked after a failed task,
+  and each artifact may carry "not produced" with its reason. It is a contract the tool can
   exercise on a project backend asked for its artifacts after its task failed.
-- Under `milestone@plans@backend-protocol` #builtin-comparators-only a project backend declares
-  each artifact of a kind ventus provides, naming a comparator of ventus, and an unknown kind or
-  comparator is refused at its declaration (a lead of `issue@ventus@checks-and-references`). Source:
-  `milestone@plans@backend-protocol` #builtin-comparators-only. The tool can report such a
+- Under `design@ventus@builtin-comparators-only` a project backend declares each artifact of a
+  kind ventus provides, naming a comparator of ventus, and an unknown kind or comparator is refused
+  at its declaration (a lead of `issue@ventus@checks-and-references`). The tool can report such a
   declaration to an author before a campaign starts and refuses it.
 - ventus does not judge a member of a response, or of its error object, beyond those the protocol
   declares (`design@protocol@response-members-not-judged`), so a member a backend adds by mistake,
   or misspells beside a well-formed `result` or `error`, reaches its author through no error of
-  ventus: the tool is where such a member can be reported. Source: the record search of the decision on the members of a response, at the slice
-  #backend-supervision of `milestone@plans@backend-protocol`.
+  ventus: the tool is where such a member can be reported. Source: the record search of the decision on the members of a response, at slice
+  2, the supervision, of the milestone of the backend protocol.
 - A backend that echoes the integer `id` of a request as a number with a fraction, `7.0` for `7`, or
   writes an error `code` so, has its answer read as no answer, and its process stopped
   (`design@protocol@stray-line-stops-the-process`): JSON-RPC 2.0, section 5, asks the same value,
   and neither it nor RFC 8259 says whether the two numbers are one. No JSON library known to write
-  them so was measured; the tool is where such a backend learns why. Source: the review of the
-  slice #backend-supervision of `milestone@plans@backend-protocol`, its spec-first axis.
+  them so was measured; the tool is where such a backend learns why. Source: the review of slice
+  2, the supervision, of the milestone of the backend protocol, its spec-first axis.
 
 ### Leads from the independent test backend
 
@@ -102,6 +101,6 @@ A milestone document that schedules this work. Adding that document closes this 
   alone does not report a misspelled optional member, while a misspelled required member is
   reported as missing (`issue@protocol@schema-admits-undeclared-result-members`).
   Source: the writer's report, kept in the message of the commit "Add the independent test backend
-  and drive it through the supervision", slice #independent-test-backend of
-  `milestone@plans@backend-protocol`; each answer the writer chose is in its code,
+  and drive it through the supervision", slice 5 of the milestone of the backend protocol; each
+  answer the writer chose is in its code,
   `path@ventus@tools/independent-test-backend/`.

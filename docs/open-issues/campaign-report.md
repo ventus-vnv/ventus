@@ -16,7 +16,7 @@ A campaign's report is read from its record. It opens in a web browser with no s
 The main open questions:
 
 - what the report shows of the graph of tasks, so that a reader sees what waits for what (premortem item 7 of the split spec);
-- how a comparator of ventus supplies its display, under the contract of `issue@ventus@checks-and-references`, which designs ventus's comparators, a project bringing none, and its display is written into the record as static files when the check runs, as `milestone@plans@backend-protocol` decides (#builtin-comparators-only, #display-at-check);
+- how a comparator of ventus supplies its display, under the contract of `issue@ventus@checks-and-references`, which designs ventus's comparators, a project bringing none, and its display is written into the record as static files when the check runs, as `design@ventus@builtin-comparators-only` and `design@ventus@display-at-check` decide;
 - how the report updates during a campaign without a server that the running campaign owns (the earlier tool's `#two-servers`);
 - what it shows of how each verdict was reached.
 
@@ -36,20 +36,24 @@ A milestone document that schedules this work. Adding that document closes this 
 
 ### Leads from the design of the backend protocol
 
-- The argument of `milestone@plans@backend-protocol` #display-at-check rests on an assumption no one
-  measured: that Chromium refuses `fetch` of `file://` URLs by default, so a report opened from disk
-  cannot load result files. Source: `milestone@plans@backend-protocol` #display-at-check, which
-  leaves the check to this item. If the assumption is false, a viewer run when the report is viewed
-  becomes possible again, and the decision is argued again.
+- A skipped study is shown in the record and the report with its reason
+  (`design@protocol@backend-diagnostics`); how the report displays it, and whether it shows as a
+  verdict of its own or a failure, which the verdict rule of `issue@ventus@checks-and-references`
+  decides, are this item's.
+- The argument of `design@ventus@display-at-check` rests on an assumption no one measured: that
+  Chromium refuses `fetch` of `file://` URLs by default, so a report opened from disk cannot load
+  result files. Source: `design@ventus@display-at-check`, which leaves the check to this item. If
+  the assumption is false, a viewer run when the report is viewed becomes possible again, and the
+  decision is argued again.
 - In the earlier tool, a comparator gave the report facts beyond its verdict: a timing marker such
   as `slower` and a compute-time ratio on the study's line, read through `Comparator.report_facts`.
   Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 1394 to 1398 on `next`;
   `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/kinds/__init__.py`, lines 205 to 210 and 284
-  to 287. Under `milestone@plans@backend-protocol` #display-at-check and #kind-campaign-options, now
-  properties of ventus's built-in comparisons, a result file holds a verdict, a summary and a
-  display, and the facts the comparison depends on and its comparator cannot choose, such as an
-  external tool's version. It served the earlier
-  tool's `resources` kind alone; whether a comparator gives the report any other fact is this item's
+  to 287. Under `design@ventus@display-at-check` and
+  `design@ventus@comparison-depends-on-declaration`, properties of ventus's built-in comparisons, a
+  result file holds a verdict, a summary and a display, and the facts the comparison depends on and
+  its comparator cannot choose, such as an external tool's version. It served the earlier tool's
+  `resources` kind alone; whether a comparator gives the report any other fact is this item's
   question of what it shows of how each verdict was reached.
 - The earlier tool let a project explain a study that ended badly: TrioCFD's backend wrote that
   `Run_fiche` exited 0 with no report, or "exit 255 and no build/: Sserver refused the form or was
@@ -63,15 +67,16 @@ A milestone document that schedules this work. Adding that document closes this 
   raw files from the study viewer; an attachment not produced was shown as a problem
   (`#attachment-failure`, `#study-problems`). Source:
   `path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 209, lines 351 to 359 and lines 963 to
-  965 on `next`. `milestone@plans@backend-protocol` #study-attachments adds attachments to
-  `project/artifacts`; this item lists and links them, the logs of a failed study included.
+  965 on `next`. `design@protocol@study-attachments` adds attachments to `project/artifacts`; this
+  item lists and links them, the logs of a failed study included.
 - In the earlier tool a failed study had its viewer: "Its artifacts, the task list and the log are
   what explains the failure"; it showed `failed` as its verdict (`#failed-viewed`). A one-sided
   section, added, removed, not generated or with no reference, named its status and the side it
   lacked, and a run without reference showed every artifact against an empty side (`#missing-side`,
   `#view-dir`). Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 1041 to 1048, 1278
-  and 343 on `next`. `milestone@plans@backend-protocol` #artifacts-after-failure and
-  #one-sided-check give such studies and artifacts a display; this item shows them.
+  and 343 on `next`. `design@protocol@not-produced-declared` has a failed study's artifacts
+  declared, and `design@ventus@one-sided-check` gives an artifact with one side absent a display;
+  this item shows them.
 - The earlier tool recorded a study's problems and let the study keep its verdict, arguing that "the
   report, not the runner's log, is where a campaign is read" (`#study-problems`). Source:
   `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 738 to 759 on `next`. Whether a failed
@@ -93,17 +98,17 @@ A milestone document that schedules this work. Adding that document closes this 
 
 ### Leads from the discussion of the shared service
 
-The second design discussion of `milestone@plans@backend-protocol`, which removed the comparator
-role from the protocol and set `goal@shared-service`; its threads are named here as #<thread>, items
-of that milestone's deliberation.
+The second design discussion of the backend protocol removed the comparator role from the protocol
+and set `goal@shared-service`; it parked one thread that bears on this item.
 
 - Displays a project ships as data, such as a chart specification over a table artifact, which
-  ventus renders with no project code run, are parked until this item designs the report's displays
-  (#declarative-displays). Their purpose: a project shows data in a chart of its own, such as a
+  ventus renders with no project code run, are parked until this item designs the report's
+  displays. Their purpose: a project shows data in a chart of its own, such as a
   convergence curve on log axes or a probe's profile against experimental points, with no new code
   in ventus. Their costs: the specification format becomes an interface that projects consume; the
   renderer is embedded in every report, so that it opens with no server (`goal@durable-record`); a
   renderer such as Vega can fetch remote data, so it is configured to refuse that; and such a
   display only displays, it never compares and gives no verdict. The owner judged it useful and
   asked that it wait until much later, not as a priority, unless the session judged it important to
-  consider in early designs, which the session did not. Source: `milestone@plans@backend-protocol` #declarative-displays.
+  consider in early designs, which the session did not. Source: the parked thread on declarative
+  displays of the design of the backend protocol.

@@ -31,4 +31,4 @@ reaches for that line.
 A test that, for each row, sends the serving loop a line meeting that row's condition and the
 conditions of every later row, and checks the answer is the row's own: the earliest matching row
 wins. Or one table, read both by the loop's tests and by `rows()`, so the order has one home.
-Source: the code-shape review before the merge of slice 4 of `milestone@plans@backend-protocol`.
+Source: the code-shape review before the merge of slice 4 of the milestone of the backend protocol.

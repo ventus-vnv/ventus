@@ -11,7 +11,7 @@ Design the on-disk record of a campaign, per task, with its logs, its problems a
 
 ### What
 
-A campaign needs a record that holds, for each task, what ran, where, with which handle, when it started and ended, with which resources, and how it ended; the artifacts each study declares, each with its kind; ventus's own logs and those the project declares; the problems met; the host; and the version of the project that produced the artifacts. Paths inside the record are relative to it. This item designs that record and the messages that feed it: a project backend collects and declares its artifacts and reports the project's version. How a user selects the studies of a campaign, and that the selection is recorded, are decided by `milestone@plans@backend-protocol` (#study-selection): ventus filters the studies `project/studies` returns by the user's patterns on their identities and labels, and the record states both the selection as given and the resolved list. This item designs where the record keeps them.
+A campaign needs a record that holds, for each task, what ran, where, with which handle, when it started and ended, with which resources, and how it ended; the artifacts each study declares, each with its kind; ventus's own logs and those the project declares; the problems met; the host; and the version of the project that produced the artifacts. Paths inside the record are relative to it. This item designs that record and the messages that feed it: a project backend collects and declares its artifacts and reports the project's version. The record keeps what the campaign ran with, as resolved, and nothing of the environment ventus gives a backend (`design@ventus@campaign-record`, `design@ventus@environment-not-recorded`). How a user selects the studies of a campaign, and that the selection is recorded, are decided by `design@protocol@study-selection` and `design@ventus@campaign-record`: ventus filters the studies `project/studies` returns by the user's patterns on their identities and labels, and the record states both the selection as given and the resolved list. This item designs where the record keeps them.
 
 The main open questions:
 
@@ -26,7 +26,7 @@ The project backend this item's tests use is the shared mock backend of `issue@v
 
 Inputs from the earlier tool, located by `issue@ventus@vnv-pipeline-inventory`: `#run-directory` and its criterion `run-relocatable`, `#generation-failure`, `#attachment-failure`, `#finalize-result`, `#study-problems`, `#host-record`, `#clean-logs`, `#one-log`, `#source-snapshot`, `#outside-reach`, `#skip-unbuilt`; its record model in `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/model/`, where `RunStore`, in `store.py`, is the class the runner writes the run's records through and the renderer builds its view from, though the runner also writes some files directly, in `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/runner/campaign.py` and `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/runner/extract.py`, and its server, `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/server/`, serves the run's files as static files without `RunStore`; its provenance in `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/runner/provenance.py`; and its selection, `#selection`, `#smoke-selection` and `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/runner/selection.py`.
 
-It depends on `milestone@plans@backend-protocol`, `issue@ventus@testing-architecture` and `issue@ventus@graph-engine-and-local-executor`.
+It depends on `register@protocol@design`, `issue@ventus@testing-architecture` and `issue@ventus@graph-engine-and-local-executor`.
 
 ### Why it matters
 
@@ -46,14 +46,14 @@ A milestone document that schedules this work. Adding that document closes this 
   (`#attachment-failure`). Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 351 to
   367 and line 209 on `next`;
   `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/model/artifacts.py`, lines 124 to 141.
-  `milestone@plans@backend-protocol` #study-attachments lists attachments in `project/artifacts`,
+  `design@protocol@study-attachments` lists attachments in `project/artifacts`,
   each a run-relative path or an error; this item decides where the record keeps them and where it
   keeps an attachment's error.
 - An artifact the study was meant to produce and did not was declared with its error, so that the
   comparison says `not_generated` with the reason instead of reading the artifact as removed
   (`#generation-failure`). Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 362 to
   365 on `next`; `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/trust/backend.py`,
-  lines 160 to 169. `milestone@plans@backend-protocol` #artifacts-after-failure lets each declared
+  lines 160 to 169. `design@protocol@not-produced-declared` lets each declared
   artifact carry "not produced" with its reason; the record keeps that reason in place of a path and
   a sha256.
 - The earlier tool recorded "problems": what a study did not do in full that does not make its
@@ -72,8 +72,8 @@ A milestone document that schedules this work. Adding that document closes this 
   `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/base.py`, lines 82 to 85 and 212;
   `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/trust/backend.py`, lines 146 to 158;
   `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/model/records.py`, line 569;
-  `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 248 to 249 on `next`. The milestone
-  states no rule for a task's success beyond its exit code, and no channel for a failure message
+  `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 248 to 249 on `next`. The protocol's
+  design home, `register@protocol@design`, states no rule for a task's success beyond its exit code, and no channel for a failure message
   from the project: warnings travel only beside an artifact. Whether a record keeps a project's
   failure message is this item's and the report item's; the "exit 0 but no report" case is caught by
   the declared artifact missing.
@@ -81,13 +81,13 @@ A milestone document that schedules this work. Adding that document closes this 
   recorded one that differed from the campaign's manifest, a rebuild or a checkout during the
   campaign, as a `provenance` problem of the study. Source:
   `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 170 to 173 on `next`
-  (`#executable-choice`). `milestone@plans@backend-protocol` #project-messages makes
-  `project/provenance` per study, and #backend-environment has a resume compare it; a comparison
+  (`#executable-choice`). `design@protocol@project-messages` makes `project/provenance` per study,
+  and `design@ventus@resume-from-the-record` has a resume compare it; a comparison
   between studies of one campaign is not stated, and the record holds what it would compare.
 - The earlier tool recorded the scheduler's budget found at creation, `scheduler_budget` in its
   manifest (`#sserver-ownership`). Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines
   545 to 547 on `next`; `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/base.py`, lines
-  88 to 94. The milestone's harvest row for this item lists the resolved manifest and options, the
+  88 to 94. `design@ventus@campaign-record` lists the resolved manifest and options, the
   selection, and each backend's name and version, not the capacities an executor declares in
   `initialize`; `issue@ventus@scheduling-policy` would read them to replay a campaign.
 - DRMAA2's `JobInfo` reports a job's exit status, terminating signal, allocated machines, wall-clock
@@ -98,9 +98,10 @@ A milestone document that schedules this work. Adding that document closes this 
   ran.
 - go-plugin reads a plugin's stderr line by line and parses lines that hold one JSON object, in its
   hclog format, into levelled log entries. Source: `path@ventus@docs/grounding/go-plugin.md`.
-  `milestone@plans@backend-protocol` #backend-lifecycle puts each backend's stderr into the record
-  as free text or one JSON object per line, and names no field of such an object; the survey
-  proposed a level and a message. This item decides whether the record keeps a level, which lets the
+  `design@protocol@logs-on-stderr` sends each backend's logs to its standard error, which the
+  supervision copies into a log file, and names no format of their lines; the design of the backend
+  protocol had a line be free text or one JSON object, with no field named, and the survey proposed
+  a level and a message. This item decides whether the record keeps a level, which lets the
   report sort a backend's log.
 - The error answers of a backend carry free text: the data of -32602 and -32603 that answer a
   request the backend's handler refused or failed is the handler's string saying why
@@ -111,24 +112,24 @@ A milestone document that schedules this work. Adding that document closes this 
   formats an exception for a record or a message"
   (`path@elsewhere@tools/vnv-pipeline/open-issues/error-consistency.md`, lines 5 to 9 and 53 to 58
   on `next`). This item decides whether the record keeps a backend's error text as given, and in
-  which form. Source: the comparison with the earlier tool at the design audit of the slice
-  #framing-and-handshake of `milestone@plans@backend-protocol`.
+  which form. Source: the comparison with the earlier tool at the design audit of slice 1, the
+  framing and the handshake, of the milestone of the backend protocol.
 - The result of `project/artifacts`, which this item reads, is read with `decode_result`
   (`design@protocol@result-members-refused`), whose time grows with the square of the members a
   list repeats with their absent value: `issue@protocol@decode-result-quadratic`. Source: the
-  re-review before the merge of slice 4 of `milestone@plans@backend-protocol`.
+  re-review before the merge of slice 4 of the milestone of the backend protocol.
 
 ### Leads from the discussion of the shared service
 
-The second design discussion of `milestone@plans@backend-protocol`, which removed the comparator
-role from the protocol and set `goal@shared-service`; its threads are named here as #<thread>, items
-of that milestone's deliberation.
+The second design discussion of the milestone of the backend protocol, which removed the
+comparator role from the protocol and set `goal@shared-service`.
 
 - A campaign reports to a service while it runs and once it has ended (`goal@shared-service`), so
   its record can be uploaded in parts while the campaign runs; a copy the service received only in
   part is shown as incomplete (`goal@durable-record`), and the owner suggested a retry of the upload
   from a finished campaign, a lead of `issue@ventus@history-and-approval-server`. The record's
   layout, which this item designs, decides what a part is. Source: the session's lead for the record
-  item, discussion 2, round 2, of `milestone@plans@backend-protocol`.
+  item, discussion 2, round 2, of the milestone of the backend protocol.
 - An artifact of the `verdict` kind carries the name, the version and the options of a project's
-  own check and an optional details file, which the record keeps (#project-verdict-kind).
+  own check and an optional details file, which the record keeps
+  (`design@ventus@project-verdict-kind`).

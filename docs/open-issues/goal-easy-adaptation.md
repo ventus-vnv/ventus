@@ -15,7 +15,6 @@ The goal `goal@easy-adaptation` states that anyone can adapt ventus to a project
 
 The work that serves it:
 
-- `milestone@plans@backend-protocol`
 - `issue@ventus@testing-architecture`
 - `issue@ventus@graph-engine-and-local-executor`
 - `issue@ventus@backend-testing-tool`

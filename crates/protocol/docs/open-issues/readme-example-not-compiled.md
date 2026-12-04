@@ -15,7 +15,7 @@ false with every gate passing.
 
 `path@protocol@src/lib.rs` does not include the README, by `#![doc = include_str!("../README.md")]`
 or otherwise, and no test reads the file. `cargo test -p ventus-protocol --doc` runs no test of
-it. Slice 3 of `milestone@plans@backend-protocol` changed the example by hand, from `roles` to
+it. Slice 3 of the milestone of the backend protocol changed the example by hand, from `roles` to
 `role: Role::Project`, and only a reading checked that edit. The adversarial reviewer of that
 slice reported it.
 

@@ -32,12 +32,12 @@ Each part above has a destination ruled, carried out as each piece of ventus is 
 ### Leads from the design of the backend protocol
 
 - A comparison of the earlier tool's concepts at the boundary between its core and its backends,
-  against the design of `milestone@plans@backend-protocol`, found concepts with no place in the
-  design, each now a lead in the entry of the item it bears on: `#attachment-failure`,
-  `#archive-attached`, `#generation-failure`, `#failed-viewed`, `#missing-side` and `#view-dir`,
-  answered by #study-attachments, #artifacts-after-failure and #one-sided-check, the last a property
-  of ventus's built-in comparisons, with `issue@ventus@checks-and-references`, since that
-  milestone's second discussion; and, with no
+  against the design of the backend protocol, found concepts with no place in the design, each now
+  a lead in the entry of the item it bears on: `#attachment-failure`, `#archive-attached`,
+  `#generation-failure`, `#failed-viewed`, `#missing-side` and `#view-dir`, answered by
+  `design@protocol@study-attachments`, `design@protocol@not-produced-declared` and
+  `design@ventus@one-sided-check`, the last a property of ventus's built-in comparisons, with
+  `issue@ventus@checks-and-references`; and, with no
   decision, `#study-problems`, `#build-cleanup`, `#sserver-watch`, `#outside-reach`,
   `#ref-inventory`, the project's judgement of a study's outcome in `RunOutcome`, and
   `Comparator.report_facts`. Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md` and
@@ -54,5 +54,4 @@ Each part above has a destination ruled, carried out as each piece of ventus is 
   a case is a task in ventus; `#resources-kind`, since ventus records each task's timings;
   `#comparison-context`, which served one comparator; and the process group of a backend's own step,
   since no long work runs inside a backend. Source:
-  `path@elsewhere@tools/vnv-pipeline/docs/design.md`; `milestone@plans@backend-protocol`
-  #heavy-work-as-tasks. A judgement of the comparison, not a ruling; the inventory sorts them.
+  `path@elsewhere@tools/vnv-pipeline/docs/design.md`; `design@protocol@heavy-work-as-tasks`. A judgement of the comparison, not a ruling; the inventory sorts them.

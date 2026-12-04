@@ -15,7 +15,6 @@ The goal `goal@reuse-across-projects` states that any project whose validation r
 
 The work that serves it:
 
-- `milestone@plans@backend-protocol`
 - `issue@ventus@graph-engine-and-local-executor`
 - `issue@ventus@generic-study-backend`
 - `issue@ventus@backend-testing-tool`

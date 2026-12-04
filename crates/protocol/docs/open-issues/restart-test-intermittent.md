@@ -13,7 +13,7 @@ not fail in 24 runs made to reproduce it.
 
 ### What
 
-The adversarial reviewer of slice 3 of `milestone@plans@backend-protocol` reported the assertion
+The adversarial reviewer of slice 3 of the milestone of the backend protocol reported the assertion
 `assert_eq!(started.len(), 2, "{started:?}")` of the test failing with `left: 1`, `right: 2`, a
 list of one pid, on the tree of the commit "Hold one role per backend process in the reply to
 initialize", with no change to the code. It reported the failure in 1 of 3 runs of
@@ -52,8 +52,8 @@ entry, naming the runs.
 
 ### Leads from the review before the merge of slice 4
 
-- A reviewer of slice 4 of `milestone@plans@backend-protocol` reported, under `cargo x mutate run`
-  over the whole package suite, the test `handshake_is_bounded_under_a_flood_of_empty_lines` of
+- A reviewer of slice 4 of the milestone of the backend protocol reported, under
+  `cargo x mutate run` over the whole package suite, the test `handshake_is_bounded_under_a_flood_of_empty_lines` of
   `path@protocol@tests/supervision.rs` failing at its bound of 5.00 s in 2 of 2 runs, and
   `crashed_backend_is_restarted_up_to_the_bound` failing once. Not reproduced by the session that
   writes this lead.
