@@ -29,13 +29,17 @@ pub struct InitializeParams {
 
 /// The result a backend returns to `initialize`.
 ///
-/// `name`, `version`, `role`, `capabilities` and `options` are required; `executor` is present
-/// exactly when the role is `executor`. Members beyond those this type declares are ignored when it
-/// decodes, so a reply that carries `role` and a member `roles` beside it decodes, and `roles` is
-/// dropped (`design@protocol@response-members-not-judged`).
+/// `name`, `version`, `role`, `capabilities` and `options` are required. The protocol asks that
+/// `executor` be present exactly when the role is `executor` (`design@protocol@executor-declaration`),
+/// and nothing in this crate checks it: neither the serving loop on the reply a backend returns, nor
+/// the supervision on the reply it reads.
+///
+/// The type's own `Deserialize` ignores a member it does not declare, so a reply that carries
+/// `role` and a member `roles` beside it decodes, and `roles` is dropped. ventus reads the reply
+/// with [`crate::decode_result`], which refuses it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[schemars(
-    description = "The result a backend returns to `initialize`. `executor` is present exactly when the role is `executor`."
+    description = "The result a backend returns to `initialize`. An executor backend's result holds `executor`, and a project backend's does not."
 )]
 pub struct InitializeResult {
     /// The backend's own name, which ventus can record.
@@ -160,11 +164,16 @@ mod tests {
         }
     }
 
-    // The doc comment of `InitializeResult`: a member it does not declare, `roles` beside `role`
-    // included, is ignored when it decodes (`design@protocol@response-members-not-judged`).
+    // The doc comment of `InitializeResult`: the type's own `Deserialize` ignores a member it does
+    // not declare, `roles` beside `role` included, and `decode_result`, which ventus reads the
+    // reply with, refuses it.
     #[test]
-    fn member_beyond_those_declared_is_ignored() {
+    fn member_beyond_those_declared_is_ignored_by_the_type_and_refused_by_decode_result() {
         let result = r#"{"name":"b","version":"0","role":"executor","roles":["project"],"capabilities":{},"options":[]}"#;
         assert_eq!(decode(result).expect("decodes").role, Role::Executor);
+        assert_eq!(
+            crate::decode_result::<InitializeResult>(serde_json::from_str(result).expect("JSON")),
+            Err(crate::ResultError::Undeclared("roles".to_owned()))
+        );
     }
 }

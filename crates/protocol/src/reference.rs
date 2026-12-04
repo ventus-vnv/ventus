@@ -659,7 +659,7 @@ fn rules() -> Vec<&'static str> {
         // `design@protocol@initialize-params-by-name`
         "**Params are an object.** ventus gives the params of every message by name, as an object, `{}` where the message has none, never as an array.",
         // `design@protocol@unknown-members-not-judged`, `design@protocol@response-members-not-judged`
-        "**Members beyond those declared are ignored.** A member of a request, of its params or of a result that this document does not declare is read as if it were absent, by a backend and by ventus alike. A member you misspell is therefore not reported: write each name as this document spells it.",
+        "**Members beyond those declared.** A member of a request or of its params that this document does not declare is read as if it were absent: a backend ignores it. A result that holds such a member, itself or in any object it holds, is refused by ventus as an invalid reply, which names the member, so a member you misspell is reported. The open dictionaries are the exception, since their keys are names rather than members: a task's `resources`, whose keys other than `cores` and `processes` are the names of resources, an executor's `capacities`, the `resolved` of `project/provenance`, a comparator's `options`, and a handle, which is any JSON value.",
         // `design@protocol@version-exchange`
         "**The version is exact.** The first request is `initialize`, which carries the protocol version. Accept it only when it equals yours exactly; otherwise answer -32001 with both versions. Before a successful `initialize`, answer any other request -32002.",
         // `design@protocol@one-role-per-backend-process`, `design@protocol@program-may-serve-either-role`

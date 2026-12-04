@@ -585,6 +585,28 @@ fn reply_of_each_role_is_read_by_its_lowercase_name() {
     }
 }
 
+// A reply to `initialize` holding a member the protocol does not declare, here in an object it
+// holds, is an invalid reply that names the member's path; the same reply without it starts.
+#[cfg(unix)]
+#[test]
+fn reply_holding_an_undeclared_member_is_invalid_and_names_it() {
+    let reply = SH_REPLY.replace(
+        r#""capabilities":{}"#,
+        r#""capabilities":{"referense":true}"#,
+    );
+    assert_ne!(reply, SH_REPLY, "the member was added");
+    let mut supervisor = Supervisor::new(
+        sh_backend("undeclared-member", &reply, "cat >/dev/null"),
+        config(),
+    );
+    match supervisor.start().expect_err("the reply is invalid").kind {
+        SupervisionErrorKind::InvalidReply(why) => {
+            assert!(why.contains("`capabilities.referense`"), "{why}");
+        }
+        other => panic!("not an invalid reply: {other:?}"),
+    }
+}
+
 // Claim 17: every request an instance is sent carries an id of its own.
 #[test]
 fn request_ids_are_distinct() {

@@ -18,12 +18,14 @@ pub mod message;
 pub mod options;
 pub mod project;
 pub mod reference;
+pub mod result;
 pub mod serve;
 pub mod supervision;
 pub mod task;
 
 pub use initialize::{Capabilities, InitializeParams, InitializeResult, Role, VersionRefusal};
 pub use options::{OptionDeclaration, OptionKind, OptionRefusal, OptionValue, OptionValues};
+pub use result::{decode_result, ResultError};
 pub use serve::{decode_params, serve, Backend, HandlerError, ServeError};
 pub use supervision::{
     BackendCommand, RestartBound, StopStep, SupervisionConfig, SupervisionError,

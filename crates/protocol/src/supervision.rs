@@ -20,6 +20,7 @@ use serde_json::{Map, Value};
 use crate::initialize::{InitializeParams, InitializeResult};
 use crate::message::{strip_ending, write_message, ErrorCode, ErrorObject, Request, Response};
 use crate::options::OptionValues;
+use crate::result::decode_result;
 use crate::PROTOCOL_VERSION;
 
 /// How to start a backend, and what to call it.
@@ -144,8 +145,10 @@ pub enum SupervisionErrorKind {
     /// The backend answered `initialize` with an error other than a refusal carrying both
     /// versions. The process was stopped, and the failure counts toward the restart bound.
     InitializeRefused(ErrorObject),
-    /// The backend's result for `initialize` is no reply of the protocol; the string says why. The
-    /// process was stopped, and the failure counts toward the restart bound.
+    /// The backend's result for `initialize` is no reply of the protocol: it does not decode, or
+    /// it, or an object it holds, holds a member the protocol does not declare, which the string
+    /// names by its path, as [`crate::decode_result`] reads it; the string says why. The process
+    /// was stopped, and the failure counts toward the restart bound.
     InvalidReply(String),
     /// The instance failed: its process ended, its standard output ended or its standard input
     /// refused a write, while a request was in flight or, for the end of the output and a refused
@@ -388,7 +391,7 @@ impl Supervisor {
         let outcome =
             instance.exchange("initialize", Some(params), Some(self.config.start_timeout));
         let kind = match outcome {
-            Ok(Ok(result)) => match serde_json::from_value::<InitializeResult>(result) {
+            Ok(Ok(result)) => match decode_result::<InitializeResult>(result) {
                 Ok(reply) => return Ok(Running { instance, reply }),
                 Err(error) => SupervisionErrorKind::InvalidReply(error.to_string()),
             },

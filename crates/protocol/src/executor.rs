@@ -110,7 +110,11 @@ pub enum TaskState {
         detail: Option<String>,
     },
     /// Ended, by its own exit or by a signal: the object then holds exactly one of `exit_code` and
-    /// `signal`.
+    /// `signal`. This type's own `Deserialize` reads an object holding both as an exit, and drops
+    /// `signal`; [`crate::decode_result`], which ventus reads a result with, refuses it.
+    #[schemars(
+        description = "Ended, by its own exit or by a signal: the object then holds exactly one of `exit_code` and `signal`; ventus refuses one that holds both."
+    )]
     Ended {
         /// How the task ended.
         #[serde(flatten)]
