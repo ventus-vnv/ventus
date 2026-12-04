@@ -566,7 +566,7 @@ fn rows() -> [Row; 15] {
             line: "not valid UTF-8, or not one JSON value (a line of spaces included)",
             answer: "an error, with a null `id`",
             code: Some(ErrorCode::ParseError),
-            data: "the line without its ending, as a string",
+            data: "the line without its ending, as a string, decoded with U+FFFD replacing each invalid sequence",
         },
         Row {
             line: "a JSON array, a batch; or a value that is no request, a response included",
@@ -653,23 +653,26 @@ fn rows() -> [Row; 15] {
 /// the decision it states.
 fn rules() -> Vec<&'static str> {
     vec![
-        // `design@protocol@transport-framing`, `design@protocol@stdout-protocol-only`
-        "**Framing.** Requests arrive on the backend's standard input, and answers go to its standard output. Each message is one line: compact JSON, with no newline inside it, ended by a newline. Split lines on the byte 0x0A alone, and remove one carriage return before it if present. Do not split on any other character: a JSON string may hold U+0085, U+2028 or U+2029 raw, and a function that also splits on them, such as Python's `str.splitlines`, cuts a message; in Python, read lines with `sys.stdin.buffer.readline()` or iterate over `sys.stdin`, which splits on newlines only.",
-        // `design@protocol@stdout-protocol-only`, `design@protocol@logs-on-stderr`
-        "**Standard output carries answers only.** Write nothing else to it, and let no library and no process you start write to it: ventus stops a backend that writes a line that is no answer. Write your logs to standard error, which ventus keeps in the run's record.",
+        // `design@protocol@transport-framing`, `design@protocol@stdout-protocol-only`,
+        // `design@protocol@error-codes`
+        "**Framing.** Requests arrive on the backend's standard input, and answers go to its standard output. Each message is one line: compact JSON, with no newline inside it, ended by a newline. Split lines on the byte 0x0A alone, and remove one carriage return before it if present. Do not split on any other character: a JSON string may hold U+0085, U+2028 or U+2029 raw, and a function that also splits on them, such as Python's `str.splitlines`, cuts a message; in Python, read lines with `sys.stdin.buffer.readline()` or iterate over `sys.stdin`, which splits on newlines only. A last line that ends with no newline is judged like any other, with every byte kept, a carriage return included.",
+        // `design@protocol@stdout-protocol-only`, `design@protocol@logs-on-stderr`,
+        // `design@protocol@stray-line-stops-the-process`
+        "**Standard output carries answers only.** Write nothing else to it, and let no library and no process you start write to it: ventus stops a backend that writes a line that is no answer to the request in flight, and skips an empty line. Write your logs to standard error, which ventus keeps in the run's record.",
         // `design@protocol@jsonrpc-messages`, `design@protocol@request-envelope`
-        "**JSON-RPC 2.0.** A request is an object with `\"jsonrpc\": \"2.0\"`, an `id`, a `method` and `params`. Answer it with an object holding `\"jsonrpc\": \"2.0\"`, the same `id`, and either `result` or `error`; an error is an object with an integer `code`, a string `message` and, for some codes, `data`.",
+        "**JSON-RPC 2.0.** A request is an object whose member `jsonrpc` is the string `\"2.0\"`, whose `method` is a string, whose `id`, where present, is a string, a number or null, and whose `params` is absent, an object or an array, as JSON-RPC 2.0, section 4, says of a Request object; a JSON value that is not such an object is no request, and is answered as row 3 of the table below says. Answer a request with an object holding `\"jsonrpc\": \"2.0\"`, the same `id`, and either `result` or `error`; an error is an object with an integer `code`, a string `message` and, for some codes, `data`.",
         // `design@protocol@one-request-at-a-time`
         "**One request at a time.** ventus sends a request only once the previous one is answered. A backend is a loop that reads one line, answers it, and reads the next: it needs no threads. ventus cancels a request by ending the process.",
         // `design@protocol@only-ventus-initiates`, `design@protocol@notification-not-served`
-        "**Only ventus starts an exchange.** A backend sends no request and no notification. A line with no `id` is a notification: answer nothing, and do nothing.",
+        "**Only ventus starts an exchange.** A backend sends no request and no notification. A request with no member `id` is a notification: answer nothing, and do nothing. A request whose `id` is null is no notification, and is answered.",
         // `design@protocol@no-batches`
         "**No batch.** ventus sends no JSON array. Answer an array with one error -32600 and a null `id`.",
         // `design@protocol@initialize-params-by-name`
         "**Params are an object.** ventus gives the params of every message by name, as an object, `{}` where the message has none, never as an array.",
-        // `design@protocol@unknown-members-not-judged`, `design@protocol@response-members-not-judged`
+        // `design@protocol@unknown-members-not-judged`, `design@protocol@result-members-refused`
         "**Members beyond those declared.** A member of a request or of its params that this document does not declare is read as if it were absent: a backend ignores it. A result that holds such a member, itself or in any object it holds, is refused by ventus as an invalid reply, which names the member, so a member you misspell is reported. The open dictionaries are the exception, since their keys are names rather than members: a task's `resources`, whose keys other than `cores` and `processes` are the names of resources, an executor's `capacities`, the `resolved` of `project/provenance`, a comparator's `options`, and a handle, which is any JSON value.",
-        // `design@protocol@version-exchange`
+        // `design@protocol@version-exchange`, `design@protocol@version-before-params`,
+        // `design@protocol@notification-not-served`
         "**The version is exact.** The first request is `initialize`, which carries the protocol version as its member `protocol`. Read that member and compare it before the other params, whose shape may differ between versions: accept the request only when it equals yours exactly, otherwise answer -32001 with both versions. Before a successful `initialize`, answer any other request with an `id` -32002; a notification gets no answer, before `initialize` as after it, as the table below orders.",
         // `design@protocol@one-role-per-backend-process`, `design@protocol@program-may-serve-either-role`
         "**One role per process.** A backend process holds one role, `project` or `executor`, which its reply to `initialize` names, and serves the messages of that role alone. One program may serve either role, in separate processes, chosen by the command line ventus starts it with.",
@@ -681,23 +684,26 @@ fn rules() -> Vec<&'static str> {
         "**A study's identity is stable.** The `id` of a study names the same study from one campaign to the next: its history and its approvals are kept under it. Never derive it from anything that changes between campaigns.",
         // `design@protocol@heavy-work-as-tasks`
         "**Work that takes time is a task.** A project backend answers only questions that are cheap to answer. A study's preparation, its runs and any other long work, an archive for instance, are tasks it describes, which an executor runs, so that the scheduler places them and a stop reaches them.",
-        // `design@protocol@handle-read-by-any-process`
+        // `design@protocol@handle-read-by-any-process`, `design@protocol@task-states`
         "**A handle is readable by any process.** Any process of an executor backend reads a task's state from its handle, exit status included, without being the process that started it and without being the task's parent: a local executor's handle names, for instance, a file where a wrapper writes the task's exit status. A task whose exit status is lost is `undetermined`, never `ended` with 0.",
+        // `design@protocol@executor-declaration`, `design@protocol@task-states`
+        "**An executor may be a scheduler.** An executor that is itself a scheduler, a cluster's for instance, accepts tasks beyond the capacities it declares, and reports them `queued` until it starts them.",
         // #transport-framing of `milestone@plans@backend-protocol`, harvested by the graph-engine item
         "**A task never inherits the executor's standard input or standard output**, which carry the protocol: its standard output and standard error go to the files its description names.",
         // `design@protocol@not-produced-declared`
         "**`project/artifacts` is asked after a failed task too.** Declare every artifact the study declares; one the study did not produce has the status `not-produced` and its reason, and is never left out.",
         // `design@protocol@study-attachments`
         "**An attachment is never checked.** It is a file ventus keeps in the record and the report links. One you expected and could not find is declared with its reason, never left out.",
-        // `design@ventus@builtin-comparators-only`
+        // `design@ventus@builtin-comparators-only`, `goal@strict-verdicts`
         "**Kinds and comparators are ventus's.** Declare each artifact of a kind ventus provides, and name, where you name one, a comparator ventus provides for that kind, with its options. With no comparator named, ventus checks that the artifact's bytes are identical to the reference's.",
-        // `design@ventus@checks-selected-per-study`
+        // `design@ventus@checks-selected-per-study`, `design@protocol@options-per-campaign`
         "**An option never removes an artifact.** The artifacts a study declares are part of the project's declaration for that study: no option value removes an artifact from what you declare.",
-        // `design@protocol@backend-options`
+        // `design@protocol@option-values-in-initialize`, `design@protocol@options-per-campaign`,
+        // `design@protocol@options-hold-no-secret`
         "**Options apply to the whole campaign.** ventus sends the same values in every `initialize` of a campaign, to every process; an option holds no secret. Refuse a value only for what ventus cannot check against your declaration, with -32003, naming the option and the reason.",
         // `design@protocol@project-messages`
         "**A resume compares provenance.** ventus records what `project/provenance` reports, and a resumed campaign compares what the backend reports then with the record: report every fact a study's result depends on that ventus cannot see, a program's path and its SHA-256 for instance.",
-        // `design@protocol@task-description`
+        // `design@protocol@task-description`, `design@protocol@reference-supply`
         "**Paths are relative to the run's directory**, which every host where a task runs sees at the same place, except the run's own path in the params and the paths of a reference, which are absolute.",
     ]
 }
