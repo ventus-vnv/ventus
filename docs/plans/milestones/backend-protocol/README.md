@@ -1808,8 +1808,9 @@ claims and its harvest row.
    writes the reversals and the rewrites that "What is already decided" lists, and the root head of
    `thread@backend-protocol@builtin-comparators-only`. Fails alone on: the shape of the reply to
    `initialize`, one `role` and no `comparator`, or a reply of the old shape accepted.
-4. [Role messages and the reference](role-messages-and-reference/README.md),
-   `spec@backend-protocol@role-messages-and-reference`: the types of every message of the two
+4. [Role messages and the reference](harvested/role-messages-and-reference/README.md),
+   `spec@backend-protocol@role-messages-and-reference`, landed: its design is in
+   `register@protocol@design`, and the generated reference in `path@protocol@reference/`: the types of every message of the two
    roles, as drafts; the schema and the reference document generated from them and committed; the
    command `cargo x protocol-reference`; the test that fails when the committed files are stale.
    Fails alone on: a message whose JSON differs from what the reference document says, or a stale
