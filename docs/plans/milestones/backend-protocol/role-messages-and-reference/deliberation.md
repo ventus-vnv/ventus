@@ -19,8 +19,10 @@ shape A until the owner rules.
   direction: the task description is a member of the result of `project/tasks` and the params of
   `executor/start`, and the dictionary of resources holds members of any name. Its cost: a member a
   backend misspells in a result is read as absent, at its default, and nothing reports it; a
-  misspelled `processes` runs one process, a misspelled `optional` makes an artifact required, a
-  misspelled `warnings` loses the warnings, and a misspelled flag `reference` reads as unsupported.
+  misspelled `processes` runs one process, a misspelled `skip_reason` reads a skipped study as
+  one to run, and a misspelled flag `reference` reads as unsupported; a misspelled member with no
+  default, such as `optional` or `warnings` of an artifact, fails to decode, since the member it
+  names is then missing.
 - **Shape B: refused.** A result holding such a member is an invalid reply, reported with the
   member's name. Its cost: a type read in both directions takes the reader's rule, so either the
   task description refuses a member in the params of `executor/start` that a Rust backend decodes,
