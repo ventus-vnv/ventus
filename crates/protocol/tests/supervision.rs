@@ -506,7 +506,8 @@ fn invalid_initialize_reply_is_reported() {
 }
 
 // Slice 3, claim 2: a reply to `initialize` of the shape before one role per process, a list
-// `roles` and no member `role`, or one whose `role` is `comparator`, is reported as invalid.
+// `roles` and no member `role`, or one whose `role` is `comparator`, is reported as invalid; so are
+// the earlier member's name with one role as its value, and a role in another case than lowercase.
 #[cfg(unix)]
 #[test]
 fn reply_without_one_known_role_is_invalid() {
@@ -519,6 +520,14 @@ fn reply_without_one_known_role_is_invalid() {
             "role-named-comparator",
             r#"{"jsonrpc":"2.0","id":0,"result":{"name":"sh","version":"0","role":"comparator","capabilities":{}}}"#,
         ),
+        (
+            "roles-one-value",
+            r#"{"jsonrpc":"2.0","id":0,"result":{"name":"sh","version":"0","roles":"project","capabilities":{}}}"#,
+        ),
+        (
+            "role-capitalised",
+            r#"{"jsonrpc":"2.0","id":0,"result":{"name":"sh","version":"0","role":"Project","capabilities":{}}}"#,
+        ),
     ] {
         let mut supervisor = Supervisor::new(sh_backend(test, reply, "cat >/dev/null"), config());
         let error = supervisor.start().expect_err("the reply is invalid");
@@ -529,19 +538,24 @@ fn reply_without_one_known_role_is_invalid() {
     }
 }
 
-// The valid reply of the backends written in `sh` starts them, so that the test above fails on
-// the reply's shape alone.
+// Slice 3, claim 1, on the side that reads the reply: a valid reply of each role starts a backend
+// written in `sh`, and the supervision passes its role, read from its lowercase name. It also
+// shows that the test above fails on the reply's shape alone.
 #[cfg(unix)]
 #[test]
-fn sh_backend_with_a_valid_reply_starts() {
-    let mut supervisor = Supervisor::new(
-        sh_backend("valid-reply", SH_REPLY, "cat >/dev/null"),
-        config(),
-    );
-    assert_eq!(
-        supervisor.start().expect("the backend starts").role,
-        Role::Project
-    );
+fn reply_of_each_role_is_read_by_its_lowercase_name() {
+    for (role, name) in [(Role::Project, "project"), (Role::Executor, "executor")] {
+        let reply = SH_REPLY.replace(r#""role":"project""#, &format!(r#""role":"{name}""#));
+        let mut supervisor = Supervisor::new(
+            sh_backend(&format!("valid-reply-{name}"), &reply, "cat >/dev/null"),
+            config(),
+        );
+        assert_eq!(
+            supervisor.start().expect("the backend starts").role,
+            role,
+            "{name}"
+        );
+    }
 }
 
 // Claim 17: every request an instance is sent carries an id of its own.
