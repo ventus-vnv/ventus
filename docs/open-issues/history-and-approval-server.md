@@ -64,8 +64,9 @@ The discussion that set `goal@shared-service` and reworded `goal@easy-adaptation
 
 - Running a public hosted instance, with quotas and paid subscriptions, is no goal of the software,
   on the owner's word; the owner reported that whether the owner runs one is undecided, and that
-  others could run one. The software is built so that such an instance is possible. The owner reported wanting, where it is feasible, a project to store its
-  data in a storage location of its own, the service only displaying it: the goal admits it and
+  others could run one. The software is built so that such an instance is possible. The owner
+  reported maybe wanting, where it is feasible, a project to store its data in a storage location
+  of its own, the service only displaying it: the goal admits it and
   requires nothing of it.
 - Only the ventus runner uploads to the service, started by CI or by hand with a token given as a
   secret. No upload interface documented for other tools, over a documented one: the owner ranked
@@ -95,7 +96,8 @@ The discussion that set `goal@shared-service` and reworded `goal@easy-adaptation
   retry the upload of a finished campaign's results, to complete the service's copy. The session
   widened the case to a copy cut by a failure, which the owner did not name.
 - Removal: the owner reported that the GDPR requires that a project's data can be deleted, a legal
-  premise not checked against the regulation's text. Apart from it, the owner asked that a removal
+  premise not checked against the regulation's text, and argued that GitLab and GitHub let a
+  project's owner delete the project. Apart from it, the owner asked that a removal
   be confirmed before it happens; how is this item's design, not part of a goal. Erasing a person's
   data removes who approved, not the approval state, which `goal@human-approval` keeps as long as
   its campaign.
@@ -137,8 +139,9 @@ of the shared service, with the goals the owner ruled" adds, read with `git show
   incomplete. The service never drops or cuts on its own what it kept, and lowering a bound below
   what a project keeps removes nothing: the project keeps nothing new until its managers remove
   some of it. The bound stops neither an approval nor a removal, as `goal@shared-service` says.
-  Source: the session's defaults G4 and G5 of the goal review, and the review of the reduced goals,
-  which raised the case of a bound lowered below what is kept.
+  The owner ranked the bound above keeping history for reasons of feasibility. Source: the
+  session's defaults G4 and G5 of the goal review, and the review of the reduced goals, which raised
+  the case of a bound lowered below what is kept.
 - A copy of a campaign's record that the service received only in part, for any cause, the storage
   bound or a failure, is shown as incomplete, so that no reader takes it for the whole record.
   Source: the session's defaults G5 and, in round 6, F6.4 of the goal review, and the review of the
