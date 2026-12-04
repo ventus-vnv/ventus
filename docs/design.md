@@ -204,8 +204,8 @@ project or to computing resources by describing a project's studies or by writin
 
 It derives from `goal@easy-adaptation`: anyone adapts ventus, so the name of what they write is one
 a developer reads at once. "backend" is such a word, and it is the word the earlier tool used for
-the same programs. The nearest rival, "adapter", is no general term for these programs: the owner
-reported never meeting it in that sense (`rejected@ventus@adapter-term`). "adaptation" names the act
+the same programs. The nearest rival, "adapter", the owner judged no general term for these
+programs, on the owner's report of never meeting it in that sense (`rejected@ventus@adapter-term`). "adaptation" names the act
 of adapting ventus rather than the program that does it (`rejected@ventus@adaptation-term`).
 "plugin" suggests code loaded inside ventus's process, which the design rejects: a backend is a
 separate program that ventus talks to over its protocol (`rejected@ventus@plugin-term`). The
@@ -217,9 +217,8 @@ term would be argued again.
 The design homes, the documents, the issue entries and the code of ventus call an output of a study
 that its project declares for checking, with its kind and its comparator, both of which ventus
 provides (`design@ventus@builtin-comparators-only`), an **artifact**, except where a text restates
-a goal, which keeps the goal's words. An artifact of the kind through which a project reports the
-outcome of a check of its own is declared like any other. An output the project does not declare
-for checking is no artifact.
+a goal, which keeps the goal's words. An output the project does not declare for checking is no
+artifact.
 
 It derives from `goal@strict-verdicts`, which binds only the checked results: the design names
 those apart from the other outputs a study produces. "result" is too wide for the design, since a
@@ -235,10 +234,12 @@ in the design, would then name outputs that are not checked as well as those tha
 ventus provides the kinds of artifacts and the comparators of each kind. A project backend declares
 each artifact of a kind ventus provides, and may name one of that kind's comparators and its
 options; no message of the protocol declares a comparator, none asks a backend to compare, and the
-protocol has no comparator role (`design@protocol@one-role-per-backend-process`). A project's data
+protocol has no comparator role (`design@protocol@project-and-executor-roles`). A project's data
 that no kind of ventus covers is reduced by its backend to a kind ventus provides; a check that only
 the project can run, such as a classifier that is not deterministic, runs on the project's side and
-is reported to ventus as its outcome.
+is reported to ventus as its outcome, which ventus keeps, so that two kept campaigns are compared by
+the outcomes they recorded and the project's check is not run again; the kind that carries such an
+outcome is designed in `milestone@plans@backend-protocol`, whose last landing records it.
 
 It derives from `goal@campaign-history`, which asks ventus to compare any two kept campaigns: a
 comparator that only the project holds cannot run between two campaigns kept by a service
@@ -249,7 +250,8 @@ that letting public users run the code of their own comparators on a shared serv
 security risk hard to manage without a dedicated maintenance team. Without a comparator role, the
 protocol loses a large part of its messages, on the side of the service and on the side of a
 project, and a service never lacks a project's comparator to show a difference. The earlier tool
-made the same choice: its kinds and comparators are its own, and a project brings none
+made the same choice: its kinds and comparators are its own, a project brings none, and its four
+kinds, in the table of lines 1428 to 1433, cover what TrioCFD checks today
 (`path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 1428 to 1450 on TrioCFD's branch
 `next`).
 
@@ -265,9 +267,9 @@ each leaving a pair of kept campaigns that no project's comparator can compare. 
 project compiled to WebAssembly and run in a sandbox by ventus meet both "compares any two" and a
 project's comparisons of its own, at the cost of languages that compile to WebAssembly only, of
 comparators of field formats that link C libraries, such as MED or VTK, being hard to port, and of a
-sandbox, a security surface to maintain. No comparator a project brings, over that shape, is a
-fork's choice: the session ranked the cost of maintaining that sandbox above the cost of a project
-reducing its data on its side, which no goal ranks. The owner reported judging a project's code run
+sandbox, a security surface to maintain alone. No comparator a project brings, over that shape, is
+a fork's choice: the session ranked the cost of maintaining that sandbox alone above the cost of a
+project reducing its data on its side, which no goal ranks. The owner reported judging a project's code run
 on a service too large a security surface to maintain alone, and WebAssembly probably to reduce that
 surface significantly. The shape is not built and is not rejected: it comes back when a project's
 data fits no kind of ventus and reducing it on the project's side loses a comparison the project

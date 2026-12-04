@@ -140,30 +140,43 @@ that keeps an earlier version working is the rival that `design@protocol@version
 The reply to `initialize` carries the backend's own name and its own version, two strings, so that
 ventus can record them.
 
-It derives from `goal@traceable-verdicts`, which asks that every verdict names the comparison used,
-at which version and with which options, so that the check can be reproduced. A project backend
-declares the artifacts of each study, with the kind, the comparator and the options of each, so the
-declarations a check followed are those of that backend at its version, and only the backend knows
-its name and its version. A reply without them would leave a check without the version of the
-declarations it followed. An executor backend gives the same reply, and its name and its version are
-recorded with the run.
+It derives from `goal@traceable-verdicts`, which asks that every verdict names the comparison or
+criterion used, at which version and with which options, so that the check can be reproduced. A
+project backend declares the artifacts of each study, with the kind, the comparator and the options
+of each, so the declarations a check followed are those of that backend at its version, and only
+the backend knows its name and its version. A reply without them would leave a check without the version of the
+declarations it followed. An executor backend gives the same reply, so that one reply shape serves
+both roles, and its name and its version are recorded with the run.
 
-### A backend process holds exactly one role, `project` or `executor`, which its reply to `initialize` declares as one value `##one-role-per-backend-process`
+### The protocol has two roles, `project` and `executor`, one for each thing ventus is adapted to `##project-and-executor-roles`
 
-The reply to `initialize` carries the member `role`, whose value is `project` or `executor`: a
-project backend adapts ventus to a project, and an executor backend to the computing resources that
-run tasks, as `design@ventus@backend-term` names them. ventus starts one process for each role it
-needs of a backend, and a reply whose `role` is missing or names no role is an invalid reply.
+A backend serves the role `project` or the role `executor`: a project backend adapts ventus to a
+project, and an executor backend to the computing resources that run tasks, as
+`design@ventus@backend-term` names them. No other role exists, and a reply that names another is an
+invalid reply.
 
 It derives from `goal@easy-adaptation`, which names two things adapted, a project and the computing
-resources that run its tasks: each role adapts one of them. The nearest rival, several roles held by
-one process and declared as a list, served a project that ships its own comparisons beside its
-project backend, and a project brings no comparator (`design@ventus@builtin-comparators-only`,
-`rejected@protocol@several-roles-per-process`). The owner reported seeing little reason for one
-program to bundle the two remaining roles, finding them fairly orthogonal, and no case of one process
-serving both a project and computing resources was found. With one role, a backend answers the
-methods of that role alone, and ventus reads one value to know which methods it may send. If a case
-of one process that must serve both roles were found, the decision would be argued again.
+resources that run its tasks: each role adapts one of them. The nearest rival, a third role through
+which a project brings comparators of its own, is gone with the comparators a project brings
+(`design@ventus@builtin-comparators-only`, `rejected@ventus@comparator-role`).
+
+### A backend process holds exactly one role, which its reply to `initialize` declares as one value `##one-role-per-backend-process`
+
+The reply to `initialize` carries the member `role`, whose value is one of the roles of
+`design@protocol@project-and-executor-roles`. ventus starts a process of its own for each role it
+needs of a backend, and a reply whose `role` is missing is an invalid reply. Parallel work still
+takes several processes of one backend, each holding the same role
+(`design@protocol@one-request-at-a-time`).
+
+The nearest rival, several roles held by one process and declared as a list, served a project that
+ships its own comparisons beside its project backend, and a project brings no comparator
+(`design@ventus@builtin-comparators-only`, `rejected@protocol@several-roles-per-process`). Asked
+whether one program would serve both a project and computing resources, the owner reported seeing
+little reason to bundle the two roles, finding them fairly orthogonal; a program may still serve
+either role, one per process (`design@protocol@program-may-serve-either-role`), and no case of one
+process that must serve both roles was found. With one role, a backend answers the methods of that
+role alone, and ventus reads one value to know which methods it may send. If a case of one process
+that must serve both roles were found, the decision would be argued again.
 
 ### One program may serve either role, one role per process, chosen by its argv `##program-may-serve-either-role`
 

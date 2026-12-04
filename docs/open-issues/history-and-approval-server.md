@@ -78,10 +78,9 @@ The discussion that set `goal@shared-service` and reworded `goal@easy-adaptation
 - The service starting a campaign, for instance through a CI pipeline, is admitted by the goal and
   not asked for.
 - No project code runs on the service: kinds and comparators belong to ventus, so the service can
-  compare any two kept campaigns (`goal@campaign-history`). The design head that states it is
-  written at the harvest of the slice #one-role-per-process of `milestone@plans@backend-protocol`,
-  under #builtin-comparators-only; ventus's comparators are a library that the service links
-  (#comparators-in-core).
+  compare any two kept campaigns (`goal@campaign-history`, `design@ventus@builtin-comparators-only`);
+  ventus's comparators are a library that the service links (`milestone@plans@backend-protocol`
+  #comparators-in-core).
   Comparators of a project compiled to WebAssembly and run in a sandbox on the service are parked,
   to be raised again where a project's data fits no built-in kind and reducing it locally loses a
   comparison the project needs; the owner reported, unsure, having already built MED for

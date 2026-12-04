@@ -48,7 +48,7 @@ the issue entries, and delete the goal review's record".
     sites today, one of them the helper `answers`, through which most tests reach the backend, so
     the role is set there for those tests; the function `init_reply`, which takes no role and which
     the file calls 32 times as the expected reply, expects `"role"`; the test `each_role_is_written_as_its_lowercase_name`
-    and the comment above it, which cites the head of `thread@backend-protocol@backend-roles` (reversed by `design@protocol@one-role-per-backend-process`), are rewritten for the two
+    and the comment above it, which cites the former head of `protocol` on backend roles (reversed by `design@protocol@one-role-per-backend-process`), are rewritten for the two
     roles and the one value, and the comment cites the head this slice's harvest writes; the
     constant `INIT` and every other request line whose member `protocol` writes the version "0.1"
     as a literal write the new version, or build it from `PROTOCOL_VERSION`; the two lines whose
@@ -97,7 +97,10 @@ yet; slice 4 drafts them.
 4. **The supervision passes the one role to its caller.** Test: in
    `path@protocol@tests/supervision.rs`, `started_backend_is_handshaken_in_its_working_directory`
    asserts that the reply holds the role `Project`. Shown to fail: mutate the test backend's role to
-   `Executor`; the test fails.
+   `Executor`; the test fails. That mutation changes the fixture, not the logic: the review before
+   the merge took `reply_of_each_role_is_read_by_its_lowercase_name` for this claim too, whose
+   recorded mutation of the logic, `#[serde(rename(deserialize = "EXECUTOR"))]` on `Executor`, it
+   catches.
 5. **No text of the crate states the comparator role or several roles per process.** Tested by
    reading the crate's sources, tests, `path@protocol@README.md`, `path@protocol@CLAUDE.md` and its
    design and `rejected` homes after the harvest, at the slice's review; a search for "comparator",
@@ -105,7 +108,7 @@ yet; slice 4 drafts them.
 
 ## Audit subjects
 
-- the head of `thread@backend-protocol@backend-roles` (reversed by `design@protocol@one-role-per-backend-process`), `design@protocol@version-exchange`,
+- the former head of `protocol` on backend roles (reversed by `design@protocol@one-role-per-backend-process`), `design@protocol@version-exchange`,
   `design@protocol@backend-name-and-version`, `one-program-per-role`, and the root heads `design@ventus@backend-term`,
   `comparator-backend-term`, `design@ventus@artifact-term`,
   `design@ventus@builtin-through-protocol` and `rejected@ventus@adaptation-term`: the milestone
@@ -141,7 +144,7 @@ yet; slice 4 drafts them.
 
 The decisions this slice's harvest reverses or rewrites, and every text that references each, are
 in the milestone document's "What is already decided", its table "What the second discussion
-reverses or rewrites": the head of `thread@backend-protocol@backend-roles` (reversed by `design@protocol@one-role-per-backend-process`), `comparator-backend-term`,
+reverses or rewrites": the former head of `protocol` on backend roles (reversed by `design@protocol@one-role-per-backend-process`), `comparator-backend-term`,
 `design@ventus@backend-term`, `design@ventus@artifact-term`,
 `design@protocol@backend-name-and-version`, `design@ventus@builtin-through-protocol`,
 `one-program-per-role` and `rejected@ventus@adaptation-term`. The heads this
@@ -170,7 +173,7 @@ document's same section names. `design@protocol@version-exchange` is respected, 
 At this slice's landing, under `skill@knowledge-architect-decision-recording`, its reversal check
 first:
 
-- **In the design home of `protocol`**, `register@protocol@design`: the head of `thread@backend-protocol@backend-roles` (reversed by `design@protocol@one-role-per-backend-process`)
+- **In the design home of `protocol`**, `register@protocol@design`: the former head of `protocol` on backend roles (reversed by `design@protocol@one-role-per-backend-process`)
   is reversed by two heads for `thread@backend-protocol@roles-per-program`, since its two statements
   lose to different nearest rivals, and the thread's name speaks of programs where the first
   decision is per process. The first, under the slug `design@protocol@one-role-per-backend-process`
@@ -210,8 +213,9 @@ first:
   commit "Repair the findings of the review before the merge of the shared service's goals"
   corrected its quotation of the goals' head; this harvest brings its argument to the bullet on
   attributions below. `design@ventus@artifact-term` is rewritten: the kind and the
-  comparator of an artifact are ones ventus provides, and an artifact of the `verdict` kind is
-  declared like any other. `design@ventus@builtin-through-protocol` keeps
+  comparator of an artifact are ones ventus provides; that an artifact of the `verdict` kind is
+  declared like any other waits for that kind's head, at the milestone's last landing, since this
+  slice builds no such kind. `design@ventus@builtin-through-protocol` keeps
   its rule; "a built-in comparator" leaves its examples, and its argument is rewritten as the
   milestone document's "Built-ins through the protocol" states it
   (`argument@backend-protocol@arg-173`).

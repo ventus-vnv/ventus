@@ -32,5 +32,6 @@ artifacts and not for others. It would add a role and its messages to the protoc
 ### Comparators a project runs only in its local campaigns, their results kept and shown by a service `##client-side-comparators`
 
 `live`. A pair of kept campaigns that no local run compared could never be compared, which fails
-`goal@campaign-history`, since it asks ventus to compare any two kept campaigns. It would change
-what a campaign sends a service and what a service can compare.
+`goal@campaign-history`, since it asks ventus to compare any two kept campaigns. It would keep the
+comparator role in the protocol, and change what a campaign sends a service and what a service can
+compare.

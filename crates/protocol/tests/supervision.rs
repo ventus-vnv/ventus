@@ -538,9 +538,9 @@ fn reply_without_one_known_role_is_invalid() {
     }
 }
 
-// Slice 3, claim 1, on the side that reads the reply: a valid reply of each role starts a backend
-// written in `sh`, and the supervision passes its role, read from its lowercase name. It also
-// shows that the test above fails on the reply's shape alone.
+// Slice 3, claim 4, and claim 1 on the side that reads the reply: a valid reply of each role starts
+// a backend written in `sh`, and the supervision passes its role, read from its lowercase name, to
+// its caller. It also shows that the test above fails on the reply's shape alone.
 #[cfg(unix)]
 #[test]
 fn reply_of_each_role_is_read_by_its_lowercase_name() {

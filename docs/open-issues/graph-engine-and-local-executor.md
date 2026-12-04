@@ -104,9 +104,16 @@ A milestone document that schedules this work. Adding that document closes this 
   `issue@ventus@goal-reuse-across-projects`; `milestone@plans@backend-protocol` #project-manifest.
   This item builds the reader.
 - The manifest's reader names a backend for each role it starts, since each backend process holds
-  exactly one role, and one program may serve either role, chosen by its argv; how the manifest's
-  `[backends]` says which argv serves which role is this item's to decide. Source:
+  exactly one role (`design@protocol@one-role-per-backend-process`), and one program may serve
+  either role, chosen by its argv (`design@protocol@program-may-serve-either-role`); how the
+  manifest's `[backends]` says which argv serves which role is this item's to decide. Source:
   `milestone@plans@backend-protocol`, section "Later consequences", on #roles-per-program.
+- The supervision accepts whatever role a reply to `initialize` declares: `BackendCommand` carries
+  no expected role, so a process started to serve the role `executor` that replies `project` is
+  accepted. Whether ventus refuses a process whose role differs from the one it was started for is
+  this item's to decide, with the manifest's reader. Source: the code-claims review before the
+  merge of slice 3 of `milestone@plans@backend-protocol`; `path@protocol@src/supervision.rs`, the
+  function `handshake`.
 - The earlier tool failed only the study whose backend made a defect in a declaration: "One study's
   failure is never the campaign's" (`#study-isolation`). Source:
   `path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 723 on `next`, and line 1119 on `next`
