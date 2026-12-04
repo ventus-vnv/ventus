@@ -1897,10 +1897,11 @@ and the owner confirmed it by name in answer to Q4, after the review of this rev
   `initialize-result-members`; slice 4 builds the default, and its branch merges once
   the owner has ruled. **Ruled**: the owner ruled against the default: a member of a result beyond those the protocol declares is refused, as an
   error, the envelope's members and the open dictionaries whose keys are names excepted. The
-  owner's argument: ventus and a backend speak exactly the same protocol version, so such a member
-  is never a newer version's legitimate member, only a mistake, and ignoring it changes ventus's
-  behaviour silently. A warning in place of the error was the owner's other option, and the owner
-  chose the error; the one advantage of a warning, letting an author add a member of its own, is
+  owner argued that ignoring a member a backend of the same version writes against the protocol
+  leaves a mistake of the backend unreported, and asked for at least a warning, leaning toward an
+  error. The session added that, since ventus and a backend speak exactly the same version, such a
+  member is never a newer version's legitimate member, only a mistake, and proposed the error,
+  which the owner approved; the one advantage of a warning, letting an author add a member of its own, is
   served by standard error and by `warnings`. Slice 4 builds the ruling, recorded in
   `design@protocol@result-members-refused`.
 

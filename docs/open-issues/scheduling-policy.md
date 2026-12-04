@@ -66,3 +66,6 @@ A milestone document that schedules this work. Adding that document closes this 
   Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 555 on `next`. A policy meets
   tasks that cannot start for a time although resources are free; the executor states give no answer
   for it.
+- `Resources` in `path@protocol@src/task.rs` accepts `"cores": 0` and `"processes": 0`; whether a
+  task may ask for none of a resource, and what the scheduler does with it, is this item's. Source:
+  the spec-first review before the merge of slice 4 of `milestone@plans@backend-protocol`.

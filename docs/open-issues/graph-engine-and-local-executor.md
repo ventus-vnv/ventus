@@ -201,3 +201,8 @@ A milestone document that schedules this work. Adding that document closes this 
   time grows with the square of the members a list repeats with their absent value, 27.4 s for
   16000 studies each holding `"skip_reason": null`: `issue@protocol@decode-result-quadratic`. Source:
   the re-review before the merge of slice 4 of `milestone@plans@backend-protocol`.
+- Nothing in `ventus-protocol` checks that the reply to `initialize` holds `executor` exactly when
+  its role is `executor`, as `design@protocol@executor-declaration` asks; the doc comment of
+  `InitializeResult` in `path@protocol@src/initialize.rs` says so. Checking the values a reply
+  holds, as checking option values, is this item's. Source: the code-claims review before the merge
+  of slice 4 of `milestone@plans@backend-protocol`.
