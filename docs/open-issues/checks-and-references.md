@@ -38,7 +38,7 @@ It depends on `milestone@plans@backend-protocol` and `issue@ventus@run-record-an
 
 ### Why it matters
 
-A verdict is what a campaign is for. This item serves `goal@strict-verdicts`, which forbids a check looser than declared and passes over no missing result, `goal@traceable-verdicts`, which asks that each check be named well enough to reproduce, `goal@durable-record`, since a reference copied into the run keeps the record self-contained, and `goal@easy-adaptation`, whose third axis is a kind of result.
+A verdict is what a campaign is for. This item serves `goal@strict-verdicts`, which forbids a check looser than declared and passes over no missing result, `goal@traceable-verdicts`, which asks that each check be named well enough to reproduce, and `goal@durable-record`, since a reference copied into the run keeps the record self-contained.
 
 ### What would close it
 

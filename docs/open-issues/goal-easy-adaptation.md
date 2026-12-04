@@ -1,28 +1,25 @@
 ---
 kind: todo
 ---
-# No interface yet lets anyone adapt ventus to a project, computing resources or a kind of result
+# No interface yet lets anyone adapt ventus to a project or to computing resources
 
 ## Summary
 
-Three adaptation points are missing: a project, the computing resources that run tasks, and a kind of result with its comparison and display.
+Two adaptation points are missing: a project, and the computing resources that run its tasks.
 
 ## Details
 
 ### What
 
-The goal `goal@easy-adaptation` states that anyone can adapt ventus to a project, to computing resources and to a kind of result, with no change to ventus and in any programming language.
+The goal `goal@easy-adaptation` states that anyone can adapt ventus to a project and to computing resources, with no change to ventus and in any programming language.
 
 The work that serves it:
 
 - `milestone@plans@backend-protocol`
 - `issue@ventus@testing-architecture`
 - `issue@ventus@graph-engine-and-local-executor`
-- `issue@ventus@checks-and-references`
 - `issue@ventus@backend-testing-tool`
 - `issue@ventus@cluster-executor`
-
-The owner's statements on supporting a project's own kinds of results early are in `milestone@plans@backend-protocol`, in its section "What the work is", and those on the kinds ventus itself may add, in `issue@ventus@checks-and-references`.
 
 ### Why it matters
 
@@ -30,4 +27,4 @@ The owner's statements on supporting a project's own kinds of results early are 
 
 ### What would close it
 
-The goal is met once the work listed above has landed and this test holds: a backend of each of the three kinds, written in a language other than ventus's and outside its repository, is used by a campaign.
+The goal is met once the work listed above has landed and this test holds: a project backend and an executor backend, each written in a language other than ventus's and outside its repository, is used by a campaign.

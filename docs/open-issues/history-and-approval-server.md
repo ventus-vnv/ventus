@@ -23,7 +23,7 @@ It depends on `issue@ventus@run-record-and-provenance`, `issue@ventus@checks-and
 
 ### Why it matters
 
-It serves `goal@campaign-history`, the campaigns a project keeps, compared and shown over time, and `goal@human-approval`, the approval of results kept and shown in that history. It also bears on `goal@durable-record`: a campaign that reports to a server still keeps a record complete without it.
+It serves `goal@shared-service`, one deployment serving many projects and their people, `goal@campaign-history`, the campaigns a project keeps, compared and shown over time, and `goal@human-approval`, the approval of results kept and shown in that history. It also bears on `goal@durable-record`: a campaign that reports to a server still keeps a record complete without it, and a copy the server received only in part is shown as incomplete.
 
 ### What would close it
 
@@ -56,3 +56,47 @@ A milestone document that schedules this work. Adding that document closes this 
   `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 209 and 234 to 244 on `next`.
   `milestone@plans@backend-protocol` #study-attachments puts attachments in `project/artifacts`; a
   campaign kept by this item keeps them, and none of them enters a comparison between two campaigns.
+
+### Leads from the discussion of the shared service
+
+The discussion that set `goal@shared-service` and reworded `goal@easy-adaptation`, in the commit
+"Record the goal review of the shared service, with the goals the owner ruled" and its follow-up.
+
+- The owner ruled that running a public hosted instance, with quotas and paid subscriptions, is the
+  owner's plan, undecided, and not a goal of the software; the software is built so that such an
+  instance is possible. The owner reported a project storing its data in a storage location of its
+  own, the service only displaying it, as wanted "if doable": the goal admits it and requires
+  nothing of it.
+- Only the ventus runner uploads to the service, started by CI or by hand with a token given as a
+  secret. The upload interface is not documented for other tools, on the owner's word.
+- The service starting a campaign, for instance through a CI pipeline, is admitted by the goal and
+  not asked for.
+- No project code runs on the service: kinds and comparators belong to ventus, so the service can
+  compare any two kept campaigns (`goal@campaign-history`). The design head that states it is
+  written with the revision of `milestone@plans@backend-protocol` that removes the comparator role.
+  Comparators of a project compiled to WebAssembly and run in a sandbox on the service are parked,
+  to be raised again where a project's data fits no built-in kind and reducing it locally loses a
+  comparison the project needs; the owner reported, unsure, that MED may already build for
+  WebAssembly, not established.
+- In the earlier tool, "a stored result is read only by the comparator, at the version, that wrote
+  it" (`path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 1481 on `next`). A service that
+  upgrades its comparators meets this on every stored comparison. The earlier tool also refused an
+  archive server built before the shape of a campaign's data had settled (same file, lines 77 to
+  80): the owner ruled that this item comes after `issue@ventus@generic-study-backend`, once a local
+  campaign runs end to end.
+- A campaign cut by the storage bound, or by a failure, while it reports: the owner suggested that
+  ventus may need to retry the upload of a finished campaign's results, to complete the service's
+  copy.
+- Removal: the owner reported that the GDPR requires that a project's data can be deleted, and that
+  a removal is confirmed before it happens; the confirmation is design. Erasing a person's data
+  removes who approved, not the approval state, which `goal@human-approval` keeps as long as its
+  campaign.
+- A prior-art survey is the first step of this item: Bencher, Codecov and Sentry (one codebase
+  hosted and self-hostable, uploads from CI with tokens), Visual Regression Tracker, conbench and
+  Argos, on tenancy, upload authentication, storage and quotas, and how a hosted tier is bounded.
+  The session named Bencher from memory as the closest, a self-hostable Rust service with a hosted
+  tier: not established.
+- Displays that a project ships as data, such as a chart specification rendered by ventus with no
+  project code run, are parked until the report's displays are designed, in
+  `issue@ventus@campaign-report`.
+
