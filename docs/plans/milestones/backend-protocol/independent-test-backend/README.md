@@ -9,7 +9,7 @@ milestone's harvested/ directory, frozen there, and leaves with the milestone.
 ## Builds
 
 - **The independent test backend**, a Rust program in a package of its own, a member of the
-  workspace in `path@ventus@Cargo.toml`. Its directory is `planned@ventus@tools/independent-test-backend/`
+  workspace in `path@ventus@Cargo.toml`. Its directory is `path@ventus@tools/independent-test-backend/`
   and its package `ventus-independent-test-backend`, on the owner's request when the slice started:
   a directory under `tools/`, an explicit name, such as `test-backend`, and the prefix `ventus-`
   for the package, which `design@ventus@package-prefix` does not require outside `crates/`. The
@@ -59,7 +59,7 @@ milestone's harvested/ directory, frozen there, and leaves with the milestone.
   uses. The lock was measured: with cargo 1.99.1 on the owner's Linux machine, a build of the two
   binaries into the workspace's `target/`, from inside `cargo test`, did not wait on the outer
   build's lock, so the lock gives no reason for the directory of its own. The test is a file of its
-  own, `planned@protocol@tests/independent_backend.rs`, so that its build does not load the machine
+  own, `path@protocol@tests/independent_backend.rs`, so that its build does not load the machine
   beside the timing-bound tests of `path@protocol@tests/supervision.rs`, which
   `issue@protocol@restart-test-intermittent` records failing under load: cargo runs one test binary
   at a time. The refusal of a wrong version is tested apart: slice

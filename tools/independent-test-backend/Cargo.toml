@@ -1,0 +1,32 @@
+# The independent test backend: a backend written from the generated reference document alone,
+# `path@protocol@reference/protocol.md`, by a writer that read no source of ventus, so that the
+# protocol crate's test `tests/independent_backend.rs` shows that a backend can be served from that
+# document with a language's standard library and a general JSON library.
+#
+# Its one dependency is `serde_json`, used through `serde_json::Value` only: Rust's standard library
+# has no JSON parser. It depends on no package of the workspace, `ventus-protocol` included: a
+# dependency on one would make the test show nothing.
+[package]
+name = "ventus-independent-test-backend"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# The sources name the library `independent_test_backend`, the name their writer gave the package.
+[lib]
+name = "independent_test_backend"
+path = "src/lib.rs"
+
+[[bin]]
+name = "independent-test-backend-project"
+path = "src/bin/project.rs"
+
+[[bin]]
+name = "independent-test-backend-executor"
+path = "src/bin/executor.rs"
+
+[dependencies]
+serde_json = "1"
+
+[lints.rust]
+unsafe_code = "forbid"
