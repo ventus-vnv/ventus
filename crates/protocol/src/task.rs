@@ -2,7 +2,7 @@
 //! executor backend receives to run it.
 //!
 //! A task is the one unit of work that can take time: a study's preparation, its runs, and any work
-//! a project would otherwise do inside its backend (#heavy-work-as-tasks of `milestone@plans@backend-protocol`),
+//! a project would otherwise do inside its backend (`design@protocol@heavy-work-as-tasks`),
 //! so that the scheduler places it and a stop reaches it.
 
 use std::collections::BTreeMap;

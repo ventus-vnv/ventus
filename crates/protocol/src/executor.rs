@@ -1,6 +1,8 @@
 //! The messages of the role `executor`: what an executor backend declares in its reply to
 //! `initialize`, and the requests that start, read, end and wait for tasks
-//! (#executor-messages of `milestone@plans@backend-protocol`).
+//! (`design@protocol@executor-declaration`, `design@protocol@task-states`,
+//! `design@protocol@batched-handle-calls`, `design@protocol@kill-is-a-request`,
+//! `design@protocol@executor-wait`).
 //!
 //! These are types only: what ventus does with each answer is built by later items.
 

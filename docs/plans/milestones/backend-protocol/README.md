@@ -1439,9 +1439,9 @@ notification a Request object with no `id` member. Members beyond these are not 
 session's choice, and neither are members of the params of `initialize` beyond those its type
 declares. The data of rows 12 and 13 is a string saying why, the text of the handler's
 `HandlerError` (`path@protocol@src/serve.rs`), so that ventus records why a backend refused or failed.
-Row 9 is slice 4's: until slice 4 lands, the code follows `design@protocol@error-codes`, which has
-no such row, so the comments of `path@protocol@src/serve.rs` and the names of the tests of
-`path@protocol@tests/serve.rs` number this table's rows 10 to 14 as 9 to 13; slice 4 renumbers them.
+Row 9 is slice 4's, which `design@protocol@error-codes` now holds; the comments of
+`path@protocol@src/serve.rs` and the names of the tests of `path@protocol@tests/serve.rs` follow
+this table's numbering.
 
 Points the table decides beyond its rows, set at slice 1's design audit and its review. Two follow
 from the specification's words; the others are points the specifications leave open, each the

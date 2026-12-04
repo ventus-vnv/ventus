@@ -1,6 +1,6 @@
 //! The messages of the role `project`: the studies of a project, how each is prepared and run, which
 //! artifacts and attachments it declares, what it was produced with, and the reference a project
-//! may supply (#project-messages of `milestone@plans@backend-protocol`).
+//! may supply (`design@protocol@project-messages`).
 //!
 //! These are types only: what ventus does with each answer is built by later items. A project
 //! backend keeps nothing between two requests that ventus relies on, so each request names the

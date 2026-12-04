@@ -3,7 +3,7 @@
 //!
 //! ventus knows no option by name: it reads the declarations, checks each value against them,
 //! records the values, and sends them in every `initialize`, to every process of the backend
-//! (#backend-options of `milestone@plans@backend-protocol`). An option applies to the whole campaign, never to
+//! (`design@protocol@backend-options`). An option applies to the whole campaign, never to
 //! one study, and holds no secret.
 
 use std::collections::BTreeMap;

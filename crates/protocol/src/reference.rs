@@ -2,7 +2,7 @@
 //! reference document that authors of backends in any language read.
 //!
 //! The Rust types of this crate are the source of the protocol; both files are generated from them
-//! (#protocol-source of `milestone@plans@backend-protocol`). `cargo x protocol-reference` writes
+//! (`design@protocol@protocol-source`). `cargo x protocol-reference` writes
 //! them, and the tests of `path@protocol@tests/reference.rs` fail when the committed files differ
 //! from what the types generate, or when the schema changed under an unchanged
 //! [`PROTOCOL_VERSION`].
@@ -658,7 +658,7 @@ fn rules() -> Vec<&'static str> {
         "**No batch.** ventus sends no JSON array. Answer an array with one error -32600 and a null `id`.",
         // `design@protocol@initialize-params-by-name`
         "**Params are an object.** ventus gives the params of every message by name, as an object, `{}` where the message has none, never as an array.",
-        // `design@protocol@unknown-members-not-judged`, `design@protocol@response-members-not-judged`, D3 of `milestone@plans@backend-protocol`
+        // `design@protocol@unknown-members-not-judged`, `design@protocol@response-members-not-judged`
         "**Members beyond those declared are ignored.** A member of a request, of its params or of a result that this document does not declare is read as if it were absent, by a backend and by ventus alike. A member you misspell is therefore not reported: write each name as this document spells it.",
         // `design@protocol@version-exchange`
         "**The version is exact.** The first request is `initialize`, which carries the protocol version. Accept it only when it equals yours exactly; otherwise answer -32001 with both versions. Before a successful `initialize`, answer any other request -32002.",
@@ -668,27 +668,27 @@ fn rules() -> Vec<&'static str> {
         "**Exit at the end of your input.** A backend process answers requests until its standard input ends, then exits. That is how ventus stops it; one that does not exit is then asked to terminate, by SIGTERM on Unix, and ended by force after a wait.",
         // `design@protocol@stateless-backends`
         "**Keep no state between requests.** Each request carries what you need to answer it: the study, the run's directory, the handles. You may keep a cache, but never need it: any process of your backend, started at any time, must answer any request. ventus restarts a backend that failed, runs several processes of one backend for parallel work, and resumes a campaign with new processes.",
-        // #study-selection of `milestone@plans@backend-protocol`
+        // `design@protocol@stable-study-identity`
         "**A study's identity is stable.** The `id` of a study names the same study from one campaign to the next: its history and its approvals are kept under it. Never derive it from anything that changes between campaigns.",
-        // #heavy-work-as-tasks of `milestone@plans@backend-protocol`
+        // `design@protocol@heavy-work-as-tasks`
         "**Work that takes time is a task.** A project backend answers only questions that are cheap to answer. A study's preparation, its runs and any other long work, an archive for instance, are tasks it describes, which an executor runs, so that the scheduler places them and a stop reaches them.",
-        // #executor-messages of `milestone@plans@backend-protocol`
+        // `design@protocol@handle-read-by-any-process`
         "**A handle is readable by any process.** Any process of an executor backend reads a task's state from its handle, exit status included, without being the process that started it and without being the task's parent: a local executor's handle names, for instance, a file where a wrapper writes the task's exit status. A task whose exit status is lost is `undetermined`, never `ended` with 0.",
-        // #transport-framing of `milestone@plans@backend-protocol`
+        // #transport-framing of `milestone@plans@backend-protocol`, harvested by the graph-engine item
         "**A task never inherits the executor's standard input or standard output**, which carry the protocol: its standard output and standard error go to the files its description names.",
-        // #artifacts-after-failure of `milestone@plans@backend-protocol`
+        // `design@protocol@not-produced-declared`
         "**`project/artifacts` is asked after a failed task too.** Declare every artifact the study declares; one the study did not produce has the status `not-produced` and its reason, and is never left out.",
-        // #study-attachments of `milestone@plans@backend-protocol`
+        // `design@protocol@study-attachments`
         "**An attachment is never checked.** It is a file ventus keeps in the record and the report links. One you expected and could not find is declared with its reason, never left out.",
         // `design@ventus@builtin-comparators-only`
         "**Kinds and comparators are ventus's.** Declare each artifact of a kind ventus provides, and name, where you name one, a comparator ventus provides for that kind, with its options. With no comparator named, ventus checks that the artifact's bytes are identical to the reference's.",
         // `design@ventus@checks-selected-per-study`
         "**An option never removes an artifact.** The artifacts a study declares are part of the project's declaration for that study: no option value removes an artifact from what you declare.",
-        // #backend-options of `milestone@plans@backend-protocol`
+        // `design@protocol@backend-options`
         "**Options apply to the whole campaign.** ventus sends the same values in every `initialize` of a campaign, to every process; an option holds no secret. Refuse a value only for what ventus cannot check against your declaration, with -32003, naming the option and the reason.",
-        // #backend-environment of `milestone@plans@backend-protocol`
+        // `design@protocol@project-messages`
         "**A resume compares provenance.** ventus records what `project/provenance` reports, and a resumed campaign compares what the backend reports then with the record: report every fact a study's result depends on that ventus cannot see, a program's path and its SHA-256 for instance.",
-        // #task-description of `milestone@plans@backend-protocol`
+        // `design@protocol@task-description`
         "**Paths are relative to the run's directory**, which every host where a task runs sees at the same place, except the run's own path in the params and the paths of a reference, which are absolute.",
     ]
 }
