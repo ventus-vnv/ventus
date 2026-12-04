@@ -105,4 +105,5 @@ of that milestone's deliberation.
   renderer is embedded in every report, so that it opens with no server (`goal@durable-record`); a
   renderer such as Vega can fetch remote data, so it is configured to refuse that; and such a
   display only displays, it never compares and gives no verdict. The owner judged it useful and
-  asked that it wait. Source: `milestone@plans@backend-protocol` #declarative-displays.
+  asked that it wait until much later, not as a priority, unless the session judged it important to
+  consider in early designs, which the session did not. Source: `milestone@plans@backend-protocol` #declarative-displays.

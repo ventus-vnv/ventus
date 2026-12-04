@@ -32,7 +32,7 @@ The owner stated that ventus is aimed mainly at numerical simulation without bei
 
 Results the earlier tool wrote enter a campaign of ventus only as a reference brought by a project's own backend (`design@ventus@no-reader-for-earlier-tool-records`); this item writes no such backend (`instructions@consumer-projects`). The contracts it designs are a first shape, which later items may change (`instructions@no-compatibility`).
 
-Inputs from the earlier tool, located by `issue@ventus@vnv-pipeline-inventory`: `#kind-registry`, `#declaration-comparator`, `#artifact-identity`, `#missing-side`, `#verdict-rule`, `#compare-as-step`, `#text-viewer`, `#resources-kind`, `#ref-sources`, `#ref-inventory`, `#ref-snapshot`; its criterion `core-agnostic`, which `goal@easy-adaptation` contradicts; its modules `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/kinds/`, `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/runner/comparing.py` and `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/runner/reference.py`; and its open issue `comparators-beyond-pixels`. The module of its TrioCFD backend that supplies references, `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/trust/reference.py`, is an input to read, nothing more.
+Inputs from the earlier tool, located by `issue@ventus@vnv-pipeline-inventory`: `#kind-registry`, `#declaration-comparator`, `#artifact-identity`, `#missing-side`, `#verdict-rule`, `#compare-as-step`, `#text-viewer`, `#resources-kind`, `#ref-sources`, `#ref-inventory`, `#ref-snapshot`; its criterion `core-agnostic`, that kinds, comparators and viewers belong to the earlier tool, `vnv`, and that a backend only declares artifacts, which `milestone@plans@backend-protocol` #builtin-comparators-only follows; its modules `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/kinds/`, `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/runner/comparing.py` and `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/runner/reference.py`; and its open issue `comparators-beyond-pixels`. The module of its TrioCFD backend that supplies references, `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/trust/reference.py`, is an input to read, nothing more.
 
 It depends on `milestone@plans@backend-protocol` and `issue@ventus@run-record-and-provenance`.
 
@@ -108,29 +108,32 @@ of that milestone's deliberation.
 - ventus's comparators are a library of ventus that the core and a service both link; a comparison
   runs as a task whose command starts the `ventus` binary in a comparison mode, with no backend and
   no role of the protocol (#comparators-in-core). Its rival, a comparator role held by ventus's
-  built-ins alone, contradicts `design@ventus@builtin-through-protocol`. Source:
-  `milestone@plans@backend-protocol`, "Decided design", "Built-in comparisons".
+  built-ins alone, contradicts `design@ventus@builtin-through-protocol`. That milestone's last
+  landing records it as a head of the root design home, which this entry then cites in place of
+  this lead. Source: `milestone@plans@backend-protocol`, "Decided design", "Built-in comparisons".
 - That milestone decided, as protocol messages, rules that now bind ventus's built-in comparisons,
-  and moved their design and their harvest to this item: a comparison is a task, placed by the
+  which this item builds: a comparison is a task, placed by the
   scheduler and reached by a stop (#comparison-as-task); it takes the paths of the two sides, either
   one absent, and an output directory, not a run, and a comparator says whether it needs a reference
-  or judges one side alone (#one-sided-check); it writes a result file with a verdict, a summary and
+  or judges one side alone, and writes its display with a side absent (#one-sided-check); it writes a result file with a verdict, a summary and
   a display, the display written into the record as static files when the check runs
   (#display-at-check, whose assumption on Chromium and `file://` the report item checks); an
   artifact with no declared comparator is compared as byte identity, `ventus/bytes` at ventus's
-  version (#identity-in-core, with premortem cause 1 above); a comparison depends only on its
+  version, and a kind has no default comparator (#identity-in-core, with premortem cause 1 above); a comparison depends only on its
   comparator, its version and the options declared for the artifact, no campaign option loosens it,
   and a fact it depends on and cannot choose is reported in its result file (#kind-campaign-options).
-  This item records them as design heads where they pass the entry tests, and judges their rivals,
-  which that milestone's "Losing alternatives" lists. Source: `milestone@plans@backend-protocol`,
-  "Decided design", "Built-in comparisons".
+  That milestone's last landing records each as a head of the root design home, with its argument,
+  its cost and its nearest rival, and this entry then cites the heads in place of this lead.
+  Source: `milestone@plans@backend-protocol`, "Decided design", "Built-in comparisons", and its
+  "Harvest".
 - The `verdict` kind: a project reports the outcome of a check run on its side, such as a classifier
   that is not deterministic, with the check's name, version and options and an optional details
   file, which `goal@traceable-verdicts` asks for, "at which version and with which options"; a
   service cannot apply the check again to an older campaign, and shows the recorded verdict, so two
   kept campaigns are compared, for a `verdict` artifact, by their recorded outcomes
-  (#project-verdict-kind). Its contract is this item's. Source:
-  `milestone@plans@backend-protocol` #project-verdict-kind.
+  (#project-verdict-kind). That milestone's last landing records it as a head of the root design
+  home; its contract is this item's. Source: `milestone@plans@backend-protocol`
+  #project-verdict-kind.
 - An unknown kind or comparator is refused at its declaration: the earlier tool refuses "an unknown
   kind, comparator or option" (`path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 1458 on
   `next`). Under #builtin-comparators-only a project declares only kinds and comparators of ventus,
@@ -148,5 +151,6 @@ of that milestone's deliberation.
   ventus become a maintenance load. It arrives as requests; this item states a bar a kind meets to
   be admitted. Source: `milestone@plans@backend-protocol`, "Premortem", P2.
 - Cause P3: projects route most checks through the `verdict` kind, which hides comparisons from
-  "compares any two" of `goal@campaign-history`. This item, which designs the kind, judges it at its
-  harvest. Source: `milestone@plans@backend-protocol`, "Premortem", P3.
+  "compares any two" of `goal@campaign-history`. That milestone's last landing judges it as a
+  tripwire on the head of #project-verdict-kind; this item designs the kind's contract. Source:
+  `milestone@plans@backend-protocol`, "Premortem", P3.

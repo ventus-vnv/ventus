@@ -13,7 +13,7 @@ which other projects' Rust backends implement.
 
 `live`. On the owner's word, "backend" is kept for every text of ventus, where "adaptation" was the
 session's word since the drafting of the goals, and "adapter" its recommendation. "adaptation" also
-names the act of adapting ventus to a project, to computing resources or to a kind of result, not
+names the act of adapting ventus to a project or to computing resources, not
 the program that does it, and the goals keep the act as the verb "adapt". It would rename the trait `Backend` of the protocol crate, which
 other projects' Rust backends implement.
 

@@ -21,8 +21,8 @@ the issue entries, and delete the goal review's record".
 
 - **`Role` loses its variant `Comparator`**, in `path@protocol@src/initialize.rs`: it keeps
   `Project` and `Executor`, each written as its lowercase name. Its doc comment and the doc comments
-  of its variants say what each role adapts, as `design@ventus@backend-term` will after this slice's
-  harvest.
+  of its variants say what each role adapts, a project or computing resources, as
+  `design@ventus@backend-term` says.
 - **`InitializeResult` carries `role: Role`**, one value, in place of `roles: Vec<Role>`, in the same
   file; the doc comment of the field `role`, which replaces that of `roles`, "One program may hold
   several", says that a backend process holds exactly one role, and that one program may serve
@@ -34,13 +34,18 @@ the issue entries, and delete the goal review's record".
   (`design@protocol@version-exchange`). No schema exists yet to guard it: the rule is applied by
   hand, as the milestone document's "Version exchange" says until slice 4's guard.
 - **The test backend holds one role**, `Project`, in its function `reply`, in
-  `path@protocol@src/bin/test-backend.rs`.
+  `path@protocol@src/bin/test-backend.rs`. The mode `checking` serialises the same function, so the
+  change covers it too; the mode `bad-reply` and the test `invalid_initialize_reply_is_reported` of
+  `path@protocol@tests/supervision.rs` already exercise `InvalidReply` beside the route through
+  `sh_backend` that claim 2 takes.
 - **The tests follow**, with no test kept for the earlier shape (`instructions@no-compatibility`):
   - in `path@protocol@tests/serve.rs`: the in-process `TestBackend` replies with the one role that
     a field of it holds, which each test sets: it loses `#[derive(Default)]` for a constructor that
     takes the role, since giving `Role` a `Default` would add a trait implementation to a type of
-    the crate's interface that only this test would use; the function `init_reply` expects
-    `"role"`; the test `each_role_is_written_as_its_lowercase_name`
+    the crate's interface that only this test would use. `TestBackend::default()` is built at ten
+    sites today, one of them the helper `answers`, through which most tests reach the backend, so
+    the role is set there for those tests; the function `init_reply`, which takes no role and which
+    the file calls 32 times as the expected reply, expects `"role"`; the test `each_role_is_written_as_its_lowercase_name`
     and the comment above it, which cites `design@protocol@backend-roles`, are rewritten for the two
     roles and the one value, and the comment cites the head this slice's harvest writes; the
     constant `INIT` and every other request line that writes the version "0.1" as a literal write
@@ -59,8 +64,9 @@ the issue entries, and delete the goal review's record".
   Role::Project`, and its comment "answer the methods of the roles the backend holds here" names
   the one role of the process.
 
-Nothing else of the crate names a role: `path@protocol@src/serve.rs` and
-`path@protocol@src/supervision.rs` pass the reply through as a whole. No message of a role exists
+Beyond these sites, only `path@protocol@src/lib.rs` names `Role`, which it re-exports unchanged:
+`path@protocol@src/serve.rs` and `path@protocol@src/supervision.rs` pass the reply through as a
+whole. No message of a role exists
 yet; slice 4 drafts them.
 
 ## Claims
@@ -155,46 +161,70 @@ At this slice's landing, under `skill@knowledge-architect-decision-recording`, i
 first:
 
 - **In the design home of `protocol`**, `register@protocol@design`: `design@protocol@backend-roles`
-  is reversed by a head for `thread@backend-protocol@roles-per-program`, under the slug
-  `one-role-per-backend-process`, since the thread's name speaks of programs and the decision is per
-  process: `#roles-per-program → one-role-per-backend-process`. The head states that a backend process
-  declares exactly one role, `project` or `executor`, as the value `role` of its reply to
-  `initialize`, and that one program may serve either role by its argv; its argument is the
-  milestone document's "One role per process". `design@protocol@backend-name-and-version` keeps its
+  is reversed by two heads for `thread@backend-protocol@roles-per-program`, since its two statements
+  lose to different nearest rivals, and the thread's name speaks of programs where the first
+  decision is per process. The first, under the slug `one-role-per-backend-process`
+  (`#roles-per-program → one-role-per-backend-process`), states that a backend process declares
+  exactly one role, `project` or `executor`, as the value `role` of its reply to `initialize`; its
+  rival is several roles per process, whose one argument left with the comparator role
+  (`argument@backend-protocol@arg-162`), with the owner's report that the two remaining roles seem
+  fairly orthogonal as a premise (`argument@backend-protocol@arg-164`). The second, under the slug
+  `program-may-serve-either-role` (`#roles-per-program → program-may-serve-either-role`), states
+  that one program may serve either role, chosen by its argv, one role per process; its rival is one
+  program per role, a constraint no check needs, since the protocol sees processes, not programs,
+  of which ventus's own built-ins are one instance (`argument@backend-protocol@arg-171`). Both
+  arguments are the milestone document's "One role per process". `design@protocol@backend-name-and-version` keeps its
   rule, and its argument is rewritten on the project backend's declarations
   (`argument@backend-protocol@arg-172`).
-- **In the `rejected` home of `protocol`**, `register@protocol@rejected`:
-  `rejected@protocol@one-program-per-role` stays `live`, its reason rewritten: requiring one program
+- **In the `rejected` home of `protocol`**, `register@protocol@rejected`: under D2 of the milestone
+  document, the session's default awaiting the owner, `rejected@protocol@one-program-per-role`
+  leaves, since under one role per process it meets no recording test, and the head
+  `program-may-serve-either-role` names it as its rival in its body. Under the other ruling it stays
+  `live`, its reason rewritten: requiring one program
   per role would forbid a backend's author to ship one binary that serves either role, chosen by its
   argv, a constraint no check needs, since the protocol sees processes, not programs; ventus's own
   built-ins, one binary self-spawned in a backend mode, are one instance, cited as the milestone
   document's decided design "Built-ins through the protocol" until its last landing records it as a
   head (`argument@backend-protocol@arg-171`). Its sentence "It would change the roles a reply to
-  `initialize` declares" is rewritten for the one role. "Several roles per process", the reversed decision, is
-  written as an entry if a test of `skill@knowledge-architect-decision-recording@losing-alternatives`
-  admits it, as test 1 does for a change to the reply to `initialize`; the successor head cites both.
+  `initialize` declares" is removed, since under one role per process requiring one program per
+  role changes nothing in that reply, and the head `program-may-serve-either-role` cites the entry.
+  "Several roles per process", the reversed decision, is written as an entry if a test of
+  `skill@knowledge-architect-decision-recording@losing-alternatives` admits it, as test 1 does for a
+  change to the reply to `initialize`; the head `one-role-per-backend-process` cites it.
 - **In the root's design home**, `register@ventus@design`: a head for
   `thread@backend-protocol@builtin-comparators-only`, under the thread's slug: kinds of artifacts
   and their comparators belong to ventus, and a project brings none; its argument is the milestone
   document's "No comparator a project brings", with the owner's concern over the security of a
-  project's code run on a shared service as a premise attributed to the owner with its hedges, and
-  the owner's ruling G1 of the goal review that it is a design decision, not a goal, which the
-  commit "Record the goal review of the shared service, with the goals the owner ruled" kept. Its rivals, `thread@backend-protocol@client-side-comparators` and the reversed
+  project's code run on a shared service as a premise attributed to the owner with its hedges, and,
+  over the parked `thread@backend-protocol@sandboxed-comparators`, the session's ranking in the weak
+  form that section gives. That the exclusion is a design decision and not a goal, the session's
+  default G1 of the goal review, which the owner approved, is no ground of the head: the harvest's
+  commit message records it, citing the commit "Record the goal review of the shared service, with
+  the goals the owner ruled", which kept G1. Its rivals, `thread@backend-protocol@client-side-comparators` and the reversed
   `thread@backend-protocol@comparator-role`, go to `register@ventus@rejected` where a recording
   test admits them; `thread@backend-protocol@sandboxed-comparators` is parked, and its re-entry is
   named in the head. `design@ventus@comparator-backend-term` is removed. `design@ventus@backend-term`
-  is rewritten: a backend adapts ventus to a project or to computing resources, and "a kind of
-  result" leaves both of its sentences. `design@ventus@artifact-term` is rewritten: the kind and the
+  already says that a backend adapts ventus to a project or to computing resources, since the
+  commit "Repair the findings of the review before the merge of the shared service's goals"
+  corrected its quotation of the goals' head; this harvest brings its argument to the bullet on
+  attributions below. `design@ventus@artifact-term` is rewritten: the kind and the
   comparator of an artifact are ones ventus provides, and an artifact of the `verdict` kind is
   declared like any other. `design@ventus@builtin-through-protocol` keeps
   its rule; "a built-in comparator" leaves its examples, and its argument is rewritten as the
   milestone document's "Built-ins through the protocol" states it
   (`argument@backend-protocol@arg-173`).
-- **In the root's `rejected` home**: in `rejected@ventus@adaptation-term`, "to a project, to
-  computing resources or to a kind of result" becomes "to a project or to computing resources"; its
-  reason otherwise stands.
+- **In the root's `rejected` home**: `rejected@ventus@adaptation-term` already reads "to a project
+  or to computing resources", corrected by the same commit; its reason stands, and this harvest
+  changes nothing of it.
 - **Every text that the milestone document's table lists** beside each decision is updated or
   judged as that table says, and the commit names each.
+- **Each head this harvest writes or rewrites** states its argument on its merits and names no one as
+  the source of an argument or of an approval (`primer@design-heads`): what the milestone document
+  attributes to the owner as an argument, such as the owner's argument on upstreaming in "Built-ins
+  through the protocol", the owner's argument that dropping the comparator backend removes a large
+  part of the protocol (`argument@backend-protocol@arg-145`), and "On the owner's argument" in
+  `design@ventus@backend-term` and `design@ventus@artifact-term`, is stated as an argument; the
+  owner's reports and a ranking at a fork keep their attribution.
 - **The premortem's causes P1 and P2**, which stress `thread@backend-protocol@builtin-comparators-only`,
   are judged as `skill@knowledge-architect-decision-recording@ruled-tripwires` says, against its
   head; P1 arrives as a request, so it fails the first condition.

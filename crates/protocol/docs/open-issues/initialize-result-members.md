@@ -17,7 +17,16 @@ The supervision decodes the result of a backend's reply to `initialize` into `In
 `path@protocol@src/supervision.rs`; a failure to decode is `SupervisionErrorKind::InvalidReply`. The
 type carries no `#[serde(deny_unknown_fields)]`: a search for `deny_unknown` in
 `path@protocol@src/` returns nothing. So a member of the result beyond those the type declares is
-read as if it were absent, and a misspelled optional member is not reported.
+ignored. Today the four members of `InitializeResult`, `name`, `version`, `roles` and
+`capabilities`, are all required, so a misspelled one is a missing required member and fails to
+decode; what is ignored is an extra member beside them. Once slice 4 adds optional members, a
+misspelled optional member would be ignored too, and not reported.
+
+The nested object `capabilities` is decoded into `Capabilities`, of the same file, which carries no
+`deny_unknown_fields` either. No flag exists in this version of the protocol, so the type is an
+empty struct, and any member of the object is ignored today. Once a flag exists, a misspelled flag
+would be read as absent, which `design@protocol@backend-capabilities` defines as unsupported. The
+question below covers the members of `capabilities` as well as those of the result.
 
 Two heads state neighbouring rules, and neither names the members of a result:
 
@@ -30,7 +39,7 @@ Two heads state neighbouring rules, and neither names the members of a result:
   member to its responses would be stopped at each answer under the rival.
 
 The question: does the argument of `design@protocol@response-members-not-judged` cover the members
-of a result, so that the head is widened to name them; or does the result of `initialize`, and of
+of a result, and those of its nested objects such as `capabilities`, so that the head is widened to name them; or does the result of `initialize`, and of
 each role message slice 4 of `milestone@plans@backend-protocol` drafts, need a rule of its own,
 argued against its rival, refusing such a member as an invalid reply?
 

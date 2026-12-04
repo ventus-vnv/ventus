@@ -50,13 +50,13 @@ with which options, named so that the check can be reproduced.
 
 ## A campaign's record is self-contained and durable `##durable-record`
 
-The record of a campaign that has ended, whether it ran to its end or was stopped, its declared
-results, verdicts, logs and report, stays complete and readable when it is moved, copied or
-archived, save the parts that the people who manage the project removed, which it shows as removed.
+The record of a campaign that has ended, its declared results, verdicts, logs and report, stays
+complete and readable when it is moved, copied or archived, save the parts that the people who
+manage the project removed.
 Its report opens in a web browser, with no server running and without the project's environment.
 The record holds ventus's own logs and those the project declares. Outputs and logs a project does
 not declare may stay outside the record. A copy of a record that a service received only in part is
-no such record, and is shown as incomplete.
+no such record.
 
 ## A long campaign runs to its end without the user's session `##unattended-campaigns`
 
@@ -93,9 +93,8 @@ record come first, whatever the time saved.
 
 Beyond one campaign, ventus keeps the records of the campaigns the people working on a project
 choose to keep, compares any two of them, and shows them the history of each study's declared
-results over time. The people who manage a project can remove any of its kept campaigns, or part of
-one, wherever ventus keeps it for them: the removal erases it there, and nothing a campaign sends
-afterwards brings it back; a campaign that loses a part shows that a part was removed.
+results over time. The people who manage a project can remove what it keeps, a campaign or part of
+one.
 
 ## ventus collects people's approval of results, and keeps it over time `##human-approval`
 
@@ -107,15 +106,14 @@ results is kept as long as that campaign is.
 ## One deployment of ventus can serve many projects and the people who work on them, each person seeing and acting only on what they are allowed to `##shared-service`
 
 ventus can be deployed as a lasting service that keeps, for many projects at once, the history of
-their campaigns and the approvals of their results, and that receives what a campaign reports while
+their campaigns and the approvals of their results, and that receives what a campaign sends it while
 it runs and once it has ended. People and groups of people are given access to projects, and a
 project may let anyone read it, with no account; the service lets each person see, keep and approve
 only what that access allows.
 
-The people who run a deployment can bound the storage each project uses. At its bound, until storage
-is freed or the bound is raised, the service keeps no new campaign of that project, and no more of a
-campaign still reporting, which it shows as incomplete; the service never drops or cuts, on its own,
-what is kept to meet the bound.
+The people who run a deployment can bound the storage each project uses; where the bound and keeping
+what people chose to keep compete, the bound comes first, but it never stops an approval or a
+removal, and the service never drops on its own what it has kept.
 
-A campaign needs no service to run, and reports to one only when it is given one and the means to
+A campaign needs no service to run, and sends to one only when it is given one and the means to
 prove it may.

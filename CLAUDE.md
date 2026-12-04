@@ -60,14 +60,16 @@ work. On the owner's report, a later design would otherwise run the same analysi
 
 ## Merging a branch `##merging-a-branch`
 
-While nothing waits for the owner's word, a question put to the owner unanswered or a default
-awaiting the owner unruled in a plan document the branch carries, the session acts without asking:
+While no item whose ruling by the owner must be recorded in the project before the branch lands
+awaits that ruling, the session acts without asking, since no branch is opened only to record a
+ruling:
 
 - it dispatches the review before the merge (`skill@knowledge-architect-review@review-axes`) once
   the branch's work is done;
-- once every item of that review has its outcome, it runs `cargo x gates`, and on a pass merges the
-  branch into `main` by a fast-forward, `git merge --ff-only <branch>`, then pushes `main` with
+- once every item of that review has its outcome, it runs `cargo x gates --require-rebased`, the
+  one verdict on whether a branch may merge (`design@xtask@one-gates-verdict`), and on a pass merges
+  the branch into `main` by a fast-forward, `git merge --ff-only <branch>`, then pushes `main` with
   `git push origin main`.
 
 This section is the owner's standing request to merge and push: the harness's default is to push
-only when asked, and on the owner's report, sessions here stopped after the merge without pushing.
+only when asked.

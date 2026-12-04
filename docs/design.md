@@ -198,10 +198,9 @@ repository. The session proposed this as its default, and the owner approved it.
 
 Every text of ventus, its design homes, its documents, its issue entries and its code, calls a
 program that ventus talks to over its protocol a **backend**: in the design, the goals' backend,
-what adapts ventus to a project, to computing resources or to a kind of result (`register@goal`, its
-head), takes the form of such a program. "adapt" is used only as a verb, for
-the act: anyone adapts ventus to a project, to computing resources or to a kind of result by
-describing a project's studies or by writing a backend.
+what adapts ventus to a project or to computing resources (`register@goal`, its head), takes the
+form of such a program. "adapt" is used only as a verb, for the act: anyone adapts ventus to a
+project or to computing resources by describing a project's studies or by writing a backend.
 
 It derives from `goal@easy-adaptation`: anyone adapts ventus, so the name of what they write is one
 a developer reads at once. On the owner's argument, "backend" is such a word, and it is the word the

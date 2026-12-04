@@ -267,9 +267,10 @@ convergence word, in discussion 2, round 11.
   `argument@backend-protocol@arg-76`, `argument@backend-protocol@arg-78`.
 - Shape: "Decided design", "Built-in comparisons", since the second discussion: a property of
   ventus's built-in comparisons, no protocol message (`thread@backend-protocol@comparators-in-core`).
-- Harvest: moved to the checks item by the second discussion, a lead in its issue entry; this
-  milestone harvests nothing of it. The result file's format and the verdict rule stay with the
-  checks item; a comparison outside a run, with the history item.
+- Harvest: the root design home, at the milestone's last landing (this document's harvest row), as
+  a property of ventus's built-in comparisons since the second discussion; the checks item's issue
+  entry cites the head. The result file's format and the verdict rule stay with the checks item; a
+  comparison outside a run, with the history item.
 - Relations: `thread@backend-protocol@one-sided-check`, closed in round 11, lets either of the two
   paths be absent.
 
@@ -279,8 +280,9 @@ convergence word, in discussion 2, round 11.
 - Final state: `approved`, by the round-7 word; presumed settled from round 2.
 - Arguments: `argument@backend-protocol@arg-18`.
 - Shape: "Decided design", "Built-in comparisons", since the second discussion.
-- Harvest: moved to the checks item by the second discussion, a lead in its issue entry, with the
-  report item, which checks the assumption below; this milestone harvests nothing of it.
+- Harvest: the root design home, at the milestone's last landing (this document's harvest row);
+  the issue entries of the checks item and of the report item, which checks the assumption below,
+  cite the head.
 - **Assumption**: its argument rests on the claim that Chromium refuses `fetch` of `file://` URLs by
   default, which the session labelled "an assumption from the browser's documented behaviour, not
   measured here", and which no one measured later in the discussion. The report item checks it.
@@ -296,8 +298,11 @@ convergence word, in discussion 2, round 11.
   `argument@backend-protocol@arg-71`, `argument@backend-protocol@arg-74`,
   `argument@backend-protocol@arg-76`.
 - Shape: "Decided design", "Built-in comparisons", since the second discussion.
-- Harvest: moved to the checks item by the second discussion, a lead in its issue entry, with
-  premortem cause 1; this milestone harvests nothing of it.
+- Harvest: the root design home, at the milestone's last landing (this document's harvest row): the
+  byte identity in ventus, recorded as `ventus/bytes`, and that a kind has no default comparator,
+  which the head of `thread@backend-protocol@comparator-role` was to hold before the second
+  discussion reversed that thread (`argument@backend-protocol@arg-74`); the checks item's issue
+  entry cites the head, and premortem cause 1 is judged against it.
 - Relations: it stays in ventus under `thread@backend-protocol@builtin-through-protocol`; premortem
   cause 1 stresses it.
 
@@ -566,10 +571,12 @@ convergence word, in discussion 2, round 11.
 - Arguments: `argument@backend-protocol@arg-108`, `argument@backend-protocol@arg-110`,
   `argument@backend-protocol@arg-114`.
 - Shape: "Losing alternatives".
-- Harvest: moved to the checks item by the second discussion: its rule, that no campaign option
-  loosens a comparison, is a property of ventus's built-in comparisons (milestone document,
-  "Decided design", "Built-in comparisons"), a lead in the checks item's issue entry, judged there
-  under `skill@knowledge-architect-decision-recording@losing-alternatives`.
+- Harvest: since the second discussion, its rule, that no campaign option and no setting from
+  outside an artifact's declaration loosens a comparison, is a property of ventus's built-in
+  comparisons (milestone document, "Decided design", "Built-in comparisons"), recorded as a head of
+  the root design home at the milestone's last landing (this document's harvest row); the ruled-out
+  campaign options are judged at the same landing under
+  `skill@knowledge-architect-decision-recording@losing-alternatives`, as a rival of that head.
 - The argument that closed it: `goal@strict-verdicts` admits a looser comparison only where "the
   project declared [it] for that result" (`argument@backend-protocol@arg-114`); a campaign
   option set by `-o` is no declaration for an artifact.
@@ -698,9 +705,10 @@ convergence word, in discussion 2, round 11.
 - Arguments: `argument@backend-protocol@arg-136`.
 - Shape: "Decided design", "Built-in comparisons", since the second discussion: a property of
   ventus's built-in comparisons, no protocol message.
-- Harvest: moved to the checks item by the second discussion, a lead in its issue entry; this
-  milestone harvests nothing of it. The verdict of a one-sided check stays with the checks item, and
-  the display of a side absent with the report item, each a lead in its entry.
+- Harvest: the root design home, at the milestone's last landing (this document's harvest row), as
+  a property of ventus's built-in comparisons since the second discussion; the checks item's issue
+  entry cites the head. The verdict of a one-sided check stays with the checks item, and the display
+  of a side absent with the report item, each a lead in its entry.
 - The argument that closed it: the goals' head says each checked result is compared with the
   matching result of a reference "or judged by a criterion the project declares, such as an error
   bound", and `goal@strict-verdicts` says a checked result "missing from the reference is shown as
@@ -747,16 +755,17 @@ convergence word, in discussion 2, round 11.
   closed it.
 - Arguments: `argument@backend-protocol@arg-153`, `argument@backend-protocol@arg-155`.
 - Shape: milestone document, "Decided design", "The shared service".
-- Harvest: none in this milestone: a lead in `issue@ventus@history-and-approval-server`, written by
-  the commit "Carry the ruled goals into the issue entries, and delete the goal review's record".
+- Harvest: the root design home, at the milestone's last landing (this document's harvest row), a
+  decision no work implements, which `issue@ventus@history-and-approval-server` cites in place of
+  its lead.
 
 ### Kinds of artifacts and their comparators belong to ventus; a project brings none, and the comparator role leaves the protocol `##builtin-comparators-only`
 
 - Proposed by the owner, discussion 2, round 1.
 - Final state: `approved`. In discussion 2, round 2, the owner named it the main point of the
   discussion, and asked that the part already built be reversed and the milestone revised first. In
-  discussion 2, round 4, the owner ruled G1 of the goal review: the exclusion is a design head, not
-  a goal. The convergence word of discussion 2 closed it.
+  discussion 2, round 4, the owner approved the session's default G1 of the goal review: the
+  exclusion is a design head, not a goal. The convergence word of discussion 2 closed it.
 - Arguments: `argument@backend-protocol@arg-143`, `argument@backend-protocol@arg-144`,
   `argument@backend-protocol@arg-145`, `argument@backend-protocol@arg-147`,
   `argument@backend-protocol@arg-148`, `argument@backend-protocol@arg-157`,
@@ -767,7 +776,11 @@ convergence word, in discussion 2, round 11.
 - Harvest: the root design home, at slice 3's harvest, a head under the thread's slug, with the
   owner's concern over the security of a project's code run on a shared service as a premise
   attributed to the owner with its hedges: a fear, of a risk that might be hard to manage without a
-  dedicated maintenance team, from an owner who is no expert of such projects. The same harvest
+  dedicated maintenance team, from an owner who is no expert of such projects. The head stands on
+  its argument and names no one as the source of an argument; the approval of G1 is no ground, and
+  goes in the harvest's commit message. Over the parked
+  `thread@backend-protocol@sandboxed-comparators`, the head states the session's ranking in the weak
+  form, as the milestone document's "No comparator a project brings" gives it. The same harvest
   writes the reversals and rewrites the milestone document's "What is already decided" lists.
 - Relations: it reverses `thread@backend-protocol@comparator-role` and leaves
   `thread@backend-protocol@reuse-argument-for-kinds` without a subject;
@@ -787,8 +800,8 @@ convergence word, in discussion 2, round 11.
   `argument@backend-protocol@arg-149` had not quoted.
 - Arguments: `argument@backend-protocol@arg-144`, `argument@backend-protocol@arg-149`.
 - Shape: milestone document, "Decided design", "The `verdict` kind".
-- Harvest: none in this milestone: its contract is the checks item's, a lead in
-  `issue@ventus@checks-and-references`.
+- Harvest: the root design home, at the milestone's last landing (this document's harvest row);
+  the checks item's issue entry cites the head, and the kind's contract stays the checks item's.
 - Relations: cause P3 stresses it.
 
 ### Each backend process holds exactly one role, declared as one value `role`; one program may serve either role, chosen by its argv `##roles-per-program`
@@ -805,10 +818,14 @@ convergence word, in discussion 2, round 11.
 - Shape: milestone document, "Decided design", "One role per process"; slice 3,
   `spec@backend-protocol@one-role-per-process`.
 - Harvest: the design home of the Component `protocol`, at slice 3's harvest, reversing
-  `design@protocol@backend-roles`. The thread's name speaks of programs, and the decision is per
-  process, so the head takes a slug that names it: `#roles-per-program → one-role-per-backend-process`.
-  `rejected@protocol@one-program-per-role` stays, with a new reason; "several roles per process"
-  goes to the same `rejected` home where a recording test admits it.
+  `design@protocol@backend-roles`, in two heads, since its two statements lose to different nearest
+  rivals: one role per backend process, against several roles per process; and one program that may
+  serve either role, against one program per role. The thread's name speaks of programs, so each
+  head takes a slug that names its decision: `#roles-per-program → one-role-per-backend-process` and
+  `#roles-per-program → program-may-serve-either-role`. "Several roles per process" goes to the
+  `rejected` home of `protocol` where a recording test admits it;
+  `rejected@protocol@one-program-per-role` leaves it under D2 of the milestone document, the
+  session's default awaiting the owner, or stays with a new reason under the other ruling.
 - Relations: it reverses `thread@backend-protocol@backend-roles`, and moves the protocol version,
   as `thread@backend-protocol@version-exchange` asks.
 
@@ -833,8 +850,8 @@ convergence word, in discussion 2, round 11.
 - Arguments: `argument@backend-protocol@arg-159`, `argument@backend-protocol@arg-168`,
   `argument@backend-protocol@arg-173`.
 - Shape: milestone document, "Decided design", "Built-in comparisons".
-- Harvest: none in this milestone: a lead in `issue@ventus@checks-and-references`, which designs the
-  built-in comparisons and harvests them.
+- Harvest: the root design home, at the milestone's last landing (this document's harvest row); the
+  checks item's issue entry cites the head, and builds the comparisons.
 - The argument that closed it: its only rival, a comparator role held by ventus's built-ins alone,
   contradicts `design@ventus@builtin-through-protocol`, which says the protocol offers a backend of
   ventus nothing it does not offer an external one.
@@ -861,8 +878,10 @@ convergence word, in discussion 2, round 11.
 
 - Proposed by the session, discussion 2, round 1, as a rival of
   `thread@backend-protocol@builtin-comparators-only`.
-- Final state: `parked`. In discussion 2, round 2, the owner agreed to park it, called it the second
-  shape the owner had in mind, and judged the WebAssembly sandbox to reduce the security surface;
+- Final state: `parked`, as the session proposed. In discussion 2, round 2, the owner agreed to park
+  it, called it the second shape the owner had in mind, which the owner had thought too large a
+  security surface to maintain alone, and judged the WebAssembly sandbox probably to reduce that
+  surface significantly;
   the owner reported, unsure, having built MED for WebAssembly, which is not established. The
   convergence word of discussion 2 confirmed it parked.
 - Arguments: `argument@backend-protocol@arg-152`, `argument@backend-protocol@arg-156`.
@@ -878,7 +897,8 @@ convergence word, in discussion 2, round 11.
 - Proposed by the session, discussion 2, round 1.
 - Final state: `parked`. In discussion 2, round 2, the owner asked what purpose it serves and what it
   costs; the session answered in its reply; in discussion 2, round 3, the owner judged it useful and
-  asked that it stay parked until much later. The convergence word of discussion 2 confirmed it
+  asked that it stay parked until much later, not as a priority, unless the session judged it
+  important to consider in early designs; the session raised no such reason. The convergence word of discussion 2 confirmed it
   parked.
 - Arguments: `argument@backend-protocol@arg-150`, `argument@backend-protocol@arg-161`,
   `argument@backend-protocol@arg-163`.
@@ -893,7 +913,7 @@ convergence word, in discussion 2, round 11.
   slice, then numbered 3, rather than fold the change into it.
 - Final state: `approved`. The session adopted the owner's question on its own argument,
   `argument@backend-protocol@arg-175`; the owner's question was no ruling. After the review of this
-  revision the session put the slice to the owner by name, as Q1, and the owner confirmed it. The
+  revision the session put the slice to the owner by name, as Q4, and the owner confirmed it. The
   round and that answer are after the last checkpoint and in no committed transcript: this item and
   `argument@backend-protocol@arg-174` and `argument@backend-protocol@arg-175` are their whole
   record.
@@ -1867,7 +1887,7 @@ Key words, attributed: the owner meant that the ventus runner uploads, CI or oth
 
 Discussion 2, round 2, the owner. Threads: `thread@backend-protocol@sandboxed-comparators`.
 
-Key words, attributed: the owner agreed to park the thread, said it was the second shape the owner had in mind, judged too large a surface to maintain alone, found the WebAssembly refinement to reduce that surface significantly, and recalled, without being sure, having built MED for WebAssembly.
+Key words, attributed: the owner agreed to park the thread, said it was the second shape the owner had in mind, judged too large a surface to maintain alone, found the WebAssembly refinement probably to reduce that surface significantly, and recalled, without being sure, having built MED for WebAssembly.
 
 ### The main point is to drop the comparator backend, reverse what was built of it and revise this milestone first `##arg-157`
 
@@ -1933,7 +1953,7 @@ Key words: "**A design head (my default):** it is argued from "compares any two"
 
 Discussion 2, round 4, the owner. Threads: `thread@backend-protocol@builtin-comparators-only`.
 
-Key words, attributed: the owner agreed on a design head for point A, ruled G1 of the goal review, and on point B took the reading that a project says which results it produces and its backend converts them; the owner described artifacts as data of fixed kinds that ventus knows, which a project and its backend produce and declare so that ventus compares them and sends them to the shared service when asked, a subset of a project's results.
+Key words, attributed: the owner agreed on a design head for point A, approving the session's default, G1 of the goal review, and on point B took the reading that a project says which results it produces and its backend converts them; the owner described artifacts as data of fixed kinds that ventus knows, which a project and its backend produce and declare so that ventus compares them and sends them to the shared service when asked, a subset of a project's results.
 
 ### ventus's comparators are a library, and a comparison a task that spawns ventus; a comparator role held only by built-ins would contradict `design@ventus@builtin-through-protocol` `##arg-168`
 
