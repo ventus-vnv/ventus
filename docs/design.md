@@ -153,8 +153,7 @@ backends being named once in the project's files. A path read from the manifest'
 the same program wherever the user stands. The optional `root` lets a manifest written apart from
 the project, in a scratch directory for instance, still start the project's backend in the
 project's directory rather than in an empty one. The owner reported the uses the format serves: a
-manifest at the project's root, in any directory, or in a scratch directory outside the project
-when needed.
+manifest at the project's root, in any directory, or in a scratch directory when needed.
 The rivals each fail one of these needs: the backends named by flags on every invocation make each
 invocation long (`rejected@ventus@backends-as-flags`), and the backends named by environment
 variables are in no file of the project and are lost from one shell to the next

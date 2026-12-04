@@ -44,5 +44,4 @@ The owner decides to release a first version of ventus. The work of preparing th
 - The work this entry's trigger starts makes again the check of
   `design@protocol@reference-shown-sufficient`, under the conditions that head states. A fact the
   writer needed to answer what ventus sends and that the files do not state is a defect of the
-  files, repaired before the release. Source: the owner's ruling on the independent test backend,
-  recorded in that head.
+  files, repaired before the release. Source: that head.
