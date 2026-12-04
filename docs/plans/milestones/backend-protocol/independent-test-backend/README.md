@@ -9,11 +9,21 @@ milestone's harvested/ directory, frozen there, and leaves with the milestone.
 ## Builds
 
 - **The independent test backend**, a Rust program in a package of its own, a member of the
-  workspace in `path@ventus@Cargo.toml`. The slice chooses the package's directory and its name,
-  and states both here when it chooses. `design@ventus@package-prefix` binds the packages under
-  `crates/` only, so whether the name takes the prefix `ventus-` is the slice's choice too. The
-  package is never published, so its directory is outside `crates/`, as
-  `design@ventus@crates-directory` says. The
+  workspace in `path@ventus@Cargo.toml`. Its directory is `planned@ventus@tools/independent-test-backend/`
+  and its package `ventus-independent-test-backend`, on the owner's request when the slice started:
+  a directory under `tools/`, an explicit name, such as `test-backend`, and the prefix `ventus-`
+  for the package, which `design@ventus@package-prefix` does not require outside `crates/`. The
+  session chose, among explicit names, the one built on the defined term "the independent test
+  backend", which keeps it apart from "the test backend" of slice 2, whose binary target is named
+  `test-backend`. The package is never published, so its directory is outside
+  `crates/`, as `design@ventus@crates-directory` says. It belongs to no Component: its files are
+  the root's own. By purpose it is a fixture of the tests of the Component `protocol`, but it cannot
+  sit in that Component's directory, where a binary target would carry the dependencies of
+  `ventus-protocol` and fire A1; and as a Component of its own it would take no decision, have no
+  test of its own and no reason to change apart from the protocol, three of the four default
+  criteria of `skill@knowledge-architect-component-creation@component-criteria` failed, the last
+  of which is the sign that it is part of another Component. `issue@ventus@testing-architecture`
+  may move it. The
   package does not depend on `ventus-protocol`, nor on any other package of the workspace. Its one
   dependency is `serde_json`, beside Rust's standard library: Rust's standard library has no JSON
   parser, so A1 admits a general JSON library. It uses `serde_json::Value` only: no derive, and no
@@ -33,17 +43,26 @@ milestone's harvested/ directory, frozen there, and leaves with the milestone.
   repository, and the documentation of Rust's standard library and of `serde_json`; the agent works
   in that directory and has no access to the repository. The writer reports every fact it needed
   that the document did not state. The implementing session then moves the program into the
-  package's directory, unchanged but for the package's manifest.
+  package's directory, unchanged but for the package's manifest, which names the package, keeps the
+  library's name the writer gave it, and forbids unsafe code as every package of the workspace
+  does, and for the layout `cargo fmt` writes, which the gate `fmt` requires.
 - **An integration test of the protocol crate** that drives the independent test backend through
-  slice 2's supervision, one process per role: the handshake; one request of the role; the stop. The protocol crate
+  slice 2's supervision, one process per role: the handshake; each message of the role; the stop. The protocol crate
   cannot reach the binary through `CARGO_BIN_EXE_<name>`: the Cargo reference, section
   "Environment variables", sets it for the binary targets built with the integration test, which
   are the package's own, and that binary belongs to another package; the slice's audit confirms this
-  reading. The test builds the two binaries with cargo,
-  `cargo build -p` with the package's name, and runs them from the target directory; or the slice
-  makes another choice, which it states here. Whether a cargo run from inside `cargo test` waits on
-  the lock of the outer build's target directory is not established: the slice measures it, and a
-  target directory of the test's own avoids sharing that lock. The refusal of a wrong version is tested apart: slice
+  reading. The audit confirmed this reading: a probe test of the protocol
+  crate read `option_env!` of the other package's binary as `None` and of its own `test-backend` as
+  its path. The test builds the two binaries with the cargo that builds it, `env!("CARGO")`,
+  `cargo build -p` with the package's name, once per run of its file, into a target directory of
+  its own under `CARGO_TARGET_TMPDIR`, which lies inside whatever target directory the outer cargo
+  uses. The lock was measured: with cargo 1.99.1 on the owner's Linux machine, a build of the two
+  binaries into the workspace's `target/`, from inside `cargo test`, did not wait on the outer
+  build's lock, so the lock gives no reason for the directory of its own. The test is a file of its
+  own, `planned@protocol@tests/independent_backend.rs`, so that its build does not load the machine
+  beside the timing-bound tests of `path@protocol@tests/supervision.rs`, which
+  `issue@protocol@restart-test-intermittent` records failing under load: cargo runs one test binary
+  at a time. The refusal of a wrong version is tested apart: slice
   2's supervision sends only the crate's version, so that test writes a raw `initialize` with another
   version to the process's stdin directly and reads its answer from its stdout.
 
@@ -56,9 +75,13 @@ Where the independent test backend lives, a fixture of this milestone's tests, m
    starts each of the two binaries of the independent test backend, and each `initialize` gets a
    reply with the backend's name, its version and that binary's one `role`. Shown to fail: mutate
    the independent test backend so that both binaries reply with the same role.
-2. **One request of each role is answered with a value of its type.** Test: one request of
-   `project/studies` to the project process and one of `executor/start` to the executor process,
-   each answer parsed by the Rust types of the protocol crate. Shown to fail: mutate one answer's
+2. **Each message of each role is answered with a value of its type.** Test: every message of
+   the role `project` to the project process, `project/reference` included since it declares the
+   capability `reference`, and every message of the role `executor` to the executor process, each
+   answer decoded into the protocol crate's type by `decode_result`, which refuses a member the type
+   does not declare (`design@protocol@result-members-refused`), where `serde_json::from_value`
+   would read a misspelled optional member as absent. Every message is sent, not one per role, so
+   that A2 can fire through a test on each message the writer wrote from the document. Shown to fail: mutate one answer's
    field name in the independent test backend.
 3. **A wrong version is refused with both versions.** Test: a raw `initialize` with another version,
    written to the process directly, bypassing slice 2's supervision, gets the error -32001 with
