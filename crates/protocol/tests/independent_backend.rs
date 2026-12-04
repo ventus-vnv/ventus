@@ -1,7 +1,9 @@
 //! The claims of slice 5 of the backend protocol: the independent test backend, the package
 //! `path@ventus@tools/independent-test-backend/`, written from the two generated reference files
 //! alone and linking no package of ventus, is served through the crate's supervision, one process
-//! per role, and each of its answers decodes into the crate's types.
+//! per role: its replies to `initialize` and to each role's messages decode into the crate's
+//! types, it refuses another protocol version with the data the crate's type reads, and it ends at
+//! the end of its input.
 //!
 //! Cargo sets `CARGO_BIN_EXE_<name>` only for the binary targets of the package under test, so
 //! the test builds the other package's two binaries itself, with the cargo that builds this test,
