@@ -3,8 +3,8 @@
 //! may supply (`design@protocol@project-messages`).
 //!
 //! These are types only: what ventus does with each answer is built by later items. A project
-//! backend keeps nothing between two requests that ventus relies on, so each request carries what
-//! it is about (`design@protocol@stateless-backends`): the requests about one study of a run name
+//! backend keeps nothing that ventus relies on between two requests beyond what `initialize` gave
+//! it, so each other request carries what it is about (`design@protocol@stateless-backends`): the requests about one study of a run name
 //! the study and the run, `project/reference` names the study and the reference, and
 //! `project/studies` names neither.
 

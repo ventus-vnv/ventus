@@ -1,5 +1,5 @@
 //! How ventus reads a backend's result: decoded into its type, and refused where it, or an object it
-//! holds, holds a member the protocol does not declare.
+//! holds, holds a member its type does not read.
 //!
 //! The rule, its exceptions and its argument are `design@protocol@result-members-refused`. A type's
 //! own `Deserialize` ignores such a member, as serde does by default, so that the params of a
@@ -17,8 +17,9 @@ use serde_json::{json, Value};
 pub enum ResultError {
     /// The result does not decode into its type; the string says why.
     Invalid(String),
-    /// The result, or an object it holds, holds a member its type does not declare; the string is
-    /// the member's path, such as `studies[1].skip_reson`.
+    /// The result, or an object it holds, holds a member its type does not read: one the type
+    /// does not declare, or one of an alternative the type did not take, such as `signal` beside
+    /// `exit_code`. The string is the member's path, such as `studies[1].skip_reson`.
     Undeclared(String),
 }
 
@@ -27,7 +28,7 @@ impl fmt::Display for ResultError {
         match self {
             ResultError::Invalid(why) => write!(f, "{why}"),
             ResultError::Undeclared(path) => {
-                write!(f, "the member `{path}` is not declared by the protocol")
+                write!(f, "the member `{path}` is not read by the result's type")
             }
         }
     }
@@ -36,21 +37,31 @@ impl fmt::Display for ResultError {
 impl std::error::Error for ResultError {}
 
 /// Decodes a result into its type `T`, and refuses it where it, or any object it holds, holds a
-/// member that `T` does not declare.
+/// member that `T` does not read.
 ///
-/// The keys of the open dictionaries are names, not members: a task's resources, an executor's
-/// capacities, the `resolved` of provenance, a comparator's options, and a handle, which is any
-/// JSON value, may hold any key. A declared member written with the value its type writes as
-/// absent, `"detail": null` or `"reference": false` for instance, is no undeclared member.
-/// A member is refused that the type reads in no way, such as `signal` beside `exit_code` in an
-/// `ended` state, or `reason` beside `path` in a produced artifact: the type takes one of the two
-/// alternatives and drops the other's member.
+/// The keys of the open dictionaries are names, not members: a task's env and resources, an
+/// executor's capacities, the `resolved` of provenance, a comparator's options, and a handle,
+/// which is any JSON value, may hold any key. A declared member written with the value its type
+/// writes as absent, `"detail": null` or `"reference": false` for instance, is no undeclared
+/// member. A member is refused that the type reads in no way, such as `signal` beside `exit_code`
+/// in an `ended` state, or `reason` beside `path` in a produced artifact: the type takes one of
+/// the two alternatives and drops the other's member.
+///
+/// `T`'s `PartialEq` must tell apart two values that differ in any member `T` reads: a member
+/// absent from what `T` writes back is counted as read only where replacing its value makes the
+/// input fail to decode, or decode to a value that `PartialEq` finds different. A member whose type
+/// decodes an object, and that `PartialEq` ignores, is therefore refused where it is written with
+/// the value its type writes as absent.
+/// The time it takes grows with the square of the number of such members written with their absent
+/// value (`issue@protocol@decode-result-quadratic`).
 ///
 /// # Errors
 ///
-/// [`ResultError::Invalid`] where `value` does not decode into `T`; [`ResultError::Undeclared`],
-/// naming the first such member's path in the order of the input, where it decodes but holds a
-/// member `T` does not declare.
+/// [`ResultError::Invalid`] where `value` does not decode into `T`; [`ResultError::Undeclared`]
+/// where it decodes but holds a member `T` does not read, naming the first such member's path in
+/// the order the members of an object are walked: the order of `serde_json::Map`, sorted by key,
+/// or the input's order where a crate of the build enables serde_json's feature
+/// `preserve_order`.
 pub fn decode_result<T>(value: Value) -> Result<T, ResultError>
 where
     T: DeserializeOwned + Serialize + PartialEq,
@@ -75,13 +86,15 @@ enum Step {
 
 /// Walks `input` and `written`, the decoded value written back, together, and returns the path of
 /// the first member of `input` that `T` does not read.
-///
-/// Every member `T` reads is written back, or, where its value is the one its type writes as
-/// absent, is not; a member present in `input` and absent from `written` is therefore either such a
-/// declared member or one `T` does not read. The probe tells them apart: the member's value is
-/// replaced by an object holding one key no type of the protocol declares, and the whole input
-/// decoded again. A member `T` reads then fails to decode or decodes to another value, while one it
-/// does not read leaves the decoded value unchanged.
+// Every member `T` reads is written back, or, where its value is the one its type writes as absent,
+// is not; a member present in `input` and absent from `written` is therefore either such a declared
+// member or one `T` does not read. So the types need no rule of their own: a type read both as a
+// result and as params, as the task description is, keeps ignoring such a member as params
+// (`design@protocol@unknown-members-not-judged`). The probe tells the two apart: the member's value
+// is replaced by an object holding one key no type of the protocol declares, and the whole input
+// decoded again. A member `T` reads then fails to decode or decodes to another value, while one it
+// does not read leaves the decoded value unchanged. Each probe decodes the whole input again
+// (`issue@protocol@decode-result-quadratic`).
 fn first_dropped<T>(
     input: &Value,
     written: &Value,
@@ -219,8 +232,8 @@ mod tests {
         );
     }
 
-    // The open dictionaries accept any key: a task's resources, the capacities of an executor,
-    // the `resolved` of provenance, a comparator's options and a handle.
+    // The open dictionaries accept any key: a task's env and resources, the capacities of an
+    // executor, the `resolved` of provenance, a comparator's options and a handle.
     #[test]
     fn open_dictionaries_accept_any_key() {
         let task = json!({"argv": ["x"], "env": {"ANY_NAME": "1"}, "working_dir": ".",
@@ -261,6 +274,32 @@ mod tests {
         decode_result::<StatesResult>(states).expect("a null detail is absent");
         let studies = json!({"studies": [{"id": "a", "labels": [], "skip_reason": null}]});
         decode_result::<StudiesResult>(studies).expect("a null skip_reason is absent");
+    }
+
+    // A type local to these tests, whose member `names` is written as absent when it is empty and
+    // decodes from any object, as an open dictionary does.
+    #[derive(Debug, PartialEq, Serialize, serde::Deserialize)]
+    struct WithNames {
+        id: String,
+        #[serde(default, skip_serializing_if = "serde_json::Map::is_empty")]
+        names: serde_json::Map<String, Value>,
+    }
+
+    // A declared member that decodes from the probe, written with the value its type writes as
+    // absent, is read: the probe decodes to another value, and the member is accepted.
+    #[test]
+    fn declared_member_that_decodes_the_probe_is_accepted() {
+        assert_eq!(
+            decode_result::<WithNames>(json!({"id": "a", "names": {}})),
+            Ok(WithNames {
+                id: "a".to_owned(),
+                names: serde_json::Map::new()
+            })
+        );
+        assert_eq!(
+            decode_result::<WithNames>(json!({"id": "a", "nmes": {}})),
+            Err(ResultError::Undeclared("nmes".to_owned()))
+        );
     }
 
     // A result that does not decode is invalid, not undeclared.

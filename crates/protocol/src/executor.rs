@@ -123,6 +123,7 @@ pub enum TaskState {
     /// Ended, by its own exit or by a signal: the object then holds exactly one of `exit_code` and
     /// `signal`. This type's own `Deserialize` reads an object holding both as an exit, and drops
     /// `signal`; [`crate::decode_result`], which ventus reads a result with, refuses it.
+    // A copy of `design@protocol@result-members-refused` for a backend's author.
     #[schemars(
         description = "Ended, by its own exit or by a signal: the object then holds exactly one of `exit_code` and `signal`; ventus refuses one that holds both."
     )]
@@ -150,8 +151,12 @@ pub enum TaskState {
 }
 
 /// How an ended task ended: the member `exit_code` or the member `signal`.
+// schemars writes an untagged enum as an `anyOf`, which a value matching both alternatives
+// satisfies; exactly one holds, and `crate::decode_result` refuses an object holding both
+// (`design@protocol@result-members-refused`), so the schema states it as a `oneOf`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(untagged)]
+#[schemars(transform = exactly_one_alternative)]
 pub enum TaskEnd {
     /// The task exited.
     Exited {
@@ -163,4 +168,11 @@ pub enum TaskEnd {
         /// The signal's number.
         signal: i32,
     },
+}
+
+/// Turns the `anyOf` of a schema into a `oneOf`, for an enum whose alternatives exclude each other.
+fn exactly_one_alternative(schema: &mut schemars::Schema) {
+    if let Some(alternatives) = schema.remove("anyOf") {
+        schema.insert("oneOf".to_owned(), alternatives);
+    }
 }

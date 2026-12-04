@@ -148,8 +148,8 @@ pub enum SupervisionErrorKind {
     /// versions. The process was stopped, and the failure counts toward the restart bound.
     InitializeRefused(ErrorObject),
     /// The backend's result for `initialize` is no reply of the protocol: it does not decode, or
-    /// it, or an object it holds, holds a member the protocol does not declare, which the string
-    /// names by its path, as [`crate::decode_result`] reads it; the string says why. The process
+    /// it, or an object it holds, holds a member its type does not read, which the string names by
+    /// its path, as [`crate::decode_result`] reads it; the string says why. The process
     /// was stopped, and the failure counts toward the restart bound.
     InvalidReply(String),
     /// The instance failed: its process ended, its standard output ended or its standard input

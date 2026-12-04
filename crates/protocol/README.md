@@ -88,8 +88,9 @@ What `serve` does for the backend:
 - it returns when standard input ends, which is how ventus stops a backend, and returns an error
   when an answer cannot be written.
 
-`decode_params` decodes a request's params into the type of its message, and refuses params that
-are not an object (`design@protocol@initialize-params-by-name`). `handle` returns
+`decode_params` decodes a request's params into the type of its message: it reads absent params as
+`{}` (`design@protocol@absent-params-read-as-empty`), and refuses params that are an array, or any
+other value that is not an object (`design@protocol@initialize-params-by-name`). `handle` returns
 `HandlerError::MethodNotFound` for a method the backend does not serve,
 `HandlerError::InvalidParams` when the params do not match the method's type, and
 `HandlerError::Internal` when it fails while answering; the string of the last two is written as

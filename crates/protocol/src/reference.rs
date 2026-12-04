@@ -670,7 +670,7 @@ fn rules() -> Vec<&'static str> {
         // `design@protocol@initialize-params-by-name`
         "**Params are an object.** ventus gives the params of every message by name, as an object, `{}` where the message has none, never as an array.",
         // `design@protocol@unknown-members-not-judged`, `design@protocol@result-members-refused`
-        "**Members beyond those declared.** A member of a request or of its params that this document does not declare is read as if it were absent: a backend ignores it. A result that holds such a member, itself or in any object it holds, is refused by ventus as an invalid reply, which names the member, so a member you misspell is reported. The open dictionaries are the exception, since their keys are names rather than members: a task's `resources`, whose keys other than `cores` and `processes` are the names of resources, an executor's `capacities`, the `resolved` of `project/provenance`, a comparator's `options`, and a handle, which is any JSON value.",
+        "**Members beyond those declared.** A member of a request or of its params that this document does not declare is read as if it were absent: a backend ignores it. A result holds no such member, in itself or in any object it holds, so that a member you misspell is reported rather than read as absent: ventus refuses a reply to `initialize` that holds one as an invalid reply, naming the member's path. The open dictionaries are the exception, since their keys are names rather than members: a task's `env`, whose keys are the names of environment variables, a task's `resources`, whose keys other than `cores` and `processes` are the names of resources, an executor's `capacities`, the `resolved` of `project/provenance`, a comparator's `options`, and a handle, which is any JSON value.",
         // `design@protocol@version-exchange`, `design@protocol@version-before-params`,
         // `design@protocol@notification-not-served`
         "**The version is exact.** The first request is `initialize`, which carries the protocol version as its member `protocol`. Read that member and compare it before the other params, whose shape may differ between versions: accept the request only when it equals yours exactly, otherwise answer -32001 with both versions. Before a successful `initialize`, answer any other request with an `id` -32002; a notification gets no answer, before `initialize` as after it, as the table below orders.",
@@ -679,7 +679,7 @@ fn rules() -> Vec<&'static str> {
         // `design@protocol@long-lived-backend`, `design@protocol@stop-sequence`
         "**Exit at the end of your input.** A backend process answers requests until its standard input ends, then exits. That is how ventus stops it; one that does not exit is then asked to terminate, by SIGTERM on Unix, and ended by force after a wait.",
         // `design@protocol@stateless-backends`
-        "**Keep no state between requests.** Each request carries what you need to answer it: the study, the run's directory, the handles. You may keep a cache, but never need it: any process of your backend, started at any time, must answer any request. ventus restarts a backend that failed, runs several processes of one backend for parallel work, and resumes a campaign with new processes.",
+        "**Keep no state between requests beyond what `initialize` gives.** `initialize` gives every process of your backend, its restarts included, the protocol version and the values of your options, the same each time. Each other request carries the rest of what you need to answer it: the study, the run's directory, the handles. You may keep a cache, but never need it: any process of your backend, started at any time and given `initialize`, must answer any request. ventus restarts a backend that failed, runs several processes of one backend for parallel work, and resumes a campaign with new processes.",
         // `design@protocol@stable-study-identity`
         "**A study's identity is stable.** The `id` of a study names the same study from one campaign to the next: its history and its approvals are kept under it. Never derive it from anything that changes between campaigns.",
         // `design@protocol@heavy-work-as-tasks`
@@ -696,11 +696,11 @@ fn rules() -> Vec<&'static str> {
         "**An attachment is never checked.** It is a file ventus keeps in the record and the report links. One you expected and could not find is declared with its reason, never left out.",
         // `design@ventus@builtin-comparators-only`, `goal@strict-verdicts`
         "**Kinds and comparators are ventus's.** Declare each artifact of a kind ventus provides, and name, where you name one, a comparator ventus provides for that kind, with its options. With no comparator named, ventus checks that the artifact's bytes are identical to the reference's.",
-        // `design@ventus@checks-selected-per-study`, `design@protocol@options-per-campaign`
+        // `design@ventus@checks-selected-per-study`, `design@protocol@option-removes-no-artifact`
         "**An option never removes an artifact.** The artifacts a study declares are part of the project's declaration for that study: no option value removes an artifact from what you declare.",
         // `design@protocol@option-values-in-initialize`, `design@protocol@options-per-campaign`,
         // `design@protocol@options-hold-no-secret`
-        "**Options apply to the whole campaign.** ventus sends the same values in every `initialize` of a campaign, to every process; an option holds no secret. Refuse a value only for what ventus cannot check against your declaration, with -32003, naming the option and the reason.",
+        "**Options apply to the whole campaign.** ventus sends the same values in every `initialize` of a campaign, to every process; an option holds no secret. Refuse a value you cannot accept with -32003, naming the option and the reason.",
         // `design@protocol@project-messages`
         "**A resume compares provenance.** ventus records what `project/provenance` reports, and a resumed campaign compares what the backend reports then with the record: report every fact a study's result depends on that ventus cannot see, a program's path and its SHA-256 for instance.",
         // `design@protocol@task-description`, `design@protocol@reference-supply`

@@ -49,8 +49,8 @@ pub trait Backend {
 /// serde would also decode a structure from an array of its fields in order, params by position,
 /// whose meaning would change silently as a later version adds fields. `Value::Null`, which
 /// [`Backend::handle`] receives for a request with no params, is read as `{}`, since JSON-RPC 2.0,
-/// section 4, lets params be omitted. Members beyond those the type declares are ignored
-/// (`design@protocol@unknown-members-not-judged`).
+/// section 4, lets params be omitted (`design@protocol@absent-params-read-as-empty`). Members
+/// beyond those the type declares are ignored (`design@protocol@unknown-members-not-judged`).
 ///
 /// # Errors
 ///

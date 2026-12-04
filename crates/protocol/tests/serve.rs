@@ -591,7 +591,7 @@ fn row_7_initialize_whose_params_hold_no_string_protocol_is_invalid_params() {
 }
 
 // The version is compared before the rest of the params is decoded
-// (`design@protocol@initialize-refusal-order`): an `initialize` of an earlier version, whose params
+// (`design@protocol@version-before-params`): an `initialize` of an earlier version, whose params
 // hold no `options`, is refused with both versions, not as params that do not decode, and never
 // reaches the backend.
 #[test]
@@ -685,7 +685,8 @@ fn row_10_refused_option_value_is_option_refused_and_the_loop_stays_uninitialise
 
 // The params of every message are given by name (`design@protocol@initialize-params-by-name`):
 // `decode_params` refuses params by position or of any other type than an object, reads absent
-// params, `Value::Null`, as `{}`, and ignores a member its type does not declare
+// params, `Value::Null`, as `{}` (`design@protocol@absent-params-read-as-empty`), and ignores a
+// member its type does not declare
 // (`design@protocol@unknown-members-not-judged`).
 #[test]
 fn decode_params_takes_an_object_or_absent_params_only() {

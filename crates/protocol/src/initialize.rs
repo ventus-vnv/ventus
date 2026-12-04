@@ -20,6 +20,7 @@ use crate::options::{OptionDeclaration, OptionValues};
 pub struct InitializeParams {
     /// The protocol version ventus speaks. The serving loop refuses the request when it differs
     /// from [`crate::PROTOCOL_VERSION`], before the backend sees it.
+    // A copy of `design@protocol@version-before-params` for a backend's author.
     #[schemars(
         description = "The protocol version ventus speaks. A backend refuses the request with the error -32001 when it differs from its own, before it reads the other params."
     )]

@@ -270,9 +270,10 @@ mod tests {
         }
     }
 
-    // An alternative with no members of its own is written as its type, on one line.
+    // An alternative that holds no members of its own, only alternatives, is written as its
+    // description, with its alternatives nested under it, not as a type on one line.
     #[test]
-    fn alternative_without_members_is_one_line() {
+    fn alternative_holding_only_alternatives_is_nested() {
         let def = json!({"oneOf": [{"description": "Ended.", "type": "object",
             "oneOf": [{"description": "Exited.", "properties": {"code": {"type": "integer"}}}]}]});
         assert!(

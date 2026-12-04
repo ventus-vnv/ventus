@@ -294,8 +294,8 @@ fn crashed_backend_is_restarted_up_to_the_bound() {
     assert_eq!(started_pids(&command).len(), 2, "two instances started");
 }
 
-// Slice 4: the option values reach every instance, a restarted one included
-// (`design@protocol@backend-options`).
+// The option values reach every instance, a restarted one included
+// (`design@protocol@option-values-in-initialize`).
 #[test]
 fn options_reach_a_restarted_instance() {
     let mut command = command("options-restart", &["crash", "2"]);
