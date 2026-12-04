@@ -177,17 +177,9 @@ first:
   rule, and its argument is rewritten on the project backend's declarations
   (`argument@backend-protocol@arg-172`).
 - **In the `rejected` home of `protocol`**, `register@protocol@rejected`: under D2 of the milestone
-  document, the session's default awaiting the owner, `rejected@protocol@one-program-per-role`
+  document, which the owner ruled for the default, `rejected@protocol@one-program-per-role`
   leaves, since under one role per process it meets no recording test, and the head
-  `program-may-serve-either-role` names it as its rival in its body. Under the other ruling it stays
-  `live`, its reason rewritten: requiring one program
-  per role would forbid a backend's author to ship one binary that serves either role, chosen by its
-  argv, a constraint no check needs, since the protocol sees processes, not programs; ventus's own
-  built-ins, one binary self-spawned in a backend mode, are one instance, cited as the milestone
-  document's decided design "Built-ins through the protocol" until its last landing records it as a
-  head (`argument@backend-protocol@arg-171`). Its sentence "It would change the roles a reply to
-  `initialize` declares" is removed, since under one role per process requiring one program per
-  role changes nothing in that reply, and the head `program-may-serve-either-role` cites the entry.
+  `program-may-serve-either-role` names it as its rival in its body.
   "Several roles per process", the reversed decision, is written as an entry if a test of
   `skill@knowledge-architect-decision-recording@losing-alternatives` admits it, as test 1 does for a
   change to the reply to `initialize`; the head `one-role-per-backend-process` cites it.

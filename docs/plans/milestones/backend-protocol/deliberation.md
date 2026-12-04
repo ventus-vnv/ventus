@@ -824,8 +824,8 @@ convergence word, in discussion 2, round 11.
   head takes a slug that names its decision: `#roles-per-program → one-role-per-backend-process` and
   `#roles-per-program → program-may-serve-either-role`. "Several roles per process" goes to the
   `rejected` home of `protocol` where a recording test admits it;
-  `rejected@protocol@one-program-per-role` leaves it under D2 of the milestone document, the
-  session's default awaiting the owner, or stays with a new reason under the other ruling.
+  `rejected@protocol@one-program-per-role` leaves it under D2 of the milestone document, which the
+  owner ruled for the session's default.
 - Relations: it reverses `thread@backend-protocol@backend-roles`, and moves the protocol version,
   as `thread@backend-protocol@version-exchange` asks.
 
