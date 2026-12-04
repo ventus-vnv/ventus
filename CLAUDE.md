@@ -12,7 +12,11 @@ The project's own skills, agents and saved workflows under `path@ventus@.claude/
 | the statement is about | home | it leaves when |
 | --- | --- | --- |
 | what another project does on a question ventus faces, as a prior-art survey established it, with its sources and what was not read; the implications the survey drew for ventus, labelled as the survey's; and a measurement of that project's behaviour, with the command that takes it again | `path@ventus@docs/grounding/`, one file per project | a later survey of the same project rewrites its file in place; the file does not leave otherwise |
-| what an author of a backend, in any language, must respect to speak the protocol | the design heads of `protocol`, delivered whole by the generated reference document `path@protocol@reference/protocol.md`, each copy in `path@protocol@src/reference.rs` or in a doc comment of a type of the crate carrying, in a comment beside it, a pointer to its head | the head changes: the copy is rewritten in the same change |
+| what an author of a backend, in any language, must respect to speak the protocol | the design heads of `protocol`, delivered whole by the generated reference document `path@protocol@reference/protocol.md`, each copy in `path@protocol@src/reference.rs` or in a doc comment or a schemars description of a type of the crate carrying, in a comment beside it, a pointer to its head | the head changes: the copy is rewritten in the same change |
+
+The second row lets the reference document copy heads whole because its reader, a backend's author,
+reads it outside the repository, where no pointer resolves: the document is the product's text for
+that reader.
 
 ## No compatibility before the first release `##no-compatibility`
 
