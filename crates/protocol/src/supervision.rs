@@ -274,7 +274,8 @@ impl Supervisor {
     ///
     /// The backend is spawned with the environment of the calling process, its standard input
     /// and output piped for the protocol and its standard error appended to the log. It is sent
-    /// `initialize` with [`PROTOCOL_VERSION`], and its reply must arrive within the start timeout.
+    /// `initialize` with [`PROTOCOL_VERSION`] and the option values of [`BackendCommand::options`],
+    /// at every start, a restart included, and its reply must arrive within the start timeout.
     /// A start that fails blocks the caller up to the start timeout, or up to that timeout plus one
     /// second where the process was seen ended before it, then for the stop sequence.
     ///

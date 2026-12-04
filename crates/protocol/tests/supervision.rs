@@ -294,6 +294,50 @@ fn crashed_backend_is_restarted_up_to_the_bound() {
     assert_eq!(started_pids(&command).len(), 2, "two instances started");
 }
 
+// Slice 4: the option values reach every instance, a restarted one included
+// (`design@protocol@backend-options`).
+#[test]
+fn options_reach_a_restarted_instance() {
+    let mut command = command("options-restart", &["crash", "2"]);
+    command
+        .options
+        .insert("solver".to_owned(), OptionValue::String("solve".to_owned()));
+    command
+        .options
+        .insert("jobs".to_owned(), OptionValue::Integer(4));
+    let mut supervisor = Supervisor::new(command, config());
+    let expected = json!({"jobs": 4, "solver": "solve"});
+    assert_eq!(
+        supervisor
+            .request("options", Map::new())
+            .expect("the first instance answers"),
+        expected
+    );
+    supervisor
+        .request("options", Map::new())
+        .expect_err("the first instance crashes on its second request");
+    assert_eq!(
+        supervisor
+            .request("options", Map::new())
+            .expect("a new instance answers"),
+        expected,
+        "the restarted instance received the same values"
+    );
+}
+
+// An empty map is sent as `"params":{}`, never as absent params: the test backend's `echo` answers
+// null for a request with no params.
+#[test]
+fn empty_params_are_sent_as_an_empty_object() {
+    let mut supervisor = Supervisor::new(command("empty-params", &["normal"]), config());
+    assert_eq!(
+        supervisor
+            .request("echo", Map::new())
+            .expect("the backend answers"),
+        json!({})
+    );
+}
+
 // Claim 8: a line on standard output that is no message is reported, naming the backend and
 // quoting the line, and the next request is served by a new instance.
 #[test]

@@ -1,9 +1,9 @@
 //! The test backend of the supervision's tests, `path@protocol@tests/supervision.rs`: a real
 //! process whose misbehaviours are chosen from its argv. It uses the crate's public API alone.
 //!
-//! Every mode first writes `started <pid>` on its standard error. Every mode that serves the protocol refuses,
-//! with -32003, an option named `refuse` whose value is a string, that string being the reason. The
-//! first argument is the mode:
+//! Every mode first writes `started <pid>` on its standard error. Every mode that runs the serving
+//! loop refuses, with -32003, an option named `refuse` whose value is a string, that string being
+//! the reason. The first argument is the mode:
 //!
 //! - `normal`: serves the protocol, and exits at the end of its input;
 //! - `cwd`: writes `cwd <its working directory>` on its standard error, then serves as `normal`;
@@ -39,7 +39,8 @@
 //!   the result `"late"`.
 //!
 //! The modes `silent`, `refuse`, `bad-reply`, `checking`, `sleep`, `flood`, `exit-holding-stdin`,
-//! `late-answer` and `write-answer` do not run the serving loop. Every other mode serves these methods: `echo`, which answers its params; `pid`,
+//! `late-answer` and `write-answer` do not run the serving loop. Every other mode serves these methods: `echo`, which answers its params, null where the request
+//! has none; `options`, which answers the option values its `initialize` carried; `pid`,
 //! which answers the process's id; `log`, which writes each string of its param `lines` as a line
 //! on standard error and answers null; `garbage`, which writes the line `this is not a message` on
 //! standard output before it answers null; `fail`, which answers the error -32603 with the data
@@ -58,7 +59,7 @@ use serde_json::{json, Value};
 use ventus_protocol::message::{write_message, ErrorCode, ErrorObject, Request, Response};
 use ventus_protocol::{
     serve, Backend, Capabilities, HandlerError, InitializeParams, InitializeResult, OptionRefusal,
-    OptionValue, Role,
+    OptionValue, OptionValues, Role,
 };
 
 /// The line the mode `garbage`'s method writes on standard output.
@@ -68,6 +69,8 @@ struct TestBackend {
     /// The number of the request, after `initialize`, on which the process exits.
     crash_on: Option<u64>,
     handled: u64,
+    /// The option values the successful `initialize` carried.
+    options: OptionValues,
 }
 
 fn reply() -> InitializeResult {
@@ -93,6 +96,7 @@ impl Backend for TestBackend {
                 reason: reason.clone(),
             });
         }
+        self.options = params.options;
         Ok(reply())
     }
 
@@ -103,6 +107,8 @@ impl Backend for TestBackend {
         }
         match method {
             "echo" => Ok(params),
+            "options" => serde_json::to_value(&self.options)
+                .map_err(|e| HandlerError::Internal(e.to_string())),
             "pid" => Ok(json!(std::process::id())),
             "log" => {
                 let mut stderr = io::stderr().lock();
@@ -264,6 +270,7 @@ fn run_serve(crash_on: Option<u64>) {
     let mut backend = TestBackend {
         crash_on,
         handled: 0,
+        options: OptionValues::new(),
     };
     // `io::stdout()` unlocked, so that the method `garbage` can write on it between answers.
     serve(io::stdin().lock(), io::stdout(), &mut backend).expect("serving");
