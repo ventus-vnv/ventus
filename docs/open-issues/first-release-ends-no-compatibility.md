@@ -34,3 +34,9 @@ The owner decides to release a first version of ventus. The work of preparing th
   it waits for the owner's word (`design@ventus@crates-directory`). The work this entry's trigger
   starts decides whether the release publishes the crate. Source: the record search of the design audit of the slice
   #framing-and-handshake of `milestone@plans@backend-protocol`, its verdict on this entry.
+- The JSON Schema and the reference document of the protocol, which slice 4 of
+  `milestone@plans@backend-protocol` generates and commits under the protocol crate, are interfaces that authors of backends in other languages read, beside
+  the crate's types: the release's statement of support covers them too, and says whether a backend
+  written from them before the release is supported. Source: the record search of the design audit
+  of slice 4, #role-messages-and-reference of `milestone@plans@backend-protocol`, a finding beside its
+  verdict on this entry.
