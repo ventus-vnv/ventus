@@ -30,7 +30,9 @@ enum Command {
         command: knowledge_architect_mutate::MutateCommand,
     },
     /// Write the protocol's JSON Schema and reference document, generated from the types of
-    /// ventus-protocol, into crates/protocol/reference/.
+    /// ventus-protocol, into crates/protocol/reference/, by running the test `reference` of
+    /// ventus-protocol with VENTUS_PROTOCOL_REFERENCE=write, which switches the test that checks
+    /// the committed files to writing them.
     ProtocolReference,
 }
 
