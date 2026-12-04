@@ -34,8 +34,10 @@ the issue entries, and delete the goal review's record".
   (`design@protocol@version-exchange`). No schema exists yet to guard it: the rule is applied by
   hand, as the milestone document's "Version exchange" says until slice 4's guard.
 - **The test backend holds one role**, `Project`, in its function `reply`, in
-  `path@protocol@src/bin/test-backend.rs`. The mode `checking` serialises the same function, so the
-  change covers it too; the mode `bad-reply` and the test `invalid_initialize_reply_is_reported` of
+  `path@protocol@src/bin/test-backend.rs`. The modes that run the serving loop, and the modes `checking`,
+  `exit-holding-stdin` and `late-answer`, all reply through that function, in `initialize`, `checking`,
+  `answer_initialize` and `after_initialize`, so the one change covers every mode that answers
+  `initialize`; the mode `bad-reply` and the test `invalid_initialize_reply_is_reported` of
   `path@protocol@tests/supervision.rs` already exercise `InvalidReply` beside the route through
   `sh_backend` that claim 2 takes.
 - **The tests follow**, with no test kept for the earlier shape (`instructions@no-compatibility`):
@@ -48,8 +50,11 @@ the issue entries, and delete the goal review's record".
     the file calls 32 times as the expected reply, expects `"role"`; the test `each_role_is_written_as_its_lowercase_name`
     and the comment above it, which cites `design@protocol@backend-roles`, are rewritten for the two
     roles and the one value, and the comment cites the head this slice's harvest writes; the
-    constant `INIT` and every other request line that writes the version "0.1" as a literal write
-    the new version, or build it from `PROTOCOL_VERSION`; the test
+    constant `INIT` and every other request line whose member `protocol` writes the version "0.1"
+    as a literal write the new version, or build it from `PROTOCOL_VERSION`; the two lines whose
+    params are no object, `"0.1"` in the test of params of the wrong type and `["0.1"]` in the test
+    of params given by position, carry no member `protocol` and are refused before any version is
+    compared (`design@protocol@initialize-refusal-order`), so they stay as they are; the test
     `row_8_version_must_equal_exactly` builds its near misses of the version, written by hand for
     "0.1" today, from `PROTOCOL_VERSION`, so that it still tests exact equality with the current
     version;
@@ -60,6 +65,11 @@ the issue entries, and delete the goal review's record".
     carrying `"role":"project"`. `sh_backend` is `#[cfg(unix)]`, so the tests of claim 2 run on
     Unix only; what they test, the decoding of the reply, has no part that depends on the
     platform.
+- **The issue entry `issue@protocol@initialize-result-members`**, whose "What" names the four
+  members of `InitializeResult` as `name`, `version`, `roles` and `capabilities`, names `role` in
+  place of `roles`, in the change that renames the member; the question it records stays open, and
+  this slice relies on no answer to it, since a reply carrying `role` and an extra member `roles`
+  decodes today.
 - **The example of `path@protocol@README.md`** builds its `InitializeResult` with `role:
   Role::Project`, and its comment "answer the methods of the roles the backend holds here" names
   the one role of the process.
@@ -114,8 +124,8 @@ yet; slice 4 drafts them.
 
 ## Fails alone on
 
-- The shape of the reply to `initialize`: a reply that carries a list of roles, or a role
-  `comparator`, accepted by the supervision, or a reply of one role refused.
+- The shape of the reply to `initialize`: a reply that carries a list of roles and no member
+  `role`, or a role `comparator`, accepted by the supervision, or a reply of one role refused.
 - A request carrying "0.1" accepted once the slice has landed.
 
 ## Premises that expire
