@@ -1250,10 +1250,10 @@ backend. By the role of its process it is a project backend or an executor backe
 names the roles `project` and `executor`; the trait of the serving loop is `Backend`. "adapt" stays
 only as a verb, for the act: anyone adapts ventus to a project or to computing resources
 (`goal@easy-adaptation`) by writing a backend. The goals say "backend" too, on the owner's word of
-round 16. Recorded as `design@ventus@backend-term`, which slice 3's harvest rewrites to drop "a kind
+round 16. Recorded as `design@ventus@backend-term`, which slice 3's harvest rewrote to drop "a kind
 of result". The first discussion named a third role, the comparator backend, recorded as
 `comparator-backend-term`; the second discussion removed the role, and slice 3's
-harvest removes that head (`thread@backend-protocol@builtin-comparators-only`).
+harvest removed that head (`thread@backend-protocol@builtin-comparators-only`).
 
 - Argument, the owner's: "adapter" is no term that a developer with an average background
   understands at a read, and "backend", the earlier tool's word, is more explicit. The session's
@@ -1846,7 +1846,7 @@ claims and its harvest row.
   transcript review of the branch put it to the owner by name
   (`argument@backend-protocol@arg-132`). Since the second discussion the third role is removed
   (`thread@backend-protocol@builtin-comparators-only`), so the name it ruled names nothing, and
-  slice 3's harvest removes `comparator-backend-term`.
+  slice 3's harvest removed `comparator-backend-term`.
 
 Two questions on readings of `goal@strict-verdicts` were put to the owner after this document's
 review, and await the owner's word: Q1 and Q2 of `issue@ventus@checks-and-references`, their one
