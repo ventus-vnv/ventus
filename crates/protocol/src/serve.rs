@@ -70,6 +70,8 @@ pub fn decode_params<T: DeserializeOwned>(params: Value) -> Result<T, HandlerErr
 }
 
 /// Why [`Backend::handle`] gave no result.
+// The string of `InvalidParams` and `Internal` is the error's data:
+// `design@protocol@error-data-says-why`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum HandlerError {
     /// The backend does not serve the method: answered -32601, with no data.

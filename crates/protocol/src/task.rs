@@ -14,6 +14,8 @@ use serde::{Deserialize, Serialize};
 ///
 /// Every path is relative to the run's directory, which every host where a task runs sees at the
 /// same place, so that the task's files land in the run's record.
+// The description and its relative paths: `design@protocol@task-description`; its processes and
+// the command that launches them: `design@protocol@parallel-launch`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct TaskDescription {
     /// The command, the program first, then its arguments. The project's command launches its own
@@ -22,6 +24,7 @@ pub struct TaskDescription {
     /// The environment variables the task adds to the executor's environment, by name. A task
     /// unsets none: a task that needs a clean environment wraps its command, in `env -i` for
     /// instance.
+    // A member that unsets variables was not kept: `rejected@protocol@env-unset`.
     pub env: BTreeMap<String, String>,
     /// The directory the task runs in, relative to the run's directory.
     pub working_dir: String,
@@ -31,8 +34,13 @@ pub struct TaskDescription {
     pub stderr: String,
     /// The longest time the task may run, in seconds, counted from its start, not from its wait in
     /// a queue. Absent when the task asks for none; what an executor applies then is not yet
-    /// specified.
+    /// specified. It must be finite: serde_json writes a value that is not as null, which this
+    /// type reads as absent, and nothing in this crate checks it.
+    // A duration is a number of seconds (`design@protocol@durations-in-seconds`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(
+        description = "The longest time the task may run, in seconds, counted from its start, not from its wait in a queue. Absent when the task asks for none; what an executor applies then is not yet specified."
+    )]
     pub walltime_s: Option<f64>,
     /// The resources the task needs.
     pub resources: Resources,

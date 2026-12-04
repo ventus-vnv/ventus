@@ -20,10 +20,15 @@ use crate::options::{OptionDeclaration, OptionValues};
 pub struct InitializeParams {
     /// The protocol version ventus speaks. The serving loop refuses the request when it differs
     /// from [`crate::PROTOCOL_VERSION`], before the backend sees it.
+    #[schemars(
+        description = "The protocol version ventus speaks. A backend refuses the request with the error -32001 when it differs from its own, before it reads the other params."
+    )]
     pub protocol: String,
-    /// The value of each option the backend declares, by name, defaults included; an empty object
-    /// for a backend that declares none. ventus has checked each against its declaration; the
-    /// backend may still refuse one, with the error -32003.
+    /// The values of the backend's options, by name. The backend may refuse a value, with the
+    /// error -32003. Each number must be finite, as [`crate::OptionValue`] says.
+    #[schemars(
+        description = "The values of the backend's options, by name. The backend may refuse a value, with the error -32003."
+    )]
     pub options: OptionValues,
 }
 

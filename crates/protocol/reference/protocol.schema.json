@@ -215,7 +215,7 @@
           "type": "object"
         },
         "polling_interval_s": {
-          "description": "How long ventus waits between two reads of its tasks' states, in seconds: 1 suits a local\nexecutor, 30 a cluster's scheduler.",
+          "description": "How long ventus waits between two reads of its tasks' states, in seconds: 1 suits a local executor, 30 a cluster's scheduler.",
           "format": "double",
           "type": "number"
         }
@@ -247,11 +247,11 @@
           "additionalProperties": {
             "$ref": "#/$defs/OptionValue"
           },
-          "description": "The value of each option the backend declares, by name, defaults included; an empty object\nfor a backend that declares none. ventus has checked each against its declaration; the\nbackend may still refuse one, with the error -32003.",
+          "description": "The values of the backend's options, by name. The backend may refuse a value, with the error -32003.",
           "type": "object"
         },
         "protocol": {
-          "description": "The protocol version ventus speaks. The serving loop refuses the request when it differs\nfrom [`crate::PROTOCOL_VERSION`], before the backend sees it.",
+          "description": "The protocol version ventus speaks. A backend refuses the request with the error -32001 when it differs from its own, before it reads the other params.",
           "type": "string"
         }
       },
@@ -449,7 +449,7 @@
           "type": "string"
         }
       ],
-      "description": "A value of an option: a JSON string, number or boolean, of the option's declared type. A\nchoice's value is a string."
+      "description": "A value of an option: a JSON string, number or boolean, of the option's declared type. A choice's value is a string."
     },
     "PrepareResult": {
       "description": "The result of `project/prepare`.",
@@ -756,7 +756,7 @@
           "type": "string"
         },
         "walltime_s": {
-          "description": "The longest time the task may run, in seconds, counted from its start, not from its wait in\na queue. Absent when the task asks for none; what an executor applies then is not yet\nspecified.",
+          "description": "The longest time the task may run, in seconds, counted from its start, not from its wait in a queue. Absent when the task asks for none; what an executor applies then is not yet specified.",
           "format": "double",
           "type": [
             "number",

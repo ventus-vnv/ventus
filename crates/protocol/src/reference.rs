@@ -90,7 +90,8 @@ pub fn schema_sha256(schema: &str) -> String {
 /// `committed`, the pair the committed document holds, has the same version, it is kept as it is,
 /// whatever the schema's hash now: a schema that changed under an unchanged version then keeps the
 /// committed hash, so that the guard's test still fails after the files are written again. A new
-/// pair is written only with a new version.
+/// pair, of [`PROTOCOL_VERSION`] and the schema's hash, is written where `committed` holds another
+/// version, or is `None`, as where no document is committed.
 #[must_use]
 pub fn generate(committed: Option<&Guard>) -> Generated {
     let schema = schema();

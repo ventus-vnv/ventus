@@ -29,7 +29,11 @@ pub struct ExecutorDeclaration {
     /// The capacity of each resource, by the name a task's resources use, `cores` among them.
     pub capacities: BTreeMap<String, Capacity>,
     /// How long ventus waits between two reads of its tasks' states, in seconds: 1 suits a local
-    /// executor, 30 a cluster's scheduler.
+    /// executor, 30 a cluster's scheduler. It must be finite: serde_json writes a value that is
+    /// not as null, which this type does not read, and nothing in this crate checks it.
+    #[schemars(
+        description = "How long ventus waits between two reads of its tasks' states, in seconds: 1 suits a local executor, 30 a cluster's scheduler."
+    )]
     pub polling_interval_s: f64,
 }
 
@@ -53,6 +57,7 @@ pub struct StartParams {
 }
 
 /// The result of `executor/start`.
+// The handle and who reads it: `design@protocol@handle-read-by-any-process`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct StartResult {
     /// The task's handle: any JSON value, which ventus stores and passes back unchanged. Any
@@ -74,7 +79,13 @@ pub struct HandlesParams {
 pub struct WaitParams {
     /// The handles of the tasks waited for.
     pub handles: Vec<Value>,
-    /// The longest time to wait, in seconds, before answering with the states as they are.
+    /// The longest time to wait, in seconds, before answering with the states as they are. It
+    /// must be finite: serde_json writes a value that is not as null, which this type does not
+    /// read, and nothing in this crate checks it.
+    // A duration is a number of seconds (`design@protocol@durations-in-seconds`).
+    #[schemars(
+        description = "The longest time to wait, in seconds, before answering with the states as they are."
+    )]
     pub timeout_s: f64,
 }
 

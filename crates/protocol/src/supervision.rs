@@ -42,7 +42,9 @@ pub struct BackendCommand {
     /// supervision parses no line of it.
     pub log: PathBuf,
     /// The values of the backend's options, which every `initialize` carries, to every instance,
-    /// its restarts included. The supervision checks none against a declaration.
+    /// its restarts included. The supervision checks none against a declaration, and none is
+    /// checked to be finite: a number that is not is written as null, which a backend that decodes
+    /// [`crate::InitializeParams`] refuses, with the error -32602.
     pub options: OptionValues,
 }
 
@@ -389,7 +391,9 @@ impl Supervisor {
             protocol: PROTOCOL_VERSION.to_owned(),
             options: self.command.options.clone(),
         })
-        .expect("InitializeParams holds strings and option values, which serde_json always writes");
+        // serde_json writes strings, integers, booleans and floating-point numbers without
+        // failing; a number that is not finite is written as null.
+        .expect("InitializeParams serialises without failing");
         let outcome =
             instance.exchange("initialize", Some(params), Some(self.config.start_timeout));
         let kind = match outcome {

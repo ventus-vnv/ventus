@@ -3,8 +3,10 @@
 //! may supply (`design@protocol@project-messages`).
 //!
 //! These are types only: what ventus does with each answer is built by later items. A project
-//! backend keeps nothing between two requests that ventus relies on, so each request names the
-//! study and the run it is about (`design@protocol@stateless-backends`).
+//! backend keeps nothing between two requests that ventus relies on, so each request carries what
+//! it is about (`design@protocol@stateless-backends`): the requests about one study of a run name
+//! the study and the run, `project/reference` names the study and the reference, and
+//! `project/studies` names neither.
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -31,6 +33,7 @@ pub const REFERENCE: &str = "project/reference";
 pub struct StudiesParams {}
 
 /// The result of `project/studies`: every study of the project, skipped ones included.
+// Every study listed, ventus selecting among them: `design@protocol@study-selection`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct StudiesResult {
     /// The studies, each once.
@@ -38,6 +41,7 @@ pub struct StudiesResult {
 }
 
 /// A study, as `project/studies` lists it.
+// Its identity: `design@protocol@stable-study-identity`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Study {
     /// The study's identity: it names the same study from one campaign to the next, since its
@@ -90,6 +94,8 @@ pub struct StudyTask {
 
 /// The result of `project/artifacts`, asked once the study's tasks have ended, a failed one
 /// included.
+// A file not produced is declared, never left out: `design@protocol@not-produced-declared`;
+// attachments beside the artifacts: `design@protocol@study-attachments`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct ArtifactsResult {
     /// Every artifact the project declares for the study, those not produced included.
@@ -118,6 +124,7 @@ pub struct Artifact {
     pub produced: Produced,
     /// What the backend tells the user about the artifact that is no failure, each in words the
     /// user reads.
+    // Diagnostics travel in the answers: `design@protocol@backend-diagnostics`.
     pub warnings: Vec<String>,
 }
 
@@ -170,6 +177,7 @@ pub struct ProvenanceResult {
 }
 
 /// The params of `project/reference`.
+// An optional capability: `design@protocol@reference-supply`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct ReferenceParams {
     /// The study's identity, as `project/studies` gave it.
