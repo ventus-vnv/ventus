@@ -123,7 +123,7 @@ mention of a round uses the numbering of the first column.
   results, checked results and backends" kept its three rounds of review and the owner's answers,
   and the commit "Reword the goals to name the checked results among a study's results" wrote it.
   The two terms are design heads since the commit "Record the vocabulary of backends and artifacts
-  as design heads": `design@ventus@backend-term`, `design@ventus@comparator-backend-term` and
+  as design heads": `design@ventus@backend-term`, `comparator-backend-term` and
   `design@ventus@artifact-term`.
 - The review of the goals before the merge found that the goals used "backend" without defining it,
   that the head's "names ... the results it expects" and the "declared results" of
@@ -246,7 +246,7 @@ before each slice. Additions this milestone's work needs:
   message, both generated from the Rust types of the protocol crate and committed, built by slice 4.
 - **the test backend**: the small Rust program of slice 2's tests, `path@protocol@src/bin/test-backend.rs`,
   which a test tells to crash, hang, print a line that is not a message, or refuse the version. It
-  declares the roles `project` and `comparator` until slice 3 gives it one role.
+  declares one role, `project`, since slice 3.
 - **the independent test backend**: the Rust program of slice 5, in a package of its own that does
   not depend on the protocol crate, using Rust's standard library and `serde_json` through
   `serde_json::Value` only, written from the reference document alone; its package holds one
@@ -334,7 +334,9 @@ What exists today at each site the work touches:
   Cargo builds with the package and the supervision's tests start, the in-process `TestBackend` of
   `path@protocol@tests/serve.rs`, and the backends written in `sh` by
   `path@protocol@tests/supervision.rs`.
-- **The roles, as slice 1 built them.** In `path@protocol@src/initialize.rs`, the enum `Role` has
+- **The roles, as slice 1 built them, until slice 3 landed.** Slice 3 replaced what this bullet
+  describes by one role per process (`design@protocol@one-role-per-backend-process`), and moved
+  `PROTOCOL_VERSION` to "0.2"; the bullet keeps the state slice 3 started from. In `path@protocol@src/initialize.rs`, the enum `Role` has
   three variants, `Project`, `Executor` and `Comparator`, each written as its lowercase name, and
   `InitializeResult` carries `roles: Vec<Role>`, documented as "One program may hold several".
   `PROTOCOL_VERSION`, in `path@protocol@src/lib.rs`, is "0.1". The test backend,
@@ -342,13 +344,13 @@ What exists today at each site the work touches:
   function `reply`. In `path@protocol@tests/serve.rs`, the in-process `TestBackend` replies with the
   three roles, the function `init_reply` expects `"roles": ["project", "executor", "comparator"]`,
   the test `each_role_is_written_as_its_lowercase_name` asserts that list and cites
-  `design@protocol@backend-roles`, and the constant `INIT` and other request lines write the version
+  the head of `thread@backend-protocol@backend-roles` (reversed by `design@protocol@one-role-per-backend-process`), and the constant `INIT` and other request lines write the version
   "0.1" as a literal. In `path@protocol@tests/supervision.rs`, the test
   `started_backend_is_handshaken_in_its_working_directory` asserts the roles `Project` and
   `Comparator`, and the function `sh_backend` writes a reply with `"roles":[]`. The example of
   `path@protocol@README.md` builds an `InitializeResult` with `roles: vec![Role::Project]`. The
-  design homes state the comparator role: `design@protocol@backend-roles`,
-  `design@ventus@comparator-backend-term`, and the texts "What is already decided" lists.
+  design homes state the comparator role: the head of `thread@backend-protocol@backend-roles` (reversed by `design@protocol@one-role-per-backend-process`),
+  `comparator-backend-term`, and the texts "What is already decided" lists.
 - **The README.** `path@ventus@README.md` holds a section "Support before the first release", added
   by the branch's first commit, "Rest the pre-release policy on announced lack of support, not on no
   consumer".
@@ -498,13 +500,13 @@ rewrites, are left out of the table.
 
 | decision | what changes | each text that references it or states its wording, and what judges or updates it |
 | --- | --- | --- |
-| `design@protocol@backend-roles` | reversed by `thread@backend-protocol@roles-per-program`: each backend process holds exactly one role, declared as one value `role`; the head's slug names the rival, so its successor takes the slug `one-role-per-backend-process`, `#roles-per-program → one-role-per-backend-process` | the comment that cites it in `path@protocol@tests/serve.rs`, above the test `each_role_is_written_as_its_lowercase_name`: rewritten by slice 3 with the test; the doc comment of the field `roles` of `InitializeResult` ("One program may hold several") and that of the variant `Comparator` of `Role`, in `path@protocol@src/initialize.rs`: slice 3; the example of `path@protocol@README.md`, its comment on "the roles the backend holds" included: slice 3; code that states the comparator role without citing the head, which the grep for "Role::Comparator" and "comparator" returns: the function `reply` of `path@protocol@src/bin/test-backend.rs`, the `TestBackend` of `path@protocol@tests/serve.rs`, which replies with the three roles, with the function `init_reply` and the test above that expect them, and the assertion of the test `started_backend_is_handshaken_in_its_working_directory` in `path@protocol@tests/supervision.rs`: slice 3, whose section "Builds" lists each |
-| `design@ventus@comparator-backend-term` | removed: its premise, the comparator role, is gone (`thread@backend-protocol@builtin-comparators-only`); no backend of the role exists to name | its citation in `design@protocol@backend-roles`, which slice 3's harvest replaces; the survey's implications in `path@ventus@docs/grounding/bsp.md`, `path@ventus@docs/grounding/lsp.md` and `path@ventus@docs/grounding/drmaa2.md`, which name "a comparator backend": unchanged, since each is labelled as the survey's and `instructions@knowledge-rows` rewrites a grounding file only at a later survey of the same project; `issue@ventus@cluster-executor`, whose lead on cause P5 says that a comparator backend built into ventus had the same need: unchanged, since it states what the removed role needed, as history |
-| `design@ventus@backend-term` | its quotation of the goals' head, "to a project or to computing resources", corrected by the commit "Repair the findings of the review before the merge of the shared service's goals", which changed no decision; at slice 3's harvest, its argument is stated on its merits, as that slice's harvest says of each head it rewrites | `rejected@ventus@adaptation-term`, which repeated "to a kind of result": corrected by the same commit; its citation in `design@protocol@backend-roles`: replaced at slice 3's harvest |
+| the head of `thread@backend-protocol@backend-roles` (reversed by `design@protocol@one-role-per-backend-process`) | reversed by `thread@backend-protocol@roles-per-program`: each backend process holds exactly one role, declared as one value `role`; the head's slug names the rival, so its successor takes the slug `design@protocol@one-role-per-backend-process`, `#roles-per-program → one-role-per-backend-process` | the comment that cites it in `path@protocol@tests/serve.rs`, above the test `each_role_is_written_as_its_lowercase_name`: rewritten by slice 3 with the test; the doc comment of the field `roles` of `InitializeResult` ("One program may hold several") and that of the variant `Comparator` of `Role`, in `path@protocol@src/initialize.rs`: slice 3; the example of `path@protocol@README.md`, its comment on "the roles the backend holds" included: slice 3; code that states the comparator role without citing the head, which the grep for "Role::Comparator" and "comparator" returns: the function `reply` of `path@protocol@src/bin/test-backend.rs`, the `TestBackend` of `path@protocol@tests/serve.rs`, which replies with the three roles, with the function `init_reply` and the test above that expect them, and the assertion of the test `started_backend_is_handshaken_in_its_working_directory` in `path@protocol@tests/supervision.rs`: slice 3, whose section "Builds" lists each |
+| `comparator-backend-term` | removed: its premise, the comparator role, is gone (`thread@backend-protocol@builtin-comparators-only`); no backend of the role exists to name | its citation in the head of `thread@backend-protocol@backend-roles` (reversed by `design@protocol@one-role-per-backend-process`), which slice 3's harvest replaces; the survey's implications in `path@ventus@docs/grounding/bsp.md`, `path@ventus@docs/grounding/lsp.md` and `path@ventus@docs/grounding/drmaa2.md`, which name "a comparator backend": unchanged, since each is labelled as the survey's and `instructions@knowledge-rows` rewrites a grounding file only at a later survey of the same project; `issue@ventus@cluster-executor`, whose lead on cause P5 says that a comparator backend built into ventus had the same need: unchanged, since it states what the removed role needed, as history |
+| `design@ventus@backend-term` | its quotation of the goals' head, "to a project or to computing resources", corrected by the commit "Repair the findings of the review before the merge of the shared service's goals", which changed no decision; at slice 3's harvest, its argument is stated on its merits, as that slice's harvest says of each head it rewrites | `rejected@ventus@adaptation-term`, which repeated "to a kind of result": corrected by the same commit; its citation in the head of `thread@backend-protocol@backend-roles` (reversed by `design@protocol@one-role-per-backend-process`): replaced at slice 3's harvest |
 | `design@ventus@artifact-term` | rewritten at slice 3's harvest: an artifact is declared with its kind and its comparator, both of which ventus provides; an artifact of the `verdict` kind is declared like any other | none outside this milestone |
 | `design@protocol@backend-name-and-version` | its rule stands, its argument rewritten at slice 3's harvest: the project backend declares each artifact's kind, comparator and options, and `goal@traceable-verdicts` asks for the comparison "with which options", so the project backend's name and version are part of how a check is reproduced; an executor backend gives the same reply, and its name and version are recorded with the run | `issue@ventus@detach-stop-resume`, which says a resume check reads the name and version: unaffected, the rule stands; the survey's implications in the three grounding files above: unchanged, for the reason given there |
 | `design@ventus@builtin-through-protocol` | its rule stands, its argument rewritten at slice 3's harvest: "a built-in comparator" leaves its examples, since ventus's comparators are a library and no backend (`thread@backend-protocol@comparators-in-core`); the owner's argument on upstreaming loses its subject, a kind or a comparator, and the session's rewrite keeps it in a project's Rust backend, such as an executor for Slurm, which moves into ventus unchanged; the session's own argument, that every built-in exercises the protocol from the first campaign, stands; the last sentence on "a project's Rust kind" becomes a project's Rust backend | `path@protocol@README.md`, `design@ventus@protocol-crate`, `issue@ventus@graph-engine-and-local-executor` (premortem cause 3), `issue@ventus@checks-and-references` (its lead on `thread@backend-protocol@comparators-in-core`): unaffected, each cites the rule, which stands; the bullet of slice 4's harvest that would have added the mitigation "a built-in kind's comparison is a task anyway": removed by this revision, since no built-in kind is a backend |
-| `rejected@protocol@one-program-per-role` | D2, ruled by the owner, who took the session's default: removed at slice 3's harvest, since under one role per process it meets no recording test of `skill@knowledge-architect-decision-recording@losing-alternatives`, and the head for "one program may serve either role" states it as its rival; if the owner rules otherwise, it stays rejected with a new reason, at slice 3's harvest: requiring one program per role would forbid a backend's author to ship one binary that serves either role, chosen by its argv, a constraint no check needs, since the protocol sees processes, not programs; ventus's own built-ins, one binary self-spawned in a backend mode (section "Built-ins through the protocol"), are one instance of such a binary; the reason "a project's own comparators would need a second program" is gone, and so is the entry's sentence on "the roles a reply to `initialize` declares" | its citation in `design@protocol@backend-roles`: it leaves with the reversed head; under the other ruling of D2, the head `program-may-serve-either-role` cites it |
+| `one-program-per-role` | D2, ruled by the owner, who took the session's default: removed at slice 3's harvest, since under one role per process it meets no recording test of `skill@knowledge-architect-decision-recording@losing-alternatives`, and the head for "one program may serve either role" states it as its rival; if the owner rules otherwise, it stays rejected with a new reason, at slice 3's harvest: requiring one program per role would forbid a backend's author to ship one binary that serves either role, chosen by its argv, a constraint no check needs, since the protocol sees processes, not programs; ventus's own built-ins, one binary self-spawned in a backend mode (section "Built-ins through the protocol"), are one instance of such a binary; the reason "a project's own comparators would need a second program" is gone, and so is the entry's sentence on "the roles a reply to `initialize` declares" | its citation in the head of `thread@backend-protocol@backend-roles` (reversed by `design@protocol@one-role-per-backend-process`): it leaves with the reversed head; under the other ruling of D2, the head `design@protocol@program-may-serve-either-role` cites it |
 | `rejected@ventus@adaptation-term` | corrected by the commit "Repair the findings of the review before the merge of the shared service's goals": "to a project, to computing resources or to a kind of result" became "to a project or to computing resources"; its reason stands | its citation in `design@ventus@backend-term`, rewritten at slice 3's harvest |
 
 No tripwire guards any of these decisions: `cargo klarch tripwires --guarding` returns no entry for
@@ -515,7 +517,7 @@ each of the six heads.
 to ventus, and a project brings none. The decision of `thread@backend-protocol@roles-per-program`
 is two heads of `protocol`, one role per backend process and one program that may serve either
 role, since each loses to a rival of its own. "Several roles per process", the reversed decision of
-`design@protocol@backend-roles`, goes to the `rejected` home of `protocol` if it meets a recording
+the head of `thread@backend-protocol@backend-roles` (reversed by `design@protocol@one-role-per-backend-process`), goes to the `rejected` home of `protocol` if it meets a recording
 test of `skill@knowledge-architect-decision-recording@losing-alternatives`: it would change the
 reply to `initialize`, an interface others consume, so test 1 admits it.
 
@@ -532,9 +534,9 @@ a project or to computing resources. Five entries stated a third thing adapted.
 kind of result": the commit "Repair the findings of the review before the merge of the shared
 service's goals" corrected both quotations to "to a project or to computing resources", since a
 correction of a quotation changes no decision. Three still state it, since each describes the
-comparator role that the code still holds: `design@protocol@backend-roles` says that
+comparator role that the code still holds: the head of `thread@backend-protocol@backend-roles` (reversed by `design@protocol@one-role-per-backend-process`) says that
 `goal@easy-adaptation` asks that a project can declare kinds of results, comparisons and displays of
-its own; `design@ventus@comparator-backend-term` names the backend that adapts a kind of artifact;
+its own; `comparator-backend-term` names the backend that adapts a kind of artifact;
 and `design@ventus@builtin-through-protocol` counts a built-in comparator among ventus's backends.
 Each of the three is a divergence between a head and a goal, in which the goal prevails
 (`primer@goals-bind`). It closes at slice 3's harvest, which the table above schedules for each,
@@ -548,10 +550,10 @@ their action was none, since this revision's commit changed their entries.
 | entry | verdict, action | outcome |
 | --- | --- | --- |
 | `design@protocol@version-exchange` | constrains, respect | changing `roles` to `role` and removing `Comparator` change the shape of the reply to `initialize`, so slice 3 moves `PROTOCOL_VERSION` in the same change; the draft had missed it |
-| `rejected@protocol@one-program-per-role` | brings-back, new-argument-needed | what was chosen is one role per process, not one program per role, so nothing rejected comes back; the reversed "several roles per process" is the losing alternative; whether the entry stays, with a new reason, or leaves, as meeting no recording test, is D2 |
+| `one-program-per-role` | brings-back, new-argument-needed | what was chosen is one role per process, not one program per role, so nothing rejected comes back; the reversed "several roles per process" is the losing alternative; whether the entry stays, with a new reason, or leaves, as meeting no recording test, is D2 |
 | `design@protocol@backend-name-and-version` | conflicts, check-reversal | its only argument, the comparator backend's version, is gone; the head stands on the new argument in the table above |
 | `design@ventus@builtin-through-protocol` | conflicts, check-reversal | rewritten as the table above says; the draft had it touched only |
-| `design@protocol@backend-roles`, `design@ventus@backend-term`, `design@ventus@comparator-backend-term`, `design@ventus@artifact-term` | conflicts, check-reversal | reversed, rewritten or removed at slice 3's harvest, as the table above says |
+| the head of `thread@backend-protocol@backend-roles` (reversed by `design@protocol@one-role-per-backend-process`), `design@ventus@backend-term`, `comparator-backend-term`, `design@ventus@artifact-term` | conflicts, check-reversal | reversed, rewritten or removed at slice 3's harvest, as the table above says |
 | `issue@ventus@testing-architecture`, `issue@ventus@backend-testing-tool`, `issue@ventus@history-and-approval-server` | touches, respect | each held a lead on a comparator of a project: rewritten by this revision's commit |
 | `issue@ventus@checks-and-references`, `issue@ventus@campaign-report`, `issue@ventus@generic-study-backend` | touches, respect | each described a kind adapted as the third role, or a lead on `thread@backend-protocol@one-sided-check` as a protocol message: rewritten by this revision's commit, and the leads of the second discussion added |
 | `issue@ventus@vnv-pipeline-inventory` | touches, none | its lead that gives the earlier tool's `#missing-side` and `#view-dir` the destination `thread@backend-protocol@one-sided-check` was rewritten by this revision's commit: that thread is a property of ventus's built-in comparisons, which the checks item builds |
@@ -1251,7 +1253,7 @@ only as a verb, for the act: anyone adapts ventus to a project or to computing r
 (`goal@easy-adaptation`) by writing a backend. The goals say "backend" too, on the owner's word of
 round 16. Recorded as `design@ventus@backend-term`, which slice 3's harvest rewrites to drop "a kind
 of result". The first discussion named a third role, the comparator backend, recorded as
-`design@ventus@comparator-backend-term`; the second discussion removed the role, and slice 3's
+`comparator-backend-term`; the second discussion removed the role, and slice 3's
 harvest removes that head (`thread@backend-protocol@builtin-comparators-only`).
 
 - Argument, the owner's: "adapter" is no term that a developer with an average background
@@ -1844,7 +1846,7 @@ claims and its harvest row.
   transcript review of the branch put it to the owner by name
   (`argument@backend-protocol@arg-132`). Since the second discussion the third role is removed
   (`thread@backend-protocol@builtin-comparators-only`), so the name it ruled names nothing, and
-  slice 3's harvest removes `design@ventus@comparator-backend-term`.
+  slice 3's harvest removes `comparator-backend-term`.
 
 Two questions on readings of `goal@strict-verdicts` were put to the owner after this document's
 review, and await the owner's word: Q1 and Q2 of `issue@ventus@checks-and-references`, their one
@@ -1867,7 +1869,7 @@ search. Slice 3 answers the owner's question of discussion 2, round 11, on the s
 and the owner confirmed it by name in answer to Q4, after the review of this revision
 (`thread@backend-protocol@role-removal-slice`).
 
-- **D2: `rejected@protocol@one-program-per-role` leaves the `rejected` home of `protocol` at slice
+- **D2: `one-program-per-role` leaves the `rejected` home of `protocol` at slice
   3's harvest**, since under one role per process it meets no recording test of
   `skill@knowledge-architect-decision-recording@losing-alternatives`. Thread:
   `thread@backend-protocol@roles-per-program`. Ground: requiring one program per role would change

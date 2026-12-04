@@ -22,3 +22,15 @@ other projects' Rust backends implement.
 `live`. "plugin" suggests code loaded inside ventus's process, while a backend is a separate
 program that ventus talks to over its protocol. It would rename the trait `Backend` of the protocol
 crate, which other projects' Rust backends implement.
+
+### A comparator role of the protocol, through which a project brings comparators of its own kinds `##comparator-role`
+
+`live`. A comparator that only a project holds cannot compare two campaigns kept by a service, so
+`goal@campaign-history`, which asks ventus to compare any two kept campaigns, would hold for some
+artifacts and not for others. It would add a role and its messages to the protocol.
+
+### Comparators a project runs only in its local campaigns, their results kept and shown by a service `##client-side-comparators`
+
+`live`. A pair of kept campaigns that no local run compared could never be compared, which fails
+`goal@campaign-history`, since it asks ventus to compare any two kept campaigns. It would change
+what a campaign sends a service and what a service can compare.

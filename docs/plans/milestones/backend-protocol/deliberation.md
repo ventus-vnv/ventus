@@ -87,7 +87,7 @@ convergence word, in discussion 2, round 11.
   was presumed settled from round 2, on the owner's answer that a project ships its own kinds.
 - Arguments: `argument@backend-protocol@arg-9`, `argument@backend-protocol@arg-24`.
 - Shape: "Losing alternatives", "Reversed threads"; the rival "several roles per process".
-- Harvest: done at slice 1's harvest, `design@protocol@backend-roles`; reversed at slice 3's
+- Harvest: done at slice 1's harvest, the head of `thread@backend-protocol@backend-roles` (reversed by `design@protocol@one-role-per-backend-process`); reversed at slice 3's
   harvest, the head replaced by the successor of `thread@backend-protocol@roles-per-program`.
 - The owner's words, round 2: "For kinds: the plan is more that a specific project can ship its own
   ways to compare artifacts that have very specific constraints or formats." and "Reusing a
@@ -599,10 +599,10 @@ convergence word, in discussion 2, round 11.
 - Shape: "Decided design", "The term backend".
 - Harvest: done for the term, by the commit "Record the vocabulary of backends and artifacts as
   design heads": `design@ventus@backend-term`, and, for the name of the third role, #backend-term →
-  `design@ventus@comparator-backend-term`. Their rivals are judged as `rejected` entries at the
+  `comparator-backend-term`. Their rivals are judged as `rejected` entries at the
   harvest of the slice that builds the names they would rename, as the document's harvest says. The
   second discussion removed the third role (`thread@backend-protocol@builtin-comparators-only`):
-  slice 3's harvest removes `design@ventus@comparator-backend-term`, rewrites
+  slice 3's harvest removes `comparator-backend-term`, rewrites
   `design@ventus@backend-term` without "a kind of result", and the rivals for the third role's name
   are judged at no harvest.
   The vocabulary of every head harvested from this milestone follows them, at each slice's harvest.
@@ -818,13 +818,13 @@ convergence word, in discussion 2, round 11.
 - Shape: milestone document, "Decided design", "One role per process"; slice 3,
   `spec@backend-protocol@one-role-per-process`.
 - Harvest: the design home of the Component `protocol`, at slice 3's harvest, reversing
-  `design@protocol@backend-roles`, in two heads, since its two statements lose to different nearest
+  the head of `thread@backend-protocol@backend-roles` (reversed by `design@protocol@one-role-per-backend-process`), in two heads, since its two statements lose to different nearest
   rivals: one role per backend process, against several roles per process; and one program that may
   serve either role, against one program per role. The thread's name speaks of programs, so each
   head takes a slug that names its decision: `#roles-per-program → one-role-per-backend-process` and
   `#roles-per-program → program-may-serve-either-role`. "Several roles per process" goes to the
   `rejected` home of `protocol` where a recording test admits it;
-  `rejected@protocol@one-program-per-role` leaves it under D2 of the milestone document, which the
+  `one-program-per-role` leaves it under D2 of the milestone document, which the
   owner ruled for the session's default.
 - Relations: it reverses `thread@backend-protocol@backend-roles`, and moves the protocol version,
   as `thread@backend-protocol@version-exchange` asks.
@@ -2006,4 +2006,4 @@ Key words, attributed: the owner asked whether the revision should rather add an
 
 Discussion 2, round 11, the session. Threads: `thread@backend-protocol@role-removal-slice`.
 
-Key words: "**It keeps the design record and the plan in step.** The design record still states the comparator role today, in `design@protocol@backend-roles` and `design@ventus@comparator-backend-term`. Folded into slice 3, that record would only be corrected at slice 3's harvest. Slice 3 is the largest slice, so the record and the plan would disagree for all of it. A small slice first corrects the record early." / "**Each slice can fail on its own.** The new slice fails only on the shape of the reply to `initialize`: one `role`, no `Comparator`, and `PROTOCOL_VERSION` moved. The role-messages slice fails only on its messages and the generated reference." / "**The cost is small:** one more branch and review, over about five code files." Its "slice 3" is the role-messages slice, numbered before this thread; the code files it touches are counted in `spec@backend-protocol@one-role-per-process`.
+Key words: "**It keeps the design record and the plan in step.** The design record still states the comparator role today, in the head of `thread@backend-protocol@backend-roles` (reversed by `design@protocol@one-role-per-backend-process`) and `comparator-backend-term`. Folded into slice 3, that record would only be corrected at slice 3's harvest. Slice 3 is the largest slice, so the record and the plan would disagree for all of it. A small slice first corrects the record early." / "**Each slice can fail on its own.** The new slice fails only on the shape of the reply to `initialize`: one `role`, no `Comparator`, and `PROTOCOL_VERSION` moved. The role-messages slice fails only on its messages and the generated reference." / "**The cost is small:** one more branch and review, over about five code files." Its "slice 3" is the role-messages slice, numbered before this thread; the code files it touches are counted in `spec@backend-protocol@one-role-per-process`.

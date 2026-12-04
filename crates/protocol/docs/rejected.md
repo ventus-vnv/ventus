@@ -35,10 +35,12 @@ cannot carry. Accepting batches would ask every backend author to answer an arra
 `design@ventus@no-compatibility-before-release` rejects before the first release. It would change
 the `initialize` exchange.
 
-### One program per role `##one-program-per-role`
+### Several roles held by one backend process, declared as a list `##several-roles-per-process`
 
-`live`. It is simpler to check, and a project's own comparators would need a second program beside
-its project backend. It would change the roles a reply to `initialize` declares.
+`live`. Its one argument was a project that ships its own comparisons beside its project backend, in
+one program holding both roles, and a project brings no comparator
+(`design@ventus@builtin-comparators-only`); of the two roles left, no case was found of one process
+that serves both a project and computing resources. It would change the reply to `initialize`.
 
 ### Concurrent requests, with LSP's cancellation and notifications `##concurrent-requests`
 

@@ -516,7 +516,7 @@ fn reply_without_one_known_role_is_invalid() {
             r#"{"jsonrpc":"2.0","id":0,"result":{"name":"sh","version":"0","roles":["project"],"capabilities":{}}}"#,
         ),
         (
-            "comparator-role",
+            "role-named-comparator",
             r#"{"jsonrpc":"2.0","id":0,"result":{"name":"sh","version":"0","role":"comparator","capabilities":{}}}"#,
         ),
     ] {

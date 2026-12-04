@@ -694,8 +694,8 @@ fn value_nested_128_levels_deep_is_a_parse_error_and_127_levels_are_answered() {
     );
 }
 
-// The one role of a backend process, #roles-per-program of `milestone@plans@backend-protocol`,
-// written as the member `role`, its value the role's lowercase name, with no member `roles`.
+// The one role of a backend process, `design@protocol@one-role-per-backend-process`, written as
+// the member `role`, its value the role's lowercase name, with no member `roles`.
 #[test]
 fn each_role_is_written_as_its_lowercase_name() {
     for (role, name) in [(Role::Project, "project"), (Role::Executor, "executor")] {

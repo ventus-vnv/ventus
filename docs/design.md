@@ -101,23 +101,23 @@ could be tested against the serving loop only from the core's crate.
 
 ### A backend that ventus ships may use only the protocol crate's public backend API, as another project's Rust backend does `##builtin-through-protocol`
 
-A backend that ventus ships, such as its local executor, a built-in comparator or its generic study
-backend, is to speak the protocol as an external backend does: it implements the public backend API
-of `design@ventus@protocol-crate`, the trait `Backend` that the function `serve` runs, and uses
+A backend that ventus ships, such as its local executor or its generic study backend, is to speak
+the protocol as an external backend does: it implements the public backend API of
+`design@ventus@protocol-crate`, the trait `Backend` that the function `serve` runs, and uses
 neither the internals of ventus's core nor any item of the crate that an external backend cannot
 use. The rule binds the crate too: it offers a backend of ventus nothing it does not offer an
 external one.
 
 It derives from `goal@easy-adaptation`, which asks that a backend needs no change to ventus: a
-protocol feature built for a backend ventus ships is then one that every backend can use. On the
-owner's argument, upstreaming a kind or a comparator stays as simple as possible: a Rust backend
-moves into ventus with nearly no work, and one written in another language is ported nearly one
-to one, rather than reimplemented with another logic. On the session's, every backend ventus ships
+protocol feature built for a backend ventus ships is then one that every backend can use. Moving a
+backend into ventus stays as simple as possible: a project's Rust backend, such as an executor for a
+cluster's scheduler, moves into ventus with nearly no work, and one written in another language is
+ported nearly one to one, rather than reimplemented with another logic. Every backend ventus ships
 exercises the protocol from the first campaign, so a message the protocol lacks shows in ventus's
 own work before an external author meets it. Its cost is a process and a serialisation for each
 built-in backend. The nearest rival, built-ins called inside ventus's process through a Rust trait,
 with external backends wrapped to fit it, makes calls cheaper, and its built-ins never exercise the
-protocol. Were built-ins written against the core's internals, a project's Rust kind, written
+protocol. Were built-ins written against the core's internals, a project's Rust backend, written
 against the public API, could not become a built-in unchanged.
 
 ## Development policies
@@ -203,46 +203,75 @@ form of such a program. "adapt" is used only as a verb, for the act: anyone adap
 project or to computing resources by describing a project's studies or by writing a backend.
 
 It derives from `goal@easy-adaptation`: anyone adapts ventus, so the name of what they write is one
-a developer reads at once. On the owner's argument, "backend" is such a word, and it is the word the
-earlier tool used for the same programs. The nearest rival, "adapter", the owner judged no general
-term for these programs, on the owner's report of never meeting it in that sense
-(`rejected@ventus@adapter-term`). "adaptation", the session's earlier word, lost with "adapter" when the owner chose "backend" for
-every text, and it names the act of adapting ventus rather than the program that does it
-(`rejected@ventus@adaptation-term`). "plugin" suggests code loaded inside ventus's process, which
-the design rejects: a backend is a separate program that ventus talks to over its protocol
-(`rejected@ventus@plugin-term`). The premise that a developer reads "backend" at once is the owner's: if it turned out
-false, the term would be argued again.
-
-### The backend that adapts kinds of artifacts is called a comparator backend `##comparator-backend-term`
-
-Every text of ventus that names the backend holding the role that adapts a kind of artifact, how it
-is compared and shown, calls it a **comparator backend**.
-
-The name states what such a backend provides: comparators. It rests on a premise not yet built, the
-comparator role of `milestone@plans@backend-protocol` (#comparator-role), which the owner proposed;
-if a backend of this role came to provide anything beside comparators, the name would be argued
-again. Among the names the owner offered, the session chose "comparator backend" over "artifact
-backend", which reads as a program that produces artifacts, and over "artifact provider", since in
-the Language Server Protocol a provider is a capability inside one server, not a backend of its own,
-so the word would give one concept two names; no goal ranks the three, and the owner approved the
-choice by name. "kind backend" reads poorly, on the owner's word.
+a developer reads at once. "backend" is such a word, and it is the word the earlier tool used for
+the same programs. The nearest rival, "adapter", is no general term for these programs: the owner
+reported never meeting it in that sense (`rejected@ventus@adapter-term`). "adaptation" names the act
+of adapting ventus rather than the program that does it (`rejected@ventus@adaptation-term`).
+"plugin" suggests code loaded inside ventus's process, which the design rejects: a backend is a
+separate program that ventus talks to over its protocol (`rejected@ventus@plugin-term`). The
+premise that a developer reads "backend" at once is the owner's report: if it turned out false, the
+term would be argued again.
 
 ### A result that the project selects for checking is called an artifact in the design and the code `##artifact-term`
 
 The design homes, the documents, the issue entries and the code of ventus call an output of a study
-that its project declares for checking, with its kind and its comparator, an **artifact**, except
-where a text restates a goal, which keeps the goal's words. An output the project does not declare
+that its project declares for checking, with its kind and its comparator, both of which ventus
+provides (`design@ventus@builtin-comparators-only`), an **artifact**, except where a text restates
+a goal, which keeps the goal's words. An artifact of the kind through which a project reports the
+outcome of a check of its own is declared like any other. An output the project does not declare
 for checking is no artifact.
 
 It derives from `goal@strict-verdicts`, which binds only the checked results: the design names
-those apart from the other outputs a study produces. On the owner's argument, "result" is too wide
-for the design, since a project checks a selected set of its outputs, each of a given kind with a
-given comparator, not every output. That argument rests on the goals' words: a result is any output
-of a study, and the project declares which results are checked (`register@goal`, its head). The
-nearest rival, "result" in the design, would then name outputs that are not checked as well as
-those that are.
+those apart from the other outputs a study produces. "result" is too wide for the design, since a
+project checks a selected set of its outputs, each of a given kind with a given comparator, not
+every output. That argument rests on the goals' words: a result is any output of a study, and the
+project declares which results are checked (`register@goal`, its head). The nearest rival, "result"
+in the design, would then name outputs that are not checked as well as those that are.
 
 ## Checks and verdicts
+
+### Kinds of artifacts and their comparators belong to ventus, and a project brings none `##builtin-comparators-only`
+
+ventus provides the kinds of artifacts and the comparators of each kind. A project backend declares
+each artifact of a kind ventus provides, and may name one of that kind's comparators and its
+options; no message of the protocol declares a comparator, none asks a backend to compare, and the
+protocol has no comparator role (`design@protocol@one-role-per-backend-process`). A project's data
+that no kind of ventus covers is reduced by its backend to a kind ventus provides; a check that only
+the project can run, such as a classifier that is not deterministic, runs on the project's side and
+is reported to ventus as its outcome.
+
+It derives from `goal@campaign-history`, which asks ventus to compare any two kept campaigns: a
+comparator that only the project holds cannot run between two campaigns kept by a service
+(`goal@shared-service`), so every artifact of a project's own kind would escape that goal. The
+argument covers a comparator run only in a project's local campaigns too, as soon as a service keeps
+those campaigns, so the rule binds both. The owner reported a fear, as no expert of such projects,
+that letting public users run the code of their own comparators on a shared service might be a
+security risk hard to manage without a dedicated maintenance team. Without a comparator role, the
+protocol loses a large part of its messages, on the side of the service and on the side of a
+project, and a service never lacks a project's comparator to show a difference. The earlier tool
+made the same choice: its kinds and comparators are its own, and a project brings none
+(`path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 1428 to 1450 on TrioCFD's branch
+`next`).
+
+Its cost: a project whose data no kind of ventus covers reduces it on its side, and a comparison
+with a much older campaign then needs the reduced form to have been kept then. The owner judged that
+ventus's kinds can be varied enough that most data reduces to one of them without a significant
+loss: the owner's report, open to challenge.
+
+The rivals: a comparator role of the protocol, through which a project brings comparators that
+ventus runs (`rejected@ventus@comparator-role`), and comparators that a project runs only in its
+local campaigns, their results kept and shown by a service (`rejected@ventus@client-side-comparators`),
+each leaving a pair of kept campaigns that no project's comparator can compare. Comparators of a
+project compiled to WebAssembly and run in a sandbox by ventus meet both "compares any two" and a
+project's comparisons of its own, at the cost of languages that compile to WebAssembly only, of
+comparators of field formats that link C libraries, such as MED or VTK, being hard to port, and of a
+sandbox, a security surface to maintain. No comparator a project brings, over that shape, is a
+fork's choice: the session ranked the cost of maintaining that sandbox above the cost of a project
+reducing its data on its side, which no goal ranks. The owner reported judging a project's code run
+on a service too large a security surface to maintain alone, and WebAssembly probably to reduce that
+surface significantly. The shape is not built and is not rejected: it comes back when a project's
+data fits no kind of ventus and reducing it on the project's side loses a comparison the project
+needs.
 
 ### The project selects its artifacts in what it declares for each study, and no campaign option removes one from the checks `##checks-selected-per-study`
 
