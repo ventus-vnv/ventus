@@ -106,9 +106,9 @@ backend's handler. The codes and their data are `design@protocol@error-codes`. T
 one version and the reply offers none back: no negotiation exists.
 
 Every change to the shape of a message moves `PROTOCOL_VERSION` in the same change, so that a
-backend built against the earlier shape is refused at `initialize`. The test
-`schema_did_not_change_under_an_unchanged_version` of `path@protocol@tests/reference.rs` checks
-the rule for what the schema shows: the committed reference document records the version beside
+backend built against the earlier shape is refused at `initialize`. A test of
+`path@protocol@tests/reference.rs` checks the rule for what the schema shows: the committed
+reference document records the version beside
 the SHA-256 of the schema generated under it, the generator writes that pair anew only when the
 version changes, and the test fails when the schema's hash differs under the same version
 (`design@protocol@protocol-source`). A change of a message's meaning that the schema does not
@@ -201,29 +201,48 @@ backends, which speak the protocol as an external backend does
 ### The params of every message are given by name, as an object, and params given by position are refused `##initialize-params-by-name`
 
 ventus gives the params of every request as an object, `{}` where a message has none. An
-`initialize` whose params are an array, or absent, does not decode, and is answered -32602,
-`Invalid params`, before any comparison of versions (`design@protocol@initialize-refusal-order`).
-For every other message, the function `decode_params` of the crate, which a Rust backend calls in
-its handler, refuses params that are not an object as `HandlerError::InvalidParams`, answered
--32602.
+`initialize` whose params are not an object holding a string member `protocol`, an array among
+them, is answered -32602, `Invalid params`, before any comparison of versions
+(`design@protocol@initialize-refusal-order`). For every other message, the function
+`decode_params` of the crate, which a Rust backend calls in its handler, reads absent params as
+`{}`, and refuses params that are an array, or any other value that is not an object, as
+`HandlerError::InvalidParams`, answered -32602.
 
 JSON-RPC 2.0, section 4.2, lets params be given by position or by name. By name, each field of a
 message's params is known by the name the protocol gives it; by position, the meaning of an array
 would change with every field a later version of the protocol adds
 (`rejected@protocol@initialize-params-by-position`). The JSON library the crate uses decodes a
 structure from an array of its fields in order, so the refusal is a rule of the serving loop for
-`initialize`, and of `decode_params` for the other messages.
+`initialize`, and of `decode_params` for the other messages. Absent params are no params by
+position: JSON-RPC 2.0, section 4, says that params "MAY be omitted", and
+`design@protocol@request-envelope` admits a request without them, so `decode_params` reads them as
+the `{}` ventus would have sent; refusing them would refuse a valid request with nothing to gain,
+since no array is involved.
 
 ### An `initialize` after a successful one is refused before its params and its version are judged `##initialize-refusal-order`
 
 An `initialize` after a successful one is refused with -32004 whatever its params and its version:
-row 6 of `design@protocol@error-codes`, before rows 7 and 8. Its answer must tell ventus that the
+row 6 of `design@protocol@error-codes`, before rows 7 to 10. Its answer must tell ventus that the
 handshake already succeeded. The rival, which judges the params and the version first, would answer
 a second `initialize` carrying another version with -32001, whose row says that the loop stays
 uninitialised, while the loop stays initialised by the first.
 
-That the params are judged before the version, row 7 before row 8, is no choice of its own: the
-version is one of the params, so it is compared only once the params decode.
+### `initialize` compares the protocol version before it decodes the rest of its params `##version-before-params`
+
+The params of `initialize` are first read as an object holding a string member `protocol`, -32602
+where they are not (row 7 of `design@protocol@error-codes`); the version is then compared, -32001
+where it differs (row 8); only then are the whole params decoded, -32602 where they do not (row 9),
+and the backend asked, -32003 where it refuses an option value (row 10).
+
+Every change of a message's shape moves the protocol version (`design@protocol@version-exchange`),
+and the params of `initialize` are a message's shape too. Under the rival, which decodes the whole
+params first, a backend of another version that receives params of another shape than its own
+answers -32602, which carries no version, so the supervision reports the start refused, not the
+version refused: the
+refusal of a version, whose data tells the user which side to update, would be lost exactly where
+the version moved with the params. Reading the one member `protocol` alone needs no decoding of the
+rest, so nothing forces the params to be judged whole before the version
+(`rejected@protocol@params-before-version`).
 
 ## The serving loop
 
@@ -304,14 +323,14 @@ them, which no goal ranks. The cost of the choice: a member that a sender misspe
 mistake, is not reported. The cost of the rival: every backend, in every language, checks the
 members of each message it reads. An argument or a fact that ranks the two reopens the choice.
 
-### Members of a response, of its error object and of its result, beyond those the protocol declares are not judged `##response-members-not-judged`
+### Members of a response's envelope and of its error object beyond those the protocol declares are not judged `##response-members-not-judged`
 
 A response a backend writes, whose envelope holds a member beyond `jsonrpc`, `id`, `result` and
 `error`, or whose error object holds one beyond `code`, `message` and `data`, is read as if that
-member were absent; and so is a member of a result, of the reply to `initialize` or of a role
-message, or of an object a result holds, beyond those its type declares. A string member `method` is no such member: it is the member the protocol
+member were absent. A string member `method` is no such member: it is the member the protocol
 declares for a request, and an object that holds it is a request or a notification, no answer,
-whatever else it holds (`design@protocol@stray-line-stops-the-process`).
+whatever else it holds (`design@protocol@stray-line-stops-the-process`). The members of a result
+are judged (`design@protocol@result-members-refused`).
 
 JSON-RPC 2.0, sections 5 and 5.1, list the members of a Response object and of its error object and
 say nothing of others, so the rival conforms too: it refuses such a member, and the line is then no
@@ -323,19 +342,43 @@ mistake is not reported, nor a misspelled member beside a well-formed `result` o
 response whose only `result` or `error` is misspelled is still refused, since a response holds
 exactly one of them.
 
-That argument does not cover the members of a result, which the backend's author writes rather
-than a library. Not judging them is a choice: not judging over refusing, the session's ranking,
-which no goal ranks. The rival refuses a result that holds such a member as an invalid reply, naming
-the member. Its cost: a type the crate reads in both directions takes the reader's rule, as the
-task description does, a member of the result of `project/tasks` and of the params of
-`executor/start`, so either a backend refuses a member of those params, which
-`design@protocol@unknown-members-not-judged` rules against, or the crate keeps a type per
-direction; and serde's `deny_unknown_fields` does not combine with `flatten`, which the open
-dictionary of a task's resources and the member `status` of an artifact use, so those types would
-be decoded by hand. The cost of the rule: a member a backend misspells in a result is read as
-absent, and where the protocol gives it a default, nothing reports it: a misspelled `processes`
-runs one process, a misspelled `skip_reason` reads a skipped study as one to run, a misspelled flag `reference`
-reads as unsupported. An argument or a fact that ranks the two reopens the choice.
+### A result holding a member the protocol does not declare is refused, but in an open dictionary whose keys are names `##result-members-refused`
+
+A result, the reply to `initialize` or the result of a role message, is refused when it, or an
+object it holds, holds a member beyond those its type declares. The refusal names the member's
+path, such as `studies[1].skip_reson`. An object whose members its type reads as alternatives
+counts the same: an `ended` state holding both `exit_code` and `signal`
+(`design@protocol@task-states`) is refused, naming the member its type drops. The open
+dictionaries, whose keys are names that the project or the executor chooses, hold no such member:
+a task's resources, an executor's capacities, the `resolved` of `project/provenance`, a
+comparator's options, and a handle, which is any JSON value.
+
+In the crate, the function `decode_result` decodes a result into its type and refuses the first
+member of the input that is absent from the decoded value written back, so that the types need no
+rule of their own and a type that serves both as a result and as params, as the task description
+does for the result of `project/tasks` and the params of `executor/start`, keeps the rule of params
+(`design@protocol@unknown-members-not-judged`). The supervision decodes the reply to `initialize`
+with it, and reports a refused reply as invalid, naming the path; the items that build the
+behaviour of the role messages decode their results with it.
+
+ventus and a backend speak exactly the same protocol version (`design@protocol@version-exchange`),
+so a member the version does not declare is never a member of a newer version: it is a mistake of
+the backend's author, who writes a result, where a library writes the envelope
+(`design@protocol@response-members-not-judged`). Read as absent, such a member changes what ventus
+does with nothing reported: a misspelled `skip_reason` runs a skipped study, a misspelled
+`comparator` checks an artifact by identical bytes, a misspelled flag `reference` reads as
+unsupported, and a misspelled `walltime_s` runs a task with none. The rival that reads them as
+absent loses to that argument (`rejected@protocol@result-members-not-judged`). The rival that
+reports them as a warning and reads the result on serves an author who adds a member of its own,
+which standard error (`design@protocol@logs-on-stderr`) and an artifact's `warnings`
+(`design@protocol@backend-diagnostics`) carry without it. Refused over warned: the owner ranked a
+mistake that stops the answer above a member an author adds on purpose, which no goal ranks
+(`rejected@protocol@result-members-warned`).
+
+The cost of the rule: a misspelled key of an open dictionary is a name like any other, and is not
+refused: `{"cores": 2, "procesess": 4}` is a task of one process asking 4 of a resource named
+`procesess`, whose outcome where the executor declares no such resource is
+`issue@ventus@scheduling-policy`'s.
 
 ### A refusal takes the code JSON-RPC 2.0 defines for it, in the meaning the specification gives it, or a code of the range it leaves to servers `##error-codes`
 
@@ -352,14 +395,15 @@ of the table.
 | 4 | a notification, a request with no `id` (`design@protocol@notification-not-served`) | none: neither answered nor passed to the backend | - | - | - |
 | 5 | before a successful `initialize`, any method but `initialize`, an unknown one included | error | -32002 | `Not initialized` | none |
 | 6 | `initialize` after a successful one (`design@protocol@initialize-refusal-order`) | error | -32004 | `Already initialized` | none |
-| 7 | `initialize` whose params do not decode (`design@protocol@initialize-params-by-name`) | error | -32602 | `Invalid params` | none |
+| 7 | `initialize` whose params are not an object holding a string member `protocol` (`design@protocol@initialize-params-by-name`, `design@protocol@version-before-params`) | error | -32602 | `Invalid params` | none |
 | 8 | `initialize` with a protocol version other than the crate's | error, and the loop stays uninitialised | -32001 | `Protocol version refused` | `supported`, `requested` |
-| 9 | `initialize` with an option value the backend refuses (`design@protocol@backend-options`) | error, and the loop stays uninitialised | -32003 | `Option refused` | `option`, `reason` |
-| 10 | `initialize` otherwise | the backend's reply | - | - | - |
-| 11 | any other method, which the loop passes to the backend's handler: a method it does not serve | error | -32601 | `Method not found` | none |
-| 12 | the same: params that do not match the method's type | error | -32602 | `Invalid params` | a string saying why |
-| 13 | the same: the handler failed while answering | error | -32603 | `Internal error` | a string saying why |
-| 14 | the same: the handler answered | the result, written as the member `result`, a null included | - | - | - |
+| 9 | `initialize` whose params do not otherwise decode | error | -32602 | `Invalid params` | none |
+| 10 | `initialize` with an option value the backend refuses (`design@protocol@option-values-in-initialize`) | error, and the loop stays uninitialised | -32003 | `Option refused` | `option`, `reason` |
+| 11 | `initialize` otherwise | the backend's reply | - | - | - |
+| 12 | any other method, which the loop passes to the backend's handler: a method it does not serve | error | -32601 | `Method not found` | none |
+| 13 | the same: params that do not match the method's type | error | -32602 | `Invalid params` | a string saying why |
+| 14 | the same: the handler failed while answering | error | -32603 | `Internal error` | a string saying why |
+| 15 | the same: the handler answered | the result, written as the member `result`, a null included | - | - | - |
 
 -32700 and -32600 to -32603 are the codes JSON-RPC 2.0 defines, each used in the meaning its
 section 5.1 gives it. -32603, "Internal JSON-RPC error", is read as an internal error of the
@@ -373,11 +417,14 @@ codes of -32000 to -32099, the range JSON-RPC 2.0 leaves to implementation-defin
 failed; why it failed is in its data (`design@protocol@error-data-says-why`). A null `result` is
 written because section 5 requires the member `result` on success.
 
-### An error whose reason comes from the line read or from the backend carries that reason in its data, so that ventus records it `##error-data-says-why`
+### An error carries in its data the text that says why, where the line read or the backend's own code gives one, so that ventus records it `##error-data-says-why`
 
-The data of rows 2, 9, 12 and 13 of the table of `design@protocol@error-codes` says why: the line
-without its ending for row 2, the option refused and the backend's reason for row 9, and the string
-of the backend's handler for rows 12 and 13. The `message` stays the fixed phrase of the table.
+The data of rows 2, 10, 13 and 14 of the table of `design@protocol@error-codes` says why: the line
+without its ending for row 2, the option refused and the reason the backend's `initialize` gives
+for row 10, and the string the backend's handler gives for rows 13 and 14. The other errors, rows 3,
+5, 6, 7, 9 and 12, carry no data: each is a fixed condition of the table, with no text of the
+backend's own to carry, and its code and its row name it. The `message`
+stays the fixed phrase of the table.
 
 A refusal's code tells ventus which condition failed, and its data tells it why, so that ventus can
 record why a backend refused a line or failed. JSON-RPC 2.0, section 5.1, gives each member its
@@ -429,15 +476,19 @@ which are echoed exactly. The rival, a rule of the loop's own on each point, wou
 ventus sends. The session chose the library's readings over rules of the loop's own, which no goal
 ranks; an argument or a fact that ranks the two reopens the choice. The params of every message
 are the exception: the library decodes a structure from an array, and params given by position are
-refused (`design@protocol@initialize-params-by-name`).
+refused, by the serving loop for `initialize` and by `decode_params` for the other messages
+(`design@protocol@initialize-params-by-name`).
 
 ## Supervision of a backend
 
-### A backend keeps no state in memory that ventus relies on between two requests `##stateless-backends`
+### A backend keeps no state in memory that ventus relies on between two requests, beyond what `initialize` gave it `##stateless-backends`
 
-Each request carries what the backend needs to answer it, such as a study's identity, the run's
-directory or the handles of tasks, and any file a backend writes for a task is found again from the
-request and the handle. A backend may keep a cache, and never needs it to answer.
+What `initialize` gives a backend, the protocol version and the values of its options
+(`design@protocol@option-values-in-initialize`), every process of it receives before any other
+request. Each other request carries the rest of what the backend needs to answer it, such as a
+study's identity, the run's directory or the handles of tasks, and any file a backend writes for a
+task is found again from the request and the handle. A backend may keep a cache, and never needs it
+to answer.
 
 A process of a backend can then end at any time and lose only the request in flight
 (`design@protocol@one-request-at-a-time`): a backend restarted after a failure
@@ -445,7 +496,9 @@ A process of a backend can then end at any time and lose only the request in fli
 request cancelled by ending the process, and several processes of one backend serving parallel work
 all need no message of their own. Snakemake and Parsl pass the list of jobs in at every status call
 for the same reason (`path@ventus@docs/grounding/snakemake-executor-plugins.md`,
-`path@ventus@docs/grounding/parsl.md`). The nearest rival, sessions with state as LSP keeps its
+`path@ventus@docs/grounding/parsl.md`). What `initialize` gives is no state a restart loses,
+since the supervision sends the same `initialize` to every process it starts, its restarts
+included. The nearest rival, sessions with state as LSP keeps its
 open documents, makes every restart of ventus or of a backend a question the protocol must answer
 (`rejected@protocol@stateful-sessions`).
 
@@ -576,20 +629,37 @@ protocol, a debug print for instance.
 The types of the messages in the crate define the protocol. The module `reference` of the crate
 generates two committed files from them: `path@protocol@reference/protocol.schema.json`, a JSON
 Schema derived by the crate `schemars`, and `path@protocol@reference/protocol.md`, the reference
-document an author of a backend reads in any language. The document states the rules no type
-carries, the table of `design@protocol@error-codes`, one example of the params and of the result of
-each message, and every type rendered from the schema in plain JSON terms, an enum as an object
-whose named member tells its variant, or as alternatives each stated in JSON terms. A C++ author can
-generate types from the schema.
+document an author of a backend reads in any language. The document states:
 
-`cargo x protocol-reference` writes both files, by running the test `committed_files_are_current`
-of `path@protocol@tests/reference.rs` with the variable `VENTUS_PROTOCOL_REFERENCE` set to `write`,
-so that `xtask` does not depend on the protocol crate (`design@ventus@mechanical-tasks-as-commands`).
-Without the variable, that test fails when a committed file differs from what the types generate,
-and names the command, so a stale file fails the gate `test` with no gate of its own
-(`design@xtask@one-gates-verdict`). The test `examples_of_the_document_read_back` reads each example
-of the document back through its type. The document records the protocol version beside the
-SHA-256 of the schema, the guard of `design@protocol@version-exchange`.
+- the rules no type carries, each for an author of a backend, these among them: the one-line
+  framing, a line split on the byte 0x0A alone; standard output for answers only, and logs on standard error; one request at
+  a time, and no request or notification from a backend; no batch; params by name; the exact
+  version; one role per process; the stop a backend obeys; statelessness; stable study identities;
+  a handle any process reads, exit status included; no task inheriting the executor's standard
+  input or standard output; `project/artifacts` asked after a failed task too; an attachment never
+  checked; an artifact of a kind ventus provides, with a comparator of ventus where it names one;
+  no option removing an artifact; a resume comparing the provenance the backend reports;
+- the table of `design@protocol@error-codes`, with its order and its fixed messages;
+- an example of the params and of the result of each message, `initialize` once per role;
+- every type rendered from the schema in plain JSON terms, an enum as an object whose named member
+  tells its variant, or as alternatives each stated in JSON terms.
+
+A C++ author can generate types from the schema.
+
+`cargo x protocol-reference` writes both files, by running the tests of
+`path@protocol@tests/reference.rs` with the variable `VENTUS_PROTOCOL_REFERENCE` set to `write`.
+Without the variable, a test of that file fails when a committed file differs from what the types
+generate, and names the command, so a stale file fails the gate `test` with no gate of its own
+(`design@xtask@one-gates-verdict`); another reads each example of the document back through its
+type. The document records the protocol version beside the SHA-256 of the schema, the guard of
+`design@protocol@version-exchange`.
+
+The command is a command of `xtask` (`design@ventus@mechanical-tasks-as-commands`) that runs the
+generator through cargo, and `xtask` does not depend on the protocol crate. `xtask` builds the
+checker and the gates (`design@ventus@maintenance-crate`), and the aliases `cargo klarch` and
+`cargo x` build it before each run (`path@ventus@.cargo/config.toml`): with the protocol crate as a
+dependency, a tree where that crate does not compile could run neither the checker nor the gates,
+and every change to the protocol crate would rebuild `xtask` before the next `cargo klarch`.
 
 It derives from `goal@easy-adaptation`, which asks that a backend can be written in any language:
 an author who does not read Rust reads the schema and the document. A file generated from the types
@@ -601,30 +671,43 @@ ranks the two reopens it.
 
 ## Messages of the project role
 
-### A project backend answers ventus's questions about the project's studies, each request naming the study and the run it is about `##project-messages`
+### A project backend answers ventus's questions about the project and its studies, each request carrying what its answer depends on `##project-messages`
 
-A project backend serves these messages, whose types are in `path@protocol@src/project.rs`:
-`project/studies`, every study of the project (`design@protocol@study-selection`);
-`project/prepare`, the task that prepares a study, or none; `project/tasks`, the study's tasks, each
-with its identity, the identities of the tasks it depends on, and its description
-(`design@protocol@task-description`); `project/artifacts`, the artifacts and the attachments the
-study declares (`design@protocol@study-attachments`); `project/provenance`, the version of the
-project the study was produced with, and what the backend's options and environment resolved to,
-by a name the backend chooses; and `project/reference` where the backend supplies one
-(`design@protocol@reference-supply`). The requests about one study carry the study's identity and
-the absolute path of the run's directory, which every path of the answer is relative to. An
-artifact names its kind and, where the project names one, its comparator with its options, both
-ventus's (`design@ventus@builtin-comparators-only`), whether the study may lack it, and its
-warnings (`design@protocol@backend-diagnostics`). The behaviour of each message is built by later
-items, which may change its shape (`design@ventus@no-compatibility-before-release`).
+A project backend serves these messages, whose types are in `path@protocol@src/project.rs`, each
+asked at the moment given beside it:
+
+- `project/studies`, once per campaign: every study of the project
+  (`design@protocol@study-selection`);
+- `project/prepare`, per study: the task that prepares the study, or none;
+- `project/tasks`, per study, after its preparation: the study's tasks, each with its identity, the
+  identities of the tasks it depends on, and its description (`design@protocol@task-description`).
+  It is the task graph's one dynamic operation: the graph gains a study's tasks while the campaign
+  runs, once that study's preparation has ended;
+- `project/artifacts`, per study, once its tasks have ended, a failed task included: the artifacts
+  and the attachments the study declares (`design@protocol@not-produced-declared`,
+  `design@protocol@study-attachments`);
+- `project/provenance`, per study: the version of the project the study was produced with, and what
+  the backend's options and environment resolved to, by a name the backend chooses;
+- `project/reference`, where the backend supplies one (`design@protocol@reference-supply`).
+
+`project/studies` takes no params. `project/prepare`, `project/tasks`, `project/artifacts` and
+`project/provenance` carry the study's identity and the absolute path of the run's directory, which
+every path of the answer is relative to; `project/reference` carries the study's identity and the
+reference as the user named it. An artifact names its kind and, where the project names one, its
+comparator with its options, both ventus's (`design@ventus@builtin-comparators-only`), whether the
+study may lack it, and its warnings (`design@protocol@backend-diagnostics`). A resumed campaign
+compares what `project/provenance` reports then with what was recorded, a program's path and its
+SHA-256 for instance; what follows a difference is `issue@ventus@detach-stop-resume`'s. The
+behaviour of each message is built by later items, which may change its shape
+(`design@ventus@no-compatibility-before-release`).
 
 The set follows the method list of the earlier tool's `Backend` protocol, the inventory of what a
 project answers, with every step that takes time returned as a task
-(`design@protocol@heavy-work-as-tasks`). Each request names its study and its run because a
-backend keeps no state ventus relies on between requests (`design@protocol@stateless-backends`).
-`project/provenance` serves `goal@resumable-campaigns`, which asks that a resume never mix work done
-on two versions of the project: a resumed campaign compares what the backend reports with what was
-recorded, a program's path and its SHA-256 for instance. No rival set was proposed.
+(`design@protocol@heavy-work-as-tasks`). Each request carries the study and the run it is about
+because a backend keeps no state ventus relies on between requests
+(`design@protocol@stateless-backends`). `project/provenance` serves `goal@resumable-campaigns`,
+which asks that a resume never mix work done on two versions of the project: only the backend can
+report the facts a study's result depends on that ventus cannot see. No rival set was proposed.
 
 ### Work that can take time is a task that a project backend describes and an executor runs, never work done inside the backend's process `##heavy-work-as-tasks`
 
@@ -678,7 +761,8 @@ new history and lose the approvals. No rival was proposed.
 
 A skipped study carries its reason in `project/studies`, and each artifact carries a list
 `warnings` in `project/artifacts`, each in words the user reads. These are the two sites the
-protocol has. Whether a skipped study fails the verdict is `issue@ventus@checks-and-references`'s.
+protocol has. A skipped study is shown in the record and the report with its reason; whether it
+fails the verdict is `issue@ventus@checks-and-references`'s.
 
 A backend's standard error is free text that the supervision copies into a log and parses no line
 of (`design@protocol@logs-on-stderr`), so a warning written there reaches the user only through a
@@ -734,8 +818,9 @@ and a Parsl provider declares its own `status_polling_interval`
 
 A handle is any JSON value, which ventus stores and passes back unchanged. A process of the
 executor backend started later, with no memory of the one that started the task, and that is not
-the task's parent, reads the task's state from the handle and the run's directory: a local
-executor's handle names, for instance, a file where a wrapper writes the task's exit status. What a
+the task's parent, reads the task's state from the handle alone, which `executor/status`,
+`executor/kill` and `executor/wait` carry with no other member of the task: a local executor's
+handle names, for instance, a file where a wrapper writes the task's exit status. What a
 handle holds is `issue@ventus@graph-engine-and-local-executor`'s and
 `issue@ventus@detach-stop-resume`'s.
 
@@ -747,7 +832,7 @@ local executor, which keeps only a process id, reports exit code 0 for every job
 measured in `path@ventus@docs/grounding/psij.md`, section "A measurement of the design session",
 with the command that takes it again (`rejected@protocol@pid-only-handle`).
 
-### A task's state is one of five named states, and a task whose end the executor cannot read is `undetermined`, never ended with exit code 0 `##task-states`
+### A task's state is one of the states the protocol names, each with a free sub-state, and a task whose end the executor cannot read is `undetermined`, never ended with exit code 0 `##task-states`
 
 The states are `queued`, `running`, `ended` with exactly one of an exit code and a signal,
 `timed-out`, ended by the executor at the end of its walltime, and `undetermined`, a task the
@@ -762,10 +847,10 @@ passed would be such a verdict. PSI/J reporting exit code 0 for such a job
 on purpose (`path@ventus@docs/grounding/parsl.md`), so that a task the executor ended is told from
 one that failed. No rival set of states was proposed.
 
-### `executor/status`, `executor/kill` and `executor/wait` each take a list of handles `##batched-handle-calls`
+### Every executor message about tasks already started takes a list of handles, never one handle `##batched-handle-calls`
 
-`executor/status` and `executor/wait` answer one state per handle, in the order of the request's
-handles.
+The messages built are `executor/status`, `executor/kill` and `executor/wait`. `executor/status`
+and `executor/wait` answer one state per handle, in the order of the request's handles.
 
 PSI/J, Parsl, Snakemake and Nextflow all batch their status and cancel calls, to spare the
 scheduler, and PSI/J's specification says that querying each job "can overwhelm the LRM"
@@ -778,10 +863,10 @@ scheduler one query per task (`rejected@protocol@one-handle-per-call`).
 
 `executor/kill` answers an empty object, and ventus reads the tasks' states until each is final.
 
-PSI/J treats a kill as a request, not a result (`path@ventus@docs/grounding/psij.md`). A kill that
-answered once its tasks had ended would hold the backend process's one request in flight
-(`design@protocol@one-request-at-a-time`) for as long as ending them takes, the session's argument.
-No rival was proposed.
+The nearest rival, a kill that answers once its tasks have ended, would hold the backend process's
+one request in flight (`design@protocol@one-request-at-a-time`) for as long as ending them takes,
+a scheduler's own delay included, during which that process answers nothing else. PSI/J treats a
+kill as a request, not a result, too (`path@ventus@docs/grounding/psij.md`).
 
 ### `executor/wait` answers as soon as one of the tasks it names changes state, or when its timeout passes `##executor-wait`
 
@@ -794,9 +879,10 @@ a core left idle between a task's end and the next read of its state is a loss o
 backend waits while ventus sends `executor/start` and `executor/kill` to another
 (`design@protocol@one-request-at-a-time`, `design@protocol@stateless-backends`). The rival, reading
 states by `executor/status` alone every polling interval, delays a dependent task by up to one
-interval after its dependency ends; it held only under a reading of the goal that counts that delay
-as the speed of a step, which the goal leaves out, and the session did not take that reading, since
-the idle core is a matter of placement (`rejected@protocol@status-polling-alone`).
+interval after its dependency ends. It would hold only if that delay were the speed of a step,
+which the goal leaves out; it is not: no step runs during it, the dependency having ended and its
+dependent not having started, and a core that stays idle meanwhile is work placed later than the
+resources allow, which the goal names (`rejected@protocol@status-polling-alone`).
 
 ## Tasks
 
@@ -815,8 +901,9 @@ element of the result of `project/tasks`, and the params of `executor/start`. It
 - its resources, an open dictionary of non-negative integers: `cores`, required, counted per
   process; `processes`, 1 where absent (`design@protocol@parallel-launch`); and any other name, a
   resource an executor declares among its capacities under the same name
-  (`design@protocol@executor-declaration`). The outcome for a name the executor does not declare is
-  `issue@ventus@scheduling-policy`'s.
+  (`design@protocol@executor-declaration`). A name the executor does not declare is reported when
+  the campaign is created, under the outcome `issue@ventus@scheduling-policy` decides; a misspelled
+  `processes` is such a name (`design@protocol@result-members-refused`).
 
 The run's directory is seen at the same place from every host; staging files to a host that does
 not see it is `issue@ventus@cluster-executor`'s.
@@ -853,35 +940,59 @@ The durations of the protocol are a task's `walltime_s`, an executor's `polling_
 
 It is the earlier tool's convention, as its `TERMINATE_GRACE_S` in
 `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/base.py`, on TrioCFD's branch `next`,
-shows. A unit in the name tells an author the unit at each site, with no reading of the reference
-document, the session's argument. No rival was proposed.
+shows. The nearest rival, a duration in a member whose name carries no unit, leaves the unit to the
+reference document, where a unit in the name tells an author the unit at each site.
 
 ## Options of a backend
 
-### A backend declares its options in its reply to `initialize`, and ventus sends their values in every `initialize` `##backend-options`
+### A backend declares its options in its reply to `initialize`, each with a type and a default, and ventus knows none by name `##backend-options`
 
 A project or executor backend declares its options in its reply to `initialize`, each with a name,
 a type, among a string, an integer, a number, a boolean and a choice among listed strings, a
-default and a one-line description; the types are in `path@protocol@src/options.rs`. The params of
-`initialize` carry the value of every option the backend declares, by name, defaults included, an
-empty object where it declares none. The supervision sends the same values in every `initialize`,
-to every process of the backend, its restarts included. A backend refuses a value it cannot accept,
-for what ventus cannot check against the declaration, with the error -32003, whose data names the
-option and the reason, row 9 of `design@protocol@error-codes`, and it stays uninitialised; the
-supervision reports the refusal to its caller as `SupervisionErrorKind::InitializeRefused`. An
-option applies to the whole campaign, never to one study, holds no secret, and never removes an
-artifact from what the backend declares (`design@ventus@checks-selected-per-study`). Checking each
+default and a one-line description; the types are in `path@protocol@src/options.rs`. Checking each
 value against its declaration, setting values, listing the options and recording them are
 `issue@ventus@graph-engine-and-local-executor`'s.
 
 It derives from `goal@reuse-across-projects`, which says that ventus assumes no vocabulary of the
 project: ventus knows no option by name, and reads, checks and records each from its declaration.
 The earlier tool's choice of a program to run worked for one option its core knew by name, and this
-is its generic form. The values travel in `initialize`, which every process and every restart
-receives, at no cost beyond that request (`design@protocol@stateless-backends`). An option is
-recorded with the run, so it is no place for a secret; and an option given to one study would run
-the studies of one campaign on different builds of the project, the session's argument. The
-rivals: free arguments passed to the backend unparsed, which ventus could neither check, list nor
-record by name (`rejected@protocol@unparsed-backend-arguments`); and values sent with every request,
-which repeats them and lets two requests of one campaign carry different values
+is its generic form. The rival, free arguments passed to the backend unparsed, leaves ventus able
+neither to check, list nor record them by name (`rejected@protocol@unparsed-backend-arguments`).
+
+### ventus sends the values of a backend's options in `initialize`, the same in every `initialize` of the backend `##option-values-in-initialize`
+
+The params of `initialize` carry option values by name, an empty object where none is sent. The
+supervision sends the same values in every `initialize`, to every process of the backend, its
+restarts included. A backend refuses a value it cannot accept with the error -32003, whose data
+names the option and the reason, row 10 of `design@protocol@error-codes`, and it stays
+uninitialised; the supervision reports the refusal to its caller as
+`SupervisionErrorKind::InitializeRefused`. Which values the first `initialize` of a campaign
+carries, while ventus reads the declarations only in its reply, is
+`issue@ventus@graph-engine-and-local-executor`'s.
+
+The values travel in `initialize`, which every process and every restart receives, at no cost beyond
+that request, so a backend holds them without keeping state between requests
+(`design@protocol@stateless-backends`). The rival, values sent with every request, repeats them and
+lets two requests of one campaign carry different values
 (`rejected@protocol@options-per-request`).
+
+### An option applies to the whole campaign, never to one study, and never removes an artifact from what the backend declares `##options-per-campaign`
+
+A backend reads an option's value as a setting of the whole campaign, and declares for a study the
+same artifacts whatever the values (`design@ventus@checks-selected-per-study`).
+
+The values are the same in every `initialize` of a campaign
+(`design@protocol@option-values-in-initialize`). The rival, an option given to one study, would run
+the studies of one campaign on different builds of the project, a program chosen by an option for
+instance, so that the verdicts of one campaign would rest on two builds. An option that removed an artifact would be a
+setting outside the project's declaration for the study that changes which results are checked, which
+`design@ventus@checks-selected-per-study` rules out.
+
+### An option holds no secret `##options-hold-no-secret`
+
+A backend declares no option whose value is a secret, and the reference document says so to its
+author. A secret a backend uses travels in its environment (`design@protocol@backend-environment`).
+
+ventus records the values of the options with the run, as #backend-options of
+`milestone@plans@backend-protocol` decides and `issue@ventus@graph-engine-and-local-executor`
+builds, so a secret given as an option would be written into the record. No rival was proposed.

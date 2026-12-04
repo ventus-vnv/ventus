@@ -49,3 +49,18 @@ cause by reading whether the log holds the second `started` line once the test h
 copy of standard error, then make the test wait for the line, and promote this entry to a `defect`
 until that change lands. If a run of a stated size under load does not reproduce it, delete the
 entry, naming the runs.
+
+### Leads from the review before the merge of slice 4
+
+- A reviewer of slice 4 of `milestone@plans@backend-protocol` reported, under `cargo x mutate run`
+  over the whole package suite, the test `handshake_is_bounded_under_a_flood_of_empty_lines` of
+  `path@protocol@tests/supervision.rs` failing at its bound of 5.00 s in 2 of 2 runs, and
+  `crashed_backend_is_restarted_up_to_the_bound` failing once. Not reproduced by the session that
+  writes this lead.
+- Run alone, `cargo test -q -p ventus-protocol --test supervision -- --exact
+  handshake_is_bounded_under_a_flood_of_empty_lines` took 2.76 s, 2.75 s, 2.77 s and 2.77 s in 4
+  runs on the machine telmon, 32 logical CPUs, with no other load stated, against a start timeout
+  of 300 ms in the test and a bound of 5 s on the whole start. The start under a flood takes about
+  9 times its start timeout, so a load that slows it by a factor of 1.8 crosses the bound; where the
+  time goes beyond the start timeout is not established. Both tests failing under a full-package
+  mutation run suggests one cause, load, for this entry and for the flood test: an assumption.

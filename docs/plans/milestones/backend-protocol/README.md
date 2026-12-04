@@ -23,7 +23,8 @@ neither file.
 - Every name it uses is defined in it, under Names or under New names, or exists in the tree.
 - Where the owner's word is awaited, `skill@knowledge-architect-planning@working-a-slice` says what
   waits. D1 was ruled in round 20, and D2 after the review before the merge of the second
-  discussion's revision (section "Defaults awaiting the owner"). Two questions await the
+  discussion's revision, and D3 against its default at slice 4 (section "Defaults awaiting the
+  owner"). Two questions await the
   owner's word, Q1 and Q2 of `issue@ventus@checks-and-references`, and no work of this milestone
   rests on them. The wording of the goals that the fourth record search graded `conflicts` was put
   to the owner as Q3, ruled in rounds 15 and 16 under `skill@knowledge-architect-goal-setting`, and
@@ -1437,9 +1438,11 @@ where present, a string, a number or null; a value that misses any of these is n
 (row 3). An `id` of null makes a request, not a notification, since the specification calls a
 notification a Request object with no `id` member. Members beyond these are not judged, the
 session's choice, and neither are members of the params of `initialize` beyond those its type
-declares. The data of rows 12 and 13 is a string saying why, the text of the handler's
+declares. The data of rows 13 and 14 is a string saying why, the text of the handler's
 `HandlerError` (`path@protocol@src/serve.rs`), so that ventus records why a backend refused or failed.
-Row 9 is slice 4's, which `design@protocol@error-codes` now holds; the comments of
+Rows 9 and 10 are slice 4's, which `design@protocol@error-codes` now holds, row 9 split from row 7
+when the version came to be compared before the rest of the params
+(`design@protocol@version-before-params`); the comments of
 `path@protocol@src/serve.rs` and the names of the tests of `path@protocol@tests/serve.rs` follow
 this table's numbering.
 
@@ -1459,9 +1462,9 @@ it sends:
   the request object counting as one, or a number beyond the range it reads, is refused as row 2: RFC 8259 section 9 lets a
   parser set such limits. A result the backend returns is written at any depth, so a result nested
   that deep cannot be read back by a reader with the same limit.
-- The params of `initialize` are named, an object: params given by position, an array, do not
-  decode (row 7), since the reference document names each field, and an array's meaning would
-  change with every field a later slice adds.
+- The params of `initialize` are named, an object: params given by position, an array, hold no
+  member `protocol` (row 7), since the reference document names each field, and an array's meaning
+  would change with every field a later slice adds.
 - A member named twice in one object takes its last value, as the JSON library reads it; RFC 8259
   leaves the behaviour open.
 - A byte order mark before a line, and a string holding an escaped lone surrogate, are refused as row
@@ -1481,14 +1484,15 @@ it sends:
 | 4 | a notification, a request with no `id` | none: neither answered nor passed to the backend, since no message of the protocol is a notification | - | - | - |
 | 5 | before a successful `initialize`, any method but `initialize`, an unknown one included | error | -32002 | `Not initialized` | none |
 | 6 | `initialize` after a successful one | error | -32004 | `Already initialized` | none |
-| 7 | `initialize` whose params do not decode, judged before any comparison of versions | error | -32602 | `Invalid params` | none |
+| 7 | `initialize` whose params are not an object holding a string member `protocol`, judged before any comparison of versions | error | -32602 | `Invalid params` | none |
 | 8 | `initialize` with a protocol version other than the crate's | error, and the loop stays uninitialised | -32001 | `Protocol version refused` | `supported`, `requested` |
-| 9 | `initialize` with an option value the backend refuses (slice 4) | error, and the loop stays uninitialised | -32003 | `Option refused` | `option`, `reason` |
-| 10 | `initialize` otherwise | the backend's reply | - | - | - |
-| 11 | any other method, which the loop passes to the backend's handler: a method it does not serve | error | -32601 | `Method not found` | none |
-| 12 | the same: params that do not match the method's type | error | -32602 | `Invalid params` | a string saying why |
-| 13 | the same: the handler failed while answering | error | -32603 | `Internal error` | a string saying why |
-| 14 | the same: the handler answered | the result | - | - | - |
+| 9 | `initialize` whose params do not otherwise decode (slice 4) | error | -32602 | `Invalid params` | none |
+| 10 | `initialize` with an option value the backend refuses (slice 4) | error, and the loop stays uninitialised | -32003 | `Option refused` | `option`, `reason` |
+| 11 | `initialize` otherwise | the backend's reply | - | - | - |
+| 12 | any other method, which the loop passes to the backend's handler: a method it does not serve | error | -32601 | `Method not found` | none |
+| 13 | the same: params that do not match the method's type | error | -32602 | `Invalid params` | a string saying why |
+| 14 | the same: the handler failed while answering | error | -32603 | `Internal error` | a string saying why |
+| 15 | the same: the handler answered | the result | - | - | - |
 
 A write that fails, a broken pipe for instance, ends the loop, which returns an error; nothing is
 answered.
@@ -1654,7 +1658,7 @@ section 4.1 forbids only the reply, and the protocol defines no notification for
 on. The code -32603 is read as an internal error of the server, which a backend is:
 section 5.1 calls it "Internal JSON-RPC error", words that admit an error inside the JSON-RPC server
 as well as one of its JSON-RPC layer alone; the serving loop answers it when the backend's handler
-fails (row 13). A second `initialize` is a valid Request object, so it is answered by a code of the
+fails (row 14). A second `initialize` is a valid Request object, so it is answered by a code of the
 implementation-defined range, -32004, not by -32600, which section 5.1 defines as "The JSON sent is
 not a valid Request object." (row 6).
 
@@ -1890,7 +1894,14 @@ and the owner confirmed it by name in answer to Q4, after the review of this rev
   Thread: `thread@backend-protocol@result-members`, in slice 4's deliberation, which states both
   shapes and their costs. Put to the owner at slice 4's design audit, on the question of
   `initialize-result-members`; slice 4 builds the default, and its branch merges once
-  the owner has ruled.
+  the owner has ruled. **Ruled**: the owner ruled against the default: a member of a result beyond those the protocol declares is refused, as an
+  error, the envelope's members and the open dictionaries whose keys are names excepted. The
+  owner's argument: ventus and a backend speak exactly the same protocol version, so such a member
+  is never a newer version's legitimate member, only a mistake, and ignoring it changes ventus's
+  behaviour silently. A warning in place of the error was the owner's other option, and the owner
+  chose the error; the one advantage of a warning, letting an author add a member of its own, is
+  served by standard error and by `warnings`. Slice 4 builds the ruling, recorded in
+  `design@protocol@result-members-refused`.
 
 ## Harvest
 
@@ -1922,8 +1933,10 @@ last landing, in the commit that deletes this document or before it:
     backend; `ventus options` lists them; they are recorded, and provenance reports what they
     resolved to; the graph-engine item. The declaration and the passing in `initialize` are slice
     4's harvest;
-  - #artifacts-after-failure: ventus asks `project/artifacts` also after a study's task failed; the
-    graph-engine item. The field "not produced" is slice 4's harvest;
+  - #artifacts-after-failure: no head of the root. That `project/artifacts` is asked after a
+    study's task failed too is stated to a backend's author by the reference document, so slice 4's
+    harvest records it in `design@protocol@not-produced-declared`, with the field "not produced";
+    the graph-engine item, which schedules the request, cites that head;
   - #transport-framing: an executor backend never lets a task inherit its standard input or its
     standard output (`argument@backend-protocol@arg-34`); the graph-engine item, which builds the
     local executor;
@@ -1932,9 +1945,12 @@ last landing, in the commit that deletes this document or before it:
     the first campaign. The capabilities' place in the reply is slice 1's harvest,
     `design@protocol@backend-capabilities`;
   - the resume rules: a resume uses the recorded manifest, the recorded options and the recorded
-    resolved list of studies, without resolving the selection again, and compares the provenance and
-    the backends' names and versions that the backends report with the recorded ones
-    (#project-manifest, #backend-options, #study-selection, #backend-environment); the resume item;
+    resolved list of studies, without resolving the selection again, and compares the backends'
+    names and versions that the backends report with the recorded ones (#project-manifest,
+    #backend-options, #study-selection); the resume item. That a resume compares the provenance a
+    backend reports with the recorded one is stated to a backend's author by the reference
+    document, so slice 4's harvest records it in `design@protocol@project-messages`, which the
+    resume item cites;
   - what the run's record keeps: the resolved manifest, the resolved options, the selection as given
     and resolved, each backend's name and version, the declared artifacts with those not produced
     and their reasons, and the attachments with their errors (#project-manifest, #backend-options,
@@ -1978,8 +1994,8 @@ last landing, in the commit that deletes this document or before it:
     P5;
   - the history item: premortem cause 9 as a cause; cause P4; the leads of #hosted-instance and
     #early-archive-server.
-- **The citations of this document** in issue entries and in
-  `design@ventus@no-reader-for-earlier-tool-records` dangle when this document leaves, and are re-pointed by what they name: a citation that names a
+- **The citations of this document** in issue entries and in design heads dangle when this
+  document leaves, and are re-pointed by what they name: a citation that names a
   decision harvested as a head, by a slice or by the first bullet above, to that head. A citation
   that names this document whole as work an entry depends on, as "It depends on
   `milestone@plans@backend-protocol`", is re-pointed to the design home of the Component `protocol`,

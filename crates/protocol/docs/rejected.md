@@ -110,6 +110,30 @@ answer, or lose one. It would change which lines a backend may write without bei
 `live`. A backend whose JSON library or framework adds a member to its responses would be stopped
 at each answer and counted as failed. It would change which responses a backend may write.
 
+### A member of a result beyond those the protocol declares read as absent `##result-members-not-judged`
+
+`live`. ventus and a backend speak the same protocol version, so such a member is never a newer
+version's: it is a mistake, and read as absent it changes what ventus does with nothing reported,
+a misspelled `skip_reason` running a skipped study, a misspelled `comparator` checking by identical
+bytes. Its cost argument, a type read both as a result and as params, falls to a check that
+compares the input with the decoded value written back, which leaves params unjudged. It would
+change which results a backend may write.
+
+### A member of a result beyond those the protocol declares reported as a warning, the result read on `##result-members-warned`
+
+`live`. Its one advantage, a member an author adds on purpose, is served without it by the
+backend's standard error and by an artifact's `warnings`; refusing over warning is the owner's
+ranking of a mistake that stops the answer above that advantage, which no goal ranks. It would
+change which results a backend may write.
+
+### `initialize` decoding its whole params before it compares the protocol version `##params-before-version`
+
+`live`. Every change of shape moves the version, so params of another shape come from a backend
+of another version: decoded first, they would be answered -32602, which carries no version, and the
+refusal of the version, whose data names both versions, would be lost in that case. Reading
+the member `protocol` alone needs no decoding of the rest. It would change the code a backend
+answers to an `initialize` of another version.
+
 ### A notification `executor/ended` from an executor backend when a task ends `##executor-ended-notification`
 
 `live`. DRMAA2 says that an implementation "MAY decide to not deliver all events"
@@ -157,15 +181,17 @@ would change what a handle lets an executor read.
 ### `executor/status` and `executor/kill` taking one handle each `##one-handle-per-call`
 
 `live`. PSI/J, Parsl, Snakemake and Nextflow all batch their status and cancel calls, to spare the
-scheduler (`path@ventus@docs/grounding/psij.md`), and one call per task sends a cluster's scheduler
-one query per task. It would change the params of the executor's messages.
+scheduler (`path@ventus@docs/grounding/psij.md`, `path@ventus@docs/grounding/parsl.md`,
+`path@ventus@docs/grounding/snakemake-executor-plugins.md`,
+`path@ventus@docs/grounding/nextflow.md`), and one call per task sends a cluster's scheduler one
+query per task. It would change the params of the executor's messages.
 
 ### Reading the states of tasks by `executor/status` alone, every polling interval `##status-polling-alone`
 
-`live`. A dependent task would start up to one polling interval after its dependency ended, and a
-core left idle until the next read is a loss of placement, which `goal@campaign-ends-early` covers;
-the rival held only under a reading of that goal as leaving out the speed of a step, which was not
-taken. It would remove `executor/wait` from the executor role.
+`live`. A dependent task would start up to one polling interval after its dependency ended. The
+rival held only if that delay were the speed of a step, which `goal@campaign-ends-early` leaves out;
+no step runs during it, and a core left idle until the next read is work placed later than the
+resources allow, which the goal names. It would remove `executor/wait` from the executor role.
 
 ### A task description that also unsets environment variables `##env-unset`
 

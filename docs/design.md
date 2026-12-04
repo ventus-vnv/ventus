@@ -170,10 +170,10 @@ decision is about what ventus ships.
 
 The argument is the owner's: a project that migrates from that tool can bring its old outputs
 through its own way of supplying references, so ventus needs no reader for them. It rests on a
-premise not yet built: that a project's backend can supply a reference, which
-`milestone@plans@backend-protocol` designs as #reference-supply and
-`issue@ventus@checks-and-references` builds; if no such route exists, this decision is argued
-again. In the session's reading, the rival, a reader of that tool's formats inside ventus, would
+premise not yet built whole: that a project's backend can supply a reference, which the protocol
+gives as `project/reference` (`design@protocol@reference-supply`) and
+`issue@ventus@checks-and-references` builds the behaviour of; if no such route exists, this
+decision is argued again. In the session's reading, the rival, a reader of that tool's formats inside ventus, would
 also tie what ventus ships to one project's history, which
 `goal@reuse-across-projects` argues against by asking that ventus assumes no project's vocabulary.
 Unlike `design@ventus@no-compatibility-before-release`, it does not end at the first release: on

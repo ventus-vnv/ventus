@@ -1,8 +1,9 @@
 **Generated — do not edit.** `cargo klarch index`
 
-2 entries
+3 entries
 
 | kind | title |
 | --- | --- |
 | observation | [The supervision test of the restart bound was seen failing on its count of started instances](restart-test-intermittent.md) |
+| question | [A backend that refuses `initialize` is started again for the next request, up to the restart bound](initialize-refusal-restarts.md) |
 | todo | [The example of the crate's README is not compiled by any build or test](readme-example-not-compiled.md) |

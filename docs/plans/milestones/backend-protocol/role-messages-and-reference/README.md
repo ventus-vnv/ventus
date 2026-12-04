@@ -36,7 +36,7 @@ decided are slice 3's harvest, not this slice's.
     (`thread@backend-protocol@backend-options`): the declarations of the options of the
     process's one role in the reply of `initialize`, a list with no key of role; their values in
     its request; and the refusal of a value by the
-    backend, the error -32003 with `option` and `reason`, row 9 of the milestone document's first
+    backend, the error -32003 with `option` and `reason`, row 10 of the milestone document's first
     mapping table, which the serving loop gains here: `initialize` of slice 1's `Backend` returns
     the reply's content or that refusal;
   - the executor capacities, also in the reply of `initialize`;
@@ -91,8 +91,9 @@ What the slice's design audit settled, each applied here and named in the audit'
   graph-engine item's.
 - **Params are given by name, for every message.** Each request carries its params as an object,
   `{}` where the message has none. A public function of `path@protocol@src/serve.rs`,
-  `decode_params`, decodes a message's params into its type for a Rust backend's `handle`, and
-  refuses params given by position, or absent, as `HandlerError::InvalidParams`, -32602. No typed
+  `decode_params`, decodes a message's params into its type for a Rust backend's `handle`, reads
+  absent params as `{}`, and refuses params given by position, or any other value that is no
+  object, as `HandlerError::InvalidParams`, -32602. No typed
   dispatch per role is built: the trait `Backend` keeps its one method `handle`, since dispatching a
   role's messages is behaviour, which the third mapping table gives to later items. The argument of
   `design@protocol@initialize-params-by-name` covers every message, whose array would change meaning
@@ -101,8 +102,11 @@ What the slice's design audit settled, each applied here and named in the audit'
 - **A member beyond those a message's params declare is not judged**, for every message as for
   `initialize`: the params' types ignore it, as `design@protocol@unknown-members-not-judged` chose
   for `initialize`, a choice of the session's whose rule covers any params a backend reads; its
-  harvest widens that head to name them. A member beyond those a result declares is the default D3
-  of the milestone document, built as written there.
+  harvest widens that head to name them. A member beyond those a result declares is refused, as the
+  owner ruled D3 of the milestone document against its default, except in the envelope and in the
+  open dictionaries whose keys are names: the function `decode_result` of the
+  crate decodes a result, and refuses the first member of the input absent
+  from the decoded value written back, naming its path.
 - **Durations are in seconds, as JSON numbers, each name ending in `_s`**: the earlier tool's
   convention (`TERMINATE_GRACE_S` in `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/backends/base.py`,
   line 56, and `poll_s` in its runner, on `next` at e28f21a5). They are the task's `walltime_s`, the
@@ -194,13 +198,15 @@ What the slice's design audit settled, each applied here and named in the audit'
 - The `expect` in the method `initialize` of `Session`, in `path@protocol@src/serve.rs`, rests on
   the reply of `initialize` serialising whatever its fields hold; the option declarations and the
   executor capacities this slice adds to the reply are read against that premise, so that the `expect` stays unreachable. Found by the review of slice 1.
-- `initialize-result-members`: whether a member of the reply of `initialize` beyond
+- Settled by D3 of the milestone document, ruled by the owner:
+  `initialize-result-members`, whether a member of the reply of `initialize` beyond
   those `InitializeResult` declares is judged. This slice adds members to that reply, the option
   declarations and the executor capacities, so a reply that misspells one meets the question.
-- The typed dispatch per role refuses params given by position, as the serving loop does for
-  `initialize` (`design@protocol@initialize-params-by-name`): the JSON library decodes a structure
-  from an array of its fields in order, so a role message accepts params by position unless its
-  dispatch refuses them. Found by the review of slice 1.
+- Settled by the design audit, since no typed dispatch is built (Builds): params given by position
+  are refused by `decode_params` for every message but `initialize`, as the serving loop refuses
+  them for `initialize` (`design@protocol@initialize-params-by-name`): the JSON library decodes a
+  structure from an array of its fields in order, so a role message would accept params by position
+  unless they were refused. Found by the review of slice 1.
 
 ## Fails alone on
 
@@ -242,7 +248,9 @@ would rename `project/artifacts`, cited by `design@ventus@artifact-term`.
 The heads of `protocol` that this slice's work changes, rewritten in the same change:
 
 - `design@protocol@error-codes` gains the row of the refusal of an option value, -32003 with
-  `option` and `reason`, after row 8, and the rows after it are renumbered; its sentence on the codes
+  `option` and `reason`, row 10, and the row of params of `initialize` that do not decode once the
+  version is compared, row 9 (`design@protocol@version-before-params`), and the rows after them are
+  renumbered; its sentence on the codes
   the session chose names -32003 beside -32001 and -32004. The comments that cite a row of the table
   by its number, in `path@protocol@src/serve.rs` and `path@protocol@tests/serve.rs`, and the names
   of the tests that carry a row number from 9 on, follow the new numbering.
@@ -259,7 +267,7 @@ The heads of `protocol` that this slice's work changes, rewritten in the same ch
   is rewritten to name it.
 
 - With the row -32003, the sentence that names the rows whose data says why, rows 2, 11 and 12,
-  names rows 2, 9, 12 and 13, wherever the conforming step above leaves it; the cost of polling,
+  names rows 2, 10, 13 and 14, wherever the conforming step above leaves it; the cost of polling,
   that a dependent task can start up to one polling interval after its dependency ends, is
   rewritten in the head that carries it after the conforming step, since `executor/wait` makes the
   delay each executor's own; and the rewrite of `design@protocol@version-exchange` that cites the
@@ -271,10 +279,10 @@ The heads of `protocol` that this slice's work changes, rewritten in the same ch
   names the params of every message; `design@protocol@unknown-members-not-judged` is widened to the
   params of every message. Each is a member its argument or its choice covers, found by the slice's
   design audit.
-- Under the default D3 of the milestone document, `design@protocol@response-members-not-judged` is
-  widened to the members of a result and of the objects it holds, and
-  `initialize-result-members` closes; under the other ruling, a head of its own
-  records the refusal, with its rival, and the issue closes with it.
+- Under D3 of the milestone document, which the owner ruled against its default,
+  `design@protocol@result-members-refused` records the refusal, with its two rivals in the
+  `rejected` home, and `design@protocol@response-members-not-judged` keeps the envelope and the
+  error object alone; `initialize-result-members` closes.
 
 `design@ventus@maintenance-crate` is unchanged: the command `cargo x protocol-reference` rests on
 `design@ventus@mechanical-tasks-as-commands`, and `path@xtask@README.md` lists it beside the

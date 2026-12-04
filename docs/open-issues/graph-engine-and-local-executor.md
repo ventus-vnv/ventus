@@ -173,3 +173,25 @@ A milestone document that schedules this work. Adding that document closes this 
   own, which the task description's stderr file suggests. Source: the review of the supervision of a
   backend, slice #backend-supervision of `milestone@plans@backend-protocol`; the constant
   `DRAIN_AFTER_EXIT` in `path@protocol@src/supervision.rs`.
+- `design@protocol@backend-options` gives this item the check of each option value against its
+  declaration, and `design@protocol@option-values-in-initialize` leaves to it which values the first
+  `initialize` of a campaign carries: ventus reads a backend's declarations only in the reply to
+  that request, so it cannot send defaults it has not read, nor check values against a declaration
+  before the backend has answered once. The milestone's #backend-options has ventus check each value
+  before the campaign starts and send the values, defaults included, in `initialize`; this item
+  decides how, for instance a first `initialize` with no values whose reply gives the declarations,
+  then a restart with the checked values. Source: the review before the merge of slice 4 of
+  `milestone@plans@backend-protocol`.
+- An option value is `OptionValue` of `path@protocol@src/options.rs`, an untagged enum read in the
+  order boolean, integer, number, string: a whole number written `4.0` decodes as
+  `OptionValue::Number(4.0)`, not as an integer, while JSON Schema's type `integer` admits it; and
+  a non-finite number, NaN or an infinity, is written as `null`, which decodes as no variant. The
+  check of a value against an option of type `integer`, which this item builds, meets the first;
+  a value ventus records and sends again meets the second. Measured by decoding `4.0` and writing
+  `OptionValue::Number(f64::NAN)` and `OptionValue::Number(f64::INFINITY)` with serde_json, through
+  a program that links the protocol crate. Source: the review before the merge of slice 4.
+- A refusal of `initialize`, -32001 or -32003, counts toward the restart bound, and the next request
+  starts the backend again, though the refusal repeats at every start: whether it fails the backend
+  at once is `issue@protocol@initialize-refusal-restarts`, which this item, the first caller of the
+  supervision, decides. Source: the review before the merge of slice 4 of
+  `milestone@plans@backend-protocol`.
