@@ -216,16 +216,15 @@ version is one of the params, so it is compared only once the params decode.
 
 ## The serving loop
 
-### The protocol allows at most one request in flight to a backend process, and only ventus sends requests `##one-request-at-a-time`
+### The protocol allows at most one request in flight to a backend process `##one-request-at-a-time`
 
-A request is sent to a backend process only once the previous one is answered. A backend sends no
-request and no notification. The protocol has no message that cancels a request: a request no
+A request is sent to a backend process only once the previous one is answered. The protocol has no
+message that cancels a request: a request no
 longer wanted ends with the backend's process, and parallel work takes several processes of a
 backend.
 
 A backend is then a loop that reads one line, answers it, and reads the next. In the crate, a Rust
-backend implements the trait `Backend` and runs the function `serve`, which calls one method of the
-trait at a time, and writes and flushes its answer before it reads the next line.
+backend implements the trait `Backend` and runs the function `serve`.
 
 It derives from `goal@easy-adaptation`, read as for `design@protocol@transport-framing`: a backend
 needs no threads, no asynchronous input and output and no handling of a cancellation that arrives
@@ -233,11 +232,24 @@ during a request, in Python, C++ or shell. LSP and DAP show the alternative: a c
 progress message requires a server to read its input while it works on a request, which a
 single-threaded loop does not (`path@ventus@docs/grounding/lsp.md`,
 `path@ventus@docs/grounding/dap.md`). Ending a process loses only the request in flight, since a
-backend keeps no state that ventus relies on between requests (`design@protocol@stateless-backends`). Its cost: a backend never tells
-ventus that something happened, so ventus asks, and an executor backend is polled for the end of
-its tasks: a dependent task can start up to one polling interval after its dependency ends. The
+backend keeps no state that ventus relies on between requests (`design@protocol@stateless-backends`). The
 nearest rival, concurrent requests with LSP's cancellation and notifications, makes every backend
 author write concurrent code (`rejected@protocol@concurrent-requests`).
+
+### Only ventus starts an exchange: a backend sends no request and no notification `##only-ventus-initiates`
+
+A backend writes a message to its standard output only to answer a request of ventus.
+
+It derives from `goal@easy-adaptation`, read as for `design@protocol@transport-framing`: a backend
+needs no threads and no asynchronous input and output, in Python, C++ or shell; and a backend has
+nothing to ask ventus, since each request carries what the backend needs to answer it
+(`design@protocol@stateless-backends`). Its cost: a backend
+never tells ventus that something happened, so ventus asks, and an executor backend is polled for
+the end of its tasks: a dependent task can start up to one polling interval after its dependency
+ends. The nearest rival, a notification from an executor backend when a task ends, could be at most
+a hint to poll, since DRMAA2 lets notifications drop events
+(`path@ventus@docs/grounding/drmaa2.md`); LSP's notifications are part of the rival
+`rejected@protocol@concurrent-requests`.
 
 ### The serving loop neither answers a notification nor passes it to the backend `##notification-not-served`
 
@@ -296,7 +308,7 @@ mistake is not reported, nor a misspelled member beside a well-formed `result` o
 response whose only `result` or `error` is misspelled is still refused, since a response holds
 exactly one of them.
 
-### A refusal takes the code JSON-RPC 2.0 defines for it, in the meaning the specification gives it, or a code of the range it leaves to servers, and its data says why the backend refused or failed where ventus records it `##error-codes`
+### A refusal takes the code JSON-RPC 2.0 defines for it, in the meaning the specification gives it, or a code of the range it leaves to servers `##error-codes`
 
 The serving loop answers each line it reads by the first row of this table that matches it, the
 line's ending removed first, as `design@protocol@transport-framing` says. An error answers with the
@@ -328,9 +340,25 @@ object." (`rejected@protocol@second-initialize-invalid-request`). The protocol's
 codes of -32000 to -32099, the range JSON-RPC 2.0 leaves to implementation-defined server errors:
 -32002 is LSP's ServerNotInitialized (`path@ventus@docs/grounding/lsp.md`), and the session chose
 -32001 and -32004 within the range. A refusal under its own code tells ventus which condition
-failed, and the data of rows 2, 11 and 12 tells it why, so that ventus can record why a backend
-refused a line or failed. A null `result` is written because section 5 requires the member
-`result` on success.
+failed; why it failed is in its data (`design@protocol@error-data-says-why`). A null `result` is
+written because section 5 requires the member `result` on success.
+
+### An error whose reason comes from the line read or from the backend carries that reason in its data, so that ventus records it `##error-data-says-why`
+
+The data of rows 2, 11 and 12 of the table of `design@protocol@error-codes` says why: the line
+without its ending for row 2, and the string of the backend's handler for rows 11 and 12. The
+`message` stays the fixed phrase of the table.
+
+A refusal's code tells ventus which condition failed, and its data tells it why, so that ventus can
+record why a backend refused a line or failed. JSON-RPC 2.0, section 5.1, gives each member its
+place: `message` is "A String providing a short description of the error", which "SHOULD be limited
+to a concise single sentence", and `data` "contains additional information about the error", its
+value "defined by the Server". The nearest rival, an error that carries its code alone and leaves
+the reason to the backend's standard error, loses the tie between the reason and the request it
+answers: standard error is free text copied into a log that the supervision parses no line of, and
+every instance of the backend, its restarts included, appends to the same log
+(`design@protocol@logs-on-stderr`). The reason carried in `message` instead would not be the concise
+single sentence section 5.1 asks of it: a line read, or a handler's text, has any length.
 
 ### An empty line is skipped, with no answer `##empty-line-skipped`
 
@@ -496,7 +524,7 @@ its data, but a refusal of the protocol's version, which reaches it as the two v
 names. Any other line fails the request with the backend's name, the line and why it is no answer:
 a line that is not valid UTF-8, not one JSON value, or one the JSON library refuses at one of its
 limits (`design@protocol@points-left-open`); a JSON object that holds a string `method`, a request
-or a notification, which a backend never sends (`design@protocol@one-request-at-a-time`); a value
+or a notification, which a backend never sends (`design@protocol@only-ventus-initiates`); a value
 that is no JSON-RPC 2.0 response; a response with another `id`. A line the backend wrote while no
 request was in flight, and that ventus has read before it writes the next request, fails that
 request the same way, before it is written; one still in the pipe then is read after, and fails it

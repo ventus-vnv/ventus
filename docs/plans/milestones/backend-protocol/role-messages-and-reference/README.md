@@ -249,7 +249,7 @@ The heads of `protocol` that this slice's work changes, rewritten in the same ch
 - When the guard on the protocol version lands, the paragraph of `design@protocol@version-exchange`
   that says no test checks that a change of shape moved the version, and the bullet of
   `path@protocol@CLAUDE.md` that says the same, are rewritten to cite the guard's test.
-- The sentence of `design@protocol@one-request-at-a-time` on its cost, that an executor backend is
+- The sentence of `design@protocol@only-ventus-initiates`, split from `design@protocol@one-request-at-a-time` by the conforming step, on its cost, that an executor backend is
   polled for the end of its tasks, gains that `executor/wait` answers it, citing the head this
   slice writes for `thread@backend-protocol@executor-messages`, as the milestone document's
   "Decided design", "One request at a time", says.

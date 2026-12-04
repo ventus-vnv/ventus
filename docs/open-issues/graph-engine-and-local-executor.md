@@ -46,7 +46,7 @@ A milestone document that schedules this work. Adding that document closes this 
   LSP's work-done progress in 3.15, DAP's progress events behind the capability
   `supportsProgressReporting`, BSP's `originId`. Source: `path@ventus@docs/grounding/lsp.md`,
   `path@ventus@docs/grounding/dap.md`, `path@ventus@docs/grounding/bsp.md`. Under
-  `design@protocol@one-request-at-a-time` a backend sends no notification, so
+  `design@protocol@only-ventus-initiates` a backend sends no notification, so
   progress of a long project request, such as `project/studies` over hundreds of studies, has no
   channel; the item decides whether one is needed, and the survey reads it as a capability for
   later.
@@ -75,7 +75,7 @@ A milestone document that schedules this work. Adding that document closes this 
 - Premortem cause 7 of `milestone@plans@backend-protocol`: waiting dominates campaigns of many short
   tasks. With a polling interval of about one second and tasks of minutes the delay is small; with
   many tasks of a few seconds it is not. Source: `milestone@plans@backend-protocol`, section
-  "Premortem", cause 7, on #executor-messages and `design@protocol@one-request-at-a-time`. The
+  "Premortem", cause 7, on #executor-messages and `design@protocol@only-ventus-initiates`. The
   milestone leaves to
   this item a measurement of the delay between a task's end and its dependent's start.
 - Premortem cause 6 of `milestone@plans@backend-protocol`: the stop does not work on Windows.

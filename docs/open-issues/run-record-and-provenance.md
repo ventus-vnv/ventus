@@ -104,7 +104,7 @@ A milestone document that schedules this work. Adding that document closes this 
   report sort a backend's log.
 - The error answers of a backend carry free text: the data of -32602 and -32603 that answer a
   request the backend's handler refused or failed is the handler's string saying why
-  (`design@protocol@error-codes`), for ventus to record. The earlier tool rewrote a path of the run
+  (`design@protocol@error-data-says-why`), for ventus to record. The earlier tool rewrote a path of the run
   in the free text it recorded as `<run>/...` ("Free text names a path of the run as `<run>/...`.",
   `path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 381 on `next`), and its open issue
   `error-consistency` found error text written in three formats and asks for "one function that
