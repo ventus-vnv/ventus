@@ -76,24 +76,32 @@ A milestone document that schedules this work. Adding that document closes this 
 ### Leads from the independent test backend
 
 - The writer of the independent test backend, `path@ventus@tools/independent-test-backend/`, an
-  agent given only the generated reference document, `path@protocol@reference/protocol.md`, listed
+  agent given only the generated reference files, `path@protocol@reference/protocol.md` and
+  `path@protocol@reference/protocol.schema.json`, listed
   the inputs whose answer the document leaves to the backend. A tool that judges a backend against
   the protocol must either leave each unjudged or have the protocol state its answer first:
   - absent params on a method other than `initialize`: the writer answers -32602, while the crate's
-    serving loop reads them as `{}` (`design@protocol@absent-params-read-as-empty`); ventus never
+    `decode_params` reads them as `{}` (`design@protocol@absent-params-read-as-empty`); ventus never
     sends them;
   - an option the backend does not declare, which the writer ignores, and a value of the wrong type
-    for a declared option, which it refuses with -32003 rather than -32602; ventus checks the
-    values against the declarations first;
+    for a declared option, which it refuses with -32003 rather than -32602; checking each value
+    against its declaration is ventus's (`design@protocol@backend-options`), a check that
+    `issue@ventus@graph-engine-and-local-executor` builds and the supervision does not make;
   - a study the backend did not list, or a handle the executor never issued: no error code of the
-    document names the case, and the writer answers -32602 for a study and reads any handle as
-    ended with exit code 0;
+    document names the case; the writer answers -32602 for a study, and its fixed executor reads
+    any handle as ended with exit code 0, while `design@protocol@task-states` says a task whose
+    exit status is lost is `undetermined`, never ended with 0;
   - how deep row 13 checks params, a nested `TaskDescription` included;
-  - `executor/wait` answering at once when every task is final, and a zero or negative `timeout_s`.
+  - `executor/wait` answering at once when every task is final, which `design@protocol@executor-wait`
+    does not name, since it measures no change against a state the request does not carry; and a
+    zero or negative `timeout_s`.
 
   The schema, `path@protocol@reference/protocol.schema.json`, marks no result type as refusing
   undeclared members, which the rule "Members beyond those declared" of the document refuses
   (`design@protocol@result-members-refused`): a tool that validates a result against the schema
-  alone does not report a misspelled member. Source: the writer's report, in the message of the
-  commit "Add the independent test backend and drive it through the supervision", slice
-  #independent-test-backend of `milestone@plans@backend-protocol`.
+  alone does not report a misspelled optional member, while a misspelled required member is
+  reported as missing (`issue@protocol@schema-admits-undeclared-result-members`).
+  Source: the writer's report, kept in the message of the commit "Add the independent test backend
+  and drive it through the supervision", slice #independent-test-backend of
+  `milestone@plans@backend-protocol`; each answer the writer chose is in its code,
+  `path@ventus@tools/independent-test-backend/`.

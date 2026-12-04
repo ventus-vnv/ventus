@@ -12,6 +12,7 @@
 //! timing-bound tests of `path@protocol@tests/supervision.rs` (`issue@protocol@restart-test-intermittent`):
 //! cargo runs one test binary at a time.
 
+use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::fs;
 use std::io::{BufRead, BufReader, Write};
@@ -38,17 +39,22 @@ use ventus_protocol::{
 const PACKAGE: &str = "ventus-independent-test-backend";
 const PACKAGE_VERSION: &str = "0.1.0";
 
-/// The directory the binaries are built into, once for every test of this file.
-fn binaries() -> &'static Path {
-    static DIR: OnceLock<PathBuf> = OnceLock::new();
-    DIR.get_or_init(|| {
+/// The executable of each binary of the package, by its target's name, built once for every test
+/// of this file. The paths are the ones cargo reports for the build, never a directory written by
+/// hand: a build target set by `CARGO_BUILD_TARGET` or a cargo configuration, which the inner
+/// cargo inherits, moves the executables under a directory named by the target triple, and a path
+/// written by hand would then run binaries an earlier build left.
+fn binaries() -> &'static BTreeMap<String, PathBuf> {
+    static BINARIES: OnceLock<BTreeMap<String, PathBuf>> = OnceLock::new();
+    BINARIES.get_or_init(|| {
         let target = Path::new(env!("CARGO_TARGET_TMPDIR")).join("independent-backend-binaries");
         let workspace = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../Cargo.toml");
-        let status = Command::new(env!("CARGO"))
+        let output = Command::new(env!("CARGO"))
             .args([
                 "build",
                 "--quiet",
                 "--bins",
+                "--message-format=json-render-diagnostics",
                 "-p",
                 PACKAGE,
                 "--manifest-path",
@@ -56,10 +62,27 @@ fn binaries() -> &'static Path {
             .arg(&workspace)
             .arg("--target-dir")
             .arg(&target)
-            .status()
+            .stderr(Stdio::inherit())
+            .output()
             .expect("cargo starts");
-        assert!(status.success(), "cargo builds {PACKAGE}: {status}");
-        target.join("debug")
+        assert!(
+            output.status.success(),
+            "cargo builds {PACKAGE}: {}",
+            output.status
+        );
+        let mut binaries = BTreeMap::new();
+        for line in String::from_utf8_lossy(&output.stdout).lines() {
+            let message: Value = serde_json::from_str(line).expect("cargo writes JSON lines");
+            if message["reason"] == "compiler-artifact" {
+                if let (Some(name), Some(executable)) = (
+                    message["target"]["name"].as_str(),
+                    message["executable"].as_str(),
+                ) {
+                    binaries.insert(name.to_owned(), PathBuf::from(executable));
+                }
+            }
+        }
+        binaries
     })
 }
 
@@ -69,7 +92,10 @@ fn binary(role: Role) -> PathBuf {
         Role::Project => "independent-test-backend-project",
         Role::Executor => "independent-test-backend-executor",
     };
-    binaries().join(format!("{name}{}", std::env::consts::EXE_SUFFIX))
+    binaries()
+        .get(name)
+        .unwrap_or_else(|| panic!("cargo reports the executable of {name}"))
+        .clone()
 }
 
 /// A supervisor of the binary that serves `role`, named after the test, in a directory of its
@@ -172,6 +198,13 @@ fn each_project_message_is_answered_with_its_type() {
         !reference.artifacts.is_empty(),
         "the reference holds an artifact"
     );
+    for artifact in &reference.artifacts {
+        assert!(
+            Path::new(&artifact.path).is_absolute(),
+            "a reference's path is absolute: {}",
+            artifact.path
+        );
+    }
     backend.stop();
 }
 
@@ -195,13 +228,19 @@ fn each_executor_message_is_answered_with_its_type() {
         executor::START,
         json!({ "run": "/runs/one", "task": task }),
     );
-    let handles = json!({ "handles": [started.handle] });
+    let other: StartResult = ask(
+        &mut backend,
+        executor::START,
+        json!({ "run": "/runs/one", "task": task }),
+    );
+    // Two handles, so that one state per handle is told apart from one state per answer.
+    let handles = json!({ "handles": [started.handle, other.handle] });
     let states: StatesResult = ask(&mut backend, executor::STATUS, handles.clone());
-    assert_eq!(states.states.len(), 1, "one state per handle");
+    assert_eq!(states.states.len(), 2, "one state per handle");
     let mut wait = handles.clone();
     wait["timeout_s"] = json!(1);
     let states: StatesResult = ask(&mut backend, executor::WAIT, wait);
-    assert_eq!(states.states.len(), 1, "one state per handle");
+    assert_eq!(states.states.len(), 2, "one state per handle");
     let _: KillResult = ask(&mut backend, executor::KILL, handles);
     backend.stop();
 }
@@ -210,14 +249,19 @@ fn each_executor_message_is_answered_with_its_type() {
 /// the supervision, which sends only the crate's version, is refused with -32001 and both versions.
 #[test]
 fn another_version_is_refused_with_both_versions() {
-    for role in [Role::Project, Role::Executor] {
+    // A version above the backend's and one below it, so that a backend that accepts every
+    // version on one side of its own is refused too.
+    let versions = [format!("{PROTOCOL_VERSION}.9"), "0.0".to_owned()];
+    let cases = [Role::Project, Role::Executor]
+        .into_iter()
+        .flat_map(|role| versions.iter().map(move |version| (role, version.clone())));
+    for (role, requested) in cases {
         let mut child = Command::new(binary(role))
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()
             .expect("the backend starts");
-        let requested = format!("{PROTOCOL_VERSION}.9");
         let request = json!({
             "jsonrpc": "2.0",
             "id": 1,
@@ -238,7 +282,7 @@ fn another_version_is_refused_with_both_versions() {
         let answer: Value = serde_json::from_str(&line).expect("the answer is JSON");
         assert_eq!(answer["id"], json!(1), "{role:?}: {answer}");
         assert_eq!(answer["error"]["code"], json!(-32001), "{role:?}: {answer}");
-        let refusal: VersionRefusal = serde_json::from_value(answer["error"]["data"].clone())
+        let refusal: VersionRefusal = decode_result(answer["error"]["data"].clone())
             .unwrap_or_else(|error| panic!("{role:?}: the data is a VersionRefusal: {error}"));
         assert_eq!(
             refusal,
@@ -257,6 +301,52 @@ fn stop_ends_each_process_at_end_of_input() {
     for role in [Role::Project, Role::Executor] {
         let mut backend = supervisor(&format!("stop-{role:?}"), role);
         backend.start().expect("the backend is handshaken");
+        // A request answered before the stop shows the process running when its input ends:
+        // `StopStep::EndOfInput` also names a process that had ended before.
+        let (method, params) = match role {
+            Role::Project => (project::STUDIES, json!({})),
+            Role::Executor => (executor::STATUS, json!({ "handles": [] })),
+        };
+        backend
+            .request(method, self::params(params))
+            .unwrap_or_else(|error| panic!("{role:?} answers {method}: {error}"));
         assert_eq!(backend.stop(), Some(StopStep::EndOfInput), "{role:?}");
     }
+}
+
+/// Claim 5, the part a test can hold: the package depends on `serde_json` alone, and on no package
+/// of the workspace, as `cargo metadata` reads its manifest. A dependency on one would let the
+/// backend answer through ventus's own types, and the tests above would show nothing of the
+/// reference document. That its sources use no derive and no type mirroring one of ventus is read
+/// at review.
+#[test]
+fn package_depends_on_serde_json_alone() {
+    let workspace = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../Cargo.toml");
+    let output = Command::new(env!("CARGO"))
+        .args([
+            "metadata",
+            "--format-version",
+            "1",
+            "--no-deps",
+            "--manifest-path",
+        ])
+        .arg(&workspace)
+        .stderr(Stdio::inherit())
+        .output()
+        .expect("cargo starts");
+    assert!(output.status.success(), "cargo metadata: {}", output.status);
+    let metadata: Value = serde_json::from_slice(&output.stdout).expect("cargo writes JSON");
+    let package = metadata["packages"]
+        .as_array()
+        .expect("a list of packages")
+        .iter()
+        .find(|package| package["name"] == PACKAGE)
+        .expect("the package is a member of the workspace");
+    let dependencies: Vec<&str> = package["dependencies"]
+        .as_array()
+        .expect("a list of dependencies")
+        .iter()
+        .map(|dependency| dependency["name"].as_str().expect("a name"))
+        .collect();
+    assert_eq!(dependencies, ["serde_json"]);
 }

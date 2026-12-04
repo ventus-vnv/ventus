@@ -41,7 +41,10 @@ milestone's harvested/ directory, frozen there, and leaves with the milestone.
   `path@protocol@reference/protocol.md` and
   `path@protocol@reference/protocol.schema.json`, placed in a directory outside the
   repository, and the documentation of Rust's standard library and of `serde_json`; the agent works
-  in that directory and has no access to the repository. The writer reports every fact it needed
+  in that directory and is told to read nothing of the repository. Its harness gave it a shell
+  that could reach the repository, so the isolation was the instruction, checked afterwards against
+  the list of its tool calls, which read only the copy of the reference files and wrote only in its
+  directories. The writer reports every fact it needed
   that the document did not state. The implementing session then moves the program into the
   package's directory, unchanged but for the package's manifest, which names the package, keeps the
   library's name the writer gave it, and forbids unsafe code as every package of the workspace
@@ -50,8 +53,8 @@ milestone's harvested/ directory, frozen there, and leaves with the milestone.
   slice 2's supervision, one process per role: the handshake; each message of the role; the stop. The protocol crate
   cannot reach the binary through `CARGO_BIN_EXE_<name>`: the Cargo reference, section
   "Environment variables", sets it for the binary targets built with the integration test, which
-  are the package's own, and that binary belongs to another package; the slice's audit confirms this
-  reading. The audit confirmed this reading: a probe test of the protocol
+  are the package's own, and that binary belongs to another package; the slice's audit confirmed this
+  reading: a probe test of the protocol
   crate read `option_env!` of the other package's binary as `None` and of its own `test-backend` as
   its path. The test builds the two binaries with the cargo that builds it, `env!("CARGO")`,
   `cargo build -p` with the package's name, once per run of its file, into a target directory of

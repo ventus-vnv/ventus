@@ -1,11 +1,24 @@
-# The independent test backend: a backend written from the generated reference document alone,
-# `path@protocol@reference/protocol.md`, by a writer that read no source of ventus, so that the
-# protocol crate's test `tests/independent_backend.rs` shows that a backend can be served from that
-# document with a language's standard library and a general JSON library.
+# The independent test backend: a backend written from the generated reference files alone,
+# `path@protocol@reference/protocol.md` and `path@protocol@reference/protocol.schema.json`, by a
+# writer that read no source of ventus, so that the protocol crate's test
+# `path@protocol@tests/independent_backend.rs` shows that a backend can be served from those files
+# with a language's standard library and a general JSON library.
 #
-# Its one dependency is `serde_json`, used through `serde_json::Value` only: Rust's standard library
-# has no JSON parser. It depends on no package of the workspace, `ventus-protocol` included: a
-# dependency on one would make the test show nothing.
+# Its one dependency is `serde_json`, used through `serde_json::Value` and the functions and macro
+# that read and build one (`from_str`, `Map`, `json!`), with no derive and no type that mirrors a
+# type of ventus: Rust's standard library has no JSON parser. It depends on no package of the
+# workspace, `ventus-protocol` included: a dependency on one would make the test show nothing.
+#
+# The sources under src/ are kept as the writer wrote them, changed only by the layout `cargo fmt`
+# writes: an edit by someone who read the source of ventus would mix that reading into what the
+# test shows. So their shape is the writer's, and their answers to the inputs ventus never sends,
+# such as a malformed line or a request before `initialize`, are run by no test: the test drives
+# only what ventus's supervision sends.
+#
+# The package lives under tools/ and belongs to no Component: a binary target in
+# `path@ventus@crates/protocol/` would carry the dependencies of `ventus-protocol`, and as a
+# Component of its own it would take no decision of its own. It is a fixture of the protocol
+# crate's tests, which `issue@ventus@testing-architecture` may move.
 [package]
 name = "ventus-independent-test-backend"
 version = "0.1.0"

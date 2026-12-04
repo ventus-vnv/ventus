@@ -79,3 +79,25 @@ On the owner's word, this item is discussed here and implemented as part of the 
   computes it, a Windows host running the stop's tests, with a test that ends a backend at step 5
   there. This item decides which tests run in the gates and on which hosts. Source: the review
   before the merge of the slice #backend-supervision of `milestone@plans@backend-protocol`.
+
+### Leads from the independent test backend
+
+- The independent test backend, the fixture of slice #independent-test-backend of
+  `milestone@plans@backend-protocol`, is the package `ventus-independent-test-backend` at
+  `path@ventus@tools/independent-test-backend/`, which belongs to no Component: a binary target in
+  `path@ventus@crates/protocol/` would carry that package's dependencies, which the fixture must
+  not have, and as a Component of its own it takes no decision. This item may move it, keeping it
+  free of every package of the workspace.
+- A test reaches a binary of another package by building it: Cargo sets `CARGO_BIN_EXE_<name>` only
+  for the binary targets of the package under test, which a probe of `option_env!` in a test of the
+  protocol crate confirmed. `path@protocol@tests/independent_backend.rs` builds the fixture's two
+  binaries once per run of its file, with the cargo that builds it, `env!("CARGO")`, into a
+  directory under `CARGO_TARGET_TMPDIR`, which lies inside whatever target directory the outer cargo
+  uses. With cargo 1.99.1 on the owner's Linux machine, such a build into the workspace's `target/`,
+  from inside `cargo test`, did not wait on the outer build's lock. A shared way to reach fixture
+  binaries would replace that function.
+- That build sits in a test file of its own, since cargo runs one test binary at a time and a build
+  beside the timing-bound tests of `path@protocol@tests/supervision.rs` loads the machine they
+  measure (`issue@protocol@restart-test-intermittent`). Source: the design audit of slice
+  #independent-test-backend of `milestone@plans@backend-protocol`, in the message of the commit
+  "Apply the design audit of slice 5 of the backend protocol in place".
