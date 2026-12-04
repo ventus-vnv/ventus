@@ -43,3 +43,58 @@ checked; a project backend declares a selected set of its outputs for checking, 
 with a comparator, so "result" in the design would name the outputs that are not checked as well as
 those that are. It would rename the message `project/artifacts` and its types, which every project
 backend answers.
+
+### The backends named by flags on every invocation of ventus `##backends-as-flags`
+
+`live`. Every invocation inside a project would repeat the argv of each backend, where a manifest
+names them once in the project's files and keeps each invocation one short command. It would
+change ventus's command line, which every user of a project types.
+
+### The backends named by environment variables `##backends-in-environment`
+
+`live`. The backends would be named in no file of the project, invisible to a reader of it, and lost
+from one shell to the next. It would change how every project names its backends to ventus.
+
+### A manifest at one fixed path, the project's root `##manifest-at-fixed-path`
+
+`live`. A manifest written in a scratch directory, a use the owner reported, would not be found. It
+would change where every project writes its manifest.
+
+### Layered manifests, merged from several directories `##layered-manifests`
+
+`live`. Every setting would need to be traced to the file it came from, and a merge rule written and
+tested, while a small complete manifest serves the scratch directory the owner reported. A need
+that a complete manifest does not serve reopens it.
+It would change which files an invocation of ventus reads.
+
+### A comparator role of the protocol held by ventus's own backends alone `##builtin-comparator-role`
+
+`live`. A role that no external backend may hold is something the protocol offers a backend of
+ventus and not an external one, which `design@ventus@builtin-through-protocol` rules out. It would
+add a role and its messages to the protocol.
+
+### A kind's default comparator that calls itself exact `##kind-default-comparator`
+
+`live`. `goal@strict-verdicts` lets a checked result agree with its reference only when they are
+identical, unless the project declared a looser comparison for that result; a kind's own notion of
+exact would let two artifacts with different bytes agree with no looser comparison declared, on a
+claim ventus does not check. It would change what an artifact declared with no comparator is
+checked by, in every project.
+
+### Campaign options that set how ventus's comparators compare `##kind-campaign-options`
+
+`live`. `goal@strict-verdicts` admits a looser comparison only where the project declared it for
+that result, and a campaign option set with `-o` is no declaration for an artifact, so such an
+option would loosen checks that no artifact declared. It would add options to ventus's command line.
+
+### A plain boolean artifact for the outcome of a project's own check `##boolean-verdict-artifact`
+
+`live`. A bare boolean names neither the check that gave it, nor its version, nor its options,
+which `goal@traceable-verdicts` asks every verdict to name. It would change the kind through which
+every project reports a check of its own.
+
+### An upload interface to a service documented for any tool `##documented-upload-interface`
+
+`live`. A service usable without the ventus runner is a second product, with a goal of its own, and
+its upload format an interface others consume, while the goals describe the runner and the record
+as one product. It would make the upload format a documented interface of ventus.

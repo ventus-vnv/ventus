@@ -688,13 +688,14 @@ fn rules() -> Vec<&'static str> {
         "**A handle is readable by any process.** Any process of an executor backend reads a task's state from its handle, exit status included, without being the process that started it and without being the task's parent: a local executor's handle names, for instance, a file where a wrapper writes the task's exit status. A task whose exit status is lost is `undetermined`, never `ended` with 0.",
         // `design@protocol@executor-declaration`, `design@protocol@task-states`
         "**An executor may be a scheduler.** An executor that is itself a scheduler, a cluster's for instance, accepts tasks beyond the capacities it declares, and reports them `queued` until it starts them.",
-        // #transport-framing of `milestone@plans@backend-protocol`, harvested by the graph-engine item
+        // `design@protocol@task-stdio-not-inherited`
         "**A task never inherits the executor's standard input or standard output**, which carry the protocol: its standard output and standard error go to the files its description names.",
         // `design@protocol@not-produced-declared`
         "**`project/artifacts` is asked after a failed task too.** Declare every artifact the study declares; one the study did not produce has the status `not-produced` and its reason, and is never left out.",
         // `design@protocol@study-attachments`
         "**An attachment is never checked.** It is a file ventus keeps in the record and the report links. One you expected and could not find is declared with its reason, never left out.",
-        // `design@ventus@builtin-comparators-only`, `goal@strict-verdicts`
+        // `design@ventus@builtin-comparators-only`, `design@ventus@identity-in-core`,
+        // `goal@strict-verdicts`
         "**Kinds and comparators are ventus's.** Declare each artifact of a kind ventus provides, and name, where you name one, a comparator ventus provides for that kind, with its options. With no comparator named, ventus checks that the artifact's bytes are identical to the reference's.",
         // `design@ventus@checks-selected-per-study`, `design@protocol@option-removes-no-artifact`
         "**An option never removes an artifact.** The artifacts a study declares are part of the project's declaration for that study: no option value removes an artifact from what you declare.",

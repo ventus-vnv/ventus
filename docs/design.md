@@ -120,6 +120,142 @@ with external backends wrapped to fit it, makes calls cheaper, and its built-ins
 protocol. Were built-ins written against the core's internals, a project's Rust backend, written
 against the public API, could not become a built-in unchanged.
 
+### The backends ventus ships are inside the `ventus` binary, which starts one by spawning itself in a backend mode `##builtins-in-the-ventus-binary`
+
+A backend that ventus ships, such as its local executor or its generic study backend, is code of the
+`ventus` binary. ventus starts it as a process of its own, by running its own binary in a backend
+mode, one role per process, as any program may serve either role chosen by its argv
+(`design@protocol@program-may-serve-either-role`). A manifest names such a backend
+`builtin:<name>` where it names another backend by its argv (`design@ventus@project-manifest`).
+Installing ventus is installing one binary.
+
+A backend ventus ships speaks the protocol as an external one does
+(`design@ventus@builtin-through-protocol`), so it runs in a process of its own; shipping it inside
+the binary removes the cost of installing it apart, which the nearest rival, one installed program
+per built-in backend, adds for each backend ventus ships. The cost of a process and of a
+serialisation for each built-in is the one `design@ventus@builtin-through-protocol` states.
+
+## Configuring a project's backends
+
+### A project names its backends in a TOML manifest, `ventus.toml`, whose relative paths are read from its own directory `##project-manifest`
+
+A project names the backends ventus runs for it in a TOML file named `ventus.toml`. A backend is
+given as an argv, or as `builtin:<name>` for a backend ventus ships
+(`design@ventus@builtins-in-the-ventus-binary`). A relative path in the manifest is read from the
+manifest's directory. An optional key `root` names the project's directory, by default the
+manifest's, and each backend runs in that directory. The format has no version field
+(`design@ventus@no-compatibility-before-release`). Which file an invocation reads is
+`design@ventus@manifest-search`; how the manifest says which argv serves which role is
+`issue@ventus@graph-engine-and-local-executor`'s, which builds its reader.
+
+Each invocation of ventus inside a project stays one short command, as with Cargo or git, the
+backends being named once in the project's files. A path read from the manifest's directory names
+the same program wherever the user stands. The optional `root` lets a manifest written apart from
+the project, in a scratch directory for instance, still start the project's backend in the
+project's directory rather than in an empty one. The owner reported the uses the format serves: a
+manifest at the project's root, in any directory of it, or in a scratch directory when needed.
+The rivals each fail one of these needs: the backends named by flags on every invocation make each
+invocation long (`rejected@ventus@backends-as-flags`), and the backends named by environment
+variables are in no file of the project and are lost from one shell to the next
+(`rejected@ventus@backends-in-environment`). The manifest is a format each project writes, an
+interface others consume.
+
+### An invocation uses the nearest `ventus.toml` from its current directory upward, whole, or the one `--manifest` names, and prints its path before it starts anything `##manifest-search`
+
+ventus looks for `ventus.toml` in the current directory, then in each parent directory, and uses the
+nearest one it finds, whole, merged with no other. `--manifest <path>` names a manifest and skips the
+search. Before it starts anything, ventus prints the path of the manifest it uses. A resume reads
+no manifest of the project (`design@ventus@resume-from-the-record`).
+
+The search lets a project write its manifest at its root or in a scratch directory, the uses the
+owner reported (`design@ventus@project-manifest`), and run ventus from any directory below it. The
+printed path makes visible a stray manifest of a parent directory picked up by the search. The
+rival of a manifest at one fixed path, the project's root, fails the scratch directory
+(`rejected@ventus@manifest-at-fixed-path`). The rival of layered manifests merged from several
+directories needs every setting traced to the file it came from, and a merge rule written and
+tested, while a small complete manifest serves a scratch directory
+(`rejected@ventus@layered-manifests`); a need that a complete manifest does not serve reopens it.
+
+### A backend's option values come from the manifest and from `-o`, and ventus checks and lists them by the backend's declarations `##backend-option-values`
+
+The user sets the values of a backend's options in the manifest, under `[options.<role>]`, and
+overrides one for a campaign with `-o <role>.<name>=<value>`; an option set nowhere takes its
+default. ventus checks each value against the option's declaration
+(`design@protocol@backend-options`) before the campaign starts, then sends the values in
+`initialize`, where the backend refuses what only it can judge
+(`design@protocol@option-values-in-initialize`). `ventus options` lists the options that the
+manifest's backends declare. How ventus learns the declarations before it checks the values is
+`issue@ventus@graph-engine-and-local-executor`'s.
+
+The owner reported the need: a project's backend uses runtime options of the project, such as
+which build of TrioCFD a TrioCFD backend runs. It derives from `goal@reuse-across-projects`, which
+says that ventus assumes no vocabulary of the project: knowing no option by name, ventus reads each
+from its declaration, and so can check, list and record every one
+(`design@ventus@campaign-record`). The rival, free arguments passed to the backend unparsed, leaves
+ventus able to do none of the three (`rejected@protocol@unparsed-backend-arguments`).
+
+## A campaign's creation, record and resume
+
+### A campaign that needs a capability one of its backends lacks is refused when it is created `##capability-refused-at-creation`
+
+When ventus creates a campaign, it compares the features the campaign needs, such as supplying a
+reference, with the capabilities each of its backends declares in its reply to `initialize`
+(`design@protocol@backend-capabilities`), and refuses the campaign when a backend lacks one.
+`issue@ventus@graph-engine-and-local-executor` builds the refusal with the first campaign.
+
+A campaign that needs a feature a backend lacks cannot complete. Refused at its creation, it fails
+before any work runs; the nearest rival, a request for the missing feature refused when it arrives,
+fails the campaign after the work that came before that request, hours or days of it.
+
+### A campaign's record keeps what the campaign ran with, as resolved `##campaign-record`
+
+The record of a campaign keeps the manifest as resolved, with its path and each backend's resolved
+argv; the values of the backends' options as resolved, defaults included; the selection of studies
+as the user gave it and the list of studies it resolved to; the name and the version of each
+backend (`design@protocol@backend-name-and-version`); the artifacts each study declared, those not
+produced with their reasons (`design@protocol@not-produced-declared`); and the attachments, those
+not produced with theirs (`design@protocol@study-attachments`). The record's layout is
+`issue@ventus@run-record-and-provenance`'s.
+
+It derives from three goals. `goal@traceable-verdicts` asks that a check can be reproduced, so the
+record names the backends, their versions and the option values that the declarations it followed
+came from. `goal@resumable-campaigns` asks that a resume never mix work done on two versions of the
+project, so a resume reads what the campaign ran with from the record
+(`design@ventus@resume-from-the-record`). `goal@strict-verdicts` asks that a checked result missing
+from the campaign is shown, so an artifact not produced is recorded with why. A record that kept
+the inputs as written, the manifest's argv unresolved or the selection without the studies it
+resolved to, would leave a reader, and a resume, to resolve them again against a project that may
+have changed. The environment is not recorded (`design@ventus@environment-not-recorded`).
+
+### ventus records nothing of the environment it gives a backend, and the backend reports in `project/provenance` what it used of it `##environment-not-recorded`
+
+A backend inherits ventus's environment (`design@protocol@backend-environment`), and no part of
+that environment enters the campaign's record. What the backend took from it that a study's result
+depends on, a resolved program's path and its SHA-256 for instance, it reports in
+`project/provenance` (`design@protocol@project-messages`), which the record keeps.
+
+The environment may hold secrets, which travel there rather than in options
+(`design@protocol@options-hold-no-secret`), and a record that kept the environment would write them
+into a file that is copied and archived (`goal@durable-record`). ventus cannot make a project
+backend use a program it resolved before, but by comparing the provenance a resumed campaign's
+backend reports with the recorded one it can refuse to mix the two
+(`design@ventus@resume-from-the-record`). The earlier tool's guard, taking the program from its
+record, needs ventus to know the program by name, which `goal@reuse-across-projects` rules out.
+
+### A resume runs from the campaign's record, never from the project's current manifest, options or selection `##resume-from-the-record`
+
+A resume looks for no manifest: it uses the recorded manifest, the recorded option values, and
+accepts no new ones, and runs the recorded list of studies without resolving the selection again
+(`design@ventus@campaign-record`). It compares the names and the versions that the backends give in
+`initialize`, and the provenance they report (`design@protocol@project-messages`), with the
+recorded ones. What follows a difference is `issue@ventus@detach-stop-resume`'s.
+
+It derives from `goal@resumable-campaigns`, which asks that a resume never mix work done on two
+versions of the project: a resume that read the manifest again from where it is started, or after
+the manifest was edited, could start other backends, and a selection resolved again could pick
+other studies from a changed project. Reading the record removes the question of what a changed
+manifest means at resume.
+
 ## Development policies
 
 ### A mechanical task the project's own instructions require at a recurring moment is a command of xtask `##mechanical-tasks-as-commands`
@@ -274,6 +410,122 @@ surface significantly. The shape is not built and is not rejected: it comes back
 data fits no kind of ventus and reducing it on the project's side loses a comparison the project
 needs.
 
+### ventus's comparators are a library of ventus that its core and a service both link, and no backend takes part in a comparison `##comparators-in-core`
+
+The comparators of ventus's kinds (`design@ventus@builtin-comparators-only`) are code of a library
+of ventus, which ventus's core and a service of ventus (`goal@shared-service`) both link. No backend
+and no role of the protocol takes part in a comparison: ventus runs it
+(`design@ventus@comparison-as-task`). `issue@ventus@checks-and-references` builds the comparators.
+
+A service compares any two kept campaigns (`goal@campaign-history`, `goal@shared-service`), so it
+needs ventus's comparators as code it links, not as a program a run of ventus starts. The nearest
+rival, a comparator role kept in the protocol and held by ventus's own backends alone, is a role no
+external backend may hold, which `design@ventus@builtin-through-protocol` rules out: the protocol
+offers a backend of ventus nothing it does not offer an external one
+(`rejected@ventus@builtin-comparator-role`).
+
+### A comparison is a task, which an executor runs, whose command starts the `ventus` binary in a comparison mode `##comparison-as-task`
+
+ventus describes each comparison as a task (`design@protocol@task-description`), which an executor
+backend runs like any task of the campaign. Its command runs the `ventus` binary in a comparison
+mode, and it writes a result file, whose format is `issue@ventus@checks-and-references`'s.
+
+A comparison of large fields can take as long as a study's run. As a task it is placed by the
+scheduler, as `goal@campaign-ends-early` asks of all the work, and reached by a stop through its
+handle, as `goal@complete-stop` asks; and it runs as soon as its artifacts exist, during the
+campaign, which `goal@early-results` asks. A comparison run inside a long-lived process of ventus
+would escape the scheduler and the stop, as work done inside a backend does
+(`design@protocol@heavy-work-as-tasks`). Its cost is a result file besides the messages.
+
+### A comparison takes the paths of an artifact's two sides and an output directory, never a run `##comparison-on-paths`
+
+A comparison is given the path of the artifact on the campaign's side, the path of the artifact on
+the reference's side, and the directory it writes its output to. It reads no run of ventus.
+
+It derives from `goal@campaign-history`, which asks ventus to compare any two kept campaigns: a
+comparison given paths runs between two kept campaigns, outside any run, as well as within one. A
+comparison given a run could compare only within it.
+
+### Either side of a comparison may be absent, and every comparator writes its display against an empty side `##one-sided-check`
+
+Either path given to a comparison may be absent (`design@ventus@comparison-on-paths`). A comparator
+says whether it needs a reference or judges one side alone by a criterion. Every comparator accepts
+an absent side and still writes its display, showing the present side against an empty one. What
+verdict a comparison with one side gives is `issue@ventus@checks-and-references`'s, and how the
+report shows it is `issue@ventus@campaign-report`'s.
+
+The goals' head says each checked result is compared with the matching result of a reference "or
+judged by a criterion the project declares" (`register@goal`), and `goal@strict-verdicts` says a
+checked result missing from the reference is shown as new. The nearest rival, a comparison of two
+paths both present, can neither judge one artifact by a criterion nor show an artifact with no
+reference side; a second comparison that judges one path would do both, where one comparison with
+an absent side already does. The earlier tool's comparators also accepted no file for one side and
+showed an added, removed or not generated artifact against an empty side
+(`path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 1278 to 1308 and 343 to 349 on
+TrioCFD's branch `next`).
+
+### A comparison's display is written into the record as static files when the check runs `##display-at-check`
+
+A comparison writes, in its result file's directory, a display of what it compared: an HTML fragment
+and the files it uses, which ventus places in the campaign's report. Nothing runs to build a display
+when the report is viewed.
+
+`goal@durable-record` asks that a campaign's report opens in a web browser with no server running.
+A report opened from disk cannot
+load the result files, since Chromium refuses `fetch` of `file://` URLs by default, so the nearest
+rival, a viewer run when the report is viewed, would have to embed the data at check time anyway.
+That refusal is an assumption of the session, from the browser's documented behaviour, never
+measured; `issue@ventus@campaign-report` checks it, and the decision is argued again if it turns
+false.
+
+### An artifact whose project declared no comparator is compared as identical bytes, recorded as `ventus/bytes` at ventus's version, and no kind has a default comparator `##identity-in-core`
+
+Where a project backend names no comparator for an artifact, ventus compares the artifact's two
+sides byte for byte, and the record names that comparison `ventus/bytes`, at ventus's own version,
+as it names any comparison (`goal@traceable-verdicts`). Byte identity is no kind: it is the check
+that applies when none is declared, and no kind of ventus has a default comparator of its own.
+
+`goal@strict-verdicts` says a checked result agrees with its reference only when they are
+identical, unless the project declared a looser comparison for that result. Identity in a kind's
+own terms would let two artifacts with different bytes agree with no looser comparison declared,
+which the goal's sentence rules out, so no reading of the goal is taken. The nearest rival, a kind's
+default comparator that calls itself exact, as the earlier tool's kinds had, would make ventus
+trust a claim it does not check (`rejected@ventus@kind-default-comparator`). Its cost: a project
+names a comparator for every artifact whose bytes change from run to run, a PDF holding a date for
+instance, or declares the file an attachment, which nothing checks
+(`design@protocol@study-attachments`).
+
+### A comparison depends only on its comparator, the comparator's version and the options declared for the artifact, and reports any fact it depends on and cannot choose `##comparison-depends-on-declaration`
+
+No campaign option of ventus and no setting from outside the artifact's declaration, such as an
+environment variable or a configuration file, reaches a comparator or loosens a comparison. A fact
+a comparison depends on and cannot choose, such as the version of an external tool it runs, is
+written in its result file. Whether a project backend may derive what it declares for an artifact
+from a value of its own options is Q1 of `issue@ventus@checks-and-references`.
+
+`goal@strict-verdicts` admits a looser comparison only where the project declared it for that
+result, and a campaign option set with `-o` is no declaration for an artifact: the nearest rival,
+campaign options that set how ventus's comparators compare, would loosen checks that no artifact
+declared (`rejected@ventus@kind-campaign-options`). `goal@traceable-verdicts` asks that a check
+name the comparison, its version and its options so that it can be reproduced, so a fact the check
+depends on beyond these is reported. Its cost: a setting a comparison needs is declared as an option
+for each artifact it applies to.
+
+### ventus provides a kind `verdict`, through which a project reports the outcome of a check run on its side, with the check's name, version and options `##project-verdict-kind`
+
+An artifact of the kind `verdict`, which a project backend declares like any other, holds the
+outcome of a check the project ran on its side, the name, the version and the options of that check,
+and an optional file of details. ventus runs no code of the project's check: a service shows the
+recorded verdict and the check that gave it, and two kept campaigns are compared, for a `verdict`
+artifact, by their recorded outcomes. The kind's contract is
+`issue@ventus@checks-and-references`'s.
+
+It serves a check only the project can run, such as a classifier that is not deterministic, which
+`design@ventus@builtin-comparators-only` sends to the project's side. `goal@traceable-verdicts` asks
+that each verdict name the criterion used, at which version and with which options: the nearest
+rival, a plain boolean artifact, names none of them (`rejected@ventus@boolean-verdict-artifact`).
+Its cost: a service cannot apply such a check again to an older campaign.
+
 ### The project selects its artifacts in what it declares for each study, and no campaign option removes one from the checks `##checks-selected-per-study`
 
 Which outputs of a study are artifacts, and so checked, is part of what the project declares for
@@ -308,3 +560,21 @@ it by name. An argument or a fact that ranks the two reopens the choice.
 That the output is shown stands on the goal's rule that a checked result missing on either side is
 shown, never passed over: here the check is missing on the campaign's side, and silence would pass
 over a check that the reference made.
+
+## The shared service
+
+### Only the ventus runner sends a campaign to a service, and the interface it sends through is documented for no other tool `##ingest-sources`
+
+What a service of ventus receives of a campaign (`goal@shared-service`) is sent by ventus running
+the campaign, started by hand or by a continuous integration, with a token given to it as a secret.
+ventus documents no interface through which another tool sends a campaign to a service; an interface
+the runner uses is not hidden, and a tool that uses it does so outside what ventus documents.
+`issue@ventus@history-and-approval-server` builds the service.
+
+`goal@shared-service` says a service receives what a campaign sends it, and the goals describe the
+runner and the record as one product. The nearest rival, an upload interface
+documented for any tool, makes the service usable without the runner: a second product, with a goal
+of its own, whose upload format becomes an interface others consume
+(`rejected@ventus@documented-upload-interface`). No interface documented for other tools, over a
+documented one: the owner ranked the cost of that second product above the cost of no tool but the
+runner using the service as documented, which no goal ranks.

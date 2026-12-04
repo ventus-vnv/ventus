@@ -136,7 +136,7 @@ answers `project/reference` declares (`design@protocol@reference-supply`).
 
 A capability is declared at the handshake so that ventus can know what a backend lacks before any
 work, and refuse a campaign that needs it when the campaign is created, not days into it
-(#arg-7 of `milestone@plans@backend-protocol`). The nearest rival, no declaration, with a request
+(`design@ventus@capability-refused-at-creation`). The nearest rival, no declaration, with a request
 for a missing feature refused when it arrives, lets a campaign fail after hours of work. A flag
 that keeps an earlier version working is the rival that `design@protocol@version-exchange` defeats
 (`rejected@protocol@version-flags`): a version mismatch is refused, whatever the flags.
@@ -942,6 +942,21 @@ Slurm allocation `mpirun` takes the allocation it is given, an assumption of the
 checked against TRUST's sources. The rival, an executor that owns the launcher, `mpirun` on a
 workstation and `srun` on Slurm, is more portable, and fights a project that has its own launcher
 (`rejected@protocol@executor-owns-launcher`).
+
+### An executor backend gives a task neither its standard input nor its standard output `##task-stdio-not-inherited`
+
+An executor backend starts each task with a standard input and a standard output other than its
+own: the task's standard output and standard error go to the files its description names
+(`design@protocol@task-description`), and its standard input is none of the backend's. How the local
+executor does so is `issue@ventus@graph-engine-and-local-executor`'s. No type carries the rule, so
+the reference document states it.
+
+A backend's standard input carries ventus's requests and its standard output the backend's answers,
+protocol messages only, one per line (`design@protocol@transport-framing`,
+`design@protocol@stdout-protocol-only`). A task that inherited the backend's standard output would
+write lines that are no message into the stream, and one that inherited its standard input would
+read bytes of the requests ventus writes to the backend. The rival is what starting a process does
+by default: the process inherits the standard input and output of its parent.
 
 ### A duration is a JSON number of seconds, in a member whose name ends in `_s` `##durations-in-seconds`
 
