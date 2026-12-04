@@ -237,9 +237,7 @@ options; no message of the protocol declares a comparator, none asks a backend t
 protocol has no comparator role (`design@protocol@project-and-executor-roles`). A project's data
 that no kind of ventus covers is reduced by its backend to a kind ventus provides; a check that only
 the project can run, such as a classifier that is not deterministic, runs on the project's side and
-is reported to ventus as its outcome, which ventus keeps, so that two kept campaigns are compared by
-the outcomes they recorded and the project's check is not run again; the kind that carries such an
-outcome is designed in `milestone@plans@backend-protocol`, whose last landing records it.
+is reported to ventus as its outcome.
 
 It derives from `goal@campaign-history`, which asks ventus to compare any two kept campaigns: a
 comparator that only the project holds cannot run between two campaigns kept by a service
