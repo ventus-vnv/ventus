@@ -17,9 +17,11 @@ use std::ffi::OsString;
 use std::fs;
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, Stdio};
+use std::sync::mpsc;
 use std::sync::OnceLock;
-use std::time::Duration;
+use std::thread;
+use std::time::{Duration, Instant};
 
 use serde::de::DeserializeOwned;
 use serde::Serialize;
@@ -271,13 +273,7 @@ fn another_version_is_refused_with_both_versions() {
         let mut stdin = child.stdin.take().expect("stdin is piped");
         writeln!(stdin, "{request}").expect("the request is written");
         drop(stdin);
-        let mut line = String::new();
-        BufReader::new(child.stdout.take().expect("stdout is piped"))
-            .read_line(&mut line)
-            .expect("the answer is read");
-        child
-            .wait()
-            .expect("the backend exits at the end of its input");
+        let line = answer_within(&mut child, Duration::from_secs(5));
 
         let answer: Value = serde_json::from_str(&line).expect("the answer is JSON");
         assert_eq!(answer["id"], json!(1), "{role:?}: {answer}");
@@ -292,6 +288,37 @@ fn another_version_is_refused_with_both_versions() {
             },
             "{role:?}"
         );
+    }
+}
+
+/// The first line `child` writes, read in a thread of its own, and the child's exit, each within
+/// `bound`. A backend that never answers, or that keeps running once its input has ended, fails the
+/// test and is killed, rather than holding the test, and the gate that runs it, without end.
+fn answer_within(child: &mut Child, bound: Duration) -> String {
+    let stdout = child.stdout.take().expect("stdout is piped");
+    let (sender, receiver) = mpsc::channel();
+    thread::spawn(move || {
+        let mut line = String::new();
+        let read = BufReader::new(stdout).read_line(&mut line).map(|_| line);
+        let _ = sender.send(read);
+    });
+    let deadline = Instant::now() + bound;
+    let line = match receiver.recv_timeout(bound) {
+        Ok(read) => read.expect("the answer is read"),
+        Err(_) => {
+            let _ = child.kill();
+            panic!("the backend wrote no answer within {bound:?}");
+        }
+    };
+    loop {
+        match child.try_wait().expect("the backend's state is read") {
+            Some(_) => return line,
+            None if Instant::now() >= deadline => {
+                let _ = child.kill();
+                panic!("the backend did not exit within {bound:?} of the end of its input");
+            }
+            None => thread::sleep(Duration::from_millis(20)),
+        }
     }
 }
 
