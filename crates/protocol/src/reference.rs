@@ -811,3 +811,63 @@ fn role_name(role: Role) -> String {
         _ => unreachable!("a role is written as its name"),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // A committed pair of the same version is kept, whatever the schema's hash now, so that the
+    // guard's test still fails once the files are written again.
+    #[test]
+    fn committed_pair_of_the_same_version_is_kept() {
+        let committed = Guard {
+            version: PROTOCOL_VERSION.to_owned(),
+            schema_sha256: "x".to_owned(),
+        };
+        let document = generate(Some(&committed)).document;
+        assert_eq!(read_guard(&document), Some(committed));
+    }
+
+    // A committed pair of another version, or none, gives way to the pair of this version and the
+    // schema's hash.
+    #[test]
+    fn pair_of_another_version_or_none_is_written_anew() {
+        let other = Guard {
+            version: format!("{PROTOCOL_VERSION}0"),
+            schema_sha256: "x".to_owned(),
+        };
+        for committed in [Some(&other), None] {
+            let generated = generate(committed);
+            assert_eq!(
+                read_guard(&generated.document),
+                Some(Guard {
+                    version: PROTOCOL_VERSION.to_owned(),
+                    schema_sha256: schema_sha256(&generated.schema),
+                })
+            );
+        }
+    }
+
+    // An example reads back only as its own value: a value of its type that decodes to another
+    // value is refused, as is one that does not decode.
+    #[test]
+    fn reads_back_refuses_another_value() {
+        let mut generator = SchemaGenerator::default();
+        let example = Example::of(&mut generator, StudiesParams {});
+        assert_eq!(example.reads_back(&json!({})), Ok(()));
+        let example = Example::of(
+            &mut generator,
+            ReferenceArtifact {
+                name: "a".to_owned(),
+                path: "/p".to_owned(),
+            },
+        );
+        assert!(example
+            .reads_back(&json!({"name": "a", "path": "/p"}))
+            .is_ok());
+        assert!(example
+            .reads_back(&json!({"name": "b", "path": "/p"}))
+            .is_err());
+        assert!(example.reads_back(&json!({"name": "a"})).is_err());
+    }
+}
