@@ -64,3 +64,8 @@ entry, naming the runs.
   9 times its start timeout, so a load that slows it by a factor of 1.8 crosses the bound; where the
   time goes beyond the start timeout is not established. Both tests failing under a full-package
   mutation run suggests one cause, load, for this entry and for the flood test: an assumption.
+- The repair of slice 4's review ran `cargo x gates` 10 times on its branch:
+  `crashed_backend_is_restarted_up_to_the_bound` failed in 2 of them, both with `left: 1, right: 2`
+  on the count of started processes, and passed 15 runs in a row of its file alone. This is the
+  reproduction under load that "What would close it" asks for, reported by that agent; its logs
+  were kept outside the tree and the proposed cause is not yet checked against them.

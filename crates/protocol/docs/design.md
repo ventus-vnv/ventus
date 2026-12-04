@@ -353,9 +353,12 @@ dictionaries, whose keys are names that the project or the executor chooses, hol
 a task's resources, an executor's capacities, the `resolved` of `project/provenance`, a
 comparator's options, and a handle, which is any JSON value.
 
-In the crate, the function `decode_result` decodes a result into its type and refuses the first
-member of the input that is absent from the decoded value written back, so that the types need no
-rule of their own and a type that serves both as a result and as params, as the task description
+In the crate, the function `decode_result` decodes a result into its type and writes the decoded
+value back; a member of the input absent from what is written back is one the type does not read,
+and is refused, unless replacing its value makes the input fail to decode or decode to another
+value: a declared member written
+with the value its type writes as absent, such as `"reference": false` or `"detail": null`, is read,
+and accepted. So the types need no rule of their own and a type that serves both as a result and as params, as the task description
 does for the result of `project/tasks` and the params of `executor/start`, keeps the rule of params
 (`design@protocol@unknown-members-not-judged`). The supervision decodes the reply to `initialize`
 with it, and reports a refused reply as invalid, naming the path; the items that build the
