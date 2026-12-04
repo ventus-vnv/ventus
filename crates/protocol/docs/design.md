@@ -220,7 +220,7 @@ structure from an array of its fields in order, so the refusal is a rule of the 
 The function `decode_params` of the crate reads the params of a request that has none as `{}`,
 and decodes them into the message's type, which refuses them where the type has a required member.
 The serving loop answers an `initialize` with no params -32602, row 7 of
-`design@protocol@error-codes`, since its params hold no member `protocol`.
+`design@protocol@error-codes`, since absent params are no object holding a member `protocol`.
 
 JSON-RPC 2.0, section 4, says that params "MAY be omitted", and
 `design@protocol@request-envelope` admits a request without them. The nearest rival refuses absent
@@ -351,7 +351,7 @@ mistake is not reported, nor a misspelled member beside a well-formed `result` o
 response whose only `result` or `error` is misspelled is still refused, since a response holds
 exactly one of them.
 
-### A result holding a member the protocol does not declare is refused, but in an open dictionary whose keys are names `##result-members-refused`
+### A result holding a member its type does not read is refused, but in an open dictionary whose keys are names `##result-members-refused`
 
 A result, the reply to `initialize` or the result of a role message, is refused when it, or an
 object it holds, holds a member beyond those its type declares. The refusal names the member's
@@ -997,7 +997,7 @@ instance, so that the verdicts of one campaign would rest on two builds.
 
 ### An option never removes an artifact from what a backend declares for a study `##option-removes-no-artifact`
 
-A backend declares for a study the same artifacts whatever the values of its options.
+No value of a backend's options removes an artifact from those the backend declares for a study.
 
 It applies `design@ventus@checks-selected-per-study`. The rival, an option that removes an
 artifact, would be a setting outside the project's declaration for the study that changes which
@@ -1009,5 +1009,6 @@ A backend declares no option whose value is a secret, and the reference document
 author. A secret a backend uses travels in its environment (`design@protocol@backend-environment`).
 
 ventus records the values of the options with the run, as it records each option from its
-declaration (`design@protocol@backend-options`), so a secret given as an option would be written
-into the record. No rival was proposed.
+declaration (`design@protocol@backend-options`), a recording that
+`issue@ventus@graph-engine-and-local-executor` builds, so a secret given as an option would be
+written into the record. No rival was proposed.

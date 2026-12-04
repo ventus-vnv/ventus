@@ -125,7 +125,7 @@ pub enum TaskState {
     /// `signal`; [`crate::decode_result`], which ventus reads a result with, refuses it.
     // A copy of `design@protocol@result-members-refused` for a backend's author.
     #[schemars(
-        description = "Ended, by its own exit or by a signal: the object then holds exactly one of `exit_code` and `signal`; ventus refuses one that holds both."
+        description = "Ended, by its own exit or by a signal: the object then holds exactly one of `exit_code` and `signal`, never both."
     )]
     Ended {
         /// How the task ended.
