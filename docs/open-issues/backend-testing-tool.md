@@ -72,3 +72,28 @@ A milestone document that schedules this work. Adding that document closes this 
   and neither it nor RFC 8259 says whether the two numbers are one. No JSON library known to write
   them so was measured; the tool is where such a backend learns why. Source: the review of the
   slice #backend-supervision of `milestone@plans@backend-protocol`, its spec-first axis.
+
+### Leads from the independent test backend
+
+- The writer of the independent test backend, `path@ventus@tools/independent-test-backend/`, an
+  agent given only the generated reference document, `path@protocol@reference/protocol.md`, listed
+  the inputs whose answer the document leaves to the backend. A tool that judges a backend against
+  the protocol must either leave each unjudged or have the protocol state its answer first:
+  - absent params on a method other than `initialize`: the writer answers -32602, while the crate's
+    serving loop reads them as `{}` (`design@protocol@absent-params-read-as-empty`); ventus never
+    sends them;
+  - an option the backend does not declare, which the writer ignores, and a value of the wrong type
+    for a declared option, which it refuses with -32003 rather than -32602; ventus checks the
+    values against the declarations first;
+  - a study the backend did not list, or a handle the executor never issued: no error code of the
+    document names the case, and the writer answers -32602 for a study and reads any handle as
+    ended with exit code 0;
+  - how deep row 13 checks params, a nested `TaskDescription` included;
+  - `executor/wait` answering at once when every task is final, and a zero or negative `timeout_s`.
+
+  The schema, `path@protocol@reference/protocol.schema.json`, marks no result type as refusing
+  undeclared members, which the rule "Members beyond those declared" of the document refuses
+  (`design@protocol@result-members-refused`): a tool that validates a result against the schema
+  alone does not report a misspelled member. Source: the writer's report, in the message of the
+  commit "Add the independent test backend and drive it through the supervision", slice
+  #independent-test-backend of `milestone@plans@backend-protocol`.
