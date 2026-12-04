@@ -103,6 +103,10 @@ A milestone document that schedules this work. Adding that document closes this 
   record search of `milestone@plans@backend-protocol`, its verdict on
   `issue@ventus@goal-reuse-across-projects`; `milestone@plans@backend-protocol` #project-manifest.
   This item builds the reader.
+- The manifest's reader names a backend for each role it starts, since each backend process holds
+  exactly one role, and one program may serve either role, chosen by its argv; how the manifest's
+  `[backends]` says which argv serves which role is this item's to decide. Source:
+  `milestone@plans@backend-protocol`, section "Later consequences", on #roles-per-program.
 - The earlier tool failed only the study whose backend made a defect in a declaration: "One study's
   failure is never the campaign's" (`#study-isolation`). Source:
   `path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 723 on `next`, and line 1119 on `next`
