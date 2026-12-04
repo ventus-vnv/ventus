@@ -1,15 +1,21 @@
-# Slice 3 of the backend protocol: role messages and the reference
+# Slice 4 of the backend protocol: role messages and the reference
 
-The spec of slice 3 of `milestone@plans@backend-protocol`. Read the milestone document whole
+The spec of slice 4 of `milestone@plans@backend-protocol`. Read the milestone document whole
 before this spec, as `skill@knowledge-architect-planning@working-a-slice` says. The threads,
 arguments and decided design it cites are items and sections of the milestone document. This spec
 is harvested when its slice lands: its directory moves under the milestone's harvested/
 directory, frozen there, and leaves with the milestone.
 
+The second design discussion of the milestone revised this spec: it drafts the messages of the two
+roles that slice 3, `spec@backend-protocol@one-role-per-process`, leaves, and no message of a
+comparator (`thread@backend-protocol@builtin-comparators-only`); the reversals that discussion
+decided are slice 3's harvest, not this slice's.
+
 ## Builds
 
-- **The types of every message of the three roles**, as drafts, in the protocol crate, per the
-  milestone document's "Decided design":
+- **The types of every message of the two roles**, as drafts, in the protocol crate, per the
+  milestone document's "Decided design". A backend process holds one role
+  (`thread@backend-protocol@roles-per-program`), and serves the messages of that role alone:
   - project (`thread@backend-protocol@project-messages`,
     `thread@backend-protocol@study-selection`, `thread@backend-protocol@reference-supply`,
     `thread@backend-protocol@study-attachments`, `thread@backend-protocol@artifacts-after-failure`):
@@ -21,12 +27,6 @@ directory, frozen there, and leaves with the milestone.
   - executor (`thread@backend-protocol@executor-messages`): capacities with the oversubscribable
     flag and a polling interval in `initialize`; `executor/start` returning an opaque handle;
     `executor/status`, `executor/kill` and `executor/wait` on lists of handles; the named states;
-  - comparator (`thread@backend-protocol@comparator-role`,
-    `thread@backend-protocol@comparison-as-task`, `thread@backend-protocol@one-sided-check`):
-    declared comparators, each under a kind name, with name, version, options and whether it needs a
-    reference side, no default comparator and no campaign options; `comparator/compare` taking the
-    campaign side and the reference side, either one absent, and an output directory, and returning
-    a task description;
   - the task description (`thread@backend-protocol@task-description`,
     `thread@backend-protocol@parallel-launch`): argv, added environment, run-relative directory,
     stdout and stderr files, walltime, resources with `cores`, `processes` and cores per process;
@@ -36,7 +36,7 @@ directory, frozen there, and leaves with the milestone.
     backend, the error -32003 with `option` and `reason`, row 9 of the milestone document's first
     mapping table, which the serving loop gains here: `initialize` of slice 1's `Backend` returns
     the reply's content or that refusal;
-  - the executor capacities and the comparator declarations, also in the reply of `initialize`;
+  - the executor capacities, also in the reply of `initialize`;
   - warnings in answers (`thread@backend-protocol@backend-diagnostics`).
 - **The schema and the reference document**, generated from those types and committed:
   `planned@protocol@reference/protocol.schema.json` and
@@ -45,17 +45,14 @@ directory, frozen there, and leaves with the milestone.
   statelessness; stable study identities; a handle readable by any instance, exit status included;
   no task inherits the executor's stdin or stdout; a resume compares the provenance the backend
   reports; `project/artifacts` is asked after a failed task too; an attachment is never checked;
-  every comparator accepts an absent side and still writes its display; a comparison depends only on
-  its comparator, its version and the options declared for the artifact, and a comparator backend
-  takes no setting that can loosen it from anywhere else, its environment and its own files
-  included; a fact a comparison depends on and the comparator cannot choose, an external tool's
-  version for instance, is reported in the comparison's result file; the one-line framing and the
+  an artifact is declared of a kind ventus provides, with a comparator of ventus where it names one;
+  a backend process holds one role and serves that role's messages; the one-line framing and the
   first mapping table, with its order and its fixed messages; the stop a backend must obey.
 - **The guard on the protocol version.** The committed reference holds `PROTOCOL_VERSION` beside a
   hash of the generated schema, and a test fails when the schema's hash changed and the version did
   not, naming the rule of the milestone document's "Version exchange". The slice chooses the hash
   function and names its dependency, if any. This slice changes the shape of messages, so it moves
-  the version, as that rule asks.
+  the version again, from the value slice 3 chose, as that rule asks.
 - **A command of xtask**, `cargo x protocol-reference`, a subcommand in `path@xtask@src/main.rs`,
   that regenerates both files (`design@ventus@mechanical-tasks-as-commands`). `xtask` does not
   depend on the protocol crate: the command runs the generator through cargo, either as a test of
@@ -93,7 +90,7 @@ table says. This slice builds types, their serialisation and their documentation
 6. **The JSON of an enum is readable without Rust.** Each enum of the messages is encoded in a shape
    the reference document states in plain JSON terms, such as an object with a named tag field, so
    that an author in Python or C++ can read it (premortem cause 4). Tested by
-   `acceptance@backend-protocol@a2-reference-document-alone` at slice 4, and by reading the
+   `acceptance@backend-protocol@a2-reference-document-alone` at slice 5, and by reading the
    document at this slice's review.
 
 ## Audit subjects
@@ -112,19 +109,17 @@ table says. This slice builds types, their serialisation and their documentation
   enums.
 - The earlier tool's binding criterion `core-agnostic`, "kinds, comparators and viewers belong to
   `vnv`; a backend only declares artifacts" (`path@elsewhere@tools/vnv-pipeline/docs/design.md`,
-  line 1684 on `next`), which `thread@backend-protocol@comparator-role` departs from: the head this
-  slice's harvest writes for that thread names it as a rival, with the owner's ground of round 2
-  that a project ships comparisons for its own formats. Found by the comparison with the earlier
-  tool at slice 1's design audit.
+  line 1684 on `next`), which `thread@backend-protocol@builtin-comparators-only` now agrees with:
+  `project/artifacts` declares artifacts of kinds ventus provides. Found by the comparison with the
+  earlier tool at slice 1's design audit.
 - The reference document states that a line is split on the byte 0x0A alone (section "Readings" of
   the milestone document). A splitting function that also splits on U+0085, U+2028 or U+2029, which
   a JSON string may hold raw, as Python's `str.splitlines` does, would cut a message: an
   observation of the specification reading at slice 1's design audit, from Python's documentation,
   not measured.
 - The `expect` in the method `initialize` of `Session`, in `path@protocol@src/serve.rs`, rests on
-  the reply of `initialize` serialising whatever its fields hold; the option declarations, the
-  executor capacities and the comparator declarations this slice adds to the reply are read against
-  that premise, so that the `expect` stays unreachable. Found by the review of slice 1.
+  the reply of `initialize` serialising whatever its fields hold; the option declarations and the
+  executor capacities this slice adds to the reply are read against that premise, so that the `expect` stays unreachable. Found by the review of slice 1.
 - The typed dispatch per role refuses params given by position, as the serving loop does for
   `initialize` (`design@protocol@initialize-params-by-name`): the JSON library decodes a structure
   from an array of its fields in order, so a role message accepts params by position unless its
@@ -148,30 +143,24 @@ of the Component `protocol`, as interface decisions (test 1 of what earns a head
 others consume): `thread@backend-protocol@project-messages`,
 `thread@backend-protocol@reference-supply`, `thread@backend-protocol@executor-messages`,
 `thread@backend-protocol@task-description`, `thread@backend-protocol@parallel-launch`,
-`thread@backend-protocol@comparator-role`, `thread@backend-protocol@comparison-as-task`,
 `thread@backend-protocol@heavy-work-as-tasks`, `thread@backend-protocol@backend-options`,
 `thread@backend-protocol@study-selection`, `thread@backend-protocol@backend-diagnostics`,
-`thread@backend-protocol@study-attachments`, `thread@backend-protocol@artifacts-after-failure`,
-`thread@backend-protocol@one-sided-check`; and `thread@backend-protocol@protocol-source`. The head
-of `thread@backend-protocol@comparator-role` records, as a premise attributed to the owner, the
-owner's expectation that a project's own kinds of artifacts and comparisons are not very hard to
-support if they are planned for early on; the rule that a comparison depends only on its comparator,
-its version and the options declared for the artifact; and that a kind has no default comparator,
-the part of `thread@backend-protocol@identity-in-core` this slice builds, since the declaration
-types carry none. The head of `thread@backend-protocol@executor-messages` cites the measurement of
-PSI/J's reattached jobs in its one home, `path@ventus@docs/grounding/psij.md`. The losing
-alternatives of these threads, among them `thread@backend-protocol@kind-campaign-options` and
-`thread@backend-protocol@reuse-argument-for-kinds`, go to the Component's `rejected` home where
-`skill@knowledge-architect-decision-recording@losing-alternatives` admits them.
+`thread@backend-protocol@study-attachments`, `thread@backend-protocol@artifacts-after-failure`;
+and `thread@backend-protocol@protocol-source`. The head of
+`thread@backend-protocol@executor-messages` cites the measurement of PSI/J's reattached jobs in its
+one home, `path@ventus@docs/grounding/psij.md`. The losing alternatives of these threads go to the
+Component's `rejected` home where `skill@knowledge-architect-decision-recording@losing-alternatives`
+admits them. The threads of comparisons, `thread@backend-protocol@comparison-as-task`,
+`thread@backend-protocol@one-sided-check`, `thread@backend-protocol@identity-in-core` and
+`thread@backend-protocol@kind-campaign-options`, are no longer this slice's: the second discussion
+moved their design and their harvest to the checks item. The reversal of
+`thread@backend-protocol@comparator-role` and the heads it touches are slice 3's harvest.
 
-The rivals whose names this slice builds, from the milestone document's "Losing alternatives",
-are judged under `skill@knowledge-architect-decision-recording@losing-alternatives` and written
-into the root's `rejected` home, `register@ventus@rejected`, where it admits them, as the milestone
-document's harvest says: the rivals of `thread@backend-protocol@backend-term` for the name of the
-comparator role, "kind backend", "artifact backend" and "artifact provider", each cited by
-`design@ventus@comparator-backend-term`; and the rival of `thread@backend-protocol@artifact-term`,
-"result" in the design, which would rename `project/artifacts`, cited by
-`design@ventus@artifact-term`.
+The rival whose name this slice builds, from the milestone document's "Losing alternatives", is
+judged under `skill@knowledge-architect-decision-recording@losing-alternatives` and written into the
+root's `rejected` home, `register@ventus@rejected`, where it admits it, as the milestone document's
+harvest says: the rival of `thread@backend-protocol@artifact-term`, "result" in the design, which
+would rename `project/artifacts`, cited by `design@ventus@artifact-term`.
 
 The heads of `protocol` that this slice's work changes, rewritten in the same change:
 
@@ -183,10 +172,6 @@ The heads of `protocol` that this slice's work changes, rewritten in the same ch
 - When the guard on the protocol version lands, the paragraph of `design@protocol@version-exchange`
   that says no test checks that a change of shape moved the version, and the bullet of
   `path@protocol@CLAUDE.md` that says the same, are rewritten to cite the guard's test.
-- When `thread@backend-protocol@comparison-as-task` is harvested,
-  `design@ventus@builtin-through-protocol` gains the mitigation of its cost that the milestone
-  document's "Decided design" gives: a built-in kind's comparison is a task anyway, so it gets a
-  process of its own either way.
 - The sentence of `design@protocol@one-request-at-a-time` on its cost, that an executor backend is
   polled for the end of its tasks, gains that `executor/wait` answers it, citing the head this
   slice writes for `thread@backend-protocol@executor-messages`, as the milestone document's

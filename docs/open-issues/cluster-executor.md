@@ -79,3 +79,15 @@ A milestone document that schedules this work. Adding that document closes this 
   `path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 555 on `next`. A cluster's scheduler can
   be down while the executor backend runs; the executor states have no answer for a scheduler that
   accepts no work.
+
+### Leads from the discussion of the shared service
+
+The second design discussion of `milestone@plans@backend-protocol`, which removed the comparator
+role from the protocol and set `goal@shared-service`; its threads are named here as #<thread>, items
+of that milestone's deliberation.
+
+- Cause P5 of that milestone's premortem: a comparison runs as a task whose command starts the
+  `ventus` binary in a comparison mode (#comparators-in-core), so a comparison placed on a cluster
+  node needs `ventus` there. It is not new, since a comparator backend built into ventus had the
+  same need. How a Slurm executor reaches the binary on its nodes is this item's. Source:
+  `milestone@plans@backend-protocol`, "Premortem", P5.

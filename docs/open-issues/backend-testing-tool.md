@@ -15,7 +15,7 @@ Projects that adopt ventus write their own backends, which the owner considers f
 
 The main open design questions:
 
-- which axes it tests: a project backend, an executor backend, and the comparators of a kind of artifact, adapted as the third role of the protocol, as `milestone@plans@backend-protocol` decides (#comparator-role);
+- which axes it tests: a project backend and an executor backend, each process holding one role, as `milestone@plans@backend-protocol` decides (#roles-per-program); a project brings no comparator, so the tool tests none (#builtin-comparators-only);
 - what it checks beyond the messages' form: for an executor backend, for instance, that a killed task stops and that a handle still reaches a task after ventus restarts; for a project backend, that a study's declared artifacts are found after its tasks end;
 - how much it shares with the fuzz testing and the mock backend of `issue@ventus@testing-architecture`;
 - how it reports a failure to an author who does not know ventus's internals;
@@ -52,16 +52,15 @@ A milestone document that schedules this work. Adding that document closes this 
   channel. Source: `path@ventus@docs/grounding/mcp.md`, `path@ventus@docs/grounding/go-plugin.md`.
   Premortem cause 5 of `milestone@plans@backend-protocol` is a backend that prints to stdout by
   mistake; the supervision reports it loudly, and the tool can find it before a campaign does.
-- Under `milestone@plans@backend-protocol` #one-sided-check every comparator accepts an absent side
-  and still writes its display, and declares whether it needs a reference; under
-  #artifacts-after-failure `project/artifacts` is asked after a failed task, and each artifact may
-  carry "not produced" with its reason. Source: `milestone@plans@backend-protocol` #one-sided-check,
-  #artifacts-after-failure. Each is a contract the tool can exercise on a backend: a comparator
-  given one side, a project backend asked for its artifacts after its task failed.
-- Under `milestone@plans@backend-protocol` #comparator-role two comparators of the same kind and
-  name are refused at start, and a project may add a comparator to an existing kind, built-in or
-  another backend's. Source: `milestone@plans@backend-protocol` #comparator-role. The tool can
-  report such a collision to an author before a campaign starts and refuses it.
+- Under `milestone@plans@backend-protocol` #artifacts-after-failure `project/artifacts` is asked
+  after a failed task, and each artifact may carry "not produced" with its reason. Source:
+  `milestone@plans@backend-protocol` #artifacts-after-failure. It is a contract the tool can
+  exercise on a project backend asked for its artifacts after its task failed.
+- Under `milestone@plans@backend-protocol` #builtin-comparators-only a project backend declares
+  each artifact of a kind ventus provides, naming a comparator of ventus, and an unknown kind or
+  comparator is refused at its declaration (a lead of `issue@ventus@checks-and-references`). Source:
+  `milestone@plans@backend-protocol` #builtin-comparators-only. The tool can report such a
+  declaration to an author before a campaign starts and refuses it.
 - ventus does not judge a member of a response, or of its error object, beyond those the protocol
   declares (`design@protocol@response-members-not-judged`), so a member a backend adds by mistake,
   or misspells beside a well-formed `result` or `error`, reaches its author through no error of

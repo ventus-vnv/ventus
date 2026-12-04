@@ -16,7 +16,7 @@ A campaign's report is read from its record. It opens in a web browser with no s
 The main open questions:
 
 - what the report shows of the graph of tasks, so that a reader sees what waits for what (premortem item 7 of the split spec);
-- how a comparator supplies its display, under the contract of `issue@ventus@checks-and-references`, where comparators for kinds of artifacts are adapted in any language as the third role of the protocol, and its display is written into the record as static files when the check runs, as `milestone@plans@backend-protocol` decides (#comparator-role, #display-at-check);
+- how a comparator of ventus supplies its display, under the contract of `issue@ventus@checks-and-references`, which designs ventus's comparators, a project bringing none, and its display is written into the record as static files when the check runs, as `milestone@plans@backend-protocol` decides (#builtin-comparators-only, #display-at-check);
 - how the report updates during a campaign without a server that the running campaign owns (the earlier tool's `#two-servers`);
 - what it shows of how each verdict was reached.
 
@@ -45,9 +45,10 @@ A milestone document that schedules this work. Adding that document closes this 
   as `slower` and a compute-time ratio on the study's line, read through `Comparator.report_facts`.
   Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 1394 to 1398 on `next`;
   `path@elsewhere@tools/vnv-pipeline/src/vnv_pipeline/kinds/__init__.py`, lines 205 to 210 and 284
-  to 287. Under `milestone@plans@backend-protocol` #comparator-role a result file holds a verdict, a
-  summary and a display, and the facts the comparison depends on and its comparator cannot choose,
-  such as an external tool's version. It served the earlier
+  to 287. Under `milestone@plans@backend-protocol` #display-at-check and #kind-campaign-options, now
+  properties of ventus's built-in comparisons, a result file holds a verdict, a summary and a
+  display, and the facts the comparison depends on and its comparator cannot choose, such as an
+  external tool's version. It served the earlier
   tool's `resources` kind alone; whether a comparator gives the report any other fact is this item's
   question of what it shows of how each verdict was reached.
 - The earlier tool let a project explain a study that ended badly: TrioCFD's backend wrote that
@@ -89,3 +90,19 @@ A milestone document that schedules this work. Adding that document closes this 
   `path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 1218 on `next`. `project/reference`
   answers per study and cannot report them; the checks item decides whether a project backend can,
   and this item whether the report shows them.
+
+### Leads from the discussion of the shared service
+
+The second design discussion of `milestone@plans@backend-protocol`, which removed the comparator
+role from the protocol and set `goal@shared-service`; its threads are named here as #<thread>, items
+of that milestone's deliberation.
+
+- Displays a project ships as data, such as a chart specification over a table artifact, which
+  ventus renders with no project code run, are parked until this item designs the report's displays
+  (#declarative-displays). Their purpose: a project shows data in a chart of its own, such as a
+  convergence curve on log axes or a probe's profile against experimental points, with no new code
+  in ventus. Their costs: the specification format becomes an interface that projects consume; the
+  renderer is embedded in every report, so that it opens with no server (`goal@durable-record`); a
+  renderer such as Vega can fetch remote data, so it is configured to refuse that; and such a
+  display only displays, it never compares and gives no verdict. The owner judged it useful and
+  asked that it wait. Source: `milestone@plans@backend-protocol` #declarative-displays.

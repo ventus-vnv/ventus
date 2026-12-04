@@ -61,9 +61,12 @@ On the owner's word, this item is discussed here and implemented as part of the 
   (`path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 555 on `next`); a study whose task
   failed and whose artifacts are asked anyway, some "not produced"
   (`milestone@plans@backend-protocol` #artifacts-after-failure); attachments, one declared with an
-  error (`milestone@plans@backend-protocol` #study-attachments); and a comparator given one side
-  (`milestone@plans@backend-protocol` #one-sided-check). This extends the entry's question of what
-  the mock backend simulates on each axis.
+  error (`milestone@plans@backend-protocol` #study-attachments). A comparison is no backend's since
+  that milestone's second discussion, so no mock backend simulates a comparator: a comparison given
+  one side (#one-sided-check) is a test of ventus's own comparators, which
+  `issue@ventus@checks-and-references` designs. This extends the entry's question of what the mock
+  backend simulates on each axis, a project backend and an executor backend, each process holding
+  one role (`milestone@plans@backend-protocol` #roles-per-program).
 - `design@ventus@crates-directory` places a package that serves only the project's tests outside
   `crates/`, which bounds part of this entry's question of where the integrated suite and its
   fixtures live and whether the mock backend is a crate of its own: such a package, the mock

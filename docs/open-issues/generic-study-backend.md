@@ -45,8 +45,8 @@ A milestone document that schedules this work. Adding that document closes this 
   for a format in which a project describes tasks that need others first, with words an author reads
   at once, as the criterion `simple-authoring` of the split spec asks.
 - Which checks a description can name now includes a check with one side: under
-  `milestone@plans@backend-protocol` #one-sided-check a comparator declares whether it needs a
-  reference or can judge one side alone. The earlier tool recorded as missing "the criteria and
+  `milestone@plans@backend-protocol` #one-sided-check a comparator of ventus declares whether it
+  needs a reference or can judge one side alone. The earlier tool recorded as missing "the criteria and
   verdicts of the study methodology: a study's own statement of what it checks, and whether that
   check passes". Source:
   `path@elsewhere@tools/vnv-pipeline/open-issues/comparators-beyond-pixels.md`, lines 22 to 23 on

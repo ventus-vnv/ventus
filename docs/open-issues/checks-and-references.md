@@ -13,10 +13,10 @@ Design how each artifact is checked against its reference or a criterion, how a 
 
 Each artifact a study declares, an output its project backend declares for checking, has a kind. Its check compares it with the matching artifact of a reference, or judges it by a criterion the project declares; the comparison is exact unless the project declared a looser one; the record names what was compared, the comparison, its version and its options. A study's verdict follows from its checks. This item designs:
 
-- the contract of a kind of artifact beyond its name, which is all a kind carries and gives it no default comparator: what the comparators declared under it hold to, their options, and how a kind reaches the report's display, which `issue@ventus@campaign-report` uses; how a kind is adapted, as the third role of the protocol, is decided in `milestone@plans@backend-protocol` (#comparator-role), and this item builds on that answer;
+- the kinds of artifacts ventus provides and their comparators, which belong to ventus alone: a project brings none, and the protocol has no comparator role (`milestone@plans@backend-protocol` #builtin-comparators-only); the contract of a kind, what its comparators hold to, their options, and how a kind reaches the report's display, which `issue@ventus@campaign-report` uses; and the built-in comparisons whose properties that milestone decided and moved to this item (#comparators-in-core);
 - the verdict rule, including an artifact missing on either side, and roles such as the earlier tool's decisive and context artifacts;
 - optional artifacts, whose absence from a campaign does not fail its verdict;
-- the kind of artifact with criteria that the owner described in `issue@ventus@goal-strict-verdicts`;
+- the kind of artifact with criteria that the owner described in `issue@ventus@goal-strict-verdicts`, and the `verdict` kind of `milestone@plans@backend-protocol` (#project-verdict-kind);
 - what a reference is, how its artifacts are matched to the campaign's, and how it is copied into the run so that the record stays self-contained: a first version takes an earlier campaign of ventus, and the question also covers a reference that a project's own backend supplies, such as its old outputs, those of the earlier tool included (`design@ventus@no-reader-for-earlier-tool-records`).
 
 Two readings of `goal@strict-verdicts` that the verdict rule needs are put to the owner, and await the owner's word. They were raised by the review of `milestone@plans@backend-protocol`, whose protocol has the same shape under either reading:
@@ -73,16 +73,16 @@ A milestone document that schedules this work. Adding that document closes this 
   verdict on a one-sided comparison was not recorded (`#missing-side`). A run without reference ran
   the same comparison with no reference, every artifact `added` (`#view-dir`). Source:
   `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 1278 to 1301, 1303 to 1307 and 343 on
-  `next`. `milestone@plans@backend-protocol` #one-sided-check lets `comparator/compare` take either
-  side absent; this item decides what verdict a one-sided comparison may give, against
-  `goal@strict-verdicts`.
+  `next`. `milestone@plans@backend-protocol` #one-sided-check lets a comparison take either side
+  absent, a property of ventus's built-in comparisons since that milestone's second discussion; this
+  item decides what verdict a one-sided comparison may give, against `goal@strict-verdicts`.
 - The earlier tool had no check of one artifact by a criterion, and recorded it as missing: "the
   criteria and verdicts of the study methodology: a study's own statement of what it checks, and
   whether that check passes". Source:
   `path@elsewhere@tools/vnv-pipeline/open-issues/comparators-beyond-pixels.md`, lines 22 to 23 on
-  `next`. `milestone@plans@backend-protocol` #one-sided-check lets a comparator declare that it can
-  judge one side alone, which is how the owner's kind with criteria, recorded in this entry, can be
-  checked with no reference.
+  `next`. `milestone@plans@backend-protocol` #one-sided-check lets a comparator of ventus declare
+  that it can judge one side alone, which is how the owner's kind with criteria, recorded in this
+  entry, can be checked with no reference.
 - In the earlier tool a reference adapter also returned the entries of a reference that no current
   study matched, and the names several studies would match, which were never matched by guess; at
   creation the campaign listed each group, and its reference inventory held the full lists
@@ -98,3 +98,53 @@ A milestone document that schedules this work. Adding that document closes this 
   line 738 on `next`. No message says whether a failed task of a study fails the study; the need is
   not established by a goal, and the verdict rule this item designs decides whether a task can fail
   without failing its study.
+
+### Leads from the discussion of the shared service
+
+The second design discussion of `milestone@plans@backend-protocol`, which removed the comparator
+role from the protocol and set `goal@shared-service`; its threads are named here as #<thread>, items
+of that milestone's deliberation.
+
+- ventus's comparators are a library of ventus that the core and a service both link; a comparison
+  runs as a task whose command starts the `ventus` binary in a comparison mode, with no backend and
+  no role of the protocol (#comparators-in-core). Its rival, a comparator role held by ventus's
+  built-ins alone, contradicts `design@ventus@builtin-through-protocol`. Source:
+  `milestone@plans@backend-protocol`, "Decided design", "Built-in comparisons".
+- That milestone decided, as protocol messages, rules that now bind ventus's built-in comparisons,
+  and moved their design and their harvest to this item: a comparison is a task, placed by the
+  scheduler and reached by a stop (#comparison-as-task); it takes the paths of the two sides, either
+  one absent, and an output directory, not a run, and a comparator says whether it needs a reference
+  or judges one side alone (#one-sided-check); it writes a result file with a verdict, a summary and
+  a display, the display written into the record as static files when the check runs
+  (#display-at-check, whose assumption on Chromium and `file://` the report item checks); an
+  artifact with no declared comparator is compared as byte identity, `ventus/bytes` at ventus's
+  version (#identity-in-core, with premortem cause 1 above); a comparison depends only on its
+  comparator, its version and the options declared for the artifact, no campaign option loosens it,
+  and a fact it depends on and cannot choose is reported in its result file (#kind-campaign-options).
+  This item records them as design heads where they pass the entry tests, and judges their rivals,
+  which that milestone's "Losing alternatives" lists. Source: `milestone@plans@backend-protocol`,
+  "Decided design", "Built-in comparisons".
+- The `verdict` kind: a project reports the outcome of a check run on its side, such as a classifier
+  that is not deterministic, with the check's name and version and an optional details file, which
+  `goal@traceable-verdicts` asks for; a service cannot apply the check again to an older campaign,
+  and shows the recorded verdict (#project-verdict-kind). Its contract is this item's. Source:
+  `milestone@plans@backend-protocol` #project-verdict-kind.
+- An unknown kind or comparator is refused at its declaration: the earlier tool refuses "an unknown
+  kind, comparator or option" (`path@elsewhere@tools/vnv-pipeline/docs/design.md`, line 1458 on
+  `next`). Under #builtin-comparators-only a project declares only kinds and comparators of ventus,
+  so such a declaration can be refused before any comparison runs.
+- The earlier tool's set of kinds is closed, each with its comparators, and "A kind belongs to
+  `vnv`, never to a backend": `pdf` with `pixels`, `text` with `lines`, `resources` with `ratios`,
+  `file` with `bytes`, which cover what TrioCFD's backend declares today, its report, its decks and
+  its timings. Its recorded gaps: a comparator per image embedded in a PDF, numerical comparators on
+  the data behind each figure, such as tables of numbers, and "the criteria and verdicts of the study
+  methodology", a study's own statement of what it checks. Source:
+  `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 1428 to 1450 on `next`;
+  `path@elsewhere@tools/vnv-pipeline/open-issues/comparators-beyond-pixels.md`, lines 16 to 23 on
+  `next`. Which kinds ventus ships first is this item's question.
+- Cause P2 of that milestone's premortem: projects push every format upstream, and the kinds of
+  ventus become a maintenance load. It arrives as requests; this item states a bar a kind meets to
+  be admitted. Source: `milestone@plans@backend-protocol`, "Premortem", P2.
+- Cause P3: projects route most checks through the `verdict` kind, which hides comparisons from
+  "compares any two" of `goal@campaign-history`. This item, which designs the kind, judges it at its
+  harvest. Source: `milestone@plans@backend-protocol`, "Premortem", P3.

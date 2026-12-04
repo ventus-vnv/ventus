@@ -113,3 +113,18 @@ A milestone document that schedules this work. Adding that document closes this 
   on `next`). This item decides whether the record keeps a backend's error text as given, and in
   which form. Source: the comparison with the earlier tool at the design audit of the slice
   #framing-and-handshake of `milestone@plans@backend-protocol`.
+
+### Leads from the discussion of the shared service
+
+The second design discussion of `milestone@plans@backend-protocol`, which removed the comparator
+role from the protocol and set `goal@shared-service`; its threads are named here as #<thread>, items
+of that milestone's deliberation.
+
+- A campaign reports to a service while it runs and once it has ended (`goal@shared-service`), so
+  its record can be uploaded in parts while the campaign runs; a copy the service received only in
+  part is shown as incomplete (`goal@durable-record`), and the owner suggested a retry of the upload
+  from a finished campaign, a lead of `issue@ventus@history-and-approval-server`. The record's
+  layout, which this item designs, decides what a part is. Source: the session's lead for the record
+  item, discussion 2, round 2, of `milestone@plans@backend-protocol`.
+- An artifact of the `verdict` kind carries the name and the version of a project's own check and
+  an optional details file, which the record keeps (#project-verdict-kind).

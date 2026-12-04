@@ -23,6 +23,21 @@ closed both; it was first read as ruling D1, which round 20 ruled by name. The c
 earlier tool, run in round 11, gave three threads that the session closed `argued`, on goals the
 comparison quotes. Each item cites its arguments from section "Arguments".
 
+**The second discussion.** A second design discussion revised this milestone after slices 1 and 2
+had landed: it begins at the owner's message "Hey, before going much in this project, I'd like to
+rediscuss its exact scope and goals", and its rounds are named "discussion 2, round <n>", as the
+milestone document's "Status and audience" numbers them. Its checkpoint table of discussion 2, round
+9, was put to the owner with "I propose convergence on this table. Your word on it closes the
+discussion."; in discussion 2, round 10, the owner answered it "agreed on this table", which closes
+every thread of that table in the state it gave: this is "the convergence word of discussion 2"
+below. Its threads follow the first discussion's, from
+`thread@backend-protocol@hosted-instance` on, and its arguments from
+`argument@backend-protocol@arg-143` on. It reversed two threads of the first discussion,
+`thread@backend-protocol@backend-roles` and `thread@backend-protocol@comparator-role`, and moved
+the design and the harvest of five others, the properties of a comparison, to the checks item;
+each such item says so. Thread `thread@backend-protocol@role-removal-slice` closed after the
+convergence word, in discussion 2, round 11.
+
 ### JSON-RPC 2.0, one message per line, over the backend's standard input and output; stderr for logs; no batches; no task inherits the executor's stdio `##transport-framing`
 
 - Proposed by the session, round 1.
@@ -42,7 +57,7 @@ comparison quotes. Each item cites its arguments from section "Arguments".
 - Relations: `acceptance@backend-protocol@a1-standard-library-only` reopens it; premortem cause 5
   stresses it.
 
-### ventus sends the exact protocol version in `initialize`; any other version is refused with the supported and the requested one; nothing is accepted before `initialize`; the reply carries name, version, roles, capabilities and options `##version-exchange`
+### ventus sends the exact protocol version in `initialize`; any other version is refused with the supported and the requested one; nothing is accepted before `initialize`; the reply carries name, version, role, capabilities and options `##version-exchange`
 
 - Proposed by the session, round 1.
 - Final state: `approved`, by the round-7 word. In discussion until the survey; presumed settled
@@ -57,21 +72,29 @@ comparison quotes. Each item cites its arguments from section "Arguments".
 - Relations: the first record search graded `design@ventus@no-compatibility-before-release`
   `conflicts` against it and `thread@backend-protocol@no-support-before-release`; the conflict
   was with the head's premise, which the branch's first commit rewrote, and the rule this thread
-  applies stands.
+  applies stands. In the second discussion `thread@backend-protocol@roles-per-program` changed the
+  reply's `roles` to one `role`, which moves the version at slice 3
+  (`argument@backend-protocol@arg-170`), and the argument for the backend's name and version, first
+  a comparator backend's (`argument@backend-protocol@arg-37`), stands on the project backend's
+  declarations since (`argument@backend-protocol@arg-172`); slice 3's harvest rewrites
+  `design@protocol@backend-name-and-version` on it.
 
 ### A backend declares its roles in `initialize`, and one program may hold several `##backend-roles`
 
 - Proposed by the session, round 1.
-- Final state: `approved`, by the round-7 word. Presumed settled from round 2, on the owner's answer
-  that a project ships its own kinds.
+- Final state: `approved`, by the round-7 word, then reversed in the second discussion by
+  `thread@backend-protocol@roles-per-program`, closed by the convergence word of discussion 2. It
+  was presumed settled from round 2, on the owner's answer that a project ships its own kinds.
 - Arguments: `argument@backend-protocol@arg-9`, `argument@backend-protocol@arg-24`.
-- Shape: "Decided design", "Roles".
-- Harvest: the design home of the Component `protocol`, at slice 1's harvest.
+- Shape: "Losing alternatives", "Reversed threads"; the rival "several roles per process".
+- Harvest: done at slice 1's harvest, `design@protocol@backend-roles`; reversed at slice 3's
+  harvest, the head replaced by the successor of `thread@backend-protocol@roles-per-program`.
 - The owner's words, round 2: "For kinds: the plan is more that a specific project can ship its own
   ways to compare artifacts that have very specific constraints or formats." and "Reusing a
   comparator of another project is something a project has to decide by itself though. I do not see
   how this bears on our design."
-- Relations: rival, one program per role, in "Losing alternatives".
+- Relations: rival, one program per role, in "Losing alternatives", which stays defeated on another
+  ground since the second discussion.
 
 ### ventus starts a backend from an argv, under a start timeout; stops it by closing stdin, then asking it to terminate, then ending it forcibly; it exits at end of input; a crashed one is restarted up to a bound; stderr goes into the record `##backend-lifecycle`
 
@@ -95,7 +118,7 @@ comparison quotes. Each item cites its arguments from section "Arguments".
 - Arguments: `argument@backend-protocol@arg-11`, `argument@backend-protocol@arg-40`.
 - Shape: "Decided design", "Statelessness".
 - Harvest: the design home of the Component `protocol`, at slice 2's harvest, as far as the
-  supervision's restart relies on it; the reference document states the rule to authors (slice 3).
+  supervision's restart relies on it; the reference document states the rule to authors (slice 4).
 - Relations: it lets `thread@backend-protocol@one-request-at-a-time` cancel by a kill and
   `thread@backend-protocol@executor-messages` wait on one instance while another starts tasks.
   Premortem cause 2 stresses it.
@@ -106,8 +129,10 @@ comparison quotes. Each item cites its arguments from section "Arguments".
 - Final state: `approved`, by the round-7 word; presumed settled from round 2.
 - Arguments: `argument@backend-protocol@arg-12`, `argument@backend-protocol@arg-63`.
 - Shape: "Decided design", "Heavy work as tasks".
-- Harvest: the design home of the Component `protocol`, at slice 3's harvest, as part of the
-  interface of `project/prepare` and `comparator/compare`, which return task descriptions.
+- Harvest: the design home of the Component `protocol`, at slice 4's harvest, as part of the
+  interface of `project/prepare`, which returns a task description. A comparison is a task run by
+  ventus since the second discussion, no message of the protocol
+  (`thread@backend-protocol@comparators-in-core`).
 - Relations: `thread@backend-protocol@comparison-as-task` follows from it.
 
 ### The project role answers `project/studies`, `project/prepare`, `project/tasks`, `project/artifacts` and `project/provenance`, as drafts later items complete `##project-messages`
@@ -118,7 +143,7 @@ comparison quotes. Each item cites its arguments from section "Arguments".
   thread, and `argument@backend-protocol@arg-61` adds to `project/artifacts` whether an artifact is
   optional.
 - Shape: "Decided design", "Messages of the project role"; the third table of "Mapping tables".
-- Harvest: the design home of the Component `protocol`, at slice 3's harvest, as an interface
+- Harvest: the design home of the Component `protocol`, at slice 4's harvest, as an interface
   decision.
 - Relations: completed in part by `thread@backend-protocol@study-selection` and
   `thread@backend-protocol@backend-diagnostics`, in round 5.
@@ -131,7 +156,7 @@ comparison quotes. Each item cites its arguments from section "Arguments".
 - Arguments: `argument@backend-protocol@arg-13`, `argument@backend-protocol@arg-59`,
   `argument@backend-protocol@arg-66`, `argument@backend-protocol@arg-76`.
 - Shape: "Decided design", "Messages of the project role".
-- Harvest: the design home of the Component `protocol`, at slice 3's harvest. How a reference is
+- Harvest: the design home of the Component `protocol`, at slice 4's harvest. How a reference is
   matched to a campaign stays with the checks item.
 - Relations: it builds the route that the premise of
   `design@ventus@no-reader-for-earlier-tool-records` needs.
@@ -149,7 +174,7 @@ comparison quotes. Each item cites its arguments from section "Arguments".
   `argument@backend-protocol@arg-67`, `argument@backend-protocol@arg-72`,
   `argument@backend-protocol@arg-75`, `argument@backend-protocol@arg-77`.
 - Shape: "Decided design", "Messages of the executor role".
-- Harvest: the design home of the Component `protocol`, at slice 3's harvest. What a handle holds
+- Harvest: the design home of the Component `protocol`, at slice 4's harvest. What a handle holds
   stays with the graph-engine and resume items (`durable-handles`); how the oversubscribable flag is
   used stays with the scheduling item.
 - Relations: premortem cause 7 stresses it.
@@ -165,7 +190,7 @@ comparison quotes. Each item cites its arguments from section "Arguments".
   `argument@backend-protocol@arg-51`, `argument@backend-protocol@arg-67`,
   `argument@backend-protocol@arg-75`.
 - Shape: "Decided design", "The description of a task".
-- Harvest: the design home of the Component `protocol`, at slice 3's harvest. File staging stays
+- Harvest: the design home of the Component `protocol`, at slice 4's harvest. File staging stays
   with the cluster item.
 
 ### A task declares `processes` and `cores` per process; the project's command launches its own ranks `##parallel-launch`
@@ -176,7 +201,7 @@ comparison quotes. Each item cites its arguments from section "Arguments".
   round-3 checkpoint.
 - Arguments: `argument@backend-protocol@arg-46`, `argument@backend-protocol@arg-52`.
 - Shape: "Decided design", "The description of a task".
-- Harvest: the design home of the Component `protocol`, at slice 3's harvest.
+- Harvest: the design home of the Component `protocol`, at slice 4's harvest.
 - Relations: rival, the executor owns the launcher, in "Losing alternatives".
 
 ### Kinds of artifacts are adapted over the same protocol, as a third role that declares comparators, each under a kind name, with name, version and options; a kind exists once a comparator names it; no default comparator; no campaign options `##comparator-role`
@@ -191,7 +216,10 @@ comparison quotes. Each item cites its arguments from section "Arguments".
   round 10 changed the shape: a backend declares comparators, each under a kind name; a kind
   carries nothing but its name and exists once one comparator names it; two comparators with the
   same kind and the same name are refused at start, both named; a project may add a comparator to an
-  existing kind, a built-in's or another backend's. The owner's word of round 11 closed it.
+  existing kind, a built-in's or another backend's. The owner's word of round 11 closed it. The
+  second discussion reversed it: `thread@backend-protocol@builtin-comparators-only`, the owner's
+  proposal of discussion 2, round 1, closed by the convergence word of discussion 2, takes the
+  comparator role out of the protocol.
 - Arguments: `argument@backend-protocol@arg-15`, `argument@backend-protocol@arg-16`,
   `argument@backend-protocol@arg-23`, `argument@backend-protocol@arg-24`,
   `argument@backend-protocol@arg-27`, `argument@backend-protocol@arg-37`,
@@ -199,12 +227,12 @@ comparison quotes. Each item cites its arguments from section "Arguments".
   `argument@backend-protocol@arg-127`, `argument@backend-protocol@arg-128`,
   `argument@backend-protocol@arg-130`, `argument@backend-protocol@arg-131`,
   `argument@backend-protocol@arg-133`.
-- Shape: "Decided design", "Messages of the comparator role".
-- Harvest: the design home of the Component `protocol`, at slice 3's harvest, with, as a premise
-  attributed to the owner, the owner's expectation that a project's own kinds of artifacts and
-  comparisons are not very hard to support if they are planned for early on (section "What the work
-  is"), and the rule on what a comparison depends on (section "Messages of the comparator role"). The
-  rest of a kind's contract stays with the checks item.
+- Shape: "Losing alternatives", "Reversed threads".
+- Harvest: none since the second discussion: no head records the role. The rule on what a comparison
+  depends on is a property of ventus's built-in comparisons, a lead in the checks item's entry
+  (milestone document, "Decided design", "Built-in comparisons"). The owner's expectation that a
+  project's own kinds are not very hard to support was replaced by the owner's proposal of
+  discussion 2, round 1.
 - The owner's words, round 2: "For kinds: the plan is more that a specific project can ship its own
   ways to compare artifacts that have very specific constraints or formats." and "Our own kinds and
   adapters should probably make use of the same protocol as externally provided ones, if possible
@@ -222,8 +250,9 @@ comparison quotes. Each item cites its arguments from section "Arguments".
   did in this session before compaction and designing this milestone.
   Probably happened because goal standard asks to use generic terms and avoid refering to design
   decisions."
-- Relations: the collision rule of `thread@backend-protocol@project-manifest` follows it, and
-  `thread@backend-protocol@one-sided-check` adds to each comparator whether it needs a reference.
+- Relations: the collision rule of `thread@backend-protocol@project-manifest` followed it and leaves
+  with it, and `thread@backend-protocol@one-sided-check` adds to each comparator whether it needs a
+  reference. Reversed by `thread@backend-protocol@builtin-comparators-only`.
 
 ### `comparator/compare` takes two paths and an output directory and returns a task that writes a result file `##comparison-as-task`
 
@@ -233,10 +262,11 @@ comparison quotes. Each item cites its arguments from section "Arguments".
 - Arguments: `argument@backend-protocol@arg-17`, `argument@backend-protocol@arg-62`,
   `argument@backend-protocol@arg-63`, `argument@backend-protocol@arg-66`,
   `argument@backend-protocol@arg-76`, `argument@backend-protocol@arg-78`.
-- Shape: "Decided design", "Messages of the comparator role".
-- Harvest: the design home of the Component `protocol`, at slice 3's harvest. The result file's
-  format and the verdict rule stay with the checks item; a comparison outside a run, with the
-  history item.
+- Shape: "Decided design", "Built-in comparisons", since the second discussion: a property of
+  ventus's built-in comparisons, no protocol message (`thread@backend-protocol@comparators-in-core`).
+- Harvest: moved to the checks item by the second discussion, a lead in its issue entry; this
+  milestone harvests nothing of it. The result file's format and the verdict rule stay with the
+  checks item; a comparison outside a run, with the history item.
 - Relations: `thread@backend-protocol@one-sided-check`, closed in round 11, lets either of the two
   paths be absent.
 
@@ -245,9 +275,9 @@ comparison quotes. Each item cites its arguments from section "Arguments".
 - Proposed by the session, round 1.
 - Final state: `approved`, by the round-7 word; presumed settled from round 2.
 - Arguments: `argument@backend-protocol@arg-18`.
-- Shape: "Decided design", "Display at check time".
-- Harvest: the root design home, at the milestone's last landing (this document's harvest row);
-  the issue entries of the checks item and of the report item cite the head.
+- Shape: "Decided design", "Built-in comparisons", since the second discussion.
+- Harvest: moved to the checks item by the second discussion, a lead in its issue entry, with the
+  report item, which checks the assumption below; this milestone harvests nothing of it.
 - **Assumption**: its argument rests on the claim that Chromium refuses `fetch` of `file://` URLs by
   default, which the session labelled "an assumption from the browser's documented behaviour, not
   measured here", and which no one measured later in the discussion. The report item checks it.
@@ -262,11 +292,9 @@ comparison quotes. Each item cites its arguments from section "Arguments".
   `argument@backend-protocol@arg-61`, `argument@backend-protocol@arg-66`,
   `argument@backend-protocol@arg-71`, `argument@backend-protocol@arg-74`,
   `argument@backend-protocol@arg-76`.
-- Shape: "Decided design", "Byte identity in ventus".
-- Harvest: that a kind has no default comparator, at slice 3's harvest, in the head of
-  `thread@backend-protocol@comparator-role`, since the declaration types carry none; the byte
-  identity in ventus, recorded as `ventus/bytes`, in the root design home at the milestone's last
-  landing (this document's harvest row), which the checks item's issue entry cites.
+- Shape: "Decided design", "Built-in comparisons", since the second discussion.
+- Harvest: moved to the checks item by the second discussion, a lead in its issue entry, with
+  premortem cause 1; this milestone harvests nothing of it.
 - Relations: it stays in ventus under `thread@backend-protocol@builtin-through-protocol`; premortem
   cause 1 stresses it.
 
@@ -275,8 +303,8 @@ comparison quotes. Each item cites its arguments from section "Arguments".
 - Proposed by the session, round 1.
 - Final state: `approved`, by the round-7 word; presumed settled from round 2.
 - Arguments: `argument@backend-protocol@arg-68`.
-- Shape: "Decided design", "The source of the protocol"; slice 3.
-- Harvest: the design home of the Component `protocol`, at slice 3's harvest.
+- Shape: "Decided design", "The source of the protocol"; slice 4.
+- Harvest: the design home of the Component `protocol`, at slice 4's harvest.
 - Relations: `acceptance@backend-protocol@a2-reference-document-alone` reopens it; premortem
   cause 4 stresses it.
 
@@ -307,7 +335,7 @@ comparison quotes. Each item cites its arguments from section "Arguments".
   given only a copy of the generated reference outside the repository.
 - Arguments: `argument@backend-protocol@arg-20`, `argument@backend-protocol@arg-124`,
   `argument@backend-protocol@arg-125`.
-- Shape: "Implementation sequence" and the slice specs, slice 4's
+- Shape: "Implementation sequence" and the slice specs, slice 5's
   `spec@backend-protocol@independent-test-backend`; acceptance criteria A1 and A2.
 - Harvest: none: the scope of this milestone leaves with this document, and the history keeps it.
 - The owner's words, round 6: "agreed those four threads. They might not be in scope of what is
@@ -349,7 +377,9 @@ comparison quotes. Each item cites its arguments from section "Arguments".
 - Harvest: at slice 1's harvest, the part that the crate's public backend API is what built-ins
   use, in the root design home, since it is a rule on how other Components depend on `protocol`;
   at the milestone's last landing, the shipping in the binary and the self-spawn, in the root design
-  home (this document's harvest row), which the graph-engine item's issue entry cites.
+  home (this document's harvest row), which the graph-engine item's issue entry cites. At slice 3's
+  harvest, `design@ventus@builtin-through-protocol` loses "a built-in comparator" from its examples,
+  and its argument is rewritten (`argument@backend-protocol@arg-173`).
 - The owner's words, round 3: "The main idea behind this is that upstreaming a kind or comparator
   stays as simple as possible. A project might choose to add such comparators and kind for generic
   objects that are not yet built-in. If built-ins speak the same protocol,two advantages:" / "any
@@ -357,8 +387,10 @@ comparison quotes. Each item cites its arguments from section "Arguments".
   nearly no work if the adapter was already in rust, and it is a near 1 to 1 port if in another
   language, which is still considerably simpler than reimplementing with a different logic." /
   "Shipping inside the same binary solves the installation pain that could have occured."
-- Relations: it keeps `thread@backend-protocol@identity-in-core` inside ventus and grounds
-  `thread@backend-protocol@comparator-role` after the withdrawal. Premortem cause 3 stresses it.
+- Relations: it keeps `thread@backend-protocol@identity-in-core` inside ventus and grounded
+  `thread@backend-protocol@comparator-role` after the withdrawal, until the second discussion
+  reversed that thread. It decides `thread@backend-protocol@comparators-in-core` against its rival,
+  and grounds the new reason of the rival one program per role. Premortem cause 3 stresses it.
 
 ### ventus has at most one request in flight per backend process, only ventus sends requests, a request is cancelled by killing the process, and parallel work uses more instances `##one-request-at-a-time`
 
@@ -403,7 +435,9 @@ comparison quotes. Each item cites its arguments from section "Arguments".
   round 4: an optional `root`, backends run in the root, a resume uses the recorded copy, and
   built-in kinds are always present with collisions refused. Its collision rule changed with
   `thread@backend-protocol@comparator-role` in rounds 10 and 11: a collision is two comparators
-  with the same kind and the same name, and a project may add a comparator to a built-in kind.
+  with the same kind and the same name, and a project may add a comparator to a built-in kind. The
+  second discussion removed the collision rule with the comparator role: no backend declares a
+  comparator (`thread@backend-protocol@builtin-comparators-only`).
 - Arguments: `argument@backend-protocol@arg-79` to `argument@backend-protocol@arg-95`,
   `argument@backend-protocol@arg-97` and `argument@backend-protocol@arg-131`.
 - Shape: "Decided design", "The project manifest".
@@ -438,7 +472,7 @@ comparison quotes. Each item cites its arguments from section "Arguments".
   `argument@backend-protocol@arg-112`, `argument@backend-protocol@arg-114`,
   `argument@backend-protocol@arg-116`.
 - Shape: "Decided design", "Options a backend declares".
-- Harvest: the design home of the Component `protocol`, at slice 3's harvest, for the declaration
+- Harvest: the design home of the Component `protocol`, at slice 4's harvest, for the declaration
   and the passing in `initialize`; the root design home, at the milestone's last landing (this
   document's harvest row), for the validation, `-o`, `ventus options`, the recording and the reuse
   at resume, which the issue entries of the graph-engine item and of the resume item cite.
@@ -480,7 +514,7 @@ comparison quotes. Each item cites its arguments from section "Arguments".
   `argument@backend-protocol@arg-115`, `argument@backend-protocol@arg-117`,
   `argument@backend-protocol@arg-118`.
 - Shape: "Decided design", "Selection of studies".
-- Harvest: the design home of the Component `protocol`, at slice 3's harvest, for the answer of
+- Harvest: the design home of the Component `protocol`, at slice 4's harvest, for the answer of
   `project/studies`, stable identities included, which the history item's issue entry cites; the
   root design home, at the milestone's last landing (this document's harvest row), for the filtering
   by patterns and the recording of the selection, which the issue entries of the graph-engine item
@@ -497,7 +531,7 @@ comparison quotes. Each item cites its arguments from section "Arguments".
 - Arguments: `argument@backend-protocol@arg-107`, `argument@backend-protocol@arg-111`,
   `argument@backend-protocol@arg-115`.
 - Shape: "Decided design", "Diagnostics in answers".
-- Harvest: the design home of the Component `protocol`, at slice 3's harvest. The verdict of a
+- Harvest: the design home of the Component `protocol`, at slice 4's harvest. The verdict of a
   skipped study is no decision of this milestone: it stays with the checks item, whose issue entry
   holds it as Q2.
 - The owner's words, round 6: as for `thread@backend-protocol@backend-environment`.
@@ -512,8 +546,9 @@ comparison quotes. Each item cites its arguments from section "Arguments".
 - Arguments: `argument@backend-protocol@arg-15`, `argument@backend-protocol@arg-24`,
   `argument@backend-protocol@arg-27`.
 - Shape: "Losing alternatives".
-- Harvest: judged at slice 3's harvest under
-  `skill@knowledge-architect-decision-recording@losing-alternatives`.
+- Harvest: none since the second discussion, which reversed the role it argued for
+  (`thread@backend-protocol@builtin-comparators-only`): it has no subject left, and stays in this
+  deliberation only.
 - The fact that decided it, the owner's words, round 2: "Reusing a comparator of another project is
   something a project has to decide by itself though. I do not see how this bears on our design."
 
@@ -527,8 +562,10 @@ comparison quotes. Each item cites its arguments from section "Arguments".
 - Arguments: `argument@backend-protocol@arg-108`, `argument@backend-protocol@arg-110`,
   `argument@backend-protocol@arg-114`.
 - Shape: "Losing alternatives".
-- Harvest: the `rejected` home of the Component `protocol`, at slice 3's harvest, where
-  `skill@knowledge-architect-decision-recording@losing-alternatives` admits it.
+- Harvest: moved to the checks item by the second discussion: its rule, that no campaign option
+  loosens a comparison, is a property of ventus's built-in comparisons (milestone document,
+  "Decided design", "Built-in comparisons"), a lead in the checks item's issue entry, judged there
+  under `skill@knowledge-architect-decision-recording@losing-alternatives`.
 - The argument that closed it: `goal@strict-verdicts` admits a looser comparison only where "the
   project declared [it] for that result" (`argument@backend-protocol@arg-114`); a campaign
   option set by `-o` is no declaration for an artifact.
@@ -552,7 +589,11 @@ comparison quotes. Each item cites its arguments from section "Arguments".
 - Harvest: done for the term, by the commit "Record the vocabulary of backends and artifacts as
   design heads": `design@ventus@backend-term`, and, for the name of the third role, #backend-term →
   `design@ventus@comparator-backend-term`. Their rivals are judged as `rejected` entries at the
-  harvest of the slice that builds the names they would rename, as the document's harvest says.
+  harvest of the slice that builds the names they would rename, as the document's harvest says. The
+  second discussion removed the third role (`thread@backend-protocol@builtin-comparators-only`):
+  slice 3's harvest removes `design@ventus@comparator-backend-term`, rewrites
+  `design@ventus@backend-term` without "a kind of result", and the rivals for the third role's name
+  are judged at no harvest.
   The vocabulary of every head harvested from this milestone follows them, at each slice's harvest.
   The goals home, `register@goal`, keeps "backend" on the owner's word of round 16, and defines it
   in its head, in its general meaning, on the owner's word of round 17; the owner's words of rounds
@@ -585,7 +626,9 @@ comparison quotes. Each item cites its arguments from section "Arguments".
 - Shape: section "Names", "an artifact"; "Decided design", "The term artifact".
 - Harvest: done for the term, by the commit "Record the vocabulary of backends and artifacts as
   design heads": `design@ventus@artifact-term`; its rival is judged as a `rejected` entry at slice
-  3's harvest, as the document's harvest says. The vocabulary of every head harvested from this
+  4's harvest, as the document's harvest says. At slice 3's harvest the head says that an
+  artifact's kind and comparator are ones ventus provides
+  (`thread@backend-protocol@builtin-comparators-only`). The vocabulary of every head harvested from this
   milestone follows it, at each slice's harvest; the issue entries of the later items were reworded
   by the commit that recorded this thread, where "result" meant what a project backend declares for
   checking. The goals home says "result" and
@@ -620,8 +663,8 @@ comparison quotes. Each item cites its arguments from section "Arguments".
 - Proposed by the session, round 11, from the comparison with the earlier tool.
 - Final state: `argued`, closed by the argument below.
 - Arguments: `argument@backend-protocol@arg-134`.
-- Shape: "Decided design", "Messages of the project role"; slice 3's message drafts.
-- Harvest: the design home of the Component `protocol`, at slice 3's harvest, as part of the
+- Shape: "Decided design", "Messages of the project role"; slice 4's message drafts.
+- Harvest: the design home of the Component `protocol`, at slice 4's harvest, as part of the
   interface of `project/artifacts`; the keeping of attachments in the record, in the root design
   home at the milestone's last landing (this document's harvest row), which the run-record item's
   issue entry cites. How the report links them stays with the report item, a lead in its entry.
@@ -635,8 +678,8 @@ comparison quotes. Each item cites its arguments from section "Arguments".
 - Proposed by the session, round 11, from the comparison with the earlier tool.
 - Final state: `argued`, closed by the argument below.
 - Arguments: `argument@backend-protocol@arg-135`.
-- Shape: "Decided design", "Messages of the project role"; slice 3's message drafts.
-- Harvest: the design home of the Component `protocol`, at slice 3's harvest; that ventus asks
+- Shape: "Decided design", "Messages of the project role"; slice 4's message drafts.
+- Harvest: the design home of the Component `protocol`, at slice 4's harvest; that ventus asks
   `project/artifacts` after a failed task too, in the root design home at the milestone's last
   landing (this document's harvest row), which the graph-engine item's issue entry cites. How an
   artifact not produced enters the verdict stays with the checks item, a lead in its entry.
@@ -649,11 +692,11 @@ comparison quotes. Each item cites its arguments from section "Arguments".
 - Proposed by the session, round 11, from the comparison with the earlier tool.
 - Final state: `argued`, closed by the argument below.
 - Arguments: `argument@backend-protocol@arg-136`.
-- Shape: "Decided design", "Messages of the comparator role"; slice 3's message drafts.
-- Harvest: the design home of the Component `protocol`, at slice 3's harvest, as part of the
-  interface of `comparator/compare` and of a comparator's declaration. The verdict of a one-sided
-  check stays with the checks item, and the display of a side absent with the report item, each a
-  lead in its entry.
+- Shape: "Decided design", "Built-in comparisons", since the second discussion: a property of
+  ventus's built-in comparisons, no protocol message.
+- Harvest: moved to the checks item by the second discussion, a lead in its issue entry; this
+  milestone harvests nothing of it. The verdict of a one-sided check stays with the checks item, and
+  the display of a side absent with the report item, each a lead in its entry.
 - The argument that closed it: the goals' head says each checked result is compared with the
   matching result of a reference "or judged by a criterion the project declares, such as an error
   bound", and `goal@strict-verdicts` says a checked result "missing from the reference is shown as
@@ -662,6 +705,194 @@ comparison quotes. Each item cites its arguments from section "Arguments".
   reference side.
 - Relations: it changes the two paths of `thread@backend-protocol@comparison-as-task`, and adds a
   declaration to each comparator of `thread@backend-protocol@comparator-role`.
+
+### Running a public hosted instance is the owner's plan, undecided, and no goal of the software `##hosted-instance`
+
+- Proposed by the session, discussion 2, round 1, against the owner's framing of that round, whose
+  aim included a public showcase instance with bounded storage and paid subscriptions.
+- Final state: `approved`. In discussion 2, round 2, the owner agreed that a hosted instance is no
+  goal of the software, and reported that whether the owner runs one is undecided; the convergence
+  word of discussion 2 closed it.
+- Arguments: `argument@backend-protocol@arg-146`, `argument@backend-protocol@arg-154`.
+- Shape: milestone document, "Decided design", "The shared service".
+- Harvest: none in this milestone: a lead in `issue@ventus@history-and-approval-server`, written by
+  the commit "Carry the ruled goals into the issue entries, and delete the goal review's record".
+- Relations: what the owner wanted of the instance in the software is
+  `thread@backend-protocol@server-tenancy`.
+
+### ventus is built so that one deployment serves many projects, people and groups, each person acting within their access: `goal@shared-service` `##server-tenancy`
+
+- Proposed by the owner, discussion 2, round 1: a deployable instance with users, groups and
+  projects; the session minted the slug.
+- Final state: `approved`. In discussion 2, round 2, the owner asked that ventus be built with this
+  capability in mind, and judged that it should enter the goals; it was drafted and reviewed under
+  `skill@knowledge-architect-goal-setting` in rounds 3 to 8 of discussion 2, and the owner approved
+  the goal in round 8. The convergence word of discussion 2 closed it.
+- Arguments: `argument@backend-protocol@arg-154`, `argument@backend-protocol@arg-165`.
+- Shape: `goal@shared-service`; milestone document, "Decided design", "The shared service".
+- Harvest: done: the commit "Record the goal review of the shared service, with the goals the
+  owner ruled" wrote `goal@shared-service`.
+
+### Only the ventus runner uploads to a service, started by CI or by hand with a token given as a secret; the upload interface is documented for no other tool `##ingest-sources`
+
+- Proposed by the session, discussion 2, round 1, as a question only the owner could answer, with
+  the default that only ventus campaigns upload.
+- Final state: `approved`, on the owner's answer of discussion 2, round 2: the runner uploads, CI or
+  another means starts the runner with tokens given as secrets, and no upload API is documented,
+  though nothing prevents someone from using one that exists. The convergence word of discussion 2
+  closed it.
+- Arguments: `argument@backend-protocol@arg-153`, `argument@backend-protocol@arg-155`.
+- Shape: milestone document, "Decided design", "The shared service".
+- Harvest: none in this milestone: a lead in `issue@ventus@history-and-approval-server`, written by
+  the commit "Carry the ruled goals into the issue entries, and delete the goal review's record".
+
+### Kinds of artifacts and their comparators belong to ventus; a project brings none, and the comparator role leaves the protocol `##builtin-comparators-only`
+
+- Proposed by the owner, discussion 2, round 1.
+- Final state: `approved`. In discussion 2, round 2, the owner named it the main point of the
+  discussion, and asked that the part already built be reversed and the milestone revised first. In
+  discussion 2, round 4, the owner ruled G1 of the goal review: the exclusion is a design head, not
+  a goal. The convergence word of discussion 2 closed it.
+- Arguments: `argument@backend-protocol@arg-143`, `argument@backend-protocol@arg-144`,
+  `argument@backend-protocol@arg-145`, `argument@backend-protocol@arg-147`,
+  `argument@backend-protocol@arg-148`, `argument@backend-protocol@arg-157`,
+  `argument@backend-protocol@arg-160`, `argument@backend-protocol@arg-166`,
+  `argument@backend-protocol@arg-167`, `argument@backend-protocol@arg-172`,
+  `argument@backend-protocol@arg-173`.
+- Shape: milestone document, "Decided design", "No comparator a project brings".
+- Harvest: the root design home, at slice 3's harvest, a head under the thread's slug, with the
+  owner's report of a security surface as a premise attributed to the owner. The same harvest
+  writes the reversals and rewrites the milestone document's "What is already decided" lists.
+- Relations: it reverses `thread@backend-protocol@comparator-role` and leaves
+  `thread@backend-protocol@reuse-argument-for-kinds` without a subject;
+  `thread@backend-protocol@project-verdict-kind` completes it;
+  `thread@backend-protocol@client-side-comparators` lost to it;
+  `thread@backend-protocol@sandboxed-comparators` is parked against it, with cause P1 as its
+  re-entry; causes P1 and P2 stress it.
+
+### ventus provides a kind `verdict`, through which a project reports the outcome of a check run on its side, with the check's name and version and an optional details file `##project-verdict-kind`
+
+- Proposed by the session, discussion 2, round 1, completing
+  `thread@backend-protocol@builtin-comparators-only` from the owner's boolean verdict computed
+  locally.
+- Final state: `approved`. In discussion 2, round 2, the owner called it the shape the owner had in
+  mind; the convergence word of discussion 2 closed it.
+- Arguments: `argument@backend-protocol@arg-144`, `argument@backend-protocol@arg-149`.
+- Shape: milestone document, "Decided design", "The `verdict` kind".
+- Harvest: none in this milestone: its contract is the checks item's, a lead in
+  `issue@ventus@checks-and-references`.
+- Relations: cause P3 stresses it.
+
+### Each backend process holds exactly one role, declared as one value `role`; one program may serve either role, chosen by its argv `##roles-per-program`
+
+- Proposed by the session, discussion 2, round 2, as a question: with two roles left, does one
+  program still hold several? In discussion 2, round 9, the session made it precise as one role per
+  process, so that one binary may serve either role.
+- Final state: `approved`. In discussion 2, round 3, the owner judged the two roles independent of
+  each other; the checkpoint of discussion 2, round 9, listed it "your word; made precise as one
+  role per *process*", and the convergence word of discussion 2 closed it.
+- Arguments: `argument@backend-protocol@arg-162`, `argument@backend-protocol@arg-164`,
+  `argument@backend-protocol@arg-169`, `argument@backend-protocol@arg-170`,
+  `argument@backend-protocol@arg-171`.
+- Shape: milestone document, "Decided design", "One role per process"; slice 3,
+  `spec@backend-protocol@one-role-per-process`.
+- Harvest: the design home of the Component `protocol`, at slice 3's harvest, reversing
+  `design@protocol@backend-roles`. The thread's name speaks of programs, and the decision is per
+  process, so the head takes a slug that names it: `#roles-per-program → one-role-per-backend-process`.
+  `rejected@protocol@one-program-per-role` stays, with a new reason; "several roles per process"
+  goes to the same `rejected` home where a recording test admits it.
+- Relations: it reverses `thread@backend-protocol@backend-roles`, and moves the protocol version,
+  as `thread@backend-protocol@version-exchange` asks.
+
+### No plan document of the service now: its issue entry holds the leads, and the roadmap places it right after the generic-study item `##early-archive-server`
+
+- Proposed by the session, discussion 2, round 2, answering the owner's question whether an early
+  archive server is useful; its rival was a spec of the service written now.
+- Final state: `approved`. In discussion 2, round 3, the owner agreed on the position after item 7
+  of the roadmap, `issue@ventus@generic-study-backend`, and on the session's plan; the convergence
+  word of discussion 2 closed it.
+- Arguments: `argument@backend-protocol@arg-157`, `argument@backend-protocol@arg-158`,
+  `argument@backend-protocol@arg-159`, `argument@backend-protocol@arg-165`.
+- Shape: milestone document, "Decided design", "The shared service"; `path@ventus@docs/roadmap.md`.
+- Harvest: none: the leads are in `issue@ventus@history-and-approval-server`, and the roadmap moves
+  the item in this revision's commit, on the owner's word.
+
+### ventus's comparators are a library that the core and a service link; a comparison runs as a task whose command starts `ventus` in a comparison mode, with no backend and no role `##comparators-in-core`
+
+- Proposed by the session, discussion 2, round 9, in the draft of this revision, from its lead of
+  discussion 2, round 2, on the checks item.
+- Final state: `argued`, closed by the argument below, in the convergence word of discussion 2.
+- Arguments: `argument@backend-protocol@arg-159`, `argument@backend-protocol@arg-168`,
+  `argument@backend-protocol@arg-173`.
+- Shape: milestone document, "Decided design", "Built-in comparisons".
+- Harvest: none in this milestone: a lead in `issue@ventus@checks-and-references`, which designs the
+  built-in comparisons and harvests them.
+- The argument that closed it: its only rival, a comparator role held by ventus's built-ins alone,
+  contradicts `design@ventus@builtin-through-protocol`, which says the protocol offers a backend of
+  ventus nothing it does not offer an external one.
+- Relations: `thread@backend-protocol@comparison-as-task`, `thread@backend-protocol@one-sided-check`,
+  `thread@backend-protocol@display-at-check`, `thread@backend-protocol@identity-in-core` and
+  `thread@backend-protocol@kind-campaign-options` stay as properties of the comparisons it shapes;
+  causes P4 and P5 stress it.
+
+### Comparators a project brings, run only in its local campaigns, their results stored and shown by a service `##client-side-comparators`
+
+- Proposed by the session, discussion 2, round 1, as a rival it expected to lose, so that its
+  defeat is on the record.
+- Final state: `ruled-out`. In discussion 2, round 2, the owner agreed it is not a good solution;
+  the convergence word of discussion 2 closed it.
+- Arguments: `argument@backend-protocol@arg-148`, `argument@backend-protocol@arg-151`.
+- Shape: milestone document, "Losing alternatives".
+- Harvest: judged at slice 3's harvest under
+  `skill@knowledge-architect-decision-recording@losing-alternatives`, as a rival of the head of
+  `thread@backend-protocol@builtin-comparators-only`.
+- The fact that decided it: a pair of kept campaigns that no local run compared together can never
+  be compared, which fails "compares any two" of `goal@campaign-history`.
+
+### Comparators of a project compiled to WebAssembly, run in a sandbox with bounded memory and time `##sandboxed-comparators`
+
+- Proposed by the session, discussion 2, round 1, as a rival of
+  `thread@backend-protocol@builtin-comparators-only`.
+- Final state: `parked`. In discussion 2, round 2, the owner agreed to park it, called it the second
+  shape the owner had in mind, and judged the WebAssembly sandbox to reduce the security surface;
+  the owner reported, unsure, having built MED for WebAssembly, which is not established. The
+  convergence word of discussion 2 confirmed it parked.
+- Arguments: `argument@backend-protocol@arg-152`, `argument@backend-protocol@arg-156`.
+- Shape: milestone document, "Losing alternatives", the row "WebAssembly plug-ins", and "Later
+  consequences".
+- Harvest: none: a parked thread. Its re-entry, cause P1, is a lead in
+  `issue@ventus@history-and-approval-server`.
+- Re-entry: a project's data fits no kind of ventus, and reducing it locally loses a comparison the
+  project needs (cause P1).
+
+### A project ships a display as data, such as a chart specification over a table artifact, which ventus renders with no project code run `##declarative-displays`
+
+- Proposed by the session, discussion 2, round 1.
+- Final state: `parked`. In discussion 2, round 2, the owner asked what purpose it serves and what it
+  costs; the session answered in its reply; in discussion 2, round 3, the owner judged it useful and
+  asked that it stay parked until much later. The convergence word of discussion 2 confirmed it
+  parked.
+- Arguments: `argument@backend-protocol@arg-150`, `argument@backend-protocol@arg-161`,
+  `argument@backend-protocol@arg-163`.
+- Shape: milestone document, "Later consequences".
+- Harvest: none: a parked thread, a lead in `issue@ventus@campaign-report`.
+- Re-entry: the design of the report's displays, in `issue@ventus@campaign-report`.
+
+### The removal of the comparator role and the change to one role per process land in a slice of their own, before the role messages `##role-removal-slice`
+
+- Proposed by the owner, discussion 2, round 11, after the convergence word: that the revision add
+  an intermediate slice before the role-messages slice, then numbered 3, rather than fold the change
+  into it.
+- Final state: `approved`, on the owner's proposal, with the session's argument of its answer. The
+  round is after the last checkpoint and in no committed transcript: this item and
+  `argument@backend-protocol@arg-174` and `argument@backend-protocol@arg-175` are its whole record.
+- Arguments: `argument@backend-protocol@arg-174`, `argument@backend-protocol@arg-175`.
+- Shape: milestone document, "Implementation sequence", slice 3, and "Order rationale";
+  `spec@backend-protocol@one-role-per-process`.
+- Harvest: none: the cut of the slices leaves with this document.
+- Rival: the change folded into the role-messages slice, the session's draft. Defeated: the design
+  homes would state the comparator role through the whole of the largest slice, in divergence from
+  this document.
 
 ## Arguments
 
@@ -674,6 +905,14 @@ round 8, follows those of round 16, since it was extracted after them, and
 `argument@backend-protocol@arg-141`, of round 16, follows it for the same reason. In rounds 8 to 11
 the owner's key words are verbatim, and the session's are its answer as it reported it, not
 verbatim, since those rounds were recorded without the transcript.
+
+From `argument@backend-protocol@arg-143` on, the arguments are the second discussion's, in order of
+appearance, each with its round named "discussion 2, round <n>". Their key words follow the rule of
+`skill@knowledge-architect-planning@spec-contents` as it stands: the session's verbatim, from the
+committed transcript, and the owner's attributed, the owner's verbatim words being in the
+transcript. The arguments of the goal review, discussion 2, rounds 4 to 8, are recorded in the
+commit "Record the goal review of the shared service, with the goals the owner ruled", except those
+that bear on a thread of this document.
 
 ### Compact JSON holds no raw newline, so one line can carry one message `##arg-1`
 
@@ -1532,3 +1771,201 @@ Key words, as reported: the design gives "backend" a meaning of its own, a progr
 Round 17, the owner, answering the session's rewordings. Threads: `thread@backend-protocol@backend-term`, `thread@backend-protocol@artifact-term`.
 
 Key words: "The definitions can enter the goals. But they should probably be given outside any specific goal, at the begining of the file, no ?"
+
+### A comparator run by a shared service would be the service's own: a project's code run there is a security risk one maintainer cannot carry `##arg-143`
+
+Discussion 2, round 1, the owner. Threads: `thread@backend-protocol@builtin-comparators-only`, `thread@backend-protocol@sandboxed-comparators`.
+
+Key words, attributed: the owner wrote that a shared server that runs comparators for the displays of differences may have to own them, and that letting public users run the code of their own comparators on it may be a security risk hard to manage without a dedicated maintenance team, adding that the owner is no expert of such projects.
+
+### The built-in kinds can be varied enough that most data reduces to one of them, and a project's own check can run locally and be reported as a verdict `##arg-144`
+
+Discussion 2, round 1, the owner. Threads: `thread@backend-protocol@builtin-comparators-only`, `thread@backend-protocol@project-verdict-kind`.
+
+Key words, attributed: the owner saw no use case that the built-in kinds and comparators would not cover, if varied enough that most data reduces to one of them without a significant loss; a classifier that is not deterministic would run locally in the project's backend, its result registered as a boolean verdict or as other artifacts, with the one issue that the server cannot apply it again to compare with an older validation.
+
+### Removing the comparator backend removes a large part of the protocol, server side and project side `##arg-145`
+
+Discussion 2, round 1, the owner. Threads: `thread@backend-protocol@builtin-comparators-only`.
+
+Key words, attributed: the owner judged that getting rid of the comparator backend simplifies the project a lot, server side and project side, by removing a large part of the protocol, and removes the situation where a server cannot render on the fly for lack of a project's comparators.
+
+### A goal binds every later design decision, so a hosted instance with subscriptions is a plan, not a goal `##arg-146`
+
+Discussion 2, round 1, the session. Threads: `thread@backend-protocol@hosted-instance`.
+
+Key words: "Argument: a goal binds every later design decision. "Subscriptions" as a goal would make billing a requirement of the software." / "Rival: your framing, with the public instance as a goal. It would put the legal and abuse work of §2 into the project's scope."
+
+### The earlier tool already closed its set of kinds, and its four kinds cover what TrioCFD checks today `##arg-147`
+
+Discussion 2, round 1, the session, from one agent's reading of the earlier tool on `next`. Threads: `thread@backend-protocol@builtin-comparators-only`.
+
+Key words: "vnv-pipeline already made your choice. Its kinds are a closed set" / "Its four kinds cover everything TrioCFD checks today" / "The gaps it records are a comparator per image, tables of numbers, and "a study's own statement of what it checks, and whether that check passes" (comparators-beyond-pixels.md:107-112). The proposed fix there is a new built-in kind, not a project-defined comparator." The lines the session cited in that file are lines 18 to 23 on `next`, as read again at assembly; the kinds are `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 1428 to 1450 on `next`.
+
+### A comparator only the project holds cannot compare two campaigns kept on a service, which fails "compares any two" `##arg-148`
+
+Discussion 2, round 1, the session. Threads: `thread@backend-protocol@builtin-comparators-only`, `thread@backend-protocol@client-side-comparators`.
+
+Key words: "`goal@campaign-history` asks ventus to compare **any two** kept campaigns. A comparator that only the project holds cannot run between two archived campaigns on the server. So keeping custom comparators means that goal is met for some artifacts and not for others. That fact ranks the shapes below. It is not only a cost to weigh."
+
+### A bare boolean names neither the criterion nor its version; a `verdict` kind carrying both meets `goal@traceable-verdicts` `##arg-149`
+
+Discussion 2, round 1, the session. Threads: `thread@backend-protocol@project-verdict-kind`.
+
+Key words: "your plain boolean artifact would break `goal@traceable-verdicts`, which needs "the comparison or criterion used, at which version". A bare boolean carries neither the criterion nor its version. This kind restores both without any project code on the server." / "What it gives up, as you said: the server cannot apply the criterion again to an older campaign. It shows the recorded verdict and its criterion."
+
+### A display shipped as data keeps a project's own displays with no project code run `##arg-150`
+
+Discussion 2, round 1, the session. Threads: `thread@backend-protocol@declarative-displays`.
+
+Key words: "Argument: it keeps the "displays of its own" part of `goal@easy-adaptation` with no security cost. The server runs a fixed renderer and the project's input is data." / "Rival: no project displays at all, which is simpler. This is a fork on cost; I would build it later, not in the first server work."
+
+### Comparators run only in local campaigns leave pairs of kept campaigns that can never be compared, and keep the comparator role `##arg-151`
+
+Discussion 2, round 1, the session. Threads: `thread@backend-protocol@client-side-comparators`.
+
+Key words: "Defeated by: an archived pair that no local run compared together can never be compared, so `goal@campaign-history` is met only in part. It also keeps the whole comparator role in the protocol."
+
+### Sandboxed WebAssembly comparators meet both goals, at the cost of languages, of ported C libraries and of a sandbox to maintain `##arg-152`
+
+Discussion 2, round 1, the session. Threads: `thread@backend-protocol@sandboxed-comparators`.
+
+Key words: "For: it meets both "compares any two" and "comparisons of its own"." / "Cost: "any language" shrinks to languages that compile to WASI. Comparators of field formats that link C libraries (MED, VTK) are hard to port. The sandbox becomes a security surface that you would maintain alone." / "Proposed state: parked, with its re-entry as a cause."
+
+### An upload interface documented for any tool would be a second product with a public interface `##arg-153`
+
+Discussion 2, round 1, the session. Threads: `thread@backend-protocol@ingest-sources`.
+
+Key words: "**(ii)** Any tool can upload, through a documented API. The server then becomes usable without the ventus runner. That would be a second product with its own goal, and its upload format becomes a public interface." / "My default is (i), since the goals describe the runner and the record as one product."
+
+### The hosted instance is no goal of the software, whose running is undecided; the software is built with that capability in mind `##arg-154`
+
+Discussion 2, round 2, the owner. Threads: `thread@backend-protocol@hosted-instance`, `thread@backend-protocol@server-tenancy`.
+
+Key words, attributed: the owner agreed that a hosted instance is no goal of the software itself, reported that whether the owner runs one is still undecided and that others could run one, wanted the project built with this capability in mind, which is the tenancy thread, and judged that it might need to enter the goals.
+
+### Only the ventus runner uploads, started by CI or by hand with tokens; no upload API is documented `##arg-155`
+
+Discussion 2, round 2, the owner. Threads: `thread@backend-protocol@ingest-sources`.
+
+Key words, attributed: the owner meant that the ventus runner uploads, CI or other means starting it with tokens given as secrets or otherwise, as the intended use; no API for the upload itself is documented, and if one exists nothing prevents someone from using it, outside the intended and documented use.
+
+### WebAssembly reduces the security surface of a project's comparators, which stay parked `##arg-156`
+
+Discussion 2, round 2, the owner. Threads: `thread@backend-protocol@sandboxed-comparators`.
+
+Key words, attributed: the owner agreed to park the thread, said it was the second shape the owner had in mind, judged too large a surface to maintain alone, found the WebAssembly refinement to reduce that surface significantly, and recalled, without being sure, having built MED for WebAssembly.
+
+### The main point is to drop the comparator backend, reverse what was built of it and revise this milestone first `##arg-157`
+
+Discussion 2, round 2, the owner. Threads: `thread@backend-protocol@builtin-comparators-only`, `thread@backend-protocol@early-archive-server`.
+
+Key words, attributed: the owner started the discussion to revise the milestone in progress and record refined goals, not to design the server; its main point is that the plan for a custom comparator backend is dropped, its built part reversed and the milestone revised before the roadmap goes on; for the server, the owner offered a survey and a spec implemented later, or a `todo` issue with the survey still open, and asked whether an early archive server is useful. The owner also agreed that client-side comparators are no good solution.
+
+### An archive server before a local runner is not useful: what it stores is not designed, a spec now would be written again, and the useful part is leads `##arg-158`
+
+Discussion 2, round 2, the session. Threads: `thread@backend-protocol@early-archive-server`.
+
+Key words: "1. **What it stores is not designed yet.**" / "vnv-pipeline refused an early archive server for this reason. It would "have to be an application with state before the shape of a campaign's data has settled" (design.md:77-80 on `next`)." / "2. **A spec written now would be rewritten.**" / "3. **What is useful now is cheap.** It is the constraints that a future server puts on the earlier items, written as leads in their issues"
+
+### The built-in comparators are a library both the runner and a server can link `##arg-159`
+
+Discussion 2, round 2, the session. Threads: `thread@backend-protocol@early-archive-server`, `thread@backend-protocol@comparators-in-core`.
+
+Key words: "**The checks item:** the built-in comparators are a library that both the runner and a server can link, not code inside the runner binary. A comparison is deterministic given the comparator, its version and the options."
+
+### The backend's name and version stay needed, on the project backend's version `##arg-160`
+
+Discussion 2, round 2, the session. Threads: `thread@backend-protocol@builtin-comparators-only`, `thread@backend-protocol@version-exchange`.
+
+Key words: "**`design@protocol@backend-name-and-version`.** It derives the need for the backend's name and version from the comparator's version. The head survives on another ground: the project backend's version is part of how a verdict was reached. But its argument has to be rewritten."
+
+### Displays shipped as data serve a project's own charts, at the cost of an interface, an embedded renderer and refused remote data `##arg-161`
+
+Discussion 2, round 2, the session, answering the owner's question. Threads: `thread@backend-protocol@declarative-displays`.
+
+Key words: "**What it serves:** a project shows data in a chart of its own, with no new code in ventus." / "The specification format becomes an interface that projects consume." / "The renderer has to be embedded in every report so that it opens offline (`goal@durable-record`)." / "Vega can fetch remote data, so the renderer has to be configured to refuse that." / "It only displays. It never compares and never produces a verdict."
+
+### With two roles left, the argument for several roles in one program is gone `##arg-162`
+
+Discussion 2, round 2, the session. Threads: `thread@backend-protocol@roles-per-program`.
+
+Key words: "Its whole argument is that a project ships comparators, so one program holds `project` and `comparator` together. With only `project` and `executor` left, that argument is gone. Should one program still hold several roles?" / "do you know of a case where one program would be both a project backend and an executor backend? Without one, I will argue for one role per program, the simpler shape."
+
+### Displays shipped as data are useful, and parked until much later `##arg-163`
+
+Discussion 2, round 3, the owner. Threads: `thread@backend-protocol@declarative-displays`.
+
+Key words, attributed: the owner found the thread useful, and asked to keep it parked until much later, not as a priority, unless the session judged it important for early designs.
+
+### The project role and the executor role are independent, so one program has little reason to hold both `##arg-164`
+
+Discussion 2, round 3, the owner. Threads: `thread@backend-protocol@roles-per-program`.
+
+Key words, attributed: the owner saw little reason to bundle both roles into the same program, finding them fairly orthogonal.
+
+### The server item goes right after item 7 of the roadmap, and the goal drafting and the plan go on `##arg-165`
+
+Discussion 2, round 3, the owner. Threads: `thread@backend-protocol@early-archive-server`, `thread@backend-protocol@server-tenancy`.
+
+Key words, attributed: the owner agreed on the roadmap position after item 7, and on the session's goal drafting and overall plan.
+
+### The exclusion of a project's comparators is a design head: its argument covers the local case too `##arg-166`
+
+Discussion 2, round 3, the session, putting point A of the goal drafts to the owner. Threads: `thread@backend-protocol@builtin-comparators-only`.
+
+Key words: "**A design head (my default):** it is argued from "compares any two" in `goal@campaign-history`, plus the security cost. Reopening WASM is then an ordinary design reopening." / "My recommendation is the design head. Its argument covers the local case too: a comparator that only local runs have breaks "compares any two" as soon as the server holds those campaigns. That is the argument that ruled out #client-side-comparators."
+
+### A design head, and artifacts are data of fixed kinds that ventus knows, a subset of a project's outputs `##arg-167`
+
+Discussion 2, round 4, the owner. Threads: `thread@backend-protocol@builtin-comparators-only`.
+
+Key words, attributed: the owner agreed on a design head for point A, ruled G1 of the goal review, and on point B took the reading that a project says which results it produces and its backend converts them; the owner described artifacts as data of fixed kinds that ventus knows, which a project and its backend produce and declare so that ventus compares them and sends them to the shared service when asked, a subset of a project's results.
+
+### ventus's comparators are a library, and a comparison a task that spawns ventus; a comparator role held only by built-ins would contradict `design@ventus@builtin-through-protocol` `##arg-168`
+
+Discussion 2, round 9, the session. Threads: `thread@backend-protocol@comparators-in-core`.
+
+Key words: "**#comparators-in-core (new):** ventus's built-in comparators become a library of ventus that both the runner and a future service link. A comparison still runs as a task: ventus spawns itself in a comparison mode, with no backend and no protocol role involved." / "Its rival is keeping a comparator role that only ventus's own built-ins may hold. That rival contradicts `design@ventus@builtin-through-protocol`, which says the protocol offers ventus's built-ins nothing it does not offer an external backend."
+
+### One role per process, so one binary may serve either role by its arguments `##arg-169`
+
+Discussion 2, round 9, the session. Threads: `thread@backend-protocol@roles-per-program`.
+
+Key words: "**#roles-per-program, made precise:** each backend *process* holds exactly one role. One binary may still serve either role, chosen by its arguments, as ventus's own built-ins already do when ventus spawns itself." / "The reply to `initialize` then carries one `role` instead of a `roles` list."
+
+### Changing `roles` to `role` moves the protocol version `##arg-170`
+
+Discussion 2, round 9, the session, from the record search. Threads: `thread@backend-protocol@roles-per-program`, `thread@backend-protocol@version-exchange`.
+
+Key words: "**Changing `roles` to `role` changes the shape of a message.** `design@protocol@version-exchange` requires `PROTOCOL_VERSION` to move in the same change. The draft missed this, so slice 3 now moves the version with that change." Its "slice 3" is the role-messages slice, numbered before `thread@backend-protocol@role-removal-slice`.
+
+### One role per process is not one program per role, which stays rejected on the single binary of the built-ins `##arg-171`
+
+Discussion 2, round 9, the session, from the record search. Threads: `thread@backend-protocol@roles-per-program`.
+
+Key words: "What we chose is *one role per process*: one binary may still serve either role, chosen by its arguments. That is not "one program per role". So the rejected entry stays, with a new reason. A strict one program per role would split ventus's own built-ins, which ship in the single `ventus` binary (`design@ventus@builtin-through-protocol`). The reversed head, "several roles per process", becomes the losing alternative."
+
+### The backend's name and version stand on the project backend's declarations and "with which options" `##arg-172`
+
+Discussion 2, round 9, the session, from the record search. Threads: `thread@backend-protocol@builtin-comparators-only`, `thread@backend-protocol@version-exchange`.
+
+Key words: "**`design@protocol@backend-name-and-version` loses its only argument**, the comparator's version. The head itself stands on a new argument. The project backend declares each artifact's kind, comparator and options, and `goal@traceable-verdicts` asks for "which options", so reproducing a check needs that backend's name and version. The executor backend keeps the same reply shape for uniformity, and its version is recorded with the run."
+
+### The built-ins' rule stands; its argument keeps upstreaming a backend and the protocol exercised from the first campaign `##arg-173`
+
+Discussion 2, round 9, the session, from the record search. Threads: `thread@backend-protocol@comparators-in-core`, `thread@backend-protocol@builtin-comparators-only`, `thread@backend-protocol@builtin-through-protocol`.
+
+Key words: "**`design@ventus@builtin-through-protocol` keeps its rule, but its argument is rewritten.** Your argument about upstreaming kinds loses its subject. Upstreaming a project's Rust *backend*, a Slurm executor for example, still holds. So does the argument that ventus's own backends exercise the protocol from the first campaign. "A built-in comparator" leaves its examples."
+
+### An intermediate slice before the role messages carries the revision `##arg-174`
+
+Discussion 2, round 11, the owner, after the convergence word. Threads: `thread@backend-protocol@role-removal-slice`.
+
+Key words, attributed: the owner asked whether the revision should rather add an intermediate slice before slice 3, the role-messages slice as then numbered.
+
+### A slice of its own keeps the design homes and this document in step, lets each slice fail alone, and costs one more branch `##arg-175`
+
+Discussion 2, round 11, the session. Threads: `thread@backend-protocol@role-removal-slice`.
+
+Key words: "**It keeps the design record and the plan in step.** The design record still states the comparator role today, in `design@protocol@backend-roles` and `design@ventus@comparator-backend-term`. Folded into slice 3, that record would only be corrected at slice 3's harvest. Slice 3 is the largest slice, so the record and the plan would disagree for all of it. A small slice first corrects the record early." / "**Each slice can fail on its own.** The new slice fails only on the shape of the reply to `initialize`: one `role`, no `Comparator`, and `PROTOCOL_VERSION` moved. The role-messages slice fails only on its messages and the generated reference." / "**The cost is small:** one more branch and review, over about five code files." Its "slice 3" is the role-messages slice, numbered before this thread; the code files it touches are counted in `spec@backend-protocol@one-role-per-process`.

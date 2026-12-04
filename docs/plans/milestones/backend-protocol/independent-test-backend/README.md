@@ -1,6 +1,6 @@
-# Slice 4 of the backend protocol: the independent test backend
+# Slice 5 of the backend protocol: the independent test backend
 
-The spec of slice 4 of `milestone@plans@backend-protocol`. Read the milestone document whole
+The spec of slice 5 of `milestone@plans@backend-protocol`. Read the milestone document whole
 before this spec, as `skill@knowledge-architect-planning@working-a-slice` says. The threads,
 arguments, decided design and acceptance criteria it cites are items and sections of the milestone
 document. This spec is harvested when its slice lands: its directory moves under the
@@ -17,9 +17,10 @@ milestone's harvested/ directory, frozen there, and leaves with the milestone.
   dependency is `serde_json`, beside Rust's standard library: Rust's standard library has no JSON
   parser, so A1 admits a general JSON library. It uses `serde_json::Value` only: no derive, and no
   type that mirrors a type of ventus, so that it follows the JSON shapes the reference document
-  states and not serde's conventions (`argument@backend-protocol@arg-125`). It holds the `project`,
-  `executor` and `comparator` roles at the level the drafts of slice 3 allow: it answers each message
-  with a fixed valid answer. The slice commits the change of `path@ventus@Cargo.lock` that the
+  states and not serde's conventions (`argument@backend-protocol@arg-125`). It serves the `project`
+  and `executor` roles at the level the drafts of slice 4 allow, one role per process, chosen by its
+  argv, as `thread@backend-protocol@roles-per-program` decides: started for a role, it replies to
+  `initialize` with that role, and answers each message of that role with a fixed valid answer. The slice commits the change of `path@ventus@Cargo.lock` that the
   package makes.
 - **It is written from the generated reference document alone.** Its writer is an agent the
   implementing session dispatches with only a copy of the generated reference files,
@@ -30,7 +31,7 @@ milestone's harvested/ directory, frozen there, and leaves with the milestone.
   that the document did not state. The implementing session then moves the program into the
   package's directory, unchanged but for the package's manifest.
 - **An integration test of the protocol crate** that drives the independent test backend through
-  slice 2's supervision: the handshake; one request of each role; the stop. The protocol crate
+  slice 2's supervision, one process per role: the handshake; one request of the role; the stop. The protocol crate
   cannot reach the binary through `CARGO_BIN_EXE_<name>`: the Cargo reference, section
   "Environment variables", sets it for the binary targets built with the integration test, which
   are the package's own, and that binary belongs to another package; the slice's audit confirms this
@@ -47,13 +48,14 @@ Where the independent test backend lives, a fixture of this milestone's tests, m
 
 ## Claims
 
-1. **The handshake succeeds and names the three roles.** Test: the integration test's `initialize`
-   gets a reply with the backend's name, its version and the roles `project`, `executor` and
-   `comparator`. Shown to fail: mutate the independent test backend's reply to omit a role.
+1. **The handshake of each process names the role it was started for.** Test: the integration test
+   starts the independent test backend once with the argv of each role, and each `initialize` gets
+   a reply with the backend's name, its version and that one `role`. Shown to fail: mutate the
+   independent test backend to reply with the same role whatever its argv.
 2. **One request of each role is answered with a value of its type.** Test: one request of
-   `project/studies`, of `executor/start` and of `comparator/compare`, each answer parsed by the Rust
-   types of the protocol crate. Shown to fail: mutate one answer's field name in the independent
-   test backend.
+   `project/studies` to the project process and one of `executor/start` to the executor process,
+   each answer parsed by the Rust types of the protocol crate. Shown to fail: mutate one answer's
+   field name in the independent test backend.
 3. **A wrong version is refused with both versions.** Test: a raw `initialize` with another version,
    written to the process directly, bypassing slice 2's supervision, gets the error -32001 with
    `supported` and `requested`. Shown to fail: mutate the independent test backend to accept any
@@ -71,7 +73,7 @@ in the messages of the commits that land it, as
 
 ## Fixtures
 
-The independent test backend above, written in the vocabulary of the reference document that slice 3
+The independent test backend above, written in the vocabulary of the reference document that slice 4
 generates; it needs nothing the vocabulary cannot express, or A2 fires.
 
 ## Audit subjects
@@ -79,7 +81,7 @@ generates; it needs nothing the vocabulary cannot express, or A2 fires.
 - The milestone document's acceptance criteria A1 and A2, `criterion@backend-protocol@no-sdk-needed`,
   and the thread `thread@backend-protocol@milestone-scope` with its arguments
   `argument@backend-protocol@arg-124` and `argument@backend-protocol@arg-125`.
-- The generated reference document of slice 3, read whole.
+- The generated reference document of slice 4, read whole.
 - The Cargo reference, section "Environment variables", for `CARGO_BIN_EXE_<name>` and for what
   lets the test find cargo and the target directory.
 - `skill@knowledge-architect-component-creation`, since the package is a new crate of the

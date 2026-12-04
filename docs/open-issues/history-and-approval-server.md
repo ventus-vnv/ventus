@@ -40,9 +40,9 @@ A milestone document that schedules this work. Adding that document closes this 
   `milestone@plans@backend-protocol`, its verdict on `goal@campaign-history`;
   `milestone@plans@backend-protocol` #backend-options. Comparing two kept campaigns reads them
   beside each project version.
-- `milestone@plans@backend-protocol` #one-sided-check lets `comparator/compare` take either side
-  absent, which a comparison of two kept campaigns meets when a study or an artifact exists in one
-  only. The earlier tool showed such an artifact against an empty side, and kept its status, `added`
+- `milestone@plans@backend-protocol` #one-sided-check lets a comparison take either side absent, a
+  property of ventus's built-in comparisons since that milestone's second discussion, which a
+  comparison of two kept campaigns meets when a study or an artifact exists in one only. The earlier tool showed such an artifact against an empty side, and kept its status, `added`
   or `removed`, as the comparison layer's, since a comparator sees two paths and not why one is
   missing (`#missing-side`). Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md`, lines 1278
   to 1301 on `next`.
@@ -73,7 +73,9 @@ The discussion that set `goal@shared-service` and reworded `goal@easy-adaptation
   not asked for.
 - No project code runs on the service: kinds and comparators belong to ventus, so the service can
   compare any two kept campaigns (`goal@campaign-history`). The design head that states it is
-  written with the revision of `milestone@plans@backend-protocol` that removes the comparator role.
+  written at the harvest of the slice #one-role-per-process of `milestone@plans@backend-protocol`,
+  under #builtin-comparators-only; ventus's comparators are a library that the service links
+  (#comparators-in-core).
   Comparators of a project compiled to WebAssembly and run in a sandbox on the service are parked,
   to be raised again where a project's data fits no built-in kind and reducing it locally loses a
   comparison the project needs; the owner reported, unsure, that MED may already build for

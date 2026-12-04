@@ -11,8 +11,8 @@ The order in which the owner wants known work done.
 5. `issue@ventus@checks-and-references`
 6. `issue@ventus@campaign-report`
 7. `issue@ventus@generic-study-backend`
-8. `issue@ventus@backend-testing-tool`
-9. `issue@ventus@detach-stop-resume`
-10. `issue@ventus@scheduling-policy`
-11. `issue@ventus@cluster-executor`
-12. `issue@ventus@history-and-approval-server`
+8. `issue@ventus@history-and-approval-server`
+9. `issue@ventus@backend-testing-tool`
+10. `issue@ventus@detach-stop-resume`
+11. `issue@ventus@scheduling-policy`
+12. `issue@ventus@cluster-executor`

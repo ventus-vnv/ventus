@@ -35,7 +35,9 @@ Each part above has a destination ruled, carried out as each piece of ventus is 
   against the design of `milestone@plans@backend-protocol`, found concepts with no place in the
   design, each now a lead in the entry of the item it bears on: `#attachment-failure`,
   `#archive-attached`, `#generation-failure`, `#failed-viewed`, `#missing-side` and `#view-dir`,
-  answered by #study-attachments, #artifacts-after-failure and #one-sided-check; and, with no
+  answered by #study-attachments, #artifacts-after-failure and #one-sided-check, the last a property
+  of ventus's built-in comparisons, with `issue@ventus@checks-and-references`, since that
+  milestone's second discussion; and, with no
   decision, `#study-problems`, `#build-cleanup`, `#sserver-watch`, `#outside-reach`,
   `#ref-inventory`, the project's judgement of a study's outcome in `RunOutcome`, and
   `Comparator.report_facts`. Source: `path@elsewhere@tools/vnv-pipeline/docs/design.md` and

@@ -1,11 +1,12 @@
 **Generated — do not edit.** `cargo klarch index`
 
-3 entries
+4 entries
 
 | title |
 | --- |
-| [Slice 4 of the backend protocol: the independent test backend](independent-test-backend/README.md) |
-| [Slice 3 of the backend protocol: role messages and the reference](role-messages-and-reference/README.md) |
+| [Slice 5 of the backend protocol: the independent test backend](independent-test-backend/README.md) |
+| [Slice 3 of the backend protocol: one role per process](one-role-per-process/README.md) |
+| [Slice 4 of the backend protocol: role messages and the reference](role-messages-and-reference/README.md) |
 
 ## harvested
 
