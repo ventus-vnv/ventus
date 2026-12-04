@@ -55,11 +55,11 @@ to the protocol and change when a backend reads its input.
 and a second `initialize` is a valid Request object, so the code would answer it in a meaning the
 specification does not give. It would change the code a backend answers.
 
-### Params of `initialize` given by position `##initialize-params-by-position`
+### Params of a message given by position `##initialize-params-by-position`
 
 `live`. The meaning of an array would change with every field a later version of the protocol adds
-to `initialize`, where a name keeps each field's meaning. It would change the params of the
-`initialize` request.
+to a message's params, where a name keeps each field's meaning. It would change the params of every
+request.
 
 ### A null `params` read as an absent one `##null-params-as-absent`
 
@@ -109,3 +109,81 @@ answer, or lose one. It would change which lines a backend may write without bei
 
 `live`. A backend whose JSON library or framework adds a member to its responses would be stopped
 at each answer and counted as failed. It would change which responses a backend may write.
+
+### A notification `executor/ended` from an executor backend when a task ends `##executor-ended-notification`
+
+`live`. DRMAA2 says that an implementation "MAY decide to not deliver all events"
+(`path@ventus@docs/grounding/drmaa2.md`), so a notification could be at most a hint to read the
+tasks' states, which ventus would read anyway. It would add a message that a backend sends unasked,
+which a backend's loop would write while no request is in flight.
+
+### Preparation and finalisation run inside the project backend, as in the earlier tool `##work-inside-backend`
+
+`live`. Work done inside a backend's process runs on ventus's host, where no scheduler places it,
+which `goal@campaign-ends-early` asks, and has no handle a stop reaches it through, which
+`goal@complete-stop` asks. It would add requests that do long work to the project role.
+
+### An attachment declared as an artifact with a role that is never compared `##attachment-as-uncompared-artifact`
+
+`live`. A role says how much a comparison counts, and an attachment is never compared; declared as a
+checked artifact instead, a file whose bytes change on every run, an archive for instance, fails the
+check of identical bytes. It would change the answer of `project/artifacts`.
+
+### A file a study did not produce left out of the answer of `project/artifacts` `##not-produced-left-out`
+
+`live`. Nothing would then tell an artifact the study failed to produce from one the study has none
+of, while `goal@strict-verdicts` asks that a checked result missing on either side be shown. It would
+change the answer of `project/artifacts`.
+
+### The project backend interprets the selection of studies `##backend-side-selection`
+
+`live`. Each project would invent its own syntax for selecting studies, where a selection made by
+ventus on identities and labels works the same way in every project. It would add the selection to
+the params of `project/studies`.
+
+### Diagnostics on a backend's standard error alone `##diagnostics-on-stderr-only`
+
+`live`. Standard error is free text that the supervision copies into a log and parses no line of, so
+a warning that matters reaches the user only through a reading of the whole log, among the debug
+lines. It would remove the skip reason and the warnings from the answers of the project role.
+
+### A handle that keeps only the process id of a task `##pid-only-handle`
+
+`live`. A process id gives no exit status to a process that is not the task's parent: PSI/J's local
+executor, which keeps only a process id, reports exit code 0 for every job it reattached, as
+measured in `path@ventus@docs/grounding/psij.md`, section "A measurement of the design session". It
+would change what a handle lets an executor read.
+
+### `executor/status` and `executor/kill` taking one handle each `##one-handle-per-call`
+
+`live`. PSI/J, Parsl, Snakemake and Nextflow all batch their status and cancel calls, to spare the
+scheduler (`path@ventus@docs/grounding/psij.md`), and one call per task sends a cluster's scheduler
+one query per task. It would change the params of the executor's messages.
+
+### Reading the states of tasks by `executor/status` alone, every polling interval `##status-polling-alone`
+
+`live`. A dependent task would start up to one polling interval after its dependency ended, and a
+core left idle until the next read is a loss of placement, which `goal@campaign-ends-early` covers;
+the rival held only under a reading of that goal as leaving out the speed of a step, which was not
+taken. It would remove `executor/wait` from the executor role.
+
+### A task description that also unsets environment variables `##env-unset`
+
+`live`. A project that needs a clean environment wraps its command, in `env -i` for instance, so a
+member every executor would have to apply serves no case the wrapper does not. It would change the
+task description.
+
+### The executor owns the launcher of a task's processes, `mpirun` or `srun` `##executor-owns-launcher`
+
+`live`. It fights a project that has its own launcher, as TrioCFD's `trust` launches `mpirun` itself.
+It would change what an executor starts for a task of several processes.
+
+### Free arguments passed to a backend unparsed, in place of declared options `##unparsed-backend-arguments`
+
+`live`. ventus could neither check, list nor record them by name. It would replace the option
+declarations of the reply to `initialize`.
+
+### Option values sent with every request rather than in `initialize` `##options-per-request`
+
+`live`. The values would be repeated in every request, and two requests of one campaign could carry
+different values. It would change the params of every message.

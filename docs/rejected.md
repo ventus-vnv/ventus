@@ -35,3 +35,11 @@ artifacts and not for others. It would add a role and its messages to the protoc
 `goal@campaign-history`, since it asks ventus to compare any two kept campaigns. It would keep the
 comparator role in the protocol, and change what a campaign sends a service and what a service can
 compare.
+
+### "result", the goals' word, as the design's name for what a project backend declares for checking `##result-term`
+
+`live`. In the goals, a result is any output of a study, and the project declares which results are
+checked; a project backend declares a selected set of its outputs for checking, each of a kind and
+with a comparator, so "result" in the design would name the outputs that are not checked as well as
+those that are. It would rename the message `project/artifacts` and its types, which every project
+backend answers.

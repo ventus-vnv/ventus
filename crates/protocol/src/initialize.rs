@@ -32,7 +32,7 @@ pub struct InitializeParams {
 /// `name`, `version`, `role`, `capabilities` and `options` are required; `executor` is present
 /// exactly when the role is `executor`. Members beyond those this type declares are ignored when it
 /// decodes, so a reply that carries `role` and a member `roles` beside it decodes, and `roles` is
-/// dropped; whether that holds is the question of `issue@protocol@initialize-result-members`.
+/// dropped (`design@protocol@response-members-not-judged`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[schemars(
     description = "The result a backend returns to `initialize`. `executor` is present exactly when the role is `executor`."
@@ -161,7 +161,7 @@ mod tests {
     }
 
     // The doc comment of `InitializeResult`: a member it does not declare, `roles` beside `role`
-    // included, is ignored when it decodes (`issue@protocol@initialize-result-members`).
+    // included, is ignored when it decodes (`design@protocol@response-members-not-judged`).
     #[test]
     fn member_beyond_those_declared_is_ignored() {
         let result = r#"{"name":"b","version":"0","role":"executor","roles":["project"],"capabilities":{},"options":[]}"#;

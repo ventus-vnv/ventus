@@ -194,7 +194,7 @@ What the slice's design audit settled, each applied here and named in the audit'
 - The `expect` in the method `initialize` of `Session`, in `path@protocol@src/serve.rs`, rests on
   the reply of `initialize` serialising whatever its fields hold; the option declarations and the
   executor capacities this slice adds to the reply are read against that premise, so that the `expect` stays unreachable. Found by the review of slice 1.
-- `issue@protocol@initialize-result-members`: whether a member of the reply of `initialize` beyond
+- `initialize-result-members`: whether a member of the reply of `initialize` beyond
   those `InitializeResult` declares is judged. This slice adds members to that reply, the option
   declarations and the executor capacities, so a reply that misspells one meets the question.
 - The typed dispatch per role refuses params given by position, as the serving loop does for
@@ -273,7 +273,7 @@ The heads of `protocol` that this slice's work changes, rewritten in the same ch
   design audit.
 - Under the default D3 of the milestone document, `design@protocol@response-members-not-judged` is
   widened to the members of a result and of the objects it holds, and
-  `issue@protocol@initialize-result-members` closes; under the other ruling, a head of its own
+  `initialize-result-members` closes; under the other ruling, a head of its own
   records the refusal, with its rival, and the issue closes with it.
 
 `design@ventus@maintenance-crate` is unchanged: the command `cargo x protocol-reference` rests on

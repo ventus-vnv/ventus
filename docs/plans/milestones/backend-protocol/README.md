@@ -1889,7 +1889,7 @@ and the owner confirmed it by name in answer to Q4, after the review of this rev
   `design@protocol@response-members-not-judged` already rules for the envelope of a response.
   Thread: `thread@backend-protocol@result-members`, in slice 4's deliberation, which states both
   shapes and their costs. Put to the owner at slice 4's design audit, on the question of
-  `issue@protocol@initialize-result-members`; slice 4 builds the default, and its branch merges once
+  `initialize-result-members`; slice 4 builds the default, and its branch merges once
   the owner has ruled.
 
 ## Harvest

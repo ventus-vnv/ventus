@@ -8,7 +8,7 @@ spec's `README.md` holds the shapes; this file holds their argument.
 ### A member of a result beyond those the protocol declares is not judged, as the default awaiting the owner `##result-members`
 
 Proposed by the session at slice 4's design audit, on the question of
-`issue@protocol@initialize-result-members`, which slice 3's revision review opened for this audit.
+`initialize-result-members`, which slice 3's revision review opened for this audit.
 State: open, a fork put to the owner as the default D3 of the milestone document; the slice builds
 shape A until the owner rules.
 

@@ -225,7 +225,8 @@ those apart from the other outputs a study produces. "result" is too wide for th
 project checks a selected set of its outputs, each of a given kind with a given comparator, not
 every output. That argument rests on the goals' words: a result is any output of a study, and the
 project declares which results are checked (`register@goal`, its head). The nearest rival, "result"
-in the design, would then name outputs that are not checked as well as those that are.
+in the design, would then name outputs that are not checked as well as those that are
+(`rejected@ventus@result-term`).
 
 ## Checks and verdicts
 
