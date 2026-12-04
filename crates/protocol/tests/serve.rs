@@ -605,10 +605,11 @@ fn row_9_refused_option_value_is_option_refused_and_the_loop_stays_uninitialised
 }
 
 // The params of every message are given by name (`design@protocol@initialize-params-by-name`):
-// `decode_params` refuses params by position or absent, and ignores a member its type does not
-// declare (`design@protocol@unknown-members-not-judged`).
+// `decode_params` refuses params by position or of any other type than an object, reads absent
+// params, `Value::Null`, as `{}`, and ignores a member its type does not declare
+// (`design@protocol@unknown-members-not-judged`).
 #[test]
-fn decode_params_takes_an_object_only() {
+fn decode_params_takes_an_object_or_absent_params_only() {
     use ventus_protocol::project::StudyParams;
     let by_name: StudyParams =
         decode_params(json!({"study": "s", "run": "/r", "extra": 1})).expect("an object decodes");
@@ -619,7 +620,20 @@ fn decode_params_takes_an_object_only() {
             run: "/r".to_owned()
         }
     );
-    for params in [json!(["s", "/r"]), Value::Null, json!("s")] {
+    use ventus_protocol::project::StudiesParams;
+    assert_eq!(
+        decode_params::<StudiesParams>(Value::Null),
+        Ok(StudiesParams {}),
+        "absent params read as {{}}"
+    );
+    assert!(
+        matches!(
+            decode_params::<StudyParams>(Value::Null),
+            Err(HandlerError::InvalidParams(why)) if why.contains("missing field")
+        ),
+        "absent params decode as {{}}, which lacks the members of `StudyParams`"
+    );
+    for params in [json!(["s", "/r"]), json!("s"), json!(1)] {
         let refused = decode_params::<StudyParams>(params.clone()).expect_err("refused");
         assert_eq!(
             refused,

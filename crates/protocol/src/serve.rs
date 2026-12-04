@@ -32,7 +32,7 @@ pub trait Backend {
     /// Answers every request other than `initialize`, after a successful `initialize`.
     ///
     /// `params` is the request's params, an object or an array, or `Value::Null` where the request
-    /// has none; [`decode_params`] decodes it into a message's type. The result is written as the member `result`, a null included. It is written at
+    /// has none; [`decode_params`] decodes it into a message's type, reading `Value::Null` as `{}`. The result is written as the member `result`, a null included. It is written at
     /// any depth of nesting, while serde_json reads back at most 127 levels, the response object
     /// counting as one: a result nested deeper cannot be read by a reader with that limit.
     ///
@@ -46,19 +46,25 @@ pub trait Backend {
 ///
 /// The params of every message are given by name, as an object (`design@protocol@initialize-params-by-name`):
 /// serde would also decode a structure from an array of its fields in order, params by position,
-/// whose meaning would change silently as a later version adds fields. Members beyond those the
-/// type declares are ignored (`design@protocol@unknown-members-not-judged`).
+/// whose meaning would change silently as a later version adds fields. `Value::Null`, which
+/// [`Backend::handle`] receives for a request with no params, is read as `{}`, since JSON-RPC 2.0,
+/// section 4, lets params be omitted. Members beyond those the type declares are ignored
+/// (`design@protocol@unknown-members-not-judged`).
 ///
 /// # Errors
 ///
-/// Returns [`HandlerError::InvalidParams`], saying why, where `params` is not an object, an array
-/// or absent params included, or where it does not decode into `T`.
+/// Returns [`HandlerError::InvalidParams`], saying why, where `params` is neither an object nor
+/// `Value::Null`, an array included, or where it does not decode into `T`.
 pub fn decode_params<T: DeserializeOwned>(params: Value) -> Result<T, HandlerError> {
-    if !params.is_object() {
-        return Err(HandlerError::InvalidParams(
-            "params must be an object, given by name".to_owned(),
-        ));
-    }
+    let params = match params {
+        Value::Null => Value::Object(serde_json::Map::new()),
+        Value::Object(_) => params,
+        _ => {
+            return Err(HandlerError::InvalidParams(
+                "params must be an object, given by name".to_owned(),
+            ))
+        }
+    };
     serde_json::from_value(params).map_err(|error| HandlerError::InvalidParams(error.to_string()))
 }
 

@@ -323,8 +323,9 @@ impl Supervisor {
     /// [`Supervisor::start`] does.
     ///
     /// `params` is the request's params, an object, empty where the message has none: ventus gives
-    /// the params of every message by name (`design@protocol@initialize-params-by-name`), and a
-    /// backend refuses absent params. `initialize` is sent by the supervision alone, and a
+    /// the params of every message by name (`design@protocol@initialize-params-by-name`), and an
+    /// empty map is sent as `"params":{}`, never as absent params. `initialize` is sent by the
+    /// supervision alone, and a
     /// request of that method here is sent as any other. The request's `id` is an integer.
     ///
     /// # Errors
