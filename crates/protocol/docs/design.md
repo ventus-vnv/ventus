@@ -705,7 +705,7 @@ It derives from `goal@easy-adaptation`, which asks that a backend need no change
 that it can be written in any programming language. The argument links that goal to the generated
 files: an author who does not write Rust has only what `design@protocol@protocol-source`
 generates, and the test shows, for one protocol version, that the two files are enough to answer everything ventus
-sends, with no fact taken from the Rust source. Three rivals lose:
+sends, with no fact taken from the Rust source. Four rivals lose:
 
 - Editing the fixture by hand when the protocol changes. Its editor has read the source of ventus,
   so the fixture then carries knowledge the files may not state, and its tests show nothing about
@@ -713,8 +713,11 @@ sends, with no fact taken from the Rust source. Three rivals lose:
 - Writing the fixture again at each version move. Removal over a new writer at each move: the
   owner ranked the cost of a new writer and its review at each protocol change above finding,
   between releases, a gap the files leave, which no goal ranks. The owner reported that the check
-  is useful mainly close to a release, and once the tools of `issue@ventus@testing-architecture`
-  and `issue@ventus@backend-testing-tool` exist.
+  is truly useful only close to a release, especially once better testing tools exist in ventus.
+- Removing the fixture now that the check has been made once. Keeping it until the version moves
+  over removing it now: the session ranked the cost of losing, until then, a test that shows the
+  supervision serving a backend that links nothing of ventus above the cost of keeping a package
+  and a test file until then, which no goal ranks.
 - Keeping the fixture as a second implementation for differential tests against the crate's
   serving loop. Its answers to the error rows are untested, and two of them differ from recorded
   heads (`issue@ventus@backend-testing-tool`), so a difference would not tell a defect of the crate

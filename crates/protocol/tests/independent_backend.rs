@@ -10,9 +10,10 @@
 //! once per run of this file. It builds them into a target directory of its own, under
 //! `CARGO_TARGET_TMPDIR`, which lies inside whatever target directory the outer cargo uses, where a
 //! path to the workspace's `target/` would miss a target directory set elsewhere and would build
-//! into another one than the outer cargo's. This file holds these tests alone, so that the build does not load the machine beside the
-//! timing-bound tests of `path@protocol@tests/supervision.rs` (`issue@protocol@restart-test-intermittent`):
-//! cargo runs one test binary at a time.
+//! into another one than the outer cargo's. This file holds these tests alone, so that the build
+//! does not load the machine beside the timing-bound tests of
+//! `path@protocol@tests/supervision.rs` (`issue@protocol@restart-test-intermittent`): cargo runs
+//! one test binary at a time.
 //!
 //! The change that moves `PROTOCOL_VERSION` removes this file and the package, rather than editing
 //! either: the backend speaks only the version its writer read
